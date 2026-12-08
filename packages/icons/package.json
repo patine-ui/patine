@@ -54,7 +54,7 @@
     "patine-ui": "workspace:*",
     "react": "19.3.1",
     "react-native": "^0.88.1",
-    "react-native-svg": "^15.16.1"
+    "react-native-svg": "^15.16.2"
   },
   "publishConfig": {
     "access": "public"
