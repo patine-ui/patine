@@ -89,7 +89,7 @@ export default function App() {
 | Navigation | [Header](https://patine.dev/docs/components/header) · [Tabs](https://patine.dev/docs/components/tabs) · [BottomTabBar, NavigationRail](https://patine.dev/docs/components/bottom-tab-bar) · [Steps](https://patine.dev/docs/components/steps) · [Breadcrumbs](https://patine.dev/docs/components/breadcrumbs) · [Pagination](https://patine.dev/docs/components/pagination) |
 | Lists & gestures | [List](https://patine.dev/docs/components/list) · [SortableList](https://patine.dev/docs/components/sortable-list) · [SwipeableRow](https://patine.dev/docs/components/swipeable-row) · [Carousel & Pager](https://patine.dev/docs/components/carousel) |
 | Data display | [Card](https://patine.dev/docs/components/card) · [Table](https://patine.dev/docs/components/table) · [DescriptionList](https://patine.dev/docs/components/description-list) · [Stat](https://patine.dev/docs/components/stat) · [Badge](https://patine.dev/docs/components/badge) · [Avatar](https://patine.dev/docs/components/avatar) · [AvatarGroup](https://patine.dev/docs/components/avatar-group) · [Image](https://patine.dev/docs/components/image) · [Kbd](https://patine.dev/docs/components/kbd) · [QRCode](https://patine.dev/docs/components/qr-code) · [Accordion](https://patine.dev/docs/components/accordion) · [Collapsible](https://patine.dev/docs/components/collapsible) |
-| Feedback | [Alert](https://patine.dev/docs/components/alert) · [Toast](https://patine.dev/docs/components/toast) · [Progress, Spinner](https://patine.dev/docs/components/progress) · [Skeleton](https://patine.dev/docs/components/skeleton) · [EmptyState](https://patine.dev/docs/components/empty-state) |
+| Feedback | [Alert](https://patine.dev/docs/components/alert) · [Toast](https://patine.dev/docs/components/toast) · [Progress](https://patine.dev/docs/components/progress) · [Spinner](https://patine.dev/docs/components/spinner) · [Skeleton](https://patine.dev/docs/components/skeleton) · [EmptyState](https://patine.dev/docs/components/empty-state) |
 | Chat | [MessageBubble, ChatComposer, TypingIndicator, SuggestionChips](https://patine.dev/docs/components/chat) |
 | Charts (Pro) | [Line & Area](https://patine.dev/docs/components/line-chart) · [Bar](https://patine.dev/docs/components/bar-chart) · [Combo](https://patine.dev/docs/components/combo-chart) · [Pie & Donut](https://patine.dev/docs/components/pie-chart) · [Radial](https://patine.dev/docs/components/radial-chart) · [Gauge](https://patine.dev/docs/components/gauge-chart) · [Heatmap](https://patine.dev/docs/components/heatmap-chart) · [Scatter & Bubble](https://patine.dev/docs/components/scatter-chart) · [Funnel](https://patine.dev/docs/components/funnel-chart) · [Radar](https://patine.dev/docs/components/radar-chart) · [Sparkline](https://patine.dev/docs/components/sparkline) · [Status tracker](https://patine.dev/docs/components/status-tracker) |
 | Icons (Pro) | [Patine Icons](https://patine.dev/docs/components/icons) · [Brand & social logos](https://patine.dev/docs/components/brand-icons) |
@@ -97,25 +97,25 @@ export default function App() {
 
 ## Pro apps
 
-Patine Pro adds complete, responsive apps built only from these components: each is a tab bar on phones, a navigation rail on tablets and a sidebar on desktop and the web, with every screen exported to wire to your own router and API.
+[Patine Pro](https://patine.dev/pricing), in preview, adds three complete Expo apps and four app screen sets, built on these components: a tab bar on phones, a navigation rail on tablets and a sidebar on desktop and the web.
 
-| App | What's in it |
-| --- | --- |
-| [SaaS admin](https://patine.dev/docs/pro/admin) | KPI dashboard with charts, customers, invoices you write and send, payments, billing, team roles, audit log, notifications, integrations, API keys, ⌘K |
-| [Store](https://patine.dev/docs/pro/commerce) | Shop, product detail with variants, bag with undo, checkout, orders, order tracking, reviews |
-| [Bookings](https://patine.dev/docs/pro/bookings) | Schedule on a calendar, booking into free times only, reschedule and cancel, services |
-| [Messaging](https://patine.dev/docs/pro/messaging) | Inbox, threads, two panes on desktop, an AI assistant that reads your chats |
-| [Money](https://patine.dev/docs/pro/finance) | Balance and spending, activity, send money with a review step, budgets, cards |
-| [Productivity](https://patine.dev/docs/pro/productivity) | Tasks by due date, kanban board, task detail with subtasks, files |
-| [Sign-in and account](https://patine.dev/docs/pro/account) | Welcome, sign in and up, email code, password reset, paywall, profile, 404, offline |
+| Template | What it is | What's in it |
+| --- | --- | --- |
+| [Ouro](https://patine.dev/templates/store) | Complete app | Store: search, product pages, bag, four-step checkout, order tracking |
+| [Orbit](https://patine.dev/templates/crypto) | Complete app | Crypto wallet: portfolio, markets, swaps, receive by QR code, activity |
+| [Penny](https://patine.dev/templates/budget) | Complete app | Budgeting: transactions, budgets, insights, goals, bills |
+| [Stride](https://patine.dev/templates/fitness) | Screen set | Fitness: programs, live session, progress, class timetable |
+| [Basil](https://patine.dev/templates/food) | Screen set | Food delivery: menus, basket, live tracking, courier chat |
+| [Wander](https://patine.dev/templates/travel) | Screen set | Travel: flights, booking with a seat map, boarding pass, itinerary |
+| [Signal](https://patine.dev/templates/saas) | Screen set | Analytics: KPIs, funnels, reports, roadmap, billing |
 
-They share a [responsive layout](https://patine.dev/docs/pro/layout): `AppShell`, `Page`, `Panel`, `DataTable`, `StatCard`, `QueryState`, `CommandPalette`, `AuthShell` and `useLayout`. Try them all live on [the screens page](https://patine.dev/screens).
+They share a [responsive layout](https://patine.dev/docs/pro/layout): `AppShell`, `Page`, `Panel`, `DataTable`, `StatCard`, `QueryState`, `CommandPalette`, `AuthShell` and `useLayout`. Try them live on [the templates page](https://patine.dev/templates).
 
 ## Icons
 
 [`@patine-ui/icons`](packages/icons) (MIT) has 227 outline icons drawn for Patine that follow your theme and flip in
 right-to-left layouts: `<Icon name="bell" />`. It's a separate package because it needs `react-native-svg` (which runs in
-Expo Go and on the web); `patine-ui` itself stays at zero dependencies. Patine Pro takes the same names and adds 440 more
+Expo Go and on the web); `patine-ui` itself stays at zero dependencies. Patine Pro takes the same names and adds 443 more
 icons, solid, duotone and color variants, and 147 brand logos.
 
 ```sh
@@ -199,12 +199,11 @@ Details per component are in the [accessibility guide](https://patine.dev/docs/g
 The full documentation is available as Markdown for coding assistants:
 
 - [`llms.txt`](https://patine.dev/llms.txt): an index of every page.
-- [`llms-full.txt`](https://patine.dev/llms-full.txt): every component, prop table and example in one file.
+- [`llms-full.txt`](https://patine.dev/llms-full.txt): every page in one file. It's about 2 MB: search it, or use the MCP server, rather than reading it whole.
 - `node_modules/patine-ui/llms-full.txt`: the same file inside the package, matching the installed version.
-
 - [`@patine-ui/mcp`](packages/mcp): an MCP server for Claude Code, Cursor and other agents: `claude mcp add patine -- npx -y @patine-ui/mcp`. See [MCP server and agent setup](https://patine.dev/docs/resources/mcp). Its `search_icons` tool finds icon names, so agents don't guess.
 
-Because the API uses shadcn/ui names, agents that know shadcn tend to write correct Patine code on the first try. A short cheat sheet is on the [For AI assistants](https://patine.dev/docs/resources/ai) page.
+Because the API uses shadcn/ui names, agents that know shadcn already know most of the prop names. A short cheat sheet is on the [For AI assistants](https://patine.dev/docs/resources/ai) page.
 
 ## Subpath imports
 
@@ -216,7 +215,7 @@ import { DatePicker, DatePickerField } from 'patine-ui/date';
 import { PatineProvider } from 'patine-ui/core';
 ```
 
-Subpaths: `action` `alert` `avatar` `badge` `button` `calendar` `card` `chat` `checkbox` `color` `core` `country` `date` `datetime` `duration` `emoji` `empty` `header` `image` `language` `list` `month` `otp` `progress` `radio` `rating` `segmented` `select` `separator` `sheet` `skeleton` `slider` `stack` `suggestions` `switch` `text` `time` `timezone` `typing` `wheel`.
+Subpaths: `action` `alert` `avatar` `badge` `button` `calendar` `card` `chat` `checkbox` `color` `core` `country` `date` `datetime` `duration` `emoji` `empty` `header` `image` `language` `list` `month` `otp` `progress` `radio` `rating` `segmented` `select` `separator` `sheet` `skeleton` `slider` `spinner` `stack` `suggestions` `switch` `text` `time` `timezone` `typing` `wheel`.
 
 ### Building your own components (`patine-ui/core`)
 
@@ -256,7 +255,7 @@ No other peer dependencies.
 
 ## Open core
 
-The core library is MIT and free for any use. Everything an app needs to look finished and accessible stays in the free core. Patine Pro, a paid add-on with complete responsive apps (SaaS admin, store, bookings, messaging, money, productivity, sign-in and account) and the layout behind them, ready screens (onboarding, sign in, paywall, settings, profile, AI chat, checkout), a streaming AI chat suite with Markdown, reasoning and tool calls (in place of react-native-gifted-chat), charts, blocks and templates, is in preview: see [the screens](https://patine.dev/screens), [pricing](https://patine.dev/pricing) and [ROADMAP.md](ROADMAP.md).
+The core library is MIT and free for any use. Everything an app needs to look finished and accessible stays in the free core. Patine Pro, a paid add-on with three complete apps (store, crypto wallet, budgeting), four app screen sets (fitness, food delivery, travel, analytics) and the layout behind them, ready screens (onboarding, sign in, paywall, settings, profile, AI chat, checkout), a streaming AI chat suite with Markdown, reasoning and tool calls (in place of react-native-gifted-chat), charts, blocks and templates, is in preview: see [the templates](https://patine.dev/templates), [pricing](https://patine.dev/pricing) and [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 
