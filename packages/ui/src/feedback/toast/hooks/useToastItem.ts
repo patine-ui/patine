@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Animated } from 'react-native';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { spring, useAnimatedValue, usePresence, useReducedMotion } from '@/core/animation';
+import { spring, timing, useAnimatedValue, usePresence, useReducedMotion } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
@@ -27,6 +27,8 @@ export const useToastItem = (t: ToastData, { duration, animationDuration, positi
   const [pressed, setPressed] = useState(false);
   const reduceMotion = useReducedMotion();
   const drag = useAnimatedValue(0);
+  /** Where the toast was when it was caught, or null until the native driver says (and until it's ever touched). */
+  const caughtAt = useRef<number | null>(null);
   const presence = usePresence({
     visible: t.open,
     duration: animationDuration,
@@ -43,13 +45,32 @@ export const useToastItem = (t: ToastData, { duration, animationDuration, positi
     announce(announcement, { assertive: isAssertive(t.type) });
   }, [announcement, t.open, t.type]);
 
+  // Reopened while it was being thrown off (a promise settled): bring it back.
+  useEffect(() => {
+    if (t.open && caughtAt.current !== null) timing(drag, 0, { duration: animationDuration }).start();
+  }, [animationDuration, drag, t.open]);
+
   const panHandlers = useDrag({
-    onStart: () => setPressed(true),
-    onMove: ({ dx }) => drag.setValue(dx),
+    onStart: () => {
+      setPressed(true);
+      caughtAt.current = null;
+      drag.stopAnimation((at) => {
+        caughtAt.current = at;
+      });
+    },
+    onMove: ({ dx }) => {
+      if (caughtAt.current !== null) drag.setValue(caughtAt.current + dx);
+    },
     onEnd: ({ dx, vx }) => {
       setPressed(false);
-      if (getSwipeDelta(dx, vx, false)) dismiss();
-      else spring(drag, 0).start();
+      const at = (caughtAt.current ?? 0) + dx;
+      if (!getSwipeDelta(at, vx, false)) {
+        spring(drag, 0, { velocity: vx }).start();
+        return;
+      }
+      dismiss();
+      // Thrown, it keeps going while it fades.
+      if (!reduceMotion && at * vx > 0) spring(drag, at + vx * animationDuration, { velocity: vx }).start();
     },
     onCancel: () => {
       setPressed(false);
