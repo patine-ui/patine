@@ -22,7 +22,8 @@ describe('useCollapse', () => {
     await act(() => result.current.onContentLayout(layout(80)));
     await waitFor(() => expect(timing).toHaveBeenLastCalledWith(expect.anything(), 1, expect.objectContaining({ native: false })));
     await rerender({ open: false });
-    expect(timing).toHaveBeenLastCalledWith(expect.anything(), 0, expect.anything());
+    // Closing also starts after a paint, so a slow frame doesn't eat the start of it.
+    await waitFor(() => expect(timing).toHaveBeenLastCalledWith(expect.anything(), 0, expect.anything()));
     await waitFor(() => expect(result.current.mounted).toBe(false));
   });
 });

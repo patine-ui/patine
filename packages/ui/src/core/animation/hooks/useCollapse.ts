@@ -30,14 +30,16 @@ export const useCollapse = (
       setMounted(true);
       return;
     }
-    if (!open) {
-      // Height can't run on the native driver.
-      if (mounted)
-        timing(progress, 0, { duration, native: false }).start(({ finished }) => {
-          if (finished) setMounted(false);
-        });
-      return;
-    }
+    // Height can't run on the native driver. Closing waits for a paint too: the frame that starts clipping can be a slow one
+    // (a grid folding a group re-renders every row in it), and a fold started before it loses half its way to that frame.
+    if (!open)
+      return mounted
+        ? afterPaint(() =>
+            timing(progress, 0, { duration, native: false }).start(({ finished }) => {
+              if (finished) setMounted(false);
+            })
+          )
+        : undefined;
     // Opening waits for the content's height and for the frame that mounted it to paint; started earlier, the first frames
     // run with nothing to grow to, or are lost to that frame, and it jumps.
     if (measured) return afterPaint(() => timing(progress, 1, { duration, native: false }).start());
