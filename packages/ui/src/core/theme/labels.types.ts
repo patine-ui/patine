@@ -267,6 +267,8 @@ export interface Labels {
   search: string;
   /** A filtered list with no matches. Default: 'No results' */
   noResults: string;
+  /** A searched list whose `loadOptions` failed, next to a `retry` button. Default: 'Couldn’t load results' */
+  loadFailed: string;
   /** Default: 'Loading…' */
   loading: string;
   /** Read after a required field's name. Default: 'required' */

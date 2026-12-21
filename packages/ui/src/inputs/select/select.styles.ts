@@ -16,6 +16,7 @@ export const styles = StyleSheet.create({
   radio: { width: 20, height: 20, borderWidth: 2, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   empty: { alignItems: 'center' },
+  error: { alignItems: 'center' },
   loading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   searchField: { height: '100%' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -59,6 +60,7 @@ export const themed = createStyles((t) => {
     mark: { color: t.colors.onPrimary },
     search: { paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.sm },
     empty: { padding: t.spacing.xl },
+    error: { paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.sm },
     loading: { padding: t.spacing.lg, gap: t.spacing.sm },
     searchField: {
       backgroundColor: t.colors.background,

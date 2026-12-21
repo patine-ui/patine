@@ -12,6 +12,7 @@ export const DEFAULT_LABELS: Labels = {
   select: 'Select…',
   search: 'Search',
   noResults: 'No results',
+  loadFailed: 'Couldn’t load results',
   loading: 'Loading…',
   required: 'required',
   suggested: 'Suggested',

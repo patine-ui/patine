@@ -1,10 +1,12 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { SearchInput } from '@/core/components/SearchInput';
+import { IS_WEB } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
 import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
 import { CreateRow } from './components/CreateRow';
+import { ErrorState } from './components/ErrorState';
 import { GroupHeader } from './components/GroupHeader';
 import { LoadingState } from './components/LoadingState';
 import { OptionRow } from './components/OptionRow';
@@ -47,7 +49,11 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
   const emptyText = emptyTextProp ?? words.noResults;
   const searchPlaceholder = searchPlaceholderProp ?? words.search;
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const { query, setQuery, rows, pending, atMax, isSelected, toggle, create } = useSelectList(props, filterOption, isEqual);
+  const { query, setQuery, rows, pending, failed, listRef, retry, atMax, isSelected, toggle, create } = useSelectList(
+    props,
+    filterOption,
+    isEqual
+  );
   const showLoader = loading || pending;
   const remote = !!(props.loadOptions || props.onSearchChange);
 
@@ -78,7 +84,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
 
   return (
     <ThemeScope theme={themeOverride}>
-      <View style={[style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
+      <View ref={listRef} tabIndex={remote && IS_WEB ? -1 : undefined} style={[style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
         {props.query === undefined && shouldShowSearch(searchable, options.length, remote) && (
           <View style={[themed(theme).search, slots?.search]}>
             <SearchInput
@@ -101,6 +107,8 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
           ListEmptyComponent={
             showLoader ? (
               loader
+            ) : failed ? (
+              <ErrorState text={words.loadFailed} retryLabel={words.retry} onRetry={() => retry(loadingText)} theme={theme} slots={slots} />
             ) : (
               <View style={[styles.empty, themed(theme).empty, slots?.empty]}>
                 <Text color="textSecondary" style={slots?.emptyText}>

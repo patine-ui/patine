@@ -89,7 +89,7 @@ export type SelectListBaseProps<T> = ThemableProps & {
   query?: string;
   /** Custom filter. Default: case/diacritics-insensitive match on label, description and keywords; with `loadOptions` or `onSearchChange`, none (the server filters) */
   filterOption?: (option: SelectOption<T>, query: string) => boolean;
-  /** Loads the options for what the user typed, e.g. from a server. The list shows the loader from the keystroke until they arrive, and ignores answers to older queries. An empty query shows `options` */
+  /** Loads the options for what the user typed, e.g. from a server. The list shows the loader from the keystroke until they arrive, and ignores answers to older queries. A rejection shows an error with a Try again button. An empty query shows `options` */
   loadOptions?: (query: string) => Promise<ReadonlyArray<SelectOption<T>>>;
   /** Called once the user pauses typing, to search yourself (set `loading` and `options`). Shows the search field even before any options arrive */
   onSearchChange?: (query: string) => void;
@@ -231,6 +231,14 @@ export interface CreateRowProps {
 export interface LoadingStateProps {
   text: string;
   renderLoading?: (theme: Theme) => React.ReactNode;
+  theme: Theme;
+  slots?: SlotStyles<SelectSlot>;
+}
+
+export interface ErrorStateProps {
+  text: string;
+  retryLabel: string;
+  onRetry: () => void;
   theme: Theme;
   slots?: SlotStyles<SelectSlot>;
 }

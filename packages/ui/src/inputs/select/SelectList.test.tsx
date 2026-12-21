@@ -1,8 +1,8 @@
-import { StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { lightTheme } from '@/core';
+import { lightTheme, PatineProvider } from '@/core';
 import { SelectList } from './SelectList';
 import type { SelectOption } from './select.types';
 
@@ -274,11 +274,33 @@ describe('SelectList', () => {
         expect(screen.queryByText('Type a city')).toBeNull();
       });
 
-      it('shows the empty text when the request fails', async () => {
-        await render(<SelectList loadOptions={() => Promise.reject(new Error('offline'))} searchDebounce={0} />);
+      it('says the request failed, reads it out and retries', async () => {
+        const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+        const loadOptions = jest.fn((query: string) => Promise.resolve(cities(query)));
+        loadOptions.mockReturnValueOnce(Promise.reject(new Error('offline')));
+        await render(<SelectList loadOptions={loadOptions} searchDebounce={0} onCreate={jest.fn()} />);
         await type('par');
         await wait(0);
-        expect(screen.getByText('No results')).toBeTruthy();
+        expect(screen.queryByText('No results')).toBeNull();
+        expect(screen.queryByText(/^Add/)).toBeNull();
+        expect(screen.getByText('Couldn’t load results')).toBeTruthy();
+        expect(announce).toHaveBeenCalledWith('Couldn’t load results', expect.anything());
+        await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+        await wait(0);
+        expect(screen.getByLabelText('par City')).toBeTruthy();
+        expect(screen.queryByText('Couldn’t load results')).toBeNull();
+      });
+
+      it('takes the failure’s words from the provider', async () => {
+        await render(
+          <PatineProvider labels={{ loadFailed: 'Échec', retry: 'Réessayer' }}>
+            <SelectList loadOptions={() => Promise.reject(new Error('offline'))} searchDebounce={0} />
+          </PatineProvider>
+        );
+        await type('par');
+        await wait(0);
+        expect(screen.getByText('Échec')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy();
       });
     });
   });
