@@ -8,6 +8,7 @@ export {
   EASE_STANDARD,
   PULSE,
   RELEASE_SPRING,
+  SPRING,
   SWEEP_MS,
   USE_NATIVE_DRIVER,
 } from './animation.constants';

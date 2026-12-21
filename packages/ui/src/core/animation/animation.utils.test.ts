@@ -1,7 +1,8 @@
 import { Animated } from 'react-native';
 
-import { EASE_STANDARD, USE_NATIVE_DRIVER } from './animation.constants';
+import { EASE_STANDARD, SPRING, USE_NATIVE_DRIVER } from './animation.constants';
 import { afterPaint, hoverTransition, spring, timing } from './animation.utils';
+import * as motion from './motion.utils';
 
 describe('animation utils', () => {
   afterEach(() => jest.restoreAllMocks());
@@ -33,9 +34,43 @@ describe('animation utils', () => {
       toValue: 0,
       bounciness: 4,
       speed: undefined,
+      velocity: 0,
       delay: undefined,
       useNativeDriver: USE_NATIVE_DRIVER,
     });
+  });
+
+  it('springs with a preset, glide unless told otherwise', () => {
+    const spy = jest.spyOn(Animated, 'spring');
+    spring(new Animated.Value(0), 1);
+    expect(spy).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining(SPRING.glide));
+    spring(new Animated.Value(0), 1, { preset: 'pop' });
+    expect(spy).toHaveBeenLastCalledWith(expect.anything(), expect.objectContaining(SPRING.pop));
+  });
+
+  it("leaves at a gesture's px/ms, which Animated takes per second", () => {
+    let now = 0;
+    jest.spyOn(Date, 'now').mockImplementation(() => now);
+    const frames: (() => void)[] = [];
+    jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => frames.push(() => cb(now)));
+    const value = new Animated.Value(100);
+    const seen: number[] = [];
+    value.addListener((e) => seen.push(e.value));
+    spring(value, 0, { velocity: 2, native: false }).start();
+    now += 1;
+    frames.pop()?.();
+    // 2 px/ms: a millisecond later it has moved about 2 px, still away from its target.
+    expect(seen[seen.length - 1]).toBeGreaterThan(101.8);
+    expect(seen[seen.length - 1]).toBeLessThan(102);
+  });
+
+  it('jumps to the end when reducing motion, whatever the velocity', () => {
+    jest.spyOn(motion, 'isReducedMotion').mockReturnValue(true);
+    const spy = jest.spyOn(Animated, 'spring');
+    const timed = jest.spyOn(Animated, 'timing');
+    spring(new Animated.Value(0), 1, { velocity: 5 });
+    expect(spy).not.toHaveBeenCalled();
+    expect(timed).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ toValue: 1, duration: 0 }));
   });
 
   it('eases shadow and lift only when asked, as on the web without reduce motion', () => {

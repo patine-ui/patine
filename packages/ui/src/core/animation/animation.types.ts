@@ -1,5 +1,7 @@
 import type { Animated } from 'react-native';
 
+import type { SPRING } from './animation.constants';
+
 // React Native 0.88's types can't be named from outside the package, so a hook returning `Animated.Value` couldn't
 // emit its declaration. These are the same types under names of our own.
 export interface AnimatedValue extends Animated.Value {}
@@ -15,6 +17,16 @@ export interface TimingOptions {
 }
 
 export interface SpringOptions {
+  /** Default: 'glide'. See `SPRING` */
+  preset?: keyof typeof SPRING;
+  /**
+   * How fast the value is already moving, per ms: a gesture's `vx` or `vy` as is when the value is in px, or divided by the
+   * px one unit stands for. Default: 0
+   */
+  velocity?: number;
+  /** Stop on arriving instead of overshooting, where going past would show a gap. Default: false */
+  clamp?: boolean;
+  /** Sets the spring by hand with `speed`, instead of `preset`. Prefer a preset. */
   bounciness?: number;
   speed?: number;
   delay?: number;

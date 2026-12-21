@@ -18,8 +18,19 @@ export const EASE_OUT = Easing.out(Easing.cubic);
 /** Things leaving speed up as they go, without the slow start of a cubic ease-in that reads as lag. */
 export const EASE_IN = Easing.bezier(0.4, 0, 1, 1);
 
-/** A press letting go: a quick spring back with a hint of overshoot. */
-export const RELEASE_SPRING = { speed: 24, bounciness: 6 } as const;
+/**
+ * The library's springs, at mass 1. `snap`: small and immediate, a press letting go. `glide`: whatever a finger let go of
+ * (a sheet, a drawer, a row); the default. `settle`: slow and with no overshoot, for large or quiet moves. `pop`: a visible bounce.
+ */
+export const SPRING = {
+  snap: { stiffness: 1000, damping: 54 },
+  glide: { stiffness: 320, damping: 32 },
+  settle: { stiffness: 160, damping: 25 },
+  pop: { stiffness: 400, damping: 28 },
+} as const;
+
+/** A press letting go. */
+export const RELEASE_SPRING = { preset: 'snap' } as const;
 
 /** A loading placeholder's breathing: how far it dims, and one dim-and-back in ms. */
 export const PULSE = { min: 0.45, period: 1600 } as const;
