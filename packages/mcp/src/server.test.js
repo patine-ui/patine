@@ -1,9 +1,7 @@
 const { parsePages } = require('./docs');
 const { handle } = require('./server');
 
-const pages = parsePages(
-  '## React Native Button\n\n## Button\n\nA pressable button.\n\n## Theming React Native\n\n## Theming\n\nColors and dark mode.\n'
-);
+const pages = parsePages('## Button\n\nA pressable button.\n\n---\n\n## Theming\n\nColors and dark mode.\n');
 const call = (method, params) =>
   handle(pages, '1.0.0', {
     jsonrpc: '2.0',

@@ -66,7 +66,7 @@ const callTool = (pages, name, args = {}) => {
       const page = findPage(pages, String(args.name ?? ''));
       return page
         ? text(`# ${page.name}\n\n${page.body}`)
-        : text(`No page named "${args.name}". Call list_components to see the names.`, true);
+        : text(`No page named "${args.name}". Try search_docs, or list_components for the names.`, true);
     }
     case 'search_docs': {
       const query = String(args.query ?? '');

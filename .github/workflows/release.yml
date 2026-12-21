@@ -69,6 +69,8 @@ jobs:
       # Ships the docs in the package so agents read the API offline. The docs site is built from the private repo
       # and deployed before a release, so its copy matches this version.
       - run: pnpm build:llms
+      # The MCP server splits this file into pages; a format change on the site must stop the release, not reach agents.
+      - run: node packages/mcp/scripts/check-docs.js
       # The docs come from the live site, not from a reviewed commit: show their hash so the `npm` approver can match it
       # with the one the site's deploy printed.
       - name: Docs hash

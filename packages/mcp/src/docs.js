@@ -6,41 +6,24 @@ const SNIPPET_CHARS = 280;
 /** A heading match counts this many times more than a match in the text. */
 const HEADING_WEIGHT = 5;
 
+/** How llms-full.txt joins its pages: a rule, then the next page's `## ` title. A page's own rules never come before one. */
+const PAGE_BREAK = /\n---\n+(?=## )/;
+
 /**
- * llms-full.txt joins every docs page under its SEO title as a `## ` heading, followed by the page's own title, also `## `,
- * with nothing between them. That empty section marks where a page starts; any other `## ` heading is part of the page.
+ * One entry per docs page. The first section is the file's intro followed by the first page. A page may open with two titles,
+ * its SEO title and then its own: the site drops the first when it's empty, so both forms are read.
  */
-const parsePages = (text) => {
-  const pages = [];
-  let pendingTitle = null;
-  let current = null;
-  let heading = null;
-  let lines = [];
-  const flush = () => {
-    if (heading === null) return;
-    const body = lines.join('\n').trim();
-    if (!body) pendingTitle = heading;
-    else if (current && pendingTitle === null) current.body += `\n\n## ${heading}\n\n${body}`;
-    else {
-      current = {
-        title: pendingTitle ?? heading,
-        name: heading,
-        body,
-      };
-      pages.push(current);
-      pendingTitle = null;
-    }
-  };
-  for (const line of text.split('\n')) {
-    if (line.startsWith('## ')) {
-      flush();
-      heading = line.slice(3).trim();
-      lines = [];
-    } else if (heading !== null) lines.push(line);
-  }
-  flush();
-  return pages;
-};
+const parsePages = (text) =>
+  text
+    .replace(/\r\n/g, '\n')
+    .split(PAGE_BREAK)
+    .map((section) => /(?:^|\n)## (.+)\n+(?:## (.+)\n)?([\s\S]*)$/.exec(section.replace(/^[\s\S]*?(?=^## )/m, '')))
+    .filter(Boolean)
+    .map(([, title, name, body]) => ({
+      title: title.trim(),
+      name: (name ?? title).trim(),
+      body: body.trim(),
+    }));
 
 const normalize = (s) =>
   s
@@ -48,16 +31,41 @@ const normalize = (s) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-/** The page for a component or topic: an exact name, then a name or title that contains it. */
+const squash = (s) => normalize(s).replaceAll(' ', '');
+
+const headingsOf = (page) => page.body.match(/^#{2,6} .+$/gm) ?? [];
+
+/** How strongly a page is about an exported name that isn't its title: in a heading, in backticks, then just imported. */
+const mentions = (page, name) => {
+  const count = (text, pattern) => text.match(new RegExp(pattern, 'g'))?.length ?? 0;
+  return (
+    count(headingsOf(page).join('\n'), `\\b${name}\\b`) * HEADING_WEIGHT +
+    count(page.body, `\`<?${name}\\b`) +
+    Math.min(1, count(page.body, `\\b${name}\\b`)) / 2
+  );
+};
+
+/** The page that covers an exported name, such as `CardHeader` or `useToast`, which has no page of its own. */
+const pageMentioning = (pages, query) => {
+  const name = query.trim();
+  if (!/^\w+$/.test(name)) return null;
+  const scores = pages.map((page) => mentions(page, name));
+  const best = Math.max(0, ...scores);
+  return best > 0 ? pages[scores.indexOf(best)] : null;
+};
+
+/** The page for a component or topic: its exact name, half of "Text & Heading", an export it covers, then part of a name. */
 const findPage = (pages, query) => {
   const q = normalize(query);
   if (!q) return null;
+  const names = (page) => [page.name, page.title];
   return (
-    pages.find((p) => normalize(p.name) === q) ??
-    pages.find((p) => normalize(p.title) === q || normalize(p.title) === `react native ${q}`) ??
-    pages.find((p) => normalize(p.name).includes(q) || normalize(p.title).includes(q)) ??
-    // A page without an SEO title of its own is folded into the one before it, under its `## ` heading.
-    pages.find((p) => p.body.split('\n').some((line) => line.startsWith('## ') && normalize(line.slice(3)) === q)) ??
+    pages.find((p) => names(p).some((n) => squash(n) === squash(q))) ??
+    pages.find((p) => normalize(p.title) === `react native ${q}`) ??
+    pages.find((p) => names(p).some((n) => n.split(/ & | and /).some((half) => squash(half) === squash(q)))) ??
+    pageMentioning(pages, String(query)) ??
+    pages.find((p) => names(p).some((n) => normalize(n).includes(q))) ??
+    pages.find((p) => headingsOf(p).some((h) => normalize(h) === q)) ??
     null
   );
 };

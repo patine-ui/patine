@@ -1,14 +1,24 @@
 const { findPage, parsePages, searchPages, summarize } = require('./docs');
 
-const DOC = `# Patine UI
+// The shape the site publishes: pages joined by a rule, each under one `## ` title, its own headings demoted. The last page
+// still has the empty SEO title that older builds kept.
+const DOC = `# Patine
 
 > intro
+
+This file contains all documentation content.
 
 ## Introduction
 
 Patine UI is a library. It has parts.
 
-## React Native Button
+---
+
+## ButtonGroup
+
+Joined buttons.
+
+---
 
 ## Button
 
@@ -18,9 +28,17 @@ A pressable button with a label. Variants too.
 
 \`default\` is filled.
 
+---
+
+A rule inside the page.
+
 ## Notes
 
-A heading inside the Button page.
+A heading inside the Button page. Add an \`HStack\` around two.
+
+### ButtonIcon and ButtonLabel
+
+---
 
 ## React Native Date Picker & Calendar
 
@@ -30,26 +48,43 @@ Pick a date from a calendar. Button below.
 `;
 
 describe('parsePages', () => {
-  it('folds each SEO title into the page under it', () => {
+  it('starts a page at each rule followed by a title, and nowhere else', () => {
     const pages = parsePages(DOC);
     expect(pages.map((p) => [p.title, p.name])).toEqual([
       ['Introduction', 'Introduction'],
-      ['React Native Button', 'Button'],
+      ['ButtonGroup', 'ButtonGroup'],
+      ['Button', 'Button'],
       ['React Native Date Picker & Calendar', 'DatePicker & Calendar'],
     ]);
-    expect(pages[1].body).toContain('### Variants');
-    expect(pages[1].body).toContain('## Notes');
+    expect(pages[0].body).toBe('Patine UI is a library. It has parts.');
+    expect(pages[2].body).toContain('A rule inside the page.');
+    expect(pages[2].body).toContain('## Notes');
+  });
+
+  it('reads Windows line endings', () => {
+    expect(parsePages(DOC.replace(/\n/g, '\r\n'))).toEqual(parsePages(DOC));
   });
 });
 
 describe('findPage', () => {
   const pages = parsePages(DOC);
 
-  it('finds a page by name, title or part of either', () => {
-    expect(findPage(pages, 'button').name).toBe('Button');
-    expect(findPage(pages, 'React Native Button').name).toBe('Button');
-    expect(findPage(pages, 'datepicker').name).toBe('DatePicker & Calendar');
-    expect(findPage(pages, 'notes').name).toBe('Button');
+  it.each([
+    ['button', 'Button'],
+    ['React Native Date Picker & Calendar', 'DatePicker & Calendar'],
+    ['DatePicker', 'DatePicker & Calendar'],
+    ['date picker', 'DatePicker & Calendar'],
+    ['notes', 'Button'],
+  ])('finds "%s" by name, title or half of either', (query, name) => {
+    expect(findPage(pages, query).name).toBe(name);
+  });
+
+  it('finds the page that covers an export without a page of its own', () => {
+    expect(findPage(pages, 'ButtonLabel').name).toBe('Button');
+    expect(findPage(pages, 'HStack').name).toBe('Button');
+  });
+
+  it('returns null when nothing covers it', () => {
     expect(findPage(pages, 'nothing like it')).toBeNull();
     expect(findPage(pages, '  ')).toBeNull();
   });
@@ -79,6 +114,6 @@ describe('searchPages', () => {
 
 describe('summarize', () => {
   it('takes the first sentence', () => {
-    expect(summarize(parsePages(DOC)[1])).toBe('A pressable button with a label.');
+    expect(summarize(parsePages(DOC)[2])).toBe('A pressable button with a label.');
   });
 });
