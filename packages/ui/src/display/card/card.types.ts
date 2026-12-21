@@ -7,6 +7,8 @@ import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 export interface CardProps extends ViewProps, ThemableProps {
   /** Its elevation, a step on the theme's shadow scale. Default: the design's (`xs` in brand and web, `none` in iOS and Material) */
   shadow?: ShadowLevel;
+  /** The Patine signature: a quarter disc and one thin arc in the card's bottom end corner, tinted with the theme's primary. For the one main card on a screen. Default: false */
+  bloom?: boolean;
   /** Makes the whole card pressable: a button for screen readers and the keyboard, with hover lift and press feedback */
   onPress?: (event: GestureResponderEvent) => void;
   /** Makes the whole card a link to here: a real link (`<a href>`) on the web that crawlers follow, opened with `Linking` on iOS and Android. Call `event.preventDefault()` in `onPress` to keep it from opening */
@@ -36,7 +38,7 @@ export interface CardSectionProps extends ViewProps {
 
 export interface CardDesign {
   radius: keyof Theme['radius'];
-  border: boolean;
+  fill: 'background' | 'surface';
   shadow: ShadowLevel;
   /** How many steps up the shadow scale a hovered or focused card rises */
   hoverSteps: number;

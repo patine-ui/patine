@@ -264,6 +264,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'shadow', options: ['auto', 'none', 'xs', 'sm', 'md', 'lg', 'xl'], unset: 'auto' },
       { prop: 'onPress', options: ['none', 'set'], unset: 'none', values: { set: { live: () => {}, code: 'openPlan' } } },
       { prop: 'interactive', options: ['auto', true, false], unset: 'auto' },
+      { prop: 'bloom', options: [false, true] },
       DISABLED,
       DESIGN,
     ],
@@ -1023,6 +1024,15 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     code: 'open={open} onOpenChange={setOpen} title="Share"',
     controls: [
       { prop: 'presentation', options: ['auto', 'bottomSheet', 'modal'] },
+      {
+        prop: 'snapPoints',
+        options: ['none', 'three', 'content'],
+        unset: 'none',
+        values: {
+          three: { live: [0.3, 0.6, 0.9], code: '[0.3, 0.6, 0.9]' },
+          content: { live: ['content', 0.9], code: "['content', 0.9]" },
+        },
+      },
       { prop: 'enableSwipeToClose', options: [true, false] },
       { prop: 'draggable', options: [true, false], default: null },
       { prop: 'expandable', options: [true, false] },

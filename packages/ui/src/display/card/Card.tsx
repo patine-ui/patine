@@ -29,6 +29,7 @@ export const Card = ({
   children,
   style,
   shadow,
+  bloom = false,
   onPress,
   onLongPress,
   href,
@@ -49,6 +50,12 @@ export const Card = ({
   // Composed parts (CardHeader, CardTitle…) read the Card's theme and design from context.
   const body = (
     <CardThemeContext.Provider value={themeOverride}>
+      {bloom ? (
+        <>
+          <View aria-hidden style={[styles.bloomDisc, sheet.bloomDisc]} />
+          <View aria-hidden style={[styles.bloomArc, sheet.bloomArc]} />
+        </>
+      ) : null}
       {hasShorthand(title, description, footer, action) ? (
         <>
           {title || description || action ? (

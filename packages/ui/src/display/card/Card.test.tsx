@@ -1,4 +1,4 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, type ViewProps } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -55,10 +55,10 @@ describe('Card', () => {
     expect(StyleSheet.flatten(screen.getByText('Billed yearly').props.style)).toMatchObject({ color: '#654321' });
   });
 
-  it('draws a filled, borderless surface in the iOS design', async () => {
+  it('fills the iOS card with the surface, inside the hairline every design draws', async () => {
     await render(<Card testID="card" design="ios" />);
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style)).toMatchObject({
-      borderWidth: 0,
+      borderWidth: StyleSheet.hairlineWidth,
       backgroundColor: lightTheme.colors.surface,
     });
   });
@@ -68,6 +68,19 @@ describe('Card', () => {
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style).boxShadow).toBe(DESIGN_SHADOWS.brand.xs);
     await rerender(<Card testID="card" shadow="lg" theme={{ shadows: { lg: '0px 2px 4px red' } }} />);
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style).boxShadow).toBe('0px 2px 4px red');
+  });
+
+  it('draws the bloom in its bottom end corner only when asked, hidden from screen readers and touches', async () => {
+    const { rerender } = await render(<Card testID="card" title="Plan" />);
+    const plain = screen.getByTestId('card').children.length;
+    await rerender(<Card testID="card" title="Plan" bloom theme={{ colors: { primaryMuted: '#FDE9E3' } }} />);
+    const { children } = screen.getByTestId('card');
+    expect(children).toHaveLength(plain + 2);
+    const disc = children[0] as unknown as { props: ViewProps };
+    expect(disc.props['aria-hidden']).toBe(true);
+    const style = StyleSheet.flatten(disc.props.style);
+    expect(style).toMatchObject({ position: 'absolute', pointerEvents: 'none', backgroundColor: '#FDE9E3' });
+    expect(style?.end).toBe(style?.bottom);
   });
 
   it('is a button with onPress, and rises on hover', async () => {
