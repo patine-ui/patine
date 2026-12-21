@@ -15,8 +15,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
   },
   // A one-line label clips its overflow. At 1x, rounding can cut a glyph's overhang at the start edge (the last letter in
-  // RTL); a pixel of padding, given back by the margin, keeps it inside the clip without moving anything.
-  label: { textAlign: 'center', paddingHorizontal: 1, marginHorizontal: -1 },
+  // RTL); a pixel of padding each side keeps it inside the clip. No negative margin to give it back: the button sizes the
+  // label by its margin box, so the padding would come out of the text's room and every label would get an ellipsis.
+  label: { textAlign: 'center', paddingHorizontal: 1 },
   underline: { textDecorationLine: 'underline' },
   fab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   groupRow: { flexDirection: 'row', alignItems: 'center' },

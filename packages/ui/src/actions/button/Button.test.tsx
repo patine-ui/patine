@@ -115,7 +115,11 @@ describe('Button', () => {
 
   it("leaves its one-line label a pixel each side, so rounding can't clip a glyph's overhang (RTL at 1x)", async () => {
     await render(<Button>קליטה</Button>);
-    expect(StyleSheet.flatten(screen.getByText('קליטה').props.style)).toMatchObject({ paddingHorizontal: 1, marginHorizontal: -1 });
+    const label = StyleSheet.flatten(screen.getByText('קליטה').props.style);
+    expect(label).toMatchObject({ paddingHorizontal: 1 });
+    // A negative margin gave the pixels back: the button then sized the label's box to the bare text, the padding came
+    // out of the text's room, and every label that fitted got an ellipsis.
+    expect(label.marginHorizontal ?? 0).toBe(0);
   });
 
   it('styles its label through the `styles.label` slot', async () => {
