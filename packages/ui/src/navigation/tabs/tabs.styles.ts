@@ -27,10 +27,17 @@ export const themed = createStyles((t) => {
   const look = TABS_DESIGN[t.design];
   return {
     root: { gap: t.spacing.md },
-    track: { backgroundColor: t.colors[look.track], borderRadius: t.radius.md },
+    /** The hairline keeps a `surface` track visible on a `surface` page. */
+    track: {
+      backgroundColor: t.colors[look.track],
+      borderRadius: t.radius.md,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: t.colors.border,
+    },
     lineAcross: { borderColor: t.colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
     lineDown: { borderColor: t.colors.border, borderStartWidth: StyleSheet.hairlineWidth },
-    pill: { backgroundColor: t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
+    /** Dark surfaces rise by getting lighter, and `background` can be the darkest colour there. */
+    pill: { backgroundColor: t.dark ? t.colors.handle : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
     underlineAcross: { height: look.indicatorSize, borderTopLeftRadius: look.indicatorSize, borderTopRightRadius: look.indicatorSize },
     underlineDown: { width: look.indicatorSize },
     underline: { backgroundColor: t.colors.primary },

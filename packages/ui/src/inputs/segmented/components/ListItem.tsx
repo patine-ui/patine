@@ -25,7 +25,7 @@ export const ListItem = <T,>({
   const disabled = !!item.disabled;
   const segmented = variant === CHOICE_VARIANT.segmented;
   const { outlined } = LIST_DESIGN[theme.design];
-  const label = selected ? sheet.labelOn : segmented ? sheet.segmentLabel : sheet.label;
+  const label = segmented ? (selected ? sheet.segmentLabelOn : sheet.segmentLabel) : selected ? sheet.labelOn : sheet.label;
   // An icon above or below the label makes the item taller than the fixed segment or chip height.
   const stacked = iconPosition === CHOICE_ICON_POSITION.top || iconPosition === CHOICE_ICON_POSITION.bottom;
   const icon = typeof item.icon === 'function' ? item.icon({ selected, disabled, color: label.color }) : item.icon;

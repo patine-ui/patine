@@ -30,12 +30,15 @@ export const TRACK_PADDING = 3;
 export const SEGMENT_GAP = 2;
 export const DISABLED_ITEM_OPACITY = 0.45;
 
-/** Material outlines the segments and chips and marks the chosen one with a check; iOS and the web slide a raised thumb. */
+/**
+ * Material outlines the segments and chips and marks the chosen one with a check; the others slide a raised
+ * thumb on a quiet track: `surface` with a hairline, so it still shows on a `surface` page, or iOS's translucent fill, which shows on anything.
+ */
 export const LIST_DESIGN: Record<Design, ListDesign> = {
-  brand: { outlined: false },
-  ios: { outlined: false },
-  material: { outlined: true },
-  web: { outlined: false },
+  brand: { outlined: false, track: 'surface', trackBorder: true },
+  ios: { outlined: false, track: 'indicator', trackBorder: false },
+  material: { outlined: true, track: null, trackBorder: true },
+  web: { outlined: false, track: 'surface', trackBorder: true },
 };
 export const OUTLINED_SEGMENT_HEIGHT = 40;
 
