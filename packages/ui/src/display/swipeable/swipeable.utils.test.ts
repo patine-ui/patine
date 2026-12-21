@@ -1,5 +1,5 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { clampOffset, getActionContent, isFullSwipe, openOffset, releaseSwipe } from './swipeable.utils';
+import { clampOffset, getActionContent, isFullSwipe, openOffset, rawOffset, releaseSwipe } from './swipeable.utils';
 
 const b = { leading: 80, trailing: 160, width: 400, full: false, resistance: 0.5 };
 
@@ -10,6 +10,11 @@ describe('swipeable utils', () => {
     expect(clampOffset(120, b)).toBe(100);
     expect(clampOffset(50, { ...b, leading: 0 })).toBe(0);
     expect(clampOffset(-300, { ...b, full: true })).toBe(-300);
+  });
+
+  it('finds the raw offset a drawn one came from', () => {
+    for (const raw of [-200, -100, 0, 40, 120]) expect(rawOffset(clampOffset(raw, b), b)).toBe(raw);
+    expect(rawOffset(-300, { ...b, full: true })).toBe(-300);
   });
 
   it('runs the edge action only on a long swipe with fullSwipe', () => {

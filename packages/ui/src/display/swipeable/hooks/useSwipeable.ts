@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyDownEvent, LayoutChangeEvent } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
-import { EASE_OUT, timing, useAnimatedValue } from '@/core/animation';
+import { EASE_OUT, spring, timing, useAnimatedValue } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import type { Theme } from '@/core/theme/theme.types';
 import { SWIPE_DESIGN, SWIPE_SIDE } from '@/display/swipeable/swipeable.constants';
 import type { SwipeAction, SwipeableRowProps, SwipeSide } from '@/display/swipeable/swipeable.types';
-import { clampOffset, isFullSwipe, openOffset, releaseSwipe } from '@/display/swipeable/swipeable.utils';
+import { clampOffset, isFullSwipe, openOffset, rawOffset, releaseSwipe } from '@/display/swipeable/swipeable.utils';
 
 interface OpenRow {
   close: () => void;
@@ -39,7 +39,7 @@ export const useSwipeable = ({
   const [revealed, setRevealed] = useState<SwipeSide | null>(null);
   const [armed, setArmed] = useState(false);
   const x = useAnimatedValue(0);
-  const offset = useRef({ base: 0, current: 0 }).current;
+  const offset = useRef({ base: 0, current: 0, held: false }).current;
   const bounds = {
     leading: leadingActions.length * look.actionWidth,
     trailing: trailingActions.length * look.actionWidth,
@@ -49,16 +49,15 @@ export const useSwipeable = ({
   };
   const duration = theme.animation.duration;
 
-  const moveTo = (to: number, done?: () => void) => {
-    offset.current = to;
-    timing(x, to, { duration, easing: EASE_OUT }).start(({ finished }) => {
-      if (finished) done?.();
-    });
-  };
-
   const self = useRef<OpenRow>({ close: () => {} }).current;
-  const settle = (side: SwipeSide | null) => {
-    moveTo(openOffset(side, bounds), side ? undefined : () => setRevealed(null));
+  const settle = (side: SwipeSide | null, velocity?: number) => {
+    offset.current = openOffset(side, bounds);
+    // A spring taking over from another keeps its release velocity, which is long spent.
+    x.stopAnimation();
+    // Clamped as it closes: past 0 it would show the empty side.
+    spring(x, offset.current, { velocity, clamp: !side }).start(({ finished }) => {
+      if (finished && !side) setRevealed(null);
+    });
     setArmed(false);
     if (side) {
       setRevealed(side);
@@ -87,7 +86,9 @@ export const useSwipeable = ({
   const runFull = (side: SwipeSide) => {
     const action = (side === SWIPE_SIDE.leading ? leadingActions : trailingActions)[0];
     if (!action) return settle(null);
-    moveTo(side === SWIPE_SIDE.leading ? width : -width, () => {
+    offset.current = side === SWIPE_SIDE.leading ? width : -width;
+    timing(x, offset.current, { duration, easing: EASE_OUT }).start(({ finished }) => {
+      if (!finished) return;
       action.onPress();
       settle(null);
     });
@@ -95,10 +96,17 @@ export const useSwipeable = ({
 
   const drag = useDrag({
     onStart: () => {
+      // Caught mid-flight, it carries on from where it is. The native driver answers a moment later; until then it holds still.
       offset.base = offset.current;
+      offset.held = false;
+      x.stopAnimation((at) => {
+        offset.base = rawOffset(at, bounds);
+        offset.held = true;
+      });
       if (openRow && openRow !== self) openRow.close();
     },
     onMove: ({ dx }) => {
+      if (!offset.held) return;
       const next = clampOffset(offset.base + dx, bounds);
       offset.current = next;
       x.setValue(next);
@@ -107,10 +115,13 @@ export const useSwipeable = ({
       const full = isFullSwipe(next, bounds);
       if (full !== armed) setArmed(full);
     },
-    onEnd: ({ vx }) => {
+    onEnd: ({ dx, vx }) => {
+      const raw = offset.base + dx;
+      if (offset.held) offset.current = clampOffset(raw, bounds);
       const release = releaseSwipe(offset.current, vx, bounds);
       if (release.kind === 'full') runFull(release.side);
-      else settle(release.kind === 'open' ? release.side : null);
+      // How far the row itself would go in the next ms: less than the finger past its actions, nothing where it's pinned.
+      else settle(release.kind === 'open' ? release.side : null, clampOffset(raw + vx, bounds) - clampOffset(raw, bounds));
     },
     onCancel: () => settle(open),
   });

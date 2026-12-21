@@ -26,6 +26,14 @@ export const clampOffset = (raw: number, b: Bounds) => {
   return Math.sign(raw) * (limit + (size - limit) * b.resistance);
 };
 
+/** The raw offset behind a drawn one, undoing the resistance, so a row caught past its actions carries on from where it is. */
+export const rawOffset = (drawn: number, b: Bounds) => {
+  const limit = drawn > 0 ? b.leading : b.trailing;
+  const size = Math.abs(drawn);
+  if (size <= limit || b.full || limit === 0) return drawn;
+  return Math.sign(drawn) * (limit + (size - limit) / b.resistance);
+};
+
 /** Whether an offset is far enough for a full swipe. */
 export const isFullSwipe = (offset: number, b: Bounds) =>
   b.full && b.width > 0 && (offset > 0 ? b.leading : b.trailing) > 0 && Math.abs(offset) > b.width * FULL_SWIPE_SHARE;

@@ -6,18 +6,28 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { SwipeableRow } from './SwipeableRow';
 
 // Settle at once.
-jest.mock('@/core/animation', () => ({
-  ...jest.requireActual('@/core/animation'),
-  timing: (value: { setValue: (v: number) => void }, to: number) => ({
+jest.mock('@/core/animation', () => {
+  const settle = (value: { setValue: (v: number) => void }, to: number) => ({
     start: (done?: (r: { finished: boolean }) => void) => {
       value.setValue(to);
       done?.({ finished: true });
     },
-  }),
-}));
+  });
+  return {
+    ...jest.requireActual('@/core/animation'),
+    timing: settle,
+    spring: settle,
+  };
+});
 
 const EVENT = {} as GestureResponderEvent;
-const gesture = (dx: number, vx = 0) => ({ dx, dy: 0, vx, vy: 0 }) as PanResponderGestureState;
+const gesture = (dx: number, vx = 0) =>
+  ({
+    dx,
+    dy: 0,
+    vx,
+    vy: 0,
+  }) as PanResponderGestureState;
 
 const swipe = async (responder: PanResponderCallbacks, dx: number) => {
   await act(() => {
