@@ -1,12 +1,14 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 import { FIELD_DESIGN, FOCUS_RING_WIDTH } from '@/overlays/sheet/sheet.constants';
 import { CARET_HEIGHT_RATIO, CARET_WIDTH, NO_ZOOM_FONT_SIZE, OTP_CELL_MAX_WIDTH, OTP_CELL_MIN_WIDTH } from './otp.constants';
 
 export const styles = StyleSheet.create({
-  // Codes read left to right, so the first cell stays on the left in a right-to-left app too.
-  row: { flexDirection: 'row', justifyContent: 'center', direction: 'ltr' },
+  // Codes read left to right, so the first cell stays on the left in a right-to-left app too. react-native-web has no
+  // `direction` style (it warns at load); its `writingDirection` sets CSS `direction`.
+  row: { flexDirection: 'row', justifyContent: 'center', ...((IS_WEB ? { writingDirection: 'ltr' } : { direction: 'ltr' }) as ViewStyle) },
   cell: { flex: 1, minWidth: OTP_CELL_MIN_WIDTH, maxWidth: OTP_CELL_MAX_WIDTH, alignItems: 'center', justifyContent: 'center' },
   caret: { width: CARET_WIDTH },
   // Over the cells, so a tap anywhere focuses it and a long press offers to paste; the cells draw what it holds.
