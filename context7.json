@@ -33,7 +33,7 @@
     "Translate every default word once with <PatineProvider labels={{ close: 'Fermer', pagination: { next: 'Suivant' } }}>: DEFAULT_LABELS lists the keys, and a component's own label props win.",
     "Set text direction with dir=\"rtl\" on PatineProvider (defaults to I18nManager on native and the page's dir on the web). useLabels() and useDirection() read them.",
     "Build custom pressables with Touchable from patine-ui/core: role required; focus ring, disabled state, 44pt target and href included; hover={false} drops the hover tint. Theme styles go in createStyles((t) => ({ … })).",
-    "For your own components use patine-ui/core's Scroll, VirtualList, Input, Span (inherits its parent Text's style), Pressable (non-control surfaces), AnimatedView/AnimatedText instead of react-native's views and Animated.",
+    "For your own components use patine-ui/core's Scroll, VirtualList, Input, Span (inherits its parent Text's style), Pressable (non-control surfaces), BaseModal (opens on the first press under StrictMode on the web), AnimatedView/AnimatedText instead of react-native's views, Modal and Animated.",
     "patine-ui/core also has createAnimatedValue/createAnimatedComponent, ThemeScope to pass a theme or design down, useFocusVisible for keyboard-only rings, and IS_WEB only for DOM checks.",
     "Chart series colours are theme.chart[i % 8] (colour-blind safe, light and dark); colours over media are theme.colors.media, onMedia, onMediaMuted, scrim and mediaTrack.",
     "For navigation on the web, give Button, Card, ListItem, BottomTabBar/NavigationRail items or Breadcrumbs items an href (plus external for a new tab): it renders a real <a href> that crawlers follow.",

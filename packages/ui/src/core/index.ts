@@ -14,6 +14,8 @@ export {
   createAnimatedValue,
 } from '@/core/animation/animated';
 export { Input } from '@/core/primitives/Input';
+// React Native's Modal in the provider's direction, safe under StrictMode on the web. `Modal` at the root is the full-screen component.
+export { Modal as BaseModal } from '@/core/primitives/Modal';
 export type { PortalHostProps, PortalProps } from '@/core/primitives/Portal';
 export { Portal, PortalHost } from '@/core/primitives/Portal';
 export type { InputProps, ScrollProps, VirtualListProps } from '@/core/primitives/primitives.types';
