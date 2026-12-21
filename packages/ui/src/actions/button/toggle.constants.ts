@@ -12,9 +12,9 @@ export const TOGGLE_VARIANT = {
  */
 export const TOGGLE_DESIGN: Record<Design, ToggleDesign> = {
   brand: { offFill: null, onFill: 'primaryMuted', onText: 'primary' },
-  ios: { offFill: 'surface', onFill: 'primaryMuted', onText: 'primary' },
-  material: { offFill: 'surface', onFill: 'primary', onText: 'onPrimary' },
-  web: { offFill: null, onFill: 'surface', onText: 'text' },
+  ios: { offFill: 'fill', onFill: 'primaryMuted', onText: 'primary' },
+  material: { offFill: 'fill', onFill: 'primary', onText: 'onPrimary' },
+  web: { offFill: null, onFill: 'fill', onText: 'text' },
 };
 
 export const BUTTON_GROUP_DESIGN: Record<Design, ButtonGroupDesign> = {

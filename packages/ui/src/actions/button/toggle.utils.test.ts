@@ -16,7 +16,7 @@ describe('getToggleColors', () => {
 
   it('is clear or tonal when off, and outlined either way in the outline variant', () => {
     expect(getToggleColors(c, TOGGLE_DESIGN.brand, 'default', false).background).toBe('transparent');
-    expect(getToggleColors(c, TOGGLE_DESIGN.ios, 'default', false).background).toBe(c.surface);
+    expect(getToggleColors(c, TOGGLE_DESIGN.ios, 'default', false).background).toBe(c.fill);
     expect(getToggleColors(c, TOGGLE_DESIGN.ios, 'outline', false)).toMatchObject({ background: 'transparent', border: c.border });
     expect(getToggleColors(c, TOGGLE_DESIGN.web, 'outline', true).border).toBe(c.border);
   });

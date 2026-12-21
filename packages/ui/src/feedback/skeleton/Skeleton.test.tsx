@@ -14,7 +14,7 @@ describe('Skeleton', () => {
       width: 40,
       height: 40,
       borderRadius: lightTheme.radius.full,
-      backgroundColor: lightTheme.colors.surface,
+      backgroundColor: lightTheme.colors.fill,
     });
   });
 });

@@ -12,10 +12,12 @@ export interface Theme {
   colors: {
     /** Picker surface background */
     background: string;
-    /** Secondary surfaces: search inputs, chips, hovered rows */
+    /** Secondary surfaces: the page behind cards, search inputs, chips */
     surface: string;
     /** Bottom sheet background */
     sheet: string;
+    /** Quiet filled controls: secondary buttons and badges, progress tracks, skeletons. Opaque, and it shows on both `background` and `surface` */
+    fill: string;
     text: string;
     textSecondary: string;
     textDisabled: string;

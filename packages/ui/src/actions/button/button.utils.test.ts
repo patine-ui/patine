@@ -7,7 +7,7 @@ const { colors } = lightTheme;
 describe('getButtonColors', () => {
   it.each([
     ['default', colors.primary, colors.onPrimary, 'transparent'],
-    ['secondary', colors.surface, colors.text, 'transparent'],
+    ['secondary', colors.fill, colors.text, 'transparent'],
     ['outline', 'transparent', colors.text, colors.border],
     ['ghost', 'transparent', colors.text, 'transparent'],
     ['destructive', colors.danger, colors.onDanger, 'transparent'],

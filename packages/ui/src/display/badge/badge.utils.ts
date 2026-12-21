@@ -15,7 +15,7 @@ export const getBadgeColors = (colors: Theme['colors'], variant: BadgeVariant): 
   switch (variant) {
     case BADGE_VARIANT.secondary:
       return {
-        background: colors.surface,
+        background: colors.fill,
         text: colors.text,
         border: TRANSPARENT,
       };

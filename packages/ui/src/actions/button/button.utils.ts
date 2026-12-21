@@ -9,7 +9,7 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
   switch (variant) {
     case BUTTON_VARIANT.secondary:
       return {
-        background: colors.surface,
+        background: colors.fill,
         text: colors.text,
         border: TRANSPARENT,
       };
