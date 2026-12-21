@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 
-import { Progress, Spinner } from './Progress';
+import { Progress } from './Progress';
 
 describe('Progress', () => {
   it('reports its percentage to screen readers', async () => {
@@ -15,12 +15,5 @@ describe('Progress', () => {
     const bar = screen.getByRole('progressbar', { name: 'Syncing' });
     expect(bar.props['aria-busy']).toBe(true);
     expect(bar.props['aria-valuenow']).toBeUndefined();
-  });
-});
-
-describe('Spinner', () => {
-  it('is named Loading by default', async () => {
-    await render(<Spinner />);
-    expect(screen.getByLabelText('Loading')).toBeTruthy();
   });
 });

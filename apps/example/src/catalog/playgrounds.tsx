@@ -54,6 +54,7 @@ import {
   SignaturePad,
   Skeleton,
   Slider,
+  Spinner,
   Stack,
   Steps,
   Switch,
@@ -383,6 +384,15 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'max', options: [100, 200], default: 100 },
       { prop: 'height', options: ['auto', 4, 8, 12], unset: 'auto' },
       DESIGN,
+    ],
+  },
+  spinner: {
+    name: 'Spinner',
+    component: Spinner,
+    controls: [
+      { prop: 'size', options: ['small', 'large', 32], default: 'small' },
+      { prop: 'color', options: ['primary', 'textSecondary', 'success', 'danger'], default: 'primary' },
+      { prop: 'aria-label', options: ['Loading', 'Syncing'], default: 'Loading' },
     ],
   },
   emptyState: {

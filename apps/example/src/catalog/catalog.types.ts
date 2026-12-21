@@ -63,6 +63,8 @@ export interface CatalogGroup<K extends string = PlaygroundKey> {
   label: string;
   /** A Patine Icons name, e.g. `calendar`: the docs sidebar draws it beside the group's label */
   icon: string;
+  /** A docs page the group's label opens, e.g. `blocks/screens` */
+  overview?: string;
   pages: readonly CatalogPage<K>[];
 }
 

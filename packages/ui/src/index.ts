@@ -22,6 +22,7 @@ export * from './feedback/alert';
 export * from './feedback/empty';
 export * from './feedback/progress';
 export * from './feedback/skeleton';
+export * from './feedback/spinner';
 export * from './feedback/toast';
 export * from './foundations/layout';
 export * from './foundations/separator';

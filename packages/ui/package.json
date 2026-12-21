@@ -215,6 +215,10 @@
       "types": "./lib/display/sortable/index.d.ts",
       "default": "./lib/display/sortable/index.js"
     },
+    "./spinner": {
+      "types": "./lib/feedback/spinner/index.d.ts",
+      "default": "./lib/feedback/spinner/index.js"
+    },
     "./stack": {
       "types": "./lib/foundations/stack/index.d.ts",
       "default": "./lib/foundations/stack/index.js"

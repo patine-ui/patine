@@ -1,11 +1,9 @@
-import { ActivityIndicator } from 'react-native';
-
 import { AnimatedView, View } from '@/core/primitives/View';
-import { useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { useComponentTheme } from '@/core/theme/ThemeProvider';
 import { useProgress } from './hooks/useProgress';
 import { PROGRESS_DESIGN } from './progress.constants';
 import { styles, themed } from './progress.styles';
-import type { ProgressProps, SpinnerProps } from './progress.types';
+import type { ProgressProps } from './progress.types';
 import { getBarShape } from './progress.utils';
 
 /**
@@ -39,22 +37,5 @@ export const Progress = ({ value, max = 100, height, theme: themeProp, design, s
         ]}
       />
     </View>
-  );
-};
-
-/** The platform's own spinning activity indicator in a theme color, named "Loading" for screen readers. */
-export const Spinner = ({
-  color = 'primary',
-  size = 'small',
-  'aria-label': accessibilityLabelProp,
-  theme: themeProp,
-  design,
-  ...rest
-}: SpinnerProps) => {
-  const words = useLabels();
-  const accessibilityLabel = accessibilityLabelProp ?? words.spinner;
-  const { theme } = useComponentTheme(themeProp, design);
-  return (
-    <ActivityIndicator role="progressbar" aria-busy aria-label={accessibilityLabel} size={size} color={theme.colors[color]} {...rest} />
   );
 };

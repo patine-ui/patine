@@ -1,4 +1,4 @@
-import type { ActivityIndicatorProps, ViewProps } from 'react-native';
+import type { ViewProps } from 'react-native';
 
 import type { SlotStyles, ThemableProps } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
@@ -17,11 +17,4 @@ export interface ProgressProps extends ViewProps, ThemableProps {
 export interface ProgressDesign {
   height: number;
   track: keyof Theme['colors'];
-}
-
-export interface SpinnerProps extends Omit<ActivityIndicatorProps, 'color'>, ThemableProps {
-  /** A theme color. Default: 'primary' */
-  color?: keyof Theme['colors'];
-  /** Read by screen readers. Default: 'Loading' */
-  'aria-label'?: string;
 }
