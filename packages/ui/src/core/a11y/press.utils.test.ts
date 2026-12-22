@@ -3,11 +3,11 @@ import type { KeyDownEvent } from 'react-native';
 import { pressWithKeys } from './press.utils';
 
 describe('pressWithKeys', () => {
-  const pressed = (key: string, role: string, tagName = 'DIV') => {
+  const pressed = (key: string, role: string, tagName = 'DIV', repeat = false) => {
     const click = jest.fn();
     const target = { getAttribute: () => role, tagName, click };
     pressWithKeys({
-      nativeEvent: { key },
+      nativeEvent: { key, repeat },
       target,
       currentTarget: target,
       preventDefault: jest.fn(),
@@ -23,5 +23,9 @@ describe('pressWithKeys', () => {
     expect(pressed('Enter', 'checkbox')).toBe(false);
     expect(pressed('Enter', 'link')).toBe(true);
     expect(pressed('Enter', 'link', 'A')).toBe(false);
+  });
+
+  it('presses once while the key is held', () => {
+    expect(pressed(' ', 'checkbox', 'DIV', true)).toBe(false);
   });
 });
