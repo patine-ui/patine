@@ -12,7 +12,7 @@ Include the version, the platform (iOS, Android or web) and a minimal reproducti
 
 ## Scope
 
-`patine-ui` is pure JavaScript with no runtime dependencies and no network access of its own. The most likely issues are in how it renders data you pass to it.
+`patine-ui` is pure JavaScript with two peers (Reanimated and Gesture Handler), no other runtime dependencies and no network access of its own. The most likely issues are in how it renders data you pass to it.
 
 `@patine-ui/mcp` runs on developers' machines and feeds docs into coding agents, so content injection or anything that makes it read or fetch something other than the Patine docs is in scope.
 

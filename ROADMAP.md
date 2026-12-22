@@ -8,7 +8,7 @@ this file is the strategy behind it.
 Two readers, with equal weight:
 
 1. **React Native and Expo developers** shipping a phone app that also runs on the web. They want screens that look
-   finished on day one, finished in the Patine design, or each platform's native look, without native modules, Reanimated or a
+   finished on day one, finished in the Patine design, or each platform's native look, without native modules of ours or a
    Tailwind setup.
 2. **AI coding agents** writing that app for them. They need names they already know (shadcn/Radix), one file with the
    whole API, typed props that fail the build instead of the screen, and copy-in screens they can adapt.
@@ -80,7 +80,7 @@ Why this split:
   it over designed, accessible, tested on three platforms and in four designs.
 - **No lock-in.** Pro screens use only `patine-ui`'s public exports, so they're plain code you own once copied.
 - **One heavy peer at most.** Pro may use `react-native-svg` (charts), which runs in Expo Go and on the web. The free
-  core stays at zero dependencies and zero native code.
+  core has two peers that Expo already ships, Reanimated and Gesture Handler, no Skia and no native code of its own.
 
 | Free (`patine-ui`, MIT) | Pro (`@patine-ui/pro`, commercial) |
 |---|---|
@@ -121,7 +121,7 @@ and color variants, the 27 categories and the 147 brand logos. Not all free, not
   so the code an agent writes stays on Patine and upgrades to Pro by changing an import, not by rewriting.
 - **SEO.** A free, indexable page per icon (`/icons/bell`) is the cheapest traffic a UI library gets; Lucide and Tabler
   live on it.
-- **The free core stays at zero dependencies.** Icons need `react-native-svg`, so they ship as their own package with it
+- **The free core doesn't take on SVG.** Icons need `react-native-svg`, so they ship as their own package with it
   as a peer (it runs in Expo Go and on the web). `Icon` has the same props and names in both packages, so moving to Pro is
   a one-line import change. Which 200: everything the free components, recipes and docs draw, plus the most-used names
   across Lucide and SF Symbols (arrows, chevrons, close, check, plus, search, settings, user, bell, heart, star, share,

@@ -7,7 +7,7 @@
 
 [![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](LICENSE)
 
-**Looks finished. Feels native.** Refined React Native components and ready screens for iOS, Android and the web from one codebase, in one crafted design that behaves like each platform, or each platform's native look with one prop. No native code, no dependencies, and an API that follows shadcn/ui.
+**Looks finished. Feels native.** Refined React Native components and ready screens for iOS, Android and the web from one codebase, in one crafted design that behaves like each platform, or each platform's native look with one prop. No native code of its own, two peers that Expo already ships, and an API that follows shadcn/ui.
 
 <p align="center">
   <a href="https://patine.dev/docs/intro"><b>Documentation</b></a> ·
@@ -34,7 +34,7 @@ export default function BookingCard() {
 ## Why Patine
 
 - **One codebase.** The same components and props on iOS, Android and the web, with touch, keyboard, hover and screen readers handled on each.
-- **Nothing to set up.** Pure JavaScript on React Native core APIs. Runs in Expo Go, bare React Native and React Native Web, and ships in OTA updates. No Reanimated, Gesture Handler, SVG, Tailwind or Babel plugin.
+- **Little to set up.** Pure JavaScript with two peers, Reanimated and Gesture Handler, which Expo already ships: motion runs on the UI thread and follows your finger. Runs in Expo Go, bare React Native and React Native Web, and ships in OTA updates. No Skia, SVG or Tailwind.
 - **One element for the common case.** Titles, descriptions, icons, actions and triggers are props: `<Alert title="Saved" description="…" />`, `<Card title="Pro plan" footer={…} />`, `<Dialog trigger={…} title="Edit profile" actions={[…]} />`, `<Tabs items={[…]} />`.
 - **Familiar API.** shadcn/ui and Radix names: `variant`, `size`, `checked` + `onCheckedChange`, `value` + `onValueChange`, `open` + `onOpenChange` on every overlay. The shadcn parts (`CardHeader`, `DialogContent`…) are there too, for layouts the props don't cover.
 - **Finished on day one.** The Patine design looks the same, considered and calm, on every platform, while sheets, insets, gestures and focus follow each platform. Want the native look? `design="native"` gives iOS, Material 3 and web styling per platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
@@ -49,11 +49,15 @@ npm install patine-ui
 yarn add patine-ui
 # or
 pnpm add patine-ui
-# or, in an Expo app
-npx expo install patine-ui
 ```
 
-No `pod install`, no rebuild, no config plugin.
+It has two peers, `react-native-reanimated` and `react-native-gesture-handler`. Expo's default template has both; if your app doesn't:
+
+```sh
+npx expo install react-native-reanimated react-native-gesture-handler react-native-worklets
+```
+
+Expo Go carries them too, so there's nothing to rebuild there. A bare React Native app also adds the `react-native-worklets/plugin` Babel plugin and runs `pod install`, as [Reanimated's setup](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started) says.
 
 ## Quick start
 
@@ -115,7 +119,7 @@ They share a [responsive layout](https://patine.dev/docs/pro/layout): `AppShell`
 
 [`@patine-ui/icons`](packages/icons) (MIT) has 227 outline icons drawn for Patine that follow your theme and flip in
 right-to-left layouts: `<Icon name="bell" />`. It's a separate package because it needs `react-native-svg` (which runs in
-Expo Go and on the web); `patine-ui` itself stays at zero dependencies. Patine Pro takes the same names and adds 443 more
+Expo Go and on the web); `patine-ui` itself doesn't. Patine Pro takes the same names and adds 443 more
 icons, solid, duotone and color variants, and 147 brand logos.
 
 ```sh
@@ -240,18 +244,20 @@ const Row = ({ children }) => (
 
 Charts get eight colour-blind-safe series colours in `theme.chart`, tuned for light and dark; `theme.colors.media`, `onMedia`, `onMediaMuted`, `scrim` and `mediaTrack` are for anything drawn over photos and video.
 
-A few live alongside related components: `PhoneField` is in `country`, `TimeRangePicker` in `time`, `ChipGroup` in `segmented`, and `DropdownMenu` and `ActionSheet` in `action`. Subpaths need React Native 0.79 or later (Metro package exports).
+A few live alongside related components: `PhoneField` is in `country`, `TimeRangePicker` in `time`, `ChipGroup` in `segmented`, and `DropdownMenu` and `ActionSheet` in `action`.
 
 ## Requirements
 
 | | Version |
 |---|---|
 | `react` | 19 or later |
-| `react-native` | 0.78 or later (New Architecture) |
-| Expo | SDK 53 or later, including Expo Go |
+| `react-native` | 0.86 to 0.88 (New Architecture), what Reanimated 4.7 supports |
+| `react-native-reanimated` | 4.7.1 or later |
+| `react-native-gesture-handler` | 3.3 or later |
+| Expo | SDK 58, including Expo Go |
 | `react-native-web` | Supported |
 
-No other peer dependencies.
+No other dependencies, and no Skia.
 
 ## Open core
 

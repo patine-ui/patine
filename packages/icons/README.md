@@ -8,8 +8,8 @@ MIT.
 npx expo install @patine-ui/icons react-native-svg
 ```
 
-`patine-ui` and `react-native-svg` are peers. `react-native-svg` runs in Expo Go and on the web; `patine-ui` itself stays
-at zero dependencies.
+`patine-ui` and `react-native-svg` are peers. `react-native-svg` runs in Expo Go and on the web; `patine-ui` itself
+doesn't need it.
 
 ## Use
 

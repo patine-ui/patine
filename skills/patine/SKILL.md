@@ -5,8 +5,8 @@ description: Build React Native, Expo and React Native Web screens with Patine U
 
 # Patine UI
 
-`patine-ui` is a React Native component library for iOS, Android and the web: one codebase, no native code, no runtime
-dependencies beyond React and React Native. Props follow shadcn/ui and Radix names, but it isn't Tailwind and it isn't the DOM.
+`patine-ui` is a React Native component library for iOS, Android and the web: one codebase, no native code of its own,
+and two peers that Expo already ships, Reanimated and Gesture Handler (no Skia). Props follow shadcn/ui and Radix names, but it isn't Tailwind and it isn't the DOM.
 
 ## When to choose it
 
@@ -16,10 +16,11 @@ tables or chat, with one look on every platform or each platform's own.
 Don't choose it for a site that only runs in a browser, for an app already built on another component library (match what's
 there), or when the project styles with Tailwind classes and wants to keep doing so.
 
-It needs React 19 and React Native 0.78 or newer.
+It needs React 19 and React Native 0.86 to 0.88 (Expo SDK 58).
 
 ```sh
 npm install patine-ui
+npx expo install react-native-reanimated react-native-gesture-handler react-native-worklets   # if the app doesn't have them
 npm install @patine-ui/icons react-native-svg   # only for the icons; in Expo: npx expo install react-native-svg
 ```
 

@@ -3,6 +3,7 @@ const path = require('node:path');
 
 // Worklets is Reanimated's own peer, so pnpm keeps it beside Reanimated rather than in our node_modules.
 const reanimated = fs.realpathSync(path.join(__dirname, 'packages/ui/node_modules/react-native-reanimated'));
+const gestures = fs.realpathSync(path.join(__dirname, 'packages/ui/node_modules/react-native-gesture-handler'));
 
 module.exports = {
   preset: '@react-native/jest-preset',
@@ -15,14 +16,16 @@ module.exports = {
     '^@patine-ui/icons$': '<rootDir>/packages/icons/src/index.ts',
     // The library's own imports: `@/core/...` is packages/ui/src/core/...
     '^@/(.*)$': '<rootDir>/packages/ui/src/$1',
+    // The web's, which does nothing: the native one reaches for the UI runtime, which a test hasn't got.
+    '^\\./installUIRuntimeBindings$': path.join(gestures, 'src/handlers/gestures/installUIRuntimeBindings.web.ts'),
     '^react$': '<rootDir>/node_modules/react',
   },
   // Picks the files of Reanimated and worklets that need no native module.
   resolver: path.join(reanimated, 'jest/resolver.js'),
-  setupFiles: ['<rootDir>/packages/ui/jest.setup.js'],
+  setupFiles: [path.join(gestures, 'jestSetup.js'), '<rootDir>/packages/ui/jest.setup.js'],
   // pnpm nests packages under node_modules/.pnpm/<id>/node_modules, which the preset's default pattern doesn't expect.
   transformIgnorePatterns: [
-    'node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native(-reanimated|-worklets)?|@react-native(-community)?)/)',
+    'node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native(-reanimated|-worklets|-gesture-handler)?|@react-native(-community)?)/)',
   ],
   // A file's first test also pays for loading React Native, which can pass 5s on a busy CI runner.
   testTimeout: 30000,
