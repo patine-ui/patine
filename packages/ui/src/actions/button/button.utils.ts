@@ -1,6 +1,8 @@
 import type { Theme } from '@/core/theme/theme.types';
-import { BUTTON_VARIANT, ICON_BUTTON_SIDE } from './button.constants';
-import type { ButtonColors, ButtonDesign, ButtonSize, ButtonVariant } from './button.types';
+import { BUTTON_STATUS, BUTTON_VARIANT, ICON_BUTTON_SIDE, MARK_STROKE, type MARK_STROKES } from './button.constants';
+import type { ButtonColors, ButtonDesign, ButtonSize, ButtonStatus, ButtonVariant } from './button.types';
+
+type MarkStroke = (typeof MARK_STROKES)[keyof typeof MARK_STROKES][number];
 
 const TRANSPARENT = 'transparent';
 
@@ -45,6 +47,30 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
       };
   }
 };
+
+/** The check's and the cross's color: green and red where the button has no strong fill of its own, else the label's color. */
+export const getMarkColors = (colors: Theme['colors'], variant: ButtonVariant, text: string) => {
+  const filled = variant === BUTTON_VARIANT.default || variant === BUTTON_VARIANT.destructive;
+  return {
+    success: filled ? text : colors.success,
+    error: filled ? text : colors.danger,
+  };
+};
+
+export const isFinished = (status: ButtonStatus | undefined): status is 'success' | 'error' =>
+  status === BUTTON_STATUS.success || status === BUTTON_STATUS.error;
+
+/** A mark's stroke as a bar that turns and grows about its start. */
+export const strokeStyle = ({ x, y, length }: MarkStroke, color: string) => ({
+  position: 'absolute' as const,
+  left: x,
+  top: y - MARK_STROKE / 2,
+  width: length,
+  height: MARK_STROKE,
+  borderRadius: MARK_STROKE / 2,
+  backgroundColor: color,
+  transformOrigin: 'left center',
+});
 
 /** Ghost and link buttons sit flat on the surface; the others take the design's lift. */
 export const isRaisedVariant = (variant: ButtonVariant) => variant !== BUTTON_VARIANT.ghost && variant !== BUTTON_VARIANT.link;

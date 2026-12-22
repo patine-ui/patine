@@ -10,7 +10,7 @@ export type ToggleVariant = ValueOf<typeof TOGGLE_VARIANT>;
 
 type ColorKey = keyof Theme['colors'];
 
-export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loading' | 'onPress'> {
+export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loading' | 'status' | 'statusLabels' | 'onPress'> {
   /** Controlled state */
   pressed?: boolean;
   /** Initial state when uncontrolled. Default: false */

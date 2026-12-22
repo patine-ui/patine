@@ -11,6 +11,31 @@ export const BUTTON_VARIANT = {
   link: 'link',
 } as const;
 
+/** What a button's work is doing: the names TanStack Query's mutations and React's actions use, so their status passes straight in. */
+export const BUTTON_STATUS = {
+  idle: 'idle',
+  pending: 'pending',
+  success: 'success',
+  error: 'error',
+} as const;
+
+/** How long a finished button shows its check or cross before it's a button again, in ms. */
+export const STATUS_HOLD_MS = 1800;
+
+/** The drawn check and cross: the box, the stroke, and each stroke's start, length and angle, in the order it's drawn. */
+export const MARK_SIZE = 18;
+export const MARK_STROKE = 2;
+export const MARK_STROKES = {
+  success: [
+    { x: 3.5, y: 9.5, length: 5.7, angle: '45deg' },
+    { x: 6.2, y: 13.6, length: 11.6, angle: '-49deg' },
+  ],
+  error: [
+    { x: 4.5, y: 4.5, length: 12.7, angle: '45deg' },
+    { x: 4.5, y: 13.5, length: 12.7, angle: '-45deg' },
+  ],
+} as const;
+
 /** `icon`, `icon-sm` and `icon-lg` are square buttons for a lone icon, as tall as `default`, `sm` and `lg`; give them an `aria-label`. */
 export const BUTTON_SIZE = {
   sm: 'sm',

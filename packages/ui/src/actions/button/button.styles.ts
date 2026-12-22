@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { BUTTON_DESIGN, BUTTON_VARIANT } from './button.constants';
+import { BUTTON_DESIGN, BUTTON_VARIANT, MARK_SIZE } from './button.constants';
 import { getButtonColors } from './button.utils';
 import { FAB_DESIGN, FAB_SIZE } from './link.constants';
 import { BUTTON_GROUP_DESIGN, TOGGLE_DESIGN, TOGGLE_VARIANT } from './toggle.constants';
@@ -18,6 +19,18 @@ export const styles = StyleSheet.create({
   // RTL); a pixel of padding each side keeps it inside the clip. No negative margin to give it back: the button sizes the
   // label by its margin box, so the padding would come out of the text's room and every label would get an ellipsis.
   label: { textAlign: 'center', paddingHorizontal: 1 },
+  /** Holds every state's content, so the button is as wide as the widest and never moves between them. */
+  status: { flexShrink: 1, alignItems: 'center', justifyContent: 'center', minWidth: MARK_SIZE },
+  statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
+  sizer: { height: 0, overflow: 'hidden' },
+  /** Its strokes are placed from the left, and a check isn't mirrored right to left. The browser never swaps `left`. */
+  mark: {
+    width: MARK_SIZE,
+    height: MARK_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...(IS_WEB ? null : { direction: 'ltr' as const }),
+  },
   underline: { textDecorationLine: 'underline' },
   fab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   groupRow: { flexDirection: 'row', alignItems: 'center' },
@@ -32,6 +45,7 @@ export const buttonStyles = createStyles((t) => {
   const look = BUTTON_DESIGN[t.design];
   return {
     root: { gap: t.spacing.sm, borderRadius: t.radius[look.radius] },
+    content: { gap: t.spacing.sm },
     raised: { boxShadow: t.shadows[look.shadow] },
     ...Object.fromEntries(
       Object.values(BUTTON_VARIANT).flatMap((variant) => {

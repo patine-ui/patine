@@ -1,10 +1,12 @@
-import { Text as RNText, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Text as RNText, StyleSheet } from 'react-native';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { useContentColor } from '@/core/theme/ContentColor';
 import { DESIGN_TOKENS, lightTheme } from '@/core/theme/theme.constants';
 import { Button } from './Button';
+import { STATUS_HOLD_MS } from './button.constants';
+import type { ButtonProps } from './button.types';
 
 const boxOf = (name: string) => StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
 
@@ -132,5 +134,64 @@ describe('Button with href', () => {
   it('is a link', async () => {
     await render(<Button href="/pricing">See pricing</Button>);
     expect(screen.getByRole('link', { name: 'See pricing' })).toBeTruthy();
+  });
+});
+
+const Save = (props: ButtonProps) => <Button {...props}>Save</Button>;
+
+describe('Button with a status', () => {
+  const button = () => screen.getByRole('button', { name: 'Save' });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.useFakeTimers();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('works, says how it ended once, and is a button again after a moment', async () => {
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+    const onPress = jest.fn();
+    const labels = { success: 'Saved' };
+    const { rerender } = await render(<Save status="idle" statusLabels={labels} onPress={onPress} />);
+    await rerender(<Save status="pending" statusLabels={labels} onPress={onPress} />);
+    expect(button()).toBeBusy();
+    await fireEvent.press(button());
+    expect(onPress).not.toHaveBeenCalled();
+
+    await rerender(<Save status="success" statusLabels={labels} onPress={onPress} />);
+    expect(say).toHaveBeenCalledTimes(1);
+    expect(say).toHaveBeenCalledWith('Saved', { queue: true });
+    expect(screen.getByText('Saved')).toBeTruthy();
+    await fireEvent.press(button());
+    expect(onPress).not.toHaveBeenCalled();
+
+    await act(async () => jest.advanceTimersByTime(STATUS_HOLD_MS));
+    expect(screen.queryByText('Saved')).toBeNull();
+    await fireEvent.press(button());
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be pressed again as soon as it failed', async () => {
+    const onPress = jest.fn();
+    const { rerender } = await render(<Save status="pending" onPress={onPress} />);
+    await rerender(<Save status="error" onPress={onPress} />);
+    await fireEvent.press(button());
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('rests when it mounts with work that ended before', async () => {
+    const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
+    await render(<Save status="success" statusLabels={{ success: 'Saved' }} />);
+    expect(screen.queryByText('Saved')).toBeNull();
+    expect(say).not.toHaveBeenCalled();
+  });
+
+  it('keeps `loading` as it was: a dimmed, disabled button', async () => {
+    await render(<Save loading />);
+    expect(button()).toBeDisabled();
+    expect(boxOf('Save').opacity).toBeLessThan(1);
   });
 });

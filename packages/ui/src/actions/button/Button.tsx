@@ -1,3 +1,4 @@
+import { Children, type ReactNode } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { Text } from '@/core/primitives/Text';
@@ -5,10 +6,12 @@ import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
 import { isTextContent } from '@/core/utils/text.utils';
-import { BUTTON_DESIGN, BUTTON_SIZE, BUTTON_VARIANT } from './button.constants';
+import { BUTTON_DESIGN, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
 import { buttonStyles, styles } from './button.styles';
 import type { ButtonProps } from './button.types';
-import { getButtonBox, getButtonColors, iconSideOf, isRaisedVariant } from './button.utils';
+import { getButtonBox, getButtonColors, getMarkColors, iconSideOf, isRaisedVariant } from './button.utils';
+import { ButtonStatusContent } from './components/ButtonStatusContent';
+import { useButtonStatus } from './hooks/useButtonStatus';
 
 /**
  * A button in shadcn/ui's variants and sizes, drawn in the active design, with hover, press feedback, a keyboard focus ring,
@@ -19,9 +22,13 @@ export const Button = ({
   variant = BUTTON_VARIANT.default,
   size = BUTTON_SIZE.default,
   loading = false,
+  status,
+  statusLabels,
   disabled,
   startIcon,
   endIcon,
+  onPress,
+  onLongPress,
   theme: themeProp,
   design,
   style,
@@ -32,21 +39,31 @@ export const Button = ({
   const look = BUTTON_DESIGN[theme.design];
   const sheet = buttonStyles(theme);
   const box = getButtonBox(look, size);
-  const blocked = !!disabled || loading;
+  const blocked = !!disabled || (loading && !status);
   const square = iconSideOf(size);
   // Icons without their own color take the label's, so they match every variant and a restyled label.
   const contentColor = (StyleSheet.flatten(slots?.label)?.color as string | undefined) ?? getButtonColors(theme.colors, variant).text;
-  const label = isTextContent(children) ? (
+  const renderLabel = (text: ReactNode) => (
     <Text
       size={look.textSize[square ?? (size as keyof typeof look.textSize)]}
       weight={look.weight}
       numberOfLines={1}
       style={[styles.label, sheet[`${variant}Label`], variant === BUTTON_VARIANT.link && styles.underline, slots?.label]}
     >
-      {children}
+      {text}
     </Text>
-  ) : (
-    children
+  );
+  const label = isTextContent(children) ? renderLabel(children) : children;
+  const shown = useButtonStatus(status && loading ? BUTTON_STATUS.pending : status, statusLabels);
+  // Not `disabled`: the button keeps its focus and its full color while it works and says how it went.
+  const held = shown === BUTTON_STATUS.pending || shown === BUTTON_STATUS.success;
+  const spinning = loading && !status;
+  const content = (
+    <>
+      {spinning ? <ActivityIndicator size="small" color={contentColor} /> : startIcon}
+      {square && spinning ? null : label}
+      {endIcon}
+    </>
   );
 
   return (
@@ -56,14 +73,29 @@ export const Button = ({
         feedbackColor={contentColor}
         role="button"
         disabled={blocked}
-        aria-busy={loading}
+        aria-busy={loading || shown === BUTTON_STATUS.pending}
+        aria-disabled={blocked || held}
+        aria-label={status && isTextContent(children) ? Children.toArray(children).join('') : undefined}
         {...rest}
+        ripple={!held}
+        onPress={held ? (e) => e?.preventDefault?.() : onPress}
+        onLongPress={held ? undefined : onLongPress}
         style={[styles.button, box, sheet.root, sheet[variant], isRaisedVariant(variant) && !blocked && sheet.raised, style]}
       >
         <ContentColor color={contentColor}>
-          {loading ? <ActivityIndicator size="small" color={contentColor} /> : startIcon}
-          {square && loading ? null : label}
-          {endIcon}
+          {status ? (
+            <ButtonStatusContent
+              shown={shown}
+              labels={square ? undefined : statusLabels}
+              color={contentColor}
+              markColors={getMarkColors(theme.colors, variant, contentColor)}
+              renderLabel={renderLabel}
+            >
+              {content}
+            </ButtonStatusContent>
+          ) : (
+            content
+          )}
         </ContentColor>
       </Touchable>
     </ThemeScope>
