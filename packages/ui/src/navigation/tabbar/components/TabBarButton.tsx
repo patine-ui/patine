@@ -4,16 +4,16 @@ import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { TABBAR_DESIGN } from '@/navigation/tabbar/tabbar.constants';
+import { TABBAR_LOOK } from '@/navigation/tabbar/tabbar.constants';
 import { styles, themed } from '@/navigation/tabbar/tabbar.styles';
 import type { TabBarButtonProps } from '@/navigation/tabbar/tabbar.types';
 import { formatBadge, getTabLabel } from '@/navigation/tabbar/tabbar.utils';
 
-/** One destination: its icon over its label, a badge on the icon, and the design's selected look. A link with `href`. */
+/** One destination: its icon over its label, a badge on the icon, and its selected color. A link with `href`. */
 export const TabBarButton = ({ item, selected, tab, roving, onPress, rail }: TabBarButtonProps) => {
   const theme = useTheme();
   const words = useLabels();
-  const look = TABBAR_DESIGN[theme.design];
+  const look = TABBAR_LOOK;
   const sheet = themed(theme);
   const tone = selected ? sheet.selected : sheet.unselected;
   const { ref, itemProps } = useRovingItem(roving, item.value, !!item.disabled);
@@ -30,10 +30,10 @@ export const TabBarButton = ({ item, selected, tab, roving, onPress, rail }: Tab
       href={item.href}
       external={item.external}
       {...(tab ? itemProps : undefined)}
-      ripple={!look.indicator}
+      ripple
       style={[styles.item, sheet.item, rail ? sheet.itemInRail : styles.itemInBar]}
     >
-      <View style={[styles.icon, look.indicator && [styles.pill, selected && sheet.pillOn]]}>
+      <View style={styles.icon}>
         <ContentColor color={String(tone.color)}>{icon}</ContentColor>
         {badge !== null ? (
           <View aria-hidden style={[badge === '' ? styles.dot : styles.badge, sheet.badge]}>
@@ -45,7 +45,7 @@ export const TabBarButton = ({ item, selected, tab, roving, onPress, rail }: Tab
           </View>
         ) : null}
       </View>
-      <Text size={look.labelSize} weight={selected && look.indicator ? 'semibold' : 'medium'} numberOfLines={1} style={tone}>
+      <Text size={look.labelSize} weight="medium" numberOfLines={1} style={tone}>
         {item.label}
       </Text>
     </Touchable>

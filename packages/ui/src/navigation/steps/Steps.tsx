@@ -1,6 +1,6 @@
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Progress } from '@/feedback/progress/Progress';
 import { StepRow } from './components/StepRow';
 import { STEPS_VARIANT } from './steps.constants';
@@ -20,11 +20,10 @@ export const Steps = ({
   orientation = 'horizontal',
   labels: labelsProp,
   theme: themeProp,
-  design,
   style,
   testID,
 }: StepsProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const labels = { ...words.steps, ...labelsProp };
   const count = steps.length;
@@ -33,7 +32,7 @@ export const Steps = ({
   if (variant === STEPS_VARIANT.progress) {
     const caption = formatStep(labels.step, Math.min(current + 1, count), count);
     return (
-      <ThemeScope theme={themeOverride}>
+      <ThemeScope theme={themeProp}>
         <View style={[layoutStyles(theme).progress, style]} testID={testID}>
           <Text size="sm" color="textSecondary">
             {steps[current] ? `${caption} · ${steps[current].title}` : caption}
@@ -45,7 +44,7 @@ export const Steps = ({
   }
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View role="list" style={[orientation === 'vertical' ? styles.column : styles.row, style]} testID={testID}>
         {steps.map((step, i) => (
           <StepRow

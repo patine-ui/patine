@@ -14,7 +14,7 @@ export interface HeaderProps extends ViewProps, ThemableProps {
   subtitle?: string;
   /** Shows a back button that calls this */
   onBack?: () => void;
-  /** The back button's text on iOS, and its name for screen readers everywhere. Default: 'Back' */
+  /** The back button's name for screen readers. Default: 'Back' */
   backLabel?: string;
   /** Replaces the back button, e.g. a close button or an avatar */
   leading?: React.ReactNode;
@@ -26,15 +26,10 @@ export interface HeaderProps extends ViewProps, ThemableProps {
   styles?: SlotStyles<'title'>;
 }
 
-export interface HeaderDesign {
+export interface HeaderLook {
   height: number;
-  centerTitle: boolean;
   titleSize: TextSize;
   titleWeight: TextWeight;
   /** The title's size under the bar when `size="large"` */
   largeSize: TextSize;
-  /** A hairline under the bar */
-  border: boolean;
-  /** Shows the back label beside the chevron */
-  backLabel: boolean;
 }

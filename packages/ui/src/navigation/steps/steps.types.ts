@@ -34,10 +34,8 @@ export interface StepsProps extends ThemableProps {
   testID?: string;
 }
 
-export interface StepsDesign {
+export interface StepsLook {
   size: number;
-  /** The current step's circle: filled like a done one (Material), or a primary ring (the rest) */
-  currentFilled: boolean;
   connector: number;
   upcomingFill: keyof Theme['colors'];
 }

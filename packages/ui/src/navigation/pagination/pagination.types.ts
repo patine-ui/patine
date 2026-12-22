@@ -1,6 +1,5 @@
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { ButtonVariant } from '@/actions/button/button.types';
 import type { ThemableProps } from '@/core/core.types';
 import type { PaginationLabels } from '@/core/theme/labels.types';
 
@@ -31,14 +30,5 @@ export interface PaginationProps extends Omit<ViewProps, 'children'>, ThemablePr
 
 /** A page number, or a gap of pages left out. */
 export type PageItem = number | 'start-ellipsis' | 'end-ellipsis';
-
-export interface PaginationDesign {
-  /** The current page's button */
-  current: ButtonVariant;
-  /** The other pages' and the arrows' buttons */
-  other: ButtonVariant;
-  /** Round page buttons, as Material draws them */
-  round: boolean;
-}
 
 export type { PaginationLabels } from '@/core/theme/labels.types';

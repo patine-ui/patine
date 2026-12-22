@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { StepsDesign } from './steps.types';
+import type { StepsLook } from './steps.types';
 
 export const STEP_STATUS = {
   complete: 'complete',
@@ -13,13 +12,4 @@ export const STEPS_VARIANT = {
   progress: 'progress',
 } as const;
 
-/**
- * Material 3: 24dp circles, the current one filled primary, 1dp connectors. iOS: 24pt circles with a primary ring for the
- * current step. The web and brand: 28px circles, a ring for the current step, 2px connectors.
- */
-export const STEPS_DESIGN: Record<Design, StepsDesign> = {
-  brand: { size: 28, currentFilled: false, connector: 2, upcomingFill: 'background' },
-  ios: { size: 24, currentFilled: false, connector: 2, upcomingFill: 'surface' },
-  material: { size: 24, currentFilled: true, connector: 1, upcomingFill: 'surface' },
-  web: { size: 28, currentFilled: false, connector: 2, upcomingFill: 'background' },
-};
+export const STEPS_LOOK: StepsLook = { size: 28, connector: 2, upcomingFill: 'background' };

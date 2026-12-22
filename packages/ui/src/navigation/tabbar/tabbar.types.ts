@@ -47,13 +47,9 @@ export interface NavigationRailProps<T extends string = string> extends Omit<Tab
   topInset?: number;
 }
 
-export interface TabBarDesign {
+export interface TabBarLook {
   /** The bar's height, before the inset */
   height: number;
-  /** A pill behind the selected icon, as Material 3 draws it, rather than tinting the icon alone */
-  indicator: boolean;
-  /** A hairline on the bar's edge toward the content */
-  border: boolean;
   /** The bar's fill */
   background: keyof Theme['colors'];
   /** The selected icon and label */

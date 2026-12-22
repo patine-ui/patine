@@ -22,9 +22,9 @@ describe('BottomTabBar', () => {
   });
 
   it('reads badges with the label and adds the bottom inset', async () => {
-    await render(<BottomTabBar items={ITEMS} bottomInset={34} design="ios" testID="bar" />);
+    await render(<BottomTabBar items={ITEMS} bottomInset={34} testID="bar" />);
     expect(screen.getByRole('tab', { name: 'Profile, new' })).toBeTruthy();
-    expect(screen.getByTestId('bar')).toHaveStyle({ height: 49 + 34, paddingBottom: 34 });
+    expect(screen.getByTestId('bar')).toHaveStyle({ height: 64 + 34, paddingBottom: 34 });
   });
 });
 

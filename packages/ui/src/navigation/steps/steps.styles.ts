@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { STEP_STATUS, STEPS_DESIGN } from './steps.constants';
+import { STEP_STATUS, STEPS_LOOK } from './steps.constants';
 import { getStepColors } from './steps.utils';
 
 export const styles = StyleSheet.create({
@@ -22,9 +22,9 @@ export const styles = StyleSheet.create({
   hidden: { opacity: 0 },
 });
 
-/** The design's circles per status (`complete`, `current`…, and their marks `completeMark`…), connectors and spacing. */
+/** The circles per status (`complete`, `current`…, and their marks `completeMark`…), connectors and spacing. */
 export const themed = createStyles((t) => {
-  const look = STEPS_DESIGN[t.design];
+  const look = STEPS_LOOK;
   return {
     ...Object.fromEntries(
       Object.values(STEP_STATUS).flatMap((status) => {
@@ -37,7 +37,7 @@ export const themed = createStyles((t) => {
               height: look.size,
               borderRadius: look.size / 2,
               backgroundColor: colors.fill,
-              borderWidth: status === STEP_STATUS.current && !look.currentFilled ? 2 : 1,
+              borderWidth: status === STEP_STATUS.current ? 2 : 1,
               borderColor: colors.border,
             },
           ],
@@ -49,7 +49,7 @@ export const themed = createStyles((t) => {
 });
 
 export const lineStyles = createStyles((t) => {
-  const look = STEPS_DESIGN[t.design];
+  const look = STEPS_LOOK;
   return {
     across: { height: look.connector },
     down: { width: look.connector, marginVertical: t.spacing.xs },

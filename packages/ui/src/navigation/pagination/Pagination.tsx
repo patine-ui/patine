@@ -5,8 +5,8 @@ import { ChevronMark } from '@/core/components/ChevronMark';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
-import { ELLIPSIS, PAGINATION_DESIGN } from './pagination.constants';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { ELLIPSIS } from './pagination.constants';
 import { styles, themed } from './pagination.styles';
 import type { PaginationProps } from './pagination.types';
 import { clampPage, getPageItems } from './pagination.utils';
@@ -27,16 +27,14 @@ export const Pagination = ({
   disabled = false,
   labels: labelsProp,
   theme: themeProp,
-  design,
   style,
   ...rest
 }: PaginationProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [rawPage, setPage] = useControllableState(pageProp, defaultPage, onPageChange);
   const page = clampPage(rawPage, pageCount);
   const words = useLabels();
   const labels = { ...words.pagination, ...labelsProp };
-  const look = PAGINATION_DESIGN[theme.design];
   const sheet = themed(theme);
   const go = (to: number) => {
     const next = clampPage(to, pageCount);
@@ -48,7 +46,7 @@ export const Pagination = ({
     const chevron = <ChevronMark direction={direction === -1 ? 'back' : 'forward'} />;
     return (
       <Button
-        variant={look.other}
+        variant="ghost"
         size={iconOnly ? 'icon' : 'default'}
         disabled={disabled || (direction === -1 ? page <= 1 : page >= pageCount)}
         aria-label={label}
@@ -61,7 +59,7 @@ export const Pagination = ({
     );
   };
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View role="navigation" aria-label={labels.nav} style={[styles.root, sheet.root, style]} {...ARROW_FOCUS} {...rest}>
         {arrow(-1)}
         {variant === 'compact' ? (
@@ -73,7 +71,7 @@ export const Pagination = ({
             typeof item === 'number' ? (
               <Button
                 key={item}
-                variant={item === page ? look.current : look.other}
+                variant={item === page ? 'default' : 'ghost'}
                 size="icon"
                 disabled={disabled}
                 aria-label={labels.page(item)}

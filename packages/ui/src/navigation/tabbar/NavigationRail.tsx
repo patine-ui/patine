@@ -1,6 +1,6 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TabBarButton } from './components/TabBarButton';
 import { useTabBar } from './hooks/useTabBar';
 import { styles, themed } from './tabbar.styles';
@@ -8,7 +8,7 @@ import type { NavigationRailProps } from './tabbar.types';
 import { getInsetStyle } from './tabbar.utils';
 
 /**
- * The bottom tab bar's items down the side of a tablet or desktop window, as Material 3's navigation rail: an optional
+ * The bottom tab bar's items down the side of a tablet or desktop window: an optional
  * header (a menu button or a FAB), then the destinations. Swap it in for BottomTabBar on wide screens.
  */
 export const NavigationRail = <T extends string>(props: NavigationRailProps<T>) => {
@@ -18,7 +18,6 @@ export const NavigationRail = <T extends string>(props: NavigationRailProps<T>) 
     topInset = 0,
     'aria-label': accessibilityLabelProp,
     theme: themeProp,
-    design,
     style,
     value: _value,
     defaultValue: _defaultValue,
@@ -26,11 +25,11 @@ export const NavigationRail = <T extends string>(props: NavigationRailProps<T>) 
     ...rest
   } = props;
   const words = useLabels();
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const bar = useTabBar(props);
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         role="navigation"
         aria-label={accessibilityLabelProp ?? words.tabBar}

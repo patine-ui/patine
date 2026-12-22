@@ -3,11 +3,10 @@ import type { LayoutChangeEvent, PressableProps, StyleProp, TextStyle, ViewProps
 
 import type { RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
-import type { INDICATOR_FIT, TABS_ORIENTATION, TABS_VARIANT } from './tabs.constants';
+import type { TABS_ORIENTATION, TABS_VARIANT } from './tabs.constants';
 
 export type TabsVariant = ValueOf<typeof TABS_VARIANT>;
 export type TabsOrientation = ValueOf<typeof TABS_ORIENTATION>;
-export type IndicatorFit = ValueOf<typeof INDICATOR_FIT>;
 
 export interface TabsProps extends ViewProps, ThemableProps {
   /** The active tab's value, controlled */
@@ -18,7 +17,7 @@ export interface TabsProps extends ViewProps, ThemableProps {
   onValueChange?: (value: string) => void;
   /** 'vertical' puts the list beside the content, and up and down arrows move through it. Default: 'horizontal' */
   orientation?: TabsOrientation;
-  /** 'pills': a muted track with the active tab raised on it. 'underline': a line under the active tab. Default: the design's */
+  /** 'pills': a muted track with the active tab raised on it. 'underline': a line under the active tab. Default: 'pills' */
   variant?: TabsVariant;
   /** Shorthand: the tabs and their panels, so you don't compose TabsList, TabsTrigger and TabsContent. The first enabled one opens first */
   items?: TabsItem[];
@@ -75,16 +74,12 @@ export interface TabsContentProps extends ViewProps {
   children: React.ReactNode;
 }
 
-export interface TabsDesign {
+export interface TabsLook {
   variant: TabsVariant;
-  /** The tabs share the list's width when they fit, as iOS segments and Material tabs do */
-  fullWidth: boolean;
   pillHeight: number;
   underlineHeight: number;
   /** The underline's thickness */
   indicatorSize: number;
-  /** Under the label only, as Material 3's primary tabs do, or under the whole tab */
-  indicatorFit: IndicatorFit;
   /** The pill track's color */
   track: keyof Theme['colors'];
   /** The active label's color under an underline */
@@ -110,11 +105,9 @@ export interface TabsIndicator {
 /** What `useTabsTrigger` gives a tab. */
 export interface TabsTriggerState extends RovingItem {
   tabs: TabsContextValue;
-  look: TabsDesign;
   selected: boolean;
   ids: { tab: string; panel: string };
   onTabLayout: (e: LayoutChangeEvent) => void;
-  onContentLayout: (e: LayoutChangeEvent) => void;
 }
 
 export interface TabsContextValue {

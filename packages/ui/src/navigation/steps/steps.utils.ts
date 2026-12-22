@@ -1,7 +1,7 @@
 import type { Theme } from '@/core/theme/theme.types';
 import { clamp } from '@/core/utils/track.utils';
 import { STEP_STATUS } from './steps.constants';
-import type { StepItem, StepStatus, StepsDesign } from './steps.types';
+import type { StepItem, StepStatus, StepsLook } from './steps.types';
 
 /** A step's state from where the current step is. */
 export const stepStatus = (step: StepItem, index: number, value: number): StepStatus => {
@@ -18,8 +18,8 @@ export const formatStep = (template: string, page: number, count: number) =>
 export const clampStep = (value: number, count: number) => clamp(value, 0, count);
 
 /** A step circle's fill, border and mark colors for its status. */
-export const getStepColors = (colors: Theme['colors'], look: StepsDesign, status: StepStatus) => {
-  const filled = status === STEP_STATUS.complete || status === STEP_STATUS.error || (status === STEP_STATUS.current && look.currentFilled);
+export const getStepColors = (colors: Theme['colors'], look: StepsLook, status: StepStatus) => {
+  const filled = status === STEP_STATUS.complete || status === STEP_STATUS.error;
   const fill =
     status === STEP_STATUS.error
       ? colors.danger

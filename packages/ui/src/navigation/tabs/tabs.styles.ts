@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { TABS_DESIGN, TRACK_PADDING } from './tabs.constants';
+import { TABS_LOOK, TRACK_PADDING } from './tabs.constants';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
@@ -22,9 +22,9 @@ export const styles = StyleSheet.create({
   hidden: { display: 'none' },
 });
 
-/** The design's track, pill, underline and tabs, by variant (`pills…`, `underline…`). */
+/** The track, pill, underline and tabs, by variant (`pills…`, `underline…`). */
 export const themed = createStyles((t) => {
-  const look = TABS_DESIGN[t.design];
+  const look = TABS_LOOK;
   return {
     root: { gap: t.spacing.md },
     /** The hairline keeps a `surface` track visible on a `surface` page. */

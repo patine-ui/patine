@@ -12,7 +12,7 @@ import type { TabsTriggerProps } from './tabs.types';
 
 /** One tab. Only the active tab is in the Tab order; arrow keys, Home and End move between tabs and select them. */
 export const TabsTrigger = ({ value, disabled = false, icon, children, style, styles: slots, ...rest }: TabsTriggerProps) => {
-  const { tabs, ref, look, selected, ids, onTabLayout, onContentLayout, itemProps } = useTabsTrigger(value, disabled, rest);
+  const { tabs, ref, selected, ids, onTabLayout, itemProps } = useTabsTrigger(value, disabled, rest);
   const { theme } = tabs;
   const sheet = themed(theme);
   const pills = tabs.variant === TABS_VARIANT.pills;
@@ -50,9 +50,9 @@ export const TabsTrigger = ({ value, disabled = false, icon, children, style, st
       })}
       ref={ref}
       {...itemProps}
-      style={[styles.trigger, pills ? sheet.pillsTab : sheet.underlineTab, !tabs.vertical && look.fullWidth && styles.fill, style]}
+      style={[styles.trigger, pills ? sheet.pillsTab : sheet.underlineTab, !tabs.vertical && styles.fill, style]}
     >
-      <FeelView onLayout={onContentLayout} style={[styles.label, sheet.label, warmed]}>
+      <FeelView style={[styles.label, sheet.label, warmed]}>
         <ContentColor color={labelColor.color}>{icon}</ContentColor>
         {isTextContent(children) ? (
           <Text size="sm" weight="medium" numberOfLines={1} style={[labelColor, slots?.label]}>

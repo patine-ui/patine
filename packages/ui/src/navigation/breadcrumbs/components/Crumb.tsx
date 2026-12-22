@@ -5,7 +5,6 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
-import { BREADCRUMBS_DESIGN } from '@/navigation/breadcrumbs/breadcrumbs.constants';
 import { styles, themed } from '@/navigation/breadcrumbs/breadcrumbs.styles';
 
 interface Props {
@@ -24,12 +23,11 @@ interface Props {
 /** One level of the trail: a link back up, or plain text when it has nowhere to go. */
 export const Crumb = ({ label, onPress, href, external, accessibilityName, icon, labelStyle, role = 'link', ref }: Props) => {
   const theme = useTheme();
-  const look = BREADCRUMBS_DESIGN[theme.design];
   const style = [styles.crumb, themed(theme).crumb];
   const content = (
     <>
       {icon}
-      <Text size="sm" color={look.primaryLinks ? 'primary' : 'textSecondary'} style={labelStyle}>
+      <Text size="sm" color="textSecondary" style={labelStyle}>
         {label}
       </Text>
     </>
