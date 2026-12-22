@@ -38,6 +38,7 @@ export * from './inputs/select';
 export * from './inputs/signature';
 export * from './inputs/slider';
 export * from './inputs/switch';
+export * from './inputs/tags';
 export * from './inputs/textfield';
 export * from './navigation/breadcrumbs';
 export * from './navigation/header';

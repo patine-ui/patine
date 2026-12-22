@@ -59,6 +59,7 @@ import {
   Steps,
   Switch,
   Tabs,
+  TagInput,
   TextArea,
   TextField,
   TimePicker,
@@ -166,6 +167,18 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       },
       { prop: 'endIcon', options: ['none', 'next'], unset: 'none', values: { next: icon('arrowRight') } },
       { prop: 'loading', options: [false, true] },
+      { prop: 'status', options: ['none', 'idle', 'pending', 'success', 'error'], unset: 'none' },
+      {
+        prop: 'statusLabels',
+        options: ['none', 'set'],
+        unset: 'none',
+        values: {
+          set: {
+            live: { pending: 'Saving', success: 'Saved', error: 'Try again' },
+            code: "{{ pending: 'Saving', success: 'Saved', error: 'Try again' }}",
+          },
+        },
+      },
       {
         prop: 'href',
         options: ['none', 'set'],
@@ -1126,6 +1139,28 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       REQUIRED,
       ERROR,
       { prop: 'disabled', options: [false, true] },
+    ],
+  },
+  tagInput: {
+    name: 'TagInput',
+    component: TagInput,
+    props: { label: 'Topics', placeholder: 'Add a topic', defaultValue: ['Design', 'Accessibility', 'Motion'] },
+    code: 'label="Topics" placeholder="Add a topic" value={topics} onValueChange={setTopics}',
+    controls: [
+      { prop: 'max', options: ['none', 3, 5], unset: 'none' },
+      {
+        prop: 'suggestions',
+        options: ['none', 'set'],
+        unset: 'none',
+        values: { set: { live: ['Colour', 'Copywriting', 'Research', 'Typography'], code: 'suggestions' } },
+      },
+      { prop: 'wrap', options: [true, false] },
+      { prop: 'helperText', options: ['none', 'Enter or a comma adds a topic'], unset: 'none', initial: 'Enter or a comma adds a topic' },
+      REQUIRED,
+      ERROR,
+      { prop: 'readOnly', options: [false, true] },
+      DISABLED,
+      DESIGN,
     ],
   },
   dialog: {

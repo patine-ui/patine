@@ -62,7 +62,7 @@ src/
   navigation/  breadcrumbs, header, pagination, steps, tabbar, tabs
   actions/     button
   overlays/    sheet (bottom sheets, dropdowns, fields), action (action sheet, menu), dialog, lightbox, modal, popover, tooltip
-  inputs/      checkbox, field, otp, radio, rating, segmented, select, signature, slider, switch, textfield
+  inputs/      checkbox, field, otp, radio, rating, segmented, select, signature, slider, switch, tags, textfield
   pickers/     wheel, time, duration, date, datetime, month, calendar, color, emoji, country, language, timezone
   ai/          chat, suggestions, typing
 ```

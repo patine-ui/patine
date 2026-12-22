@@ -255,6 +255,10 @@
       "types": "./lib/navigation/tabs/index.d.ts",
       "default": "./lib/navigation/tabs/index.js"
     },
+    "./tags": {
+      "types": "./lib/inputs/tags/index.d.ts",
+      "default": "./lib/inputs/tags/index.js"
+    },
     "./text": {
       "types": "./lib/foundations/text/index.d.ts",
       "default": "./lib/foundations/text/index.js"

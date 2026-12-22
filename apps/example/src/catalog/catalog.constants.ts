@@ -63,6 +63,7 @@ export const PLAYGROUND = {
   menu: 'menu',
   textField: 'textField',
   textArea: 'textArea',
+  tagInput: 'tagInput',
   dialog: 'dialog',
   alertDialog: 'alertDialog',
   popover: 'popover',
@@ -143,6 +144,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     pages: [
       { doc: 'components/text-field', label: 'TextField', playgrounds: [PLAYGROUND.textField] },
       { doc: 'components/text-area', label: 'TextArea', playgrounds: [PLAYGROUND.textArea] },
+      { doc: 'components/tags', label: 'TagInput', playgrounds: [PLAYGROUND.tagInput] },
       { doc: 'components/search-field', label: 'SearchField', playgrounds: [PLAYGROUND.searchField] },
       { doc: 'components/number-field', label: 'NumberField & Stepper', playgrounds: [PLAYGROUND.numberField, PLAYGROUND.stepper] },
       { doc: 'components/phone-field', label: 'PhoneField', playgrounds: [PLAYGROUND.phoneField] },
