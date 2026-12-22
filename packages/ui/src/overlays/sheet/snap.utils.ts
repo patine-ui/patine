@@ -24,11 +24,14 @@ export const fromPosition = (shown: number, { lowest, highest, canClose }: SnapL
   return shown;
 };
 
-/** The stop nearest to where a release is heading (`vy` in px/ms, down is positive), or null for closed. */
-export const getSnapTarget = (shown: number, vy: number, heights: readonly number[], canClose: boolean): number | null => {
+/**
+ * The stop nearest to where a release is heading (`vy` in px/ms, down is positive), or null for closed. Of stops at one height,
+ * as when the keyboard leaves room for no more, it stays on `current`.
+ */
+export const getSnapTarget = (shown: number, vy: number, heights: readonly number[], canClose: boolean, current = 0): number | null => {
   const heading = shown - vy * SNAP_PROJECTION_MS;
   const distance = (height: number) => Math.abs(height - heading);
-  const nearest = heights.reduce((best, height, i) => (distance(height) < distance(heights[best] ?? 0) ? i : best), 0);
+  const nearest = heights.reduce((best, height, i) => (distance(height) < distance(heights[best] ?? 0) ? i : best), current);
   return canClose && distance(0) < distance(heights[nearest] ?? 0) ? null : nearest;
 };
 

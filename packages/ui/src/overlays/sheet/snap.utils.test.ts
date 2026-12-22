@@ -40,6 +40,11 @@ describe('toPosition', () => {
 });
 
 describe('getSnapTarget', () => {
+  it('stays on its stop when the keyboard caps several to one height', () => {
+    expect(getSnapTarget(390, 0, [240, 400, 400], true, 2)).toBe(2);
+    expect(getSnapTarget(390, 0, [240, 400, 400], true, 1)).toBe(1);
+  });
+
   it('goes to the nearest stop when let go at rest', () => {
     expect(getSnapTarget(430, 0, STOPS, true)).toBe(1);
     expect(getSnapTarget(720, 0, STOPS, true)).toBe(2);

@@ -157,7 +157,7 @@ export const useSheetSnap = ({
       const shown = toPosition(raw, limits);
       if (!moving && Math.abs(shown - height) < 1 && !vy) return false;
       // How far the sheet itself would go in the next ms, which is less than the finger past an end.
-      snapTo(getSnapTarget(shown, vy, heights, canClose), shown - toPosition(raw - vy, limits));
+      snapTo(getSnapTarget(shown, vy, heights, canClose, index), shown - toPosition(raw - vy, limits));
       return true;
     },
     onCancel: () => snapTo(index),
