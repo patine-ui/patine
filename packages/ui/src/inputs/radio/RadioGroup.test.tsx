@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { RadioGroup } from './RadioGroup';
@@ -17,7 +19,26 @@ const Plans = (props: Partial<React.ComponentProps<typeof RadioGroup>>) => (
   </RadioGroup>
 );
 
+const mounted = jest.fn();
+const Counted = () => {
+  useState(mounted);
+  return null;
+};
+
 describe('RadioGroup', () => {
+  it('keeps its options mounted when an error comes and goes', async () => {
+    mounted.mockClear();
+    const group = (error?: string) => (
+      <RadioGroup aria-label="Plan" error={error}>
+        <Counted />
+      </RadioGroup>
+    );
+    await render(group());
+    await screen.rerender(group('Pick a plan'));
+    await screen.rerender(group());
+    expect(mounted).toHaveBeenCalledTimes(1);
+  });
+
   it('selects the pressed item and reports its value', async () => {
     const onValueChange = jest.fn();
     await render(<Plans defaultValue="free" onValueChange={onValueChange} />);

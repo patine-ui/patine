@@ -2,6 +2,8 @@ import type React from 'react';
 import type { RefObject } from 'react';
 import type {
   Animated,
+  BlurEvent,
+  FocusEvent,
   GestureResponderEvent,
   GestureResponderHandlers,
   HostInstance,
@@ -15,7 +17,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 
-import type { DIRECTION, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import type { DIRECTION, GRID_RANK, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY, PRESS_FEEDBACK } from './core.constants';
 import type { DesignPreference, TextWeight, Theme } from './theme/theme.types';
 
@@ -257,16 +259,59 @@ export interface RovingGroup {
   moveToEdge: (last: boolean) => void;
 }
 
+/** An app's own ref and handlers on an item, which run along with the group's. */
+export type RovingItemOwnProps = Pick<TouchableProps, 'ref' | 'onFocus' | 'onBlur' | 'onKeyDown'>;
+
 /** What `useRovingItem` gives an item. */
 export interface RovingItem {
-  ref: React.RefObject<HostInstance | null>;
+  ref: React.RefCallback<HostInstance>;
   itemProps: {
     focusable: boolean;
     onKeyDown: (e: KeyDownEvent) => void;
-    onFocus: () => void;
-    onBlur: () => void;
+    onFocus: (e: FocusEvent) => void;
+    onBlur: (e: BlurEvent) => void;
   };
 }
+
+export interface GridCellOptions {
+  /** What the cell shows, such as a day's key, for `focus` */
+  value?: string;
+  rank?: ValueOf<typeof GRID_RANK>;
+  disabled?: boolean;
+}
+
+export type GridCellEntry = Required<Omit<GridCellOptions, 'value'>> & {
+  value: string | undefined;
+  ref: React.RefObject<HostInstance | null>;
+};
+
+/** A grid of cells with one Tab stop, from `useFocusGrid`. */
+export interface FocusGrid {
+  subscribe: (listener: () => void) => () => void;
+  isStop: (cell: GridCellEntry) => boolean;
+  /** Adds a cell, or reads one that changed */
+  update: (cell: GridCellEntry) => void;
+  remove: (cell: GridCellEntry) => void;
+  onCellFocus: (cell: GridCellEntry) => void;
+  /** The `value` of the cell with focus */
+  focusedValue: () => string | undefined;
+  /** Focuses the cell showing `value`, unless focus is somewhere else on the page; false when it didn't */
+  focus: (value: string) => boolean;
+  onKeyDown: (e: KeyDownEvent) => void;
+}
+
+/** What `useGridCell` gives a cell. */
+export interface GridCellFocus {
+  ref: React.RefObject<HostInstance | null>;
+  focusable: boolean | undefined;
+  onFocus: (() => void) | undefined;
+}
+
+export type GridCellProps = Omit<TouchableProps, 'ref' | 'focusable' | 'onFocus' | 'role' | 'aria-selected'> & {
+  grid: FocusGrid;
+  selected?: boolean;
+  role?: TouchableProps['role'];
+};
 
 export interface AdjustableOptions {
   label?: string;

@@ -1,5 +1,6 @@
-import { Children, createContext, isValidElement, useContext, useMemo } from 'react';
+import { Children, createContext, isValidElement, useContext } from 'react';
 
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
@@ -20,11 +21,10 @@ export const ToggleGroupItem = ({ value, disabled, style, ...rest }: ToggleGroup
   const group = useContext(ToggleGroupContext);
   if (!group) throw new Error('ToggleGroupItem must be inside a ToggleGroup');
   const pressed = group.isPressed(value);
-  const { ref, itemProps } = useRovingItem(group.roving, value, !!(group.disabled || disabled));
+  const { ref, itemProps } = useRovingItem(group.roving, value, !!(group.disabled || disabled), ROVING_AXIS.both, rest);
   const single = group.type === 'single';
   return (
     <ToggleButton
-      ref={ref}
       variant={group.variant}
       size={group.size}
       theme={group.themeOverride}
@@ -34,9 +34,10 @@ export const ToggleGroupItem = ({ value, disabled, style, ...rest }: ToggleGroup
       role={single ? 'radio' : 'button'}
       aria-checked={single ? pressed : undefined}
       aria-pressed={single ? undefined : pressed}
+      {...rest}
+      ref={ref}
       {...itemProps}
       style={[group.itemStyle(value), style]}
-      {...rest}
     />
   );
 };
@@ -77,20 +78,17 @@ export const ToggleGroup = (props: ToggleGroupProps) => {
         isValidElement<{ value?: string }>(child) && child.props.value ? [child.props.value] : []
       );
   const roving = useRovingGroup(type === 'single' ? value[0] : undefined);
-  const context = useMemo<ToggleGroupContextValue>(
-    () => ({
-      type,
-      roving,
-      isPressed: (v) => value.includes(v),
-      toggle: (v) => setValue(toggleValue(type, value, v)),
-      variant,
-      size,
-      disabled,
-      themeOverride,
-      itemStyle: (v) => (attached ? getJoinedStyle(values.indexOf(v), values.length, vertical, look) : undefined),
-    }),
-    [type, roving, value, setValue, variant, size, disabled, themeOverride, attached, values, vertical, look]
-  );
+  const context: ToggleGroupContextValue = {
+    type,
+    roving,
+    isPressed: (v) => value.includes(v),
+    toggle: (v) => setValue(toggleValue(type, value, v)),
+    variant,
+    size,
+    disabled,
+    themeOverride,
+    itemStyle: (v) => (attached ? getJoinedStyle(values.indexOf(v), values.length, vertical, look) : undefined),
+  };
   return (
     <ThemeScope theme={themeOverride}>
       <ToggleGroupContext.Provider value={context}>

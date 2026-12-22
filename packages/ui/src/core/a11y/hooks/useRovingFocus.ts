@@ -5,7 +5,7 @@ import { KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { findNextEnabled } from '@/core/a11y/a11y.utils';
 import { inDocumentOrder, keyboardProps } from '@/core/a11y/keyboard.utils';
 import { IS_WEB } from '@/core/core.constants';
-import type { RovingAxis, RovingEntry, RovingGroup, RovingItem } from '@/core/core.types';
+import type { RovingAxis, RovingEntry, RovingGroup, RovingItem, RovingItemOwnProps } from '@/core/core.types';
 import { useDirection } from '@/core/theme/ThemeProvider';
 
 /**
@@ -17,12 +17,15 @@ export const useRovingGroup = (selected: string | undefined, onMove?: (value: st
   const items = useRef<RovingEntry[]>([]);
   const [focused, setFocused] = useState<string>();
   const [resting, setResting] = useState(selected);
+  const [, setRemoved] = useState(0);
 
   // Stable, since each item registers in a layout effect that depends on it.
   const register = useCallback((entry: RovingEntry) => {
     items.current.push(entry);
     return () => {
       items.current = items.current.filter((item) => item !== entry);
+      // An item can go without its group rendering, and Tab may have stopped at it.
+      if (IS_WEB) setRemoved((count) => count + 1);
     };
   }, []);
 
@@ -30,6 +33,8 @@ export const useRovingGroup = (selected: string | undefined, onMove?: (value: st
   useLayoutEffect(() => {
     if (!IS_WEB) return;
     const enabled = inDocumentOrder(items.current).filter((item) => !item.disabled);
+    // An item with focus that's removed, disabled or renamed never blurs.
+    if (focused !== undefined && !enabled.some((item) => item.value === focused)) setFocused(undefined);
     setResting((enabled.find((item) => item.value === selected) ?? enabled[0])?.value);
   });
 
@@ -61,8 +66,17 @@ export const useRovingGroup = (selected: string | undefined, onMove?: (value: st
   };
 };
 
-/** One item of a `useRovingGroup`: the ref and the props to spread on its Touchable. */
-export const useRovingItem = (group: RovingGroup, value: string, disabled: boolean, axis: RovingAxis = ROVING_AXIS.both): RovingItem => {
+/**
+ * One item of a `useRovingGroup`: the ref and the props to spread on its Touchable, after the item's own props. Pass those
+ * as `own` when an app can set them, so its ref and its focus and key handlers run too.
+ */
+export const useRovingItem = (
+  group: RovingGroup,
+  value: string,
+  disabled: boolean,
+  axis: RovingAxis = ROVING_AXIS.both,
+  own: RovingItemOwnProps = {}
+): RovingItem => {
   const ref = useRef<HostInstance>(null);
   // One entry for the item's life, kept current, so it keeps its place in the order when it's disabled or renamed.
   const entry = useRef<RovingEntry>({ value, disabled, ref }).current;
@@ -80,14 +94,33 @@ export const useRovingItem = (group: RovingGroup, value: string, disabled: boole
     [KEY.end]: () => group.moveToEdge(true),
   });
 
+  const { ref: ownRef } = own;
+  const setRef = useCallback(
+    (node: HostInstance | null) => {
+      ref.current = node;
+      if (typeof ownRef === 'function') ownRef(node);
+      else if (ownRef) ownRef.current = node;
+    },
+    [ownRef]
+  );
+
   return {
-    ref,
+    ref: setRef,
     itemProps: {
-      ...keys,
+      onKeyDown: (e) => {
+        own.onKeyDown?.(e);
+        keys.onKeyDown(e);
+      },
       // Android moves keyboard focus between neighbours itself, so there every item takes it.
       focusable: !disabled && (!IS_WEB || group.stop === value),
-      onFocus: () => group.setFocused(value),
-      onBlur: () => group.setFocused(undefined),
+      onFocus: (e) => {
+        own.onFocus?.(e);
+        group.setFocused(value);
+      },
+      onBlur: (e) => {
+        own.onBlur?.(e);
+        group.setFocused(undefined);
+      },
     },
   };
 };

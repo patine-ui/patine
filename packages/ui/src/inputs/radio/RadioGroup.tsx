@@ -62,15 +62,10 @@ export const RadioGroup = ({
           style={[bare && layout, style]}
           {...rest}
         >
-          {bare ? (
-            items
-          ) : (
-            <>
-              {label ? <FieldLabel label={label} invalid={!!error} required={required} customTrigger theme={theme} /> : null}
-              <View style={layout}>{items}</View>
-              <FieldMessage error={error} helperText={helperText} theme={theme} style={styles.message} />
-            </>
-          )}
+          {label ? <FieldLabel label={label} invalid={!!error} required={required} customTrigger theme={theme} /> : null}
+          {/* Always here, so a message that comes and goes leaves the options mounted. */}
+          <View style={[layout, bare && styles.contents]}>{items}</View>
+          <FieldMessage error={error} helperText={helperText} theme={theme} style={styles.message} />
         </View>
       </RadioGroupContext.Provider>
     </ThemeScope>

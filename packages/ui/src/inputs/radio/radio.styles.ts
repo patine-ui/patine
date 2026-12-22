@@ -4,6 +4,7 @@ import { createStyles } from '@/core/theme/theme.utils';
 import { RADIO_DESIGN } from './radio.constants';
 
 export const styles = StyleSheet.create({
+  contents: { display: 'contents' },
   message: { paddingStart: 0 },
   share: { flexGrow: 1, flexBasis: 0 },
   row: { flexDirection: 'row', flexWrap: 'wrap' },

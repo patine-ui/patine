@@ -20,14 +20,13 @@ export const AccordionTrigger = ({
   rotation,
   ...rest
 }: AccordionTriggerProps) => {
-  const { accordion, item, ref, itemProps } = useAccordionTrigger();
+  const { accordion, item, ref, itemProps } = useAccordionTrigger(rest);
   const { theme } = accordion;
   const look = ACCORDION_DESIGN[theme.design];
 
   return (
     <View role="heading" aria-level={HEADING_LEVEL}>
       <Touchable
-        ref={ref}
         theme={theme}
         role="button"
         id={item.triggerId}
@@ -35,10 +34,11 @@ export const AccordionTrigger = ({
         aria-expanded={item.open}
         disabled={item.disabled}
         onPress={() => accordion.toggle(item.value)}
+        {...rest}
+        ref={ref}
         {...itemProps}
         // Each heading is a Tab stop of its own; arrow keys are a shortcut between them.
         focusable={!item.disabled}
-        {...rest}
         style={[styles.trigger, themed(theme).trigger, style]}
       >
         <DisclosureLabel

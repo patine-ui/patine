@@ -1,3 +1,4 @@
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { usePop } from '@/core/animation/hooks/usePop';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
@@ -12,7 +13,7 @@ import type { RadioGroupItemProps } from './radio.types';
 export const RadioGroupItem = ({ value, disabled: disabledProp = false, style, styles: slots, ...rest }: RadioGroupItemProps) => {
   const group = useRadioGroup();
   const disabled = group.disabled || disabledProp;
-  const { ref, itemProps } = useRovingItem(group.roving, value, disabled);
+  const { ref, itemProps } = useRovingItem(group.roving, value, disabled, ROVING_AXIS.both, rest);
   const selected = group.value === value;
   const pop = usePop(selected);
   const { theme } = group;
@@ -38,7 +39,6 @@ export const RadioGroupItem = ({ value, disabled: disabledProp = false, style, s
 
   return (
     <ChoiceRow
-      ref={ref}
       theme={theme}
       role="radio"
       checked={selected}
@@ -46,9 +46,10 @@ export const RadioGroupItem = ({ value, disabled: disabledProp = false, style, s
       controlAtEnd={look.indicator === RADIO_INDICATOR.check}
       control={control}
       onPress={() => group.select(value)}
-      {...itemProps}
       labelStyle={slots?.label}
       {...rest}
+      ref={ref}
+      {...itemProps}
       style={[card, style]}
     />
   );

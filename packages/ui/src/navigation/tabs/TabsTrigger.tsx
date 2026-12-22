@@ -10,7 +10,7 @@ import type { TabsTriggerProps } from './tabs.types';
 
 /** One tab. Only the active tab is in the Tab order; arrow keys, Home and End move between tabs and select them. */
 export const TabsTrigger = ({ value, disabled = false, icon, children, style, styles: slots, ...rest }: TabsTriggerProps) => {
-  const { tabs, ref, look, selected, ids, onTabLayout, onContentLayout, itemProps } = useTabsTrigger(value, disabled);
+  const { tabs, ref, look, selected, ids, onTabLayout, onContentLayout, itemProps } = useTabsTrigger(value, disabled, rest);
   const { theme } = tabs;
   const sheet = themed(theme);
   const pills = tabs.variant === TABS_VARIANT.pills;
@@ -18,7 +18,6 @@ export const TabsTrigger = ({ value, disabled = false, icon, children, style, st
 
   return (
     <Touchable
-      ref={ref}
       theme={theme}
       role="tab"
       // Inset, since the list clips anything drawn outside a tab.
@@ -29,8 +28,9 @@ export const TabsTrigger = ({ value, disabled = false, icon, children, style, st
       disabled={disabled}
       onPress={() => tabs.select(value)}
       onLayout={onTabLayout}
-      {...itemProps}
       {...rest}
+      ref={ref}
+      {...itemProps}
       style={[styles.trigger, pills ? sheet.pillsTab : sheet.underlineTab, !tabs.vertical && look.fullWidth && styles.fill, style]}
     >
       <View onLayout={onContentLayout} style={[styles.label, sheet.label]}>

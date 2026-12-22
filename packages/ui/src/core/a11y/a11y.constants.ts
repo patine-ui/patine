@@ -22,6 +22,7 @@ export const KEY = {
   end: 'End',
   pageUp: 'PageUp',
   pageDown: 'PageDown',
+  enter: 'Enter',
 } as const;
 
 /** The screen-reader actions of an adjustable control, a slider or a wheel. */
@@ -44,6 +45,15 @@ export const ROVING_AXIS = {
   horizontal: 'horizontal',
   vertical: 'vertical',
   both: 'both',
+} as const;
+
+/** Which cell of a grid Tab stops at before focus has been in it: the highest. A day of another month never is. */
+export const GRID_RANK = {
+  outside: -2,
+  dimmed: -1,
+  plain: 0,
+  today: 1,
+  selected: 2,
 } as const;
 
 export const ARROW_DIRECTION: Record<string, ValueOf<typeof DIRECTION>> = {

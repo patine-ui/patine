@@ -28,6 +28,7 @@ export { VirtualList } from '@/core/primitives/VirtualList';
 export type { VisuallyHiddenProps } from '@/core/primitives/VisuallyHidden';
 export { VisuallyHidden } from '@/core/primitives/VisuallyHidden';
 export { useFocusVisible } from './a11y/hooks/useFocusVisible';
+export { useRovingGroup, useRovingItem } from './a11y/hooks/useRovingFocus';
 export {
   catchValue,
   DURATION,
@@ -52,6 +53,10 @@ export type {
   DeepPartial,
   Locale,
   OpenStateProps,
+  RovingAxis,
+  RovingEntry,
+  RovingGroup,
+  RovingItem,
   SlotStyles,
   ThemableProps,
   TouchableProps,
