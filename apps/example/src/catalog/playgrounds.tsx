@@ -876,9 +876,9 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     platforms: false,
     name: 'WheelPicker',
     component: WheelPicker,
-    props: { items: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
+    props: { 'aria-label': 'Size', items: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
     value: 'M',
-    code: 'items={sizes} value={size} onValueChange={setSize}',
+    code: 'aria-label="Size" items={sizes} value={size} onValueChange={setSize}',
     controls: [
       { prop: 'variant', options: ['3d', 'flat'] },
       { prop: 'loop', options: [false, true] },
@@ -905,8 +905,8 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     props: {
       separator: ':',
       columns: [
-        { key: 'h', items: twoDigits(24), defaultValue: 9 },
-        { key: 'm', items: twoDigits(60), defaultValue: 41, loop: true },
+        { key: 'h', 'aria-label': 'Hours', items: twoDigits(24), defaultValue: 9 },
+        { key: 'm', 'aria-label': 'Minutes', items: twoDigits(60), defaultValue: 41, loop: true },
       ],
     },
     code: 'columns={columns} separator=":"',

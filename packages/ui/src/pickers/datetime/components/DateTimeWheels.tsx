@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { useLabels } from '@/core/theme/ThemeProvider';
 import { startOfDay } from '@/core/utils/date.utils';
 import { DAY_COLUMN_FLEX } from '@/pickers/datetime/datetime.constants';
 import type { DateTimeViewProps } from '@/pickers/datetime/datetime.types';
@@ -37,6 +38,7 @@ export const DateTimeWheels = ({
     locale,
     testID,
   });
+  const { day: dayName } = useLabels().dateColumns;
   const [first, last] = getDayWheelBounds(date, minDate, maxDate);
   const days = useMemo(() => getDayItems([first, last], formatDay, locale), [first, last, formatDay, locale]);
 
@@ -44,6 +46,7 @@ export const DateTimeWheels = ({
     const dateOn = (day: number) => withDay(date, new Date(day), minDate, maxDate);
     return {
       key: 'day',
+      'aria-label': dayName,
       items: days,
       value: startOfDay(date).getTime(),
       flex: DAY_COLUMN_FLEX,
@@ -51,7 +54,7 @@ export const DateTimeWheels = ({
       onValueChange: (day: number) => onValueChange(dateOn(day)),
       onValueChanging: onValueChanging ? (day: number) => onValueChanging(dateOn(day)) : undefined,
     };
-  }, [date, days, maxDate, minDate, onValueChange, onValueChanging, testID]);
+  }, [date, dayName, days, maxDate, minDate, onValueChange, onValueChanging, testID]);
 
   const separator = useCallback((leftIndex: number) => (leftIndex === 0 ? null : time.separator(leftIndex - 1)), [time.separator]);
 

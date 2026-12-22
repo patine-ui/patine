@@ -22,7 +22,6 @@ import {
   SECONDS_PER_MINUTE,
   TIME_CELL_HEIGHT,
   TIME_COLUMN,
-  TIME_COLUMN_LABEL,
   TIME_DISPLAY,
   TIME_DISPLAY_DESIGN,
   TIME_FORMAT,
@@ -317,14 +316,9 @@ export const getPanelTopRow = (index: number, count: number, rows: number) =>
 
 type NamedColumn = Pick<TimePanelColumn, 'key' | 'aria-label'>;
 
-/** What a time panel's column is called, when it has a name. */
-export const getColumnName = ({ key, 'aria-label': label }: NamedColumn) => label ?? TIME_COLUMN_LABEL[key];
-
-/** A time panel cell's screen-reader label: its column and value, like "Hour 09". */
-export const getPanelCellLabel = (column: NamedColumn, label: string) => {
-  const name = getColumnName(column);
-  return name ? `${name} ${label}` : label;
-};
+/** A time panel cell's screen-reader label: its column and value, like "Hour 09". AM and PM say enough on their own. */
+export const getPanelCellLabel = ({ key, 'aria-label': name }: NamedColumn, label: string) =>
+  name && key !== TIME_COLUMN.period ? `${name} ${label}` : label;
 
 /** Seconds from the start to the end, into the next day when the end's time of day comes first. */
 export const getTimeRangeSeconds = ({ start, end }: TimeRange) => {

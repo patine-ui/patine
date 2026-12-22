@@ -22,13 +22,6 @@ export const TIME_COLUMN = {
   second: 'second',
 } as const;
 
-/** Read before a time panel cell, so screen readers tell an hour from a minute. AM/PM cells say enough on their own. */
-export const TIME_COLUMN_LABEL: Partial<Record<string, string>> = {
-  hour: 'Hour',
-  minute: 'Minute',
-  second: 'Second',
-};
-
 export const TIME_DISPLAY = {
   wheel: 'wheel',
   list: 'list',

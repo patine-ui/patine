@@ -287,9 +287,8 @@ describe('getPanelTopRow', () => {
 
 describe('getPanelCellLabel', () => {
   it('names the column, so an hour cell and a minute cell with the same number sound different', () => {
-    expect(getPanelCellLabel({ key: 'hour' }, '09')).toBe('Hour 09');
-    expect(getPanelCellLabel({ key: 'minute' }, '09')).toBe('Minute 09');
-    expect(getPanelCellLabel({ key: 'period' }, 'PM')).toBe('PM');
+    expect(getPanelCellLabel({ key: 'hour', 'aria-label': 'Hour' }, '09')).toBe('Hour 09');
+    expect(getPanelCellLabel({ key: 'period', 'aria-label': 'AM/PM' }, 'PM')).toBe('PM');
     expect(getPanelCellLabel({ key: 'hours', 'aria-label': 'Hours' }, '5')).toBe('Hours 5');
   });
 });

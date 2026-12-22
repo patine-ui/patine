@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { useLabels } from '@/core/theme/ThemeProvider';
 import { getDayPeriods } from '@/core/utils/date.utils';
 import { DEFAULT_TIME_SEPARATOR, TIME_FORMAT } from '@/pickers/time/time.constants';
 import type { TimeColumnsOptions } from '@/pickers/time/time.types';
@@ -32,6 +33,7 @@ export const useTimeColumns = ({
   separator = DEFAULT_TIME_SEPARATOR,
   testID,
 }: TimeColumnsOptions) => {
+  const { time: columnNames } = useLabels();
   const is12 = is12HourFormat(format, locale);
   const periods = useMemo(() => dayPeriodLabels ?? getDayPeriods(locale), [dayPeriodLabels, locale]);
   const [minSecond, maxSecond] = getTimeBounds(minTime, maxTime);
@@ -54,12 +56,14 @@ export const useTimeColumns = ({
       const timeFor = (v: number) => buildTime(date, parts, toPatch(v), showSeconds);
       return {
         ...column,
+        'aria-label': columnNames[column.key],
         testID: testID ? `${testID}-${column.key}` : undefined,
         onValueChange: (v: number) => onValueChange(clampTimeOfDay(timeFor(v), [minSecond, maxSecond], showSeconds)),
         onValueChanging: onValueChanging ? (v: number) => onValueChanging(timeFor(v)) : undefined,
       };
     });
   }, [
+    columnNames,
     date,
     dayPeriodFirst,
     is12,

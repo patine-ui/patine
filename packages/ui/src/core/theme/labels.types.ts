@@ -365,7 +365,20 @@ export interface Labels {
   country: { placeholder: string; search: string; all: string; phone: string; code: string };
   language: { placeholder: string; search: string; all: string };
   timeZone: { placeholder: string; search: string; current: string; all: string };
-  time: { start: string; end: string; range: string; hour: string; minute: string; toKeyboard: string; toDial: string };
+  time: {
+    start: string;
+    end: string;
+    range: string;
+    /** The hour, minute, second and AM/PM columns' names for screen readers */
+    hour: string;
+    minute: string;
+    second: string;
+    period: string;
+    toKeyboard: string;
+    toDial: string;
+  };
+  /** The date wheels' names for screen readers */
+  dateColumns: Record<'day' | 'month' | 'year', string>;
   /** The duration wheels' names for screen readers */
   durationColumns: Record<'hours' | 'minutes' | 'seconds', string>;
   calendar: {

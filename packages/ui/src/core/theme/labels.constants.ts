@@ -122,9 +122,12 @@ export const DEFAULT_LABELS: Labels = {
     range: 'Start or end',
     hour: 'Hour',
     minute: 'Minute',
+    second: 'Second',
+    period: 'AM/PM',
     toKeyboard: 'Type the time',
     toDial: 'Pick the time on the dial',
   },
+  dateColumns: { day: 'Day', month: 'Month', year: 'Year' },
   durationColumns: { hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds' },
   calendar: {
     previous: 'Previous',

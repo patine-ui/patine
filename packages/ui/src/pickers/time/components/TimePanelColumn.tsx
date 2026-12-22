@@ -8,14 +8,14 @@ import { VirtualList } from '@/core/primitives/VirtualList';
 import { useTimePanelColumn } from '@/pickers/time/hooks/useTimePanelColumn';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { TimePanelColumnProps } from '@/pickers/time/time.types';
-import { getColumnHeight, getColumnName, getPanelCellLabel } from '@/pickers/time/time.utils';
+import { getColumnHeight, getPanelCellLabel } from '@/pickers/time/time.utils';
 
 /** One column of a time panel: hours, minutes, seconds or AM/PM, each a cell to click, under its unit when it has one. */
 export const TimePanelColumn = ({ column, visibleRows, theme }: TimePanelColumnProps) => {
   const list = useTimePanelColumn(column, visibleRows);
   const grid = useFocusGrid();
   return (
-    <View role={GRID_ROLE.listbox} aria-label={IS_WEB ? getColumnName(column) : undefined} {...gridKeys(grid)} style={styles.panelColumn}>
+    <View role={GRID_ROLE.listbox} aria-label={IS_WEB ? column['aria-label'] : undefined} {...gridKeys(grid)} style={styles.panelColumn}>
       {column.suffix ? (
         <Text theme={theme} size="sm" color="textSecondary" style={styles.panelHeader} aria-hidden>
           {column.suffix}
