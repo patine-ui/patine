@@ -1,6 +1,6 @@
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Avatar } from './Avatar';
 import { DEFAULT_OVERLAP, GROUP_RING, INITIALS_SCALE } from './avatar.constants';
 import { styles, themed } from './avatar.styles';
@@ -19,18 +19,17 @@ export const AvatarGroup = ({
   overlap = DEFAULT_OVERLAP,
   'aria-label': accessibilityLabel,
   theme: themeProp,
-  design,
   style,
   ...rest
 }: AvatarGroupProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const { shown, rest: more } = splitAvatars(avatars, max);
   const side = toAvatarSize(size);
   const sheet = themed(theme);
   const ringed = side + GROUP_RING * 2;
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         accessible
         role="img"

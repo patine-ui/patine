@@ -7,7 +7,7 @@ import type { Theme } from '@/core/theme/theme.types';
 import { inkOf } from '@/core/utils/style.utils';
 import { SWIPE_SIDE } from '@/display/swipeable/swipeable.constants';
 import { styles } from '@/display/swipeable/swipeable.styles';
-import type { SwipeAction, SwipeDesign, SwipeSide } from '@/display/swipeable/swipeable.types';
+import type { SwipeAction, SwipeLook, SwipeSide } from '@/display/swipeable/swipeable.types';
 import { getActionBox, getActionContent, getActionFill } from '@/display/swipeable/swipeable.utils';
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
   visible: boolean;
   /** A full swipe is armed: the edge action fills the row */
   armed: boolean;
-  look: SwipeDesign;
+  look: SwipeLook;
   theme: Theme;
   onRun: (action: SwipeAction) => void;
 }

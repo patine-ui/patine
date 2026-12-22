@@ -1,14 +1,8 @@
 import type { KeyLabels } from '@/core/theme/labels.types';
-import type { Design } from '@/core/theme/theme.types';
-import type { KbdDesign } from './kbd.types';
+import type { KbdLook } from './kbd.types';
 
-/** brand and web: an outlined keycap with a heavier bottom edge, as GitHub and shadcn draw it. iOS and Material: a flat tonal chip. */
-export const KBD_DESIGN: Record<Design, KbdDesign> = {
-  brand: { keycap: true, fill: 'surface', radius: 6 },
-  ios: { keycap: false, fill: 'surface', radius: 6 },
-  material: { keycap: false, fill: 'primaryMuted', radius: 8 },
-  web: { keycap: true, fill: 'surface', radius: 4 },
-};
+/** An outlined keycap; its bottom edge is heavier. */
+export const KBD_LOOK: KbdLook = { fill: 'surface', radius: 6 };
 
 export const KBD_SIZE = {
   sm: { height: 20, minWidth: 20, paddingX: 4, text: 'xs' },

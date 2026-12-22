@@ -32,11 +32,9 @@ export interface StatProps extends Omit<ViewProps, 'children'>, ThemableProps {
   styles?: SlotStyles<StatSlot>;
 }
 
-export interface StatDesign {
+export interface StatLook {
   valueSize: TextSize;
   valueWeight: TextWeight;
-  /** The change in a tinted pill, rather than colored text */
-  changePill: boolean;
 }
 
 /** How a trend reads: good, bad or neither. */

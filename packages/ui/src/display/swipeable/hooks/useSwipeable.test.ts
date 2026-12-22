@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react-native';
 
 import * as animation from '@/core/animation';
 import { lightTheme } from '@/core/theme/theme.constants';
-import { SWIPE_DESIGN } from '@/display/swipeable/swipeable.constants';
+import { SWIPE_LOOK } from '@/display/swipeable/swipeable.constants';
 import { useSwipeable } from './useSwipeable';
 
 jest.mock('@/core/animation', () => ({
@@ -76,7 +76,7 @@ describe('useSwipeable', () => {
         responder.onPanResponderGrant?.(EVENT, gesture({}));
         responder.onPanResponderRelease?.(EVENT, gesture({ dx, vx }));
       });
-    const look = SWIPE_DESIGN[lightTheme.design];
+    const look = SWIPE_LOOK;
     const velocity = () => spring.mock.lastCall?.[2]?.velocity;
     await release(-40, -1);
     expect(spring).toHaveBeenLastCalledWith(x, -look.actionWidth, expect.objectContaining({ clamp: false }));

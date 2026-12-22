@@ -2,7 +2,7 @@ import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { SHADOW_LEVEL } from '@/core/theme/theme.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { BLOOM_ARC, BLOOM_DISC, CARD_DESIGN } from './card.constants';
+import { BLOOM_ARC, BLOOM_DISC, CARD_LOOK } from './card.constants';
 
 const circle = (radius: number): ViewStyle => ({
   position: 'absolute',
@@ -26,9 +26,9 @@ export const styles = StyleSheet.create({
   bloomArc,
 });
 
-/** The design's card surface, its sections' padding, and each shadow level . */
+/** The card's surface and its sections' padding. */
 export const themed = createStyles((t) => {
-  const look = CARD_DESIGN[t.design];
+  const look = CARD_LOOK;
   return {
     surface: {
       borderRadius: t.radius[look.radius],

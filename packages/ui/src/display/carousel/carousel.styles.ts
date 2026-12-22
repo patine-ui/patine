@@ -2,7 +2,7 @@ import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { CAROUSEL_DESIGN } from './carousel.constants';
+import { CAROUSEL_LOOK } from './carousel.constants';
 
 export const styles = StyleSheet.create({
   viewport: { flexGrow: 1, flexShrink: 1 },
@@ -22,16 +22,16 @@ export const styles = StyleSheet.create({
   vertical: { transform: [{ rotate: '90deg' }] },
 });
 
-/** The design's arrows and dots in the theme's colors. */
+/** The arrows and dots in the theme's colors. */
 export const themed = createStyles((t) => {
-  const { arrow, indicator } = CAROUSEL_DESIGN[t.design];
+  const { arrow, indicator } = CAROUSEL_LOOK;
   return {
     arrow: {
       width: arrow.size,
       height: arrow.size,
       borderRadius: t.radius[arrow.radius],
       backgroundColor: t.colors[arrow.fill],
-      borderWidth: arrow.border ? StyleSheet.hairlineWidth : 0,
+      borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.border,
     },
     slot: { width: indicator.slot },
@@ -40,7 +40,6 @@ export const themed = createStyles((t) => {
       height: indicator.dot,
       borderRadius: indicator.dot / 2,
       backgroundColor: t.colors[indicator.inactiveColor],
-      opacity: indicator.inactiveOpacity,
     },
     activeDot: {
       start: (indicator.slot - indicator.activeWidth) / 2,

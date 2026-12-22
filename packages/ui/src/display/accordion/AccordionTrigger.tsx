@@ -1,7 +1,7 @@
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { ACCORDION_DESIGN, HEADING_LEVEL } from './accordion.constants';
+import { ACCORDION_LOOK, HEADING_LEVEL } from './accordion.constants';
 import { styles, themed } from './accordion.styles';
 import type { AccordionTriggerProps } from './accordion.types';
 import { useAccordionTrigger } from './hooks/useAccordionTrigger';
@@ -22,7 +22,7 @@ export const AccordionTrigger = ({
 }: AccordionTriggerProps) => {
   const { accordion, item, ref, itemProps } = useAccordionTrigger(rest);
   const { theme } = accordion;
-  const look = ACCORDION_DESIGN[theme.design];
+  const look = ACCORDION_LOOK;
 
   return (
     <View role="heading" aria-level={HEADING_LEVEL}>

@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { QRCodeDesign, QRErrorCorrection } from './qrcode.types';
+import type { QRCodeLook, QRErrorCorrection } from './qrcode.types';
 
 export const ERROR_CORRECTION = {
   /** Recovers about 7% damage: the smallest code */
@@ -76,10 +75,5 @@ export const DEFAULT_LOGO_SIZE = 0.22;
 export const DEFAULT_QR_COLOR = '#000000';
 export const DEFAULT_QR_BACKGROUND = '#FFFFFF';
 
-/** The quiet zone's corners and the logo plate's: rounded like each design's cards. */
-export const QRCODE_DESIGN: Record<Design, QRCodeDesign> = {
-  brand: { radius: 'lg', logoRadius: 'md' },
-  ios: { radius: 'md', logoRadius: 'md' },
-  material: { radius: 'md', logoRadius: 'full' },
-  web: { radius: 'sm', logoRadius: 'sm' },
-};
+/** The quiet zone's corners and the logo plate's: rounded like cards. */
+export const QRCODE_LOOK: QRCodeLook = { radius: 'lg', logoRadius: 'md' };

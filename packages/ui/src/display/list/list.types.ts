@@ -1,12 +1,9 @@
 import type React from 'react';
 import type { GestureResponderEvent, ViewProps } from 'react-native';
 
-import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { SlotStyles, ThemableProps } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { ThemeColor } from '@/foundations/text/text.types';
-import type { LIST_SEPARATOR } from './list.constants';
-
-export type ListSeparator = ValueOf<typeof LIST_SEPARATOR>;
 
 export interface ListProps extends ViewProps, ThemableProps {
   /** A section heading above the rows, e.g. "Notifications" */
@@ -30,7 +27,7 @@ export interface ListItemProps extends Omit<ViewProps, 'children'>, ThemableProp
   trailing?: React.ReactNode;
   /** The current value, in secondary text at the end, e.g. "English" */
   value?: string;
-  /** Show a chevron at the end. Default: when the row has `onPress`, isn't `destructive`, and the design draws them (brand and iOS) */
+  /** Show a chevron at the end. Default: when the row has `onPress` and isn't `destructive` */
   showChevron?: boolean;
   /** Draws the title, and an `Icon` in `leading` without its own color, in the danger color, for rows like "Delete account" */
   destructive?: boolean;
@@ -55,20 +52,9 @@ export interface BulletListProps extends ViewProps, ThemableProps {
   styles?: SlotStyles<'item' | 'bullet' | 'text'>;
 }
 
-export interface ListDesign {
-  /** The group's corners. `null` draws full-width rows with no group box */
-  radius: keyof Theme['radius'] | null;
+export interface ListLook {
+  radius: keyof Theme['radius'];
   fill: 'background' | 'surface';
-  border: boolean;
-  /** Keeps the group in from the screen edges */
-  inset: boolean;
-  separator: ListSeparator;
   minHeight: number;
-  /** Rows that navigate show a chevron */
-  chevron: boolean;
-  headerUppercase: boolean;
   headerColor: ThemeColor;
 }
-
-/** Where a row draws its separator: over its text and trailing part, over the whole row, or not at all. */
-export type SeparatorEdge = 'content' | 'row' | null;

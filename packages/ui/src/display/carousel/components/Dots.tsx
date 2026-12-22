@@ -4,7 +4,7 @@ import { IS_WEB } from '@/core/core.constants';
 import { Touchable } from '@/core/primitives/Touchable';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
-import { CAROUSEL_DESIGN } from '@/display/carousel/carousel.constants';
+import { CAROUSEL_LOOK } from '@/display/carousel/carousel.constants';
 import { styles, themed } from '@/display/carousel/carousel.styles';
 import type { DotsProps } from '@/display/carousel/carousel.types';
 import { formatSlideLabel, stepIndex } from '@/display/carousel/carousel.utils';
@@ -15,7 +15,7 @@ import { formatSlideLabel, stepIndex } from '@/display/carousel/carousel.utils';
  * pointer-only there.
  */
 export const Dots = ({ count, position, value, label, theme, onValueChange, style, testID }: DotsProps) => {
-  const look = CAROUSEL_DESIGN[theme.design].indicator;
+  const look = CAROUSEL_LOOK.indicator;
   const sheet = themed(theme);
   // Transforms don't flip with the layout, so right to left the mark slides the other way.
   const toEnd = useDirection() === 'rtl' ? -look.slot : look.slot;

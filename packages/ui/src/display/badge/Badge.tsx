@@ -1,7 +1,7 @@
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { isTextContent } from '@/core/utils/text.utils';
 import { BADGE_VARIANT } from './badge.constants';
 import { styles, themed } from './badge.styles';
@@ -12,17 +12,16 @@ import { getBadgeColors } from './badge.utils';
 export const Badge = ({
   variant = BADGE_VARIANT.default,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   startIcon,
   children,
   ...rest
 }: BadgeProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.badge, sheet.shape, sheet[variant], style]} {...rest}>
         <ContentColor color={getBadgeColors(theme.colors, variant).text}>
           {startIcon}

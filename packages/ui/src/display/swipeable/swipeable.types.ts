@@ -26,7 +26,7 @@ export interface SwipeableRowProps extends ThemableProps {
   trailingActions?: readonly SwipeAction[];
   /** A long swipe runs the outermost action on that side, as iOS Mail's delete does. Default: false */
   fullSwipe?: boolean;
-  /** The row's own fill, which covers the actions. Default: the List's fill for the design */
+  /** The row's own fill, which covers the actions. Default: the List's fill */
   backgroundColor?: string;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
@@ -37,7 +37,7 @@ export interface SwipeableRowProps extends ThemableProps {
   testID?: string;
 }
 
-export interface SwipeDesign {
+export interface SwipeLook {
   actionWidth: number;
   labelSize: TextSize;
   /** The neutral action's fill */

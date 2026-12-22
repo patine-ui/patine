@@ -1,7 +1,7 @@
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
-import { STAT_DESIGN, TREND_ARROW } from './stat.constants';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { STAT_LOOK, TREND_ARROW } from './stat.constants';
 import { styles, themed } from './stat.styles';
 import type { StatProps } from './stat.types';
 import { formatChange, getStatLabel, getTrend, getTrendTone } from './stat.utils';
@@ -20,19 +20,18 @@ export const Stat = ({
   icon,
   children,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: StatProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = STAT_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
+  const look = STAT_LOOK;
   const sheet = themed(theme);
   const trend = trendProp ?? getTrend(change);
   const tone = getTrendTone(trend, invertTrend);
   const changeText = change === undefined ? null : formatChange(change);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View accessible aria-label={getStatLabel(label, value, changeText, trend, description)} style={[sheet.root, style]} {...rest}>
         <View style={[styles.header, sheet.header]}>
           <Text size="sm" weight="medium" color="textSecondary" style={slots?.label}>
@@ -46,12 +45,9 @@ export const Stat = ({
         {changeText !== null || description ? (
           <View style={[styles.footer, sheet.footer]}>
             {changeText !== null ? (
-              <View style={look.changePill ? [styles.pill, sheet.pill] : undefined}>
-                {look.changePill ? <View style={[styles.pillTint, sheet[`${tone}Tint`]]} /> : null}
-                <Text size="sm" weight="medium" style={[sheet[tone], slots?.change]}>
-                  {`${TREND_ARROW[trend]} ${changeText}`}
-                </Text>
-              </View>
+              <Text size="sm" weight="medium" style={[sheet[tone], slots?.change]}>
+                {`${TREND_ARROW[trend]} ${changeText}`}
+              </Text>
             ) : null}
             {description ? (
               <Text size="sm" color="textSecondary" style={slots?.description}>

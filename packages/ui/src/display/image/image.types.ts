@@ -10,11 +10,6 @@ export type ImageFit = Exclude<ImageResizeMode, 'repeat'>;
 
 export type ImageRadius = keyof Theme['radius'] | number;
 
-export interface ImageDesign {
-  radius: keyof Theme['radius'];
-  border: boolean;
-}
-
 export interface ImageProps extends Omit<ViewProps, 'children'>, ThemableProps {
   /** The picture: a URL or an image source. Shows `fallback` when missing or when it fails to load */
   src?: string | ImageSourcePropType;
@@ -27,7 +22,7 @@ export interface ImageProps extends Omit<ViewProps, 'children'>, ThemableProps {
   aspectRatio?: number;
   /** How the picture fills the frame: 'cover' (default), 'contain', 'stretch' or 'center' */
   fit?: ImageFit;
-  /** A radius step, 'full' for a circle, or points. Default: the design's ('lg' in brand and Material, 'md' in iOS and the web) */
+  /** A radius step, 'full' for a circle, or points. Default: 'lg' */
   radius?: ImageRadius;
   /** Shown while loading. Default: a breathing placeholder (still when reducing motion) */
   placeholder?: React.ReactNode;

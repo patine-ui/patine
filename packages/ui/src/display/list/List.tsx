@@ -6,39 +6,32 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { hasControl } from '@/core/utils/slot.utils';
 import { isTextContent } from '@/core/utils/text.utils';
 import { Heading } from '@/foundations/text/Heading';
 import { ListInsetContext } from './ListInsetContext';
-import { LIST_DESIGN } from './list.constants';
+import { LIST_LOOK } from './list.constants';
 import { styles, themed } from './list.styles';
 import type { ListItemProps, ListProps } from './list.types';
-import { getSeparatorEdge, showsChevron } from './list.utils';
+import { showsChevron } from './list.utils';
 
 /** Whether a row is the group's first, which draws no separator above it. */
 const ListRowContext = createContext(true);
 
 /**
- * A group of rows, as in a settings screen: an inset grouped table on iOS, full-width rows in Material, an outlined box on
- * the web. Put ListItem rows inside; give it a `title` for a section heading and a `footer` for a note.
+ * A group of rows, as in a settings screen: an outlined card with inset dividers. Put ListItem rows inside; give it a `title` for a section heading and a `footer` for a note.
  */
-export const List = ({ title, footer, theme: themeProp, design, style, styles: slots, children, ...rest }: ListProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = LIST_DESIGN[theme.design];
+export const List = ({ title, footer, theme: themeProp, style, styles: slots, children, ...rest }: ListProps) => {
+  const theme = useTheme(themeProp);
+  const look = LIST_LOOK;
   const sheet = themed(theme);
   const inset = useContext(ListInsetContext);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[sheet.root, !inset && styles.flush, style]} {...rest}>
         {title ? (
-          <Heading
-            level={3}
-            size={look.headerUppercase ? 'xs' : 'sm'}
-            weight="medium"
-            color={look.headerColor}
-            style={[styles.heading, sheet.padded, look.headerUppercase && styles.uppercase]}
-          >
+          <Heading level={3} size="sm" weight="medium" color={look.headerColor} style={[styles.heading, sheet.padded]}>
             {title}
           </Heading>
         ) : null}
@@ -79,16 +72,13 @@ export const ListItem = ({
   href,
   external,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: ListItemProps) => {
   const first = useContext(ListRowContext);
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = LIST_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
-  const separator = getSeparatorEdge(look, first);
   const pressable = !!(onPress || href);
   const leadingControl = pressable && hasControl(leading);
   const trailingControl = pressable && hasControl(trailing);
@@ -120,7 +110,7 @@ export const ListItem = ({
           <ContentColor color={destructive ? theme.colors.danger : muted ? theme.colors.textSecondary : undefined}>{leading}</ContentColor>
         </View>
       ) : null}
-      <View style={[styles.row, styles.content, sheet.content, separator === 'content' && sheet.line]}>
+      <View style={[styles.row, styles.content, sheet.content, !first && sheet.line]}>
         {split ? (
           <Touchable {...press} style={[styles.text, sheet.press, disabled && styles.opaque]} {...rest}>
             {text}
@@ -135,14 +125,14 @@ export const ListItem = ({
             </Text>
           ) : null}
           {trailing}
-          {showsChevron(look, pressable, showChevron, destructive) ? <ChevronMark color={theme.colors.textSecondary} /> : null}
+          {showsChevron(pressable, showChevron, destructive) ? <ChevronMark color={theme.colors.textSecondary} /> : null}
         </View>
       </View>
     </>
   );
-  const rowStyle = [styles.row, sheet.item, separator === 'row' && sheet.line, style];
+  const rowStyle = [styles.row, sheet.item, style];
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       {pressable && !split ? (
         <Touchable {...press} style={rowStyle} {...rest}>
           {content}

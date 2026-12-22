@@ -1,8 +1,8 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { AnimatedView, Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
-import { LIST_DESIGN } from '@/display/list/list.constants';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { LIST_LOOK } from '@/display/list/list.constants';
 import { SwipeActions } from './components/SwipeActions';
 import { useSwipeable } from './hooks/useSwipeable';
 import { SWIPE_SIDE } from './swipeable.constants';
@@ -23,19 +23,18 @@ export const SwipeableRow = ({
   disabled,
   onOpenChange,
   theme: themeProp,
-  design,
   style,
   testID,
 }: SwipeableRowProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const swipe = useSwipeable({ leadingActions, trailingActions, fullSwipe, disabled, onOpenChange, theme });
   const focus = useFocusVisible();
-  const fill = backgroundColor ?? theme.colors[LIST_DESIGN[theme.design].fill];
+  const fill = backgroundColor ?? theme.colors[LIST_LOOK.fill];
   // The row's fill may be the app's own colour, and it follows the swipe.
   const front = { backgroundColor: fill, transform: [{ translateX: swipe.x }] };
   const actions = { armed: swipe.armed, look: swipe.look, theme, onRun: swipe.run };
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.root, focus.focusVisible && focusRing(theme.colors.primary), style]} onLayout={swipe.onLayout} testID={testID}>
         <SwipeActions
           side={SWIPE_SIDE.leading}

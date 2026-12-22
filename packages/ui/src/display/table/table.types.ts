@@ -86,15 +86,10 @@ export interface TableSelection {
   toggleAll: () => void;
 }
 
-export interface TableDesign {
+export interface TableLook {
   headerHeight: number;
   rowHeight: number;
-  /** A border and corners around the whole table */
-  outlined: boolean;
-  /** The header row's fill; null leaves it clear */
-  headerFill: keyof Theme['colors'] | null;
-  /** Header titles in capitals, small and gray, as iOS section headers */
-  headerUppercase: boolean;
+  headerFill: keyof Theme['colors'];
   cellSize: 'sm' | 'md';
   radius: keyof Theme['radius'];
 }

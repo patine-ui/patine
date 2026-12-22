@@ -4,7 +4,7 @@ import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Skeleton } from '@/feedback/skeleton/Skeleton';
 import { Heading } from '@/foundations/text/Heading';
 import { HeaderTitle } from './components/HeaderTitle';
@@ -51,14 +51,13 @@ export const Table = <T,>({
   emptyText: emptyTextProp,
   minWidth,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: TableProps<T>) => {
   const words = useLabels();
   const emptyText = emptyTextProp ?? words.table.empty;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [sort, setSort] = useControllableState<TableSort | null>(sortProp, defaultSort, onSortChange);
   const sheet = themed(theme);
   const rows = manualSort ? [...data] : sortRows(data, columns, sort);
@@ -223,7 +222,7 @@ export const Table = <T,>({
   );
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[sheet.root, style]} {...rest}>
         {typeof caption === 'string' ? (
           <Heading level={3} weight="medium" style={slots?.caption}>

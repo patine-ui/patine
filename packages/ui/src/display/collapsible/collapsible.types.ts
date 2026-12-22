@@ -40,7 +40,7 @@ export interface CollapsibleContentProps extends ViewProps {
   children: React.ReactNode;
 }
 
-export interface CollapsibleDesign extends DisclosureLook {
+export interface CollapsibleLook extends DisclosureLook {
   minHeight: number;
 }
 

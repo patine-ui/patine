@@ -49,15 +49,13 @@ export interface SortableHandleProps extends ThemableProps {
   testID?: string;
 }
 
-export interface SortableDesign {
+export interface SortableLook {
   /** The lifted row's shadow */
   shadow: ShadowLevel;
   /** How much it grows as it lifts */
   scale: number;
   /** Its fill while lifted, so rows under it don't show through */
   fill: keyof Theme['colors'];
-  /** The handle's mark: iOS's three lines, or a grid of six dots */
-  handle: 'lines' | 'dots';
 }
 
 /** What each row reads from the list. */

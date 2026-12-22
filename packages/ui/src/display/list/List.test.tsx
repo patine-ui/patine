@@ -43,9 +43,9 @@ describe('List', () => {
     expect(StyleSheet.flatten(screen.getByText('Delete account').props.style)).toMatchObject({ color: lightTheme.colors.danger });
   });
 
-  it('passes its design to its rows', async () => {
+  it('draws its rows with what they trail', async () => {
     await render(
-      <List design="ios" testID="list">
+      <List testID="list">
         <ListItem title="A" testID="a" />
         <ListItem title="B" testID="b" trailing={<Text>trail</Text>} />
       </List>
@@ -56,7 +56,7 @@ describe('List', () => {
 });
 
 describe('ListItem with href', () => {
-  it('is a link row with a chevron where the design draws one', async () => {
+  it('is a link row with a chevron', async () => {
     await render(
       <List>
         <ListItem title="Billing" href="/settings/billing" />

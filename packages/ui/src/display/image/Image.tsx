@@ -1,11 +1,10 @@
 import { useAnimatedTo } from '@/core/animation';
 import { AnimatedImage, View } from '@/core/primitives/View';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { toImageSource } from '@/display/avatar/avatar.utils';
 import { Skeleton } from '@/feedback/skeleton/Skeleton';
 import { ImageGlyph } from './components/ImageGlyph';
 import { useImageStatus } from './hooks/useImageStatus';
-import { IMAGE_DESIGN } from './image.constants';
 import { styles, themed } from './image.styles';
 import type { ImageProps } from './image.types';
 import { getFrameBox, getImageAlt } from './image.utils';
@@ -21,23 +20,20 @@ export const Image = ({
   height,
   aspectRatio,
   fit = 'cover',
-  radius,
+  radius = 'lg',
   placeholder,
   fallback,
   onLoad,
   onError,
   theme: themeProp,
-  design,
   style,
   testID,
   ...rest
 }: ImageProps) => {
-  const { theme } = useComponentTheme(themeProp, design);
-  const look = IMAGE_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const source = toImageSource(src);
   const { status, handleLoad, handleError } = useImageStatus(source, onLoad, onError);
   const opacity = useAnimatedTo(status === 'loaded' ? 1 : 0, { duration: theme.animation.duration });
-  const corner = radius ?? look.radius;
   // An animated value: the picture fades in once it loads.
   const fade = { opacity };
 
@@ -51,7 +47,7 @@ export const Image = ({
       aria-busy={status === 'loading'}
       style={[
         styles.frame,
-        getFrameBox(width, height, aspectRatio, typeof corner === 'number' ? corner : theme.radius[corner]),
+        getFrameBox(width, height, aspectRatio, typeof radius === 'number' ? radius : theme.radius[radius]),
         themed(theme).frame,
         style,
       ]}

@@ -67,7 +67,7 @@ export interface PageIndicatorProps extends ThemableProps {
   testID?: string;
 }
 
-export interface IndicatorDesign {
+export interface IndicatorLook {
   dot: number;
   /** The space each dot takes, its gap included */
   slot: number;
@@ -75,19 +75,17 @@ export interface IndicatorDesign {
   activeWidth: number;
   activeColor: keyof Theme['colors'];
   inactiveColor: keyof Theme['colors'];
-  inactiveOpacity: number;
 }
 
-export interface ArrowDesign {
+export interface ArrowLook {
   size: number;
   fill: keyof Theme['colors'];
-  border: boolean;
   radius: keyof Theme['radius'];
 }
 
-export interface CarouselDesign {
-  indicator: IndicatorDesign;
-  arrow: ArrowDesign;
+export interface CarouselLook {
+  indicator: IndicatorLook;
+  arrow: ArrowLook;
 }
 
 /** What the drawn dots need: the page as an animated number (fractional mid-swipe), and how to step. */

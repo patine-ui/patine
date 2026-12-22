@@ -94,13 +94,6 @@ describe('Collapsible', () => {
     expect(screen.getByRole('button', { name: 'Show more' })).toBeExpanded();
     expect(screen.getByText('More')).toBeOnTheScreen();
   });
-
-  it('draws every design', async () => {
-    for (const design of ['brand', 'ios', 'material', 'web'] as const) {
-      await render(<Section design={design} defaultOpen />);
-      expect(screen.getByRole('button', { name: 'Details' })).toBeExpanded();
-    }
-  });
 });
 
 describe('Collapsible shorthand', () => {

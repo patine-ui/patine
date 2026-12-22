@@ -74,7 +74,7 @@ export interface AccordionContentProps extends ViewProps {
   children: React.ReactNode;
 }
 
-export interface AccordionDesign extends DisclosureLook {
+export interface AccordionLook extends DisclosureLook {
   minHeight: number;
 }
 

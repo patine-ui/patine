@@ -3,7 +3,7 @@ import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { useAnimatedTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { AnimatedScrollView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { extentOf } from '@/core/utils/style.utils';
 import { styles } from './carousel.styles';
 import type { CarouselProps } from './carousel.types';
@@ -22,7 +22,6 @@ const HIDDEN = { 'aria-hidden': true };
  */
 export const Carousel = ({
   theme: themeProp,
-  design,
   scrollEnabled = true,
   showIndicator = true,
   showArrows,
@@ -34,7 +33,7 @@ export const Carousel = ({
   testID,
   ...rest
 }: CarouselProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const platform = usePlatform();
   const words = useLabels();
   const labels = { ...words.carousel, ...labelsProp };
@@ -46,7 +45,7 @@ export const Carousel = ({
   const snap = rest.align === 'start' ? styles.snapStart : styles.snapCenter;
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         role="region"
         aria-label={accessibilityLabel}

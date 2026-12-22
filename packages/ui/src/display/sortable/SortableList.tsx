@@ -1,6 +1,6 @@
 import { Scroll } from '@/core/primitives/Scroll';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { SortableRow } from './components/SortableRow';
 import { useSortable } from './hooks/useSortable';
 import { SORT_ACTIVATION } from './sortable.constants';
@@ -23,17 +23,16 @@ export const SortableList = <T,>({
   labels: labelsProp,
   onDragStart,
   theme: themeProp,
-  design,
   scrollEnabled = true,
   style,
   ...rest
 }: SortableListProps<T>) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const labels = { ...words.sortable, ...labelsProp };
   const sortable = useSortable({ data, keyExtractor, onReorder, onDragStart, disabled, theme, labels });
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View ref={sortable.rootRef} style={[style, sortable.active && styles.dragging]} {...sortable.panHandlers}>
         <Scroll
           ref={sortable.scrollRef}

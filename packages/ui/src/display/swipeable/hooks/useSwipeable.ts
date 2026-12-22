@@ -6,7 +6,7 @@ import { catchValue, EASE_OUT, spring, timing, useAnimatedValue } from '@/core/a
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import type { Theme } from '@/core/theme/theme.types';
-import { SWIPE_DESIGN, SWIPE_SIDE } from '@/display/swipeable/swipeable.constants';
+import { SWIPE_LOOK, SWIPE_SIDE } from '@/display/swipeable/swipeable.constants';
 import type { SwipeAction, SwipeableRowProps, SwipeSide } from '@/display/swipeable/swipeable.types';
 import { clampOffset, isFullSwipe, openOffset, rawOffset, releaseSwipe } from '@/display/swipeable/swipeable.utils';
 
@@ -33,7 +33,7 @@ export const useSwipeable = ({
   onOpenChange,
   theme,
 }: Params) => {
-  const look = SWIPE_DESIGN[theme.design];
+  const look = SWIPE_LOOK;
   const [width, setWidth] = useState(0);
   const [open, setOpen] = useState<SwipeSide | null>(null);
   const [revealed, setRevealed] = useState<SwipeSide | null>(null);

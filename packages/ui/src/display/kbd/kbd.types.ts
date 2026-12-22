@@ -18,9 +18,7 @@ export interface KbdProps extends Omit<ViewProps, 'children'>, ThemableProps {
   styles?: SlotStyles<'text'>;
 }
 
-export interface KbdDesign {
-  /** A thicker bottom edge, like a physical keycap */
-  keycap: boolean;
+export interface KbdLook {
   fill: keyof Theme['colors'];
   radius: number;
 }

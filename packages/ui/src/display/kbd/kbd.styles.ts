@@ -1,7 +1,7 @@
 import { Platform, StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { KBD_DESIGN, KBD_SIZE, MONO_FONT } from './kbd.constants';
+import { KBD_LOOK, KBD_SIZE, MONO_FONT } from './kbd.constants';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2 },
@@ -12,12 +12,14 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const look = KBD_DESIGN[t.design];
+  const look = KBD_LOOK;
   return {
     key: {
       borderRadius: look.radius,
       backgroundColor: t.colors[look.fill],
-      ...(look.keycap ? { borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 2, borderColor: t.colors.border } : null),
+      borderWidth: StyleSheet.hairlineWidth,
+      borderBottomWidth: 2,
+      borderColor: t.colors.border,
     },
   };
 });

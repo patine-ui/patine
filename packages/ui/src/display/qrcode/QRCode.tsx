@@ -1,8 +1,8 @@
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { useQRCode } from './hooks/useQRCode';
-import { DEFAULT_QR_BACKGROUND, DEFAULT_QR_COLOR, QRCODE_DESIGN } from './qrcode.constants';
+import { DEFAULT_QR_BACKGROUND, DEFAULT_QR_COLOR, QRCODE_LOOK } from './qrcode.constants';
 import { styles } from './qrcode.styles';
 import type { QRCodeProps } from './qrcode.types';
 import { getLogoPlate, getQRFrame, getRunStyle } from './qrcode.utils';
@@ -19,12 +19,11 @@ export const QRCode = (props: QRCodeProps) => {
     logo,
     'aria-label': accessibilityLabel = 'QR code',
     theme: themeProp,
-    design,
     style,
     testID,
   } = props;
-  const { theme } = useComponentTheme(themeProp, design);
-  const look = QRCODE_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
+  const look = QRCODE_LOOK;
   const layout = useQRCode(props);
   if (!layout) return null;
   const { cell, offset, runs, logoSide } = layout;

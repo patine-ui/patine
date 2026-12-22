@@ -140,13 +140,6 @@ describe('Accordion', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('draws every design', async () => {
-    for (const design of ['brand', 'ios', 'material', 'web'] as const) {
-      await render(<FAQ type="single" defaultValue="shipping" design={design} />);
-      expect(trigger('Shipping')).toBeExpanded();
-    }
-  });
-
   it('takes any icon on the trigger, on either side or none', async () => {
     const { rerender } = await render(
       <Accordion type="single">

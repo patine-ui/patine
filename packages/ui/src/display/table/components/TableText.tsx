@@ -1,8 +1,8 @@
 import type { StyleProp, TextStyle } from 'react-native';
 
 import { Text } from '@/core/primitives/Text';
-import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
-import { TABLE_DESIGN } from '@/display/table/table.constants';
+import { useDirection } from '@/core/theme/ThemeProvider';
+import { TABLE_LOOK } from '@/display/table/table.constants';
 import { styles } from '@/display/table/table.styles';
 import type { TableAlign } from '@/display/table/table.types';
 import { getCellFont, getTextAlign } from '@/display/table/table.utils';
@@ -17,7 +17,7 @@ interface Props {
 
 /** A cell's value as text, lined up with its column. */
 export const TableText = ({ value, align, strong = false, style }: Props) => {
-  const { cellSize } = TABLE_DESIGN[useTheme().design];
+  const { cellSize } = TABLE_LOOK;
   const dir = useDirection();
   return (
     <Text

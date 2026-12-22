@@ -1,7 +1,7 @@
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { INITIALS_SCALE } from './avatar.constants';
 import { styles, themed } from './avatar.styles';
 import type { AvatarProps } from './avatar.types';
@@ -22,12 +22,11 @@ export const Avatar = ({
   status,
   fallback,
   theme: themeProp,
-  design,
   style,
   testID,
   ...rest
 }: AvatarProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const side = toAvatarSize(size);
   const source = toImageSource(src);
@@ -67,7 +66,7 @@ export const Avatar = ({
   );
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       {status ? (
         <View style={styles.frame} {...described}>
           {box}

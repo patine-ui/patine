@@ -7,7 +7,7 @@ import { useAnimatedTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { AnimatedView, Pressable } from '@/core/primitives/View';
 import { SortableRowCtx } from '@/display/sortable/SortableContext';
-import { LIFT_DELAY_MS, MOVE_ACTION, SORT_ACTIVATION, SORTABLE_DESIGN } from '@/display/sortable/sortable.constants';
+import { LIFT_DELAY_MS, MOVE_ACTION, SORT_ACTIVATION, SORTABLE_LOOK } from '@/display/sortable/sortable.constants';
 import { styles, themed } from '@/display/sortable/sortable.styles';
 import type { SortableRowProps } from '@/display/sortable/sortable.types';
 
@@ -38,7 +38,7 @@ export const SortableRow = ({
   onGrab,
   children,
 }: SortableRowProps) => {
-  const look = SORTABLE_DESIGN[theme.design];
+  const look = SORTABLE_LOOK;
   const ref = useRef<HostInstance>(null);
   const focus = useFocusVisible();
   // Rows jump back to rest once the new order renders; while dragging they glide out of the way.

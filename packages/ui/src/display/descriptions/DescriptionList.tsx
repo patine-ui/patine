@@ -1,8 +1,6 @@
-import { endAlign } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
-import { DESCRIPTION_LIST_DESIGN } from './descriptions.constants';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { styles, themed } from './descriptions.styles';
 import type { DescriptionListProps } from './descriptions.types';
 
@@ -12,21 +10,18 @@ import type { DescriptionListProps } from './descriptions.types';
  */
 export const DescriptionList = ({
   items,
-  orientation,
+  orientation = 'horizontal',
   dividers = true,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: DescriptionListProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = DESCRIPTION_LIST_DESIGN[theme.design];
-  const dir = useDirection();
-  const horizontal = (orientation ?? look.orientation) === 'horizontal';
+  const theme = useTheme(themeProp);
+  const horizontal = orientation === 'horizontal';
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View role="list" style={style} {...rest}>
         {items.map(({ term, details }, i) => (
           <View
@@ -42,21 +37,12 @@ export const DescriptionList = ({
               slots?.row,
             ]}
           >
-            <Text
-              role="term"
-              size={look.mutedTerm ? 'sm' : 'md'}
-              weight={look.mutedTerm ? 'medium' : 'regular'}
-              color={look.mutedTerm ? 'textSecondary' : 'text'}
-              style={[horizontal && sheet.term, slots?.term]}
-            >
+            <Text role="term" size="sm" weight="medium" color="textSecondary" style={[horizontal && sheet.term, slots?.term]}>
               {term}
             </Text>
-            <View role="definition" style={horizontal && [styles.details, look.detailsAtEnd ? styles.end : styles.start]}>
+            <View role="definition" style={horizontal && [styles.details, styles.start]}>
               {typeof details === 'string' || typeof details === 'number' ? (
-                <Text
-                  color={look.mutedTerm ? 'text' : 'textSecondary'}
-                  style={[look.detailsAtEnd && horizontal && endAlign[dir], slots?.details]}
-                >
+                <Text color="text" style={slots?.details}>
                   {details}
                 </Text>
               ) : (

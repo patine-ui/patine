@@ -400,7 +400,7 @@ export const clearCenter = (modules: readonly (readonly boolean[])[], share: num
   return modules.map((row, y) => row.map((dark, x) => dark && !(x >= start && x < start + side && y >= start && y < start + side)));
 };
 
-/** The code's square, in its background color and the design's corners. */
+/** The code's square, in its background color with rounded corners. */
 export const getQRFrame = (size: number, backgroundColor: string, borderRadius: number): ViewStyle => ({
   width: size,
   height: size,

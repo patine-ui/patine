@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { SELECT_WIDTH, TABLE_DESIGN } from './table.constants';
+import { SELECT_WIDTH, TABLE_LOOK } from './table.constants';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
@@ -11,7 +11,6 @@ export const styles = StyleSheet.create({
   center: { alignItems: 'center' },
   end: { alignItems: 'flex-end' },
   textCenter: { textAlign: 'center' },
-  uppercase: { textTransform: 'uppercase', letterSpacing: 0.4 },
   numbers: { fontVariant: ['tabular-nums'] },
   selectCell: { width: SELECT_WIDTH, justifyContent: 'center' },
   pressable: { flex: 1, flexDirection: 'row' },
@@ -19,15 +18,15 @@ export const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
 });
 
-/** The design's header, rows and box in the theme's colors and spacing. */
+/** The header, rows and box in the theme's colors and spacing. */
 export const themed = createStyles((t) => {
-  const look = TABLE_DESIGN[t.design];
+  const look = TABLE_LOOK;
   return {
     root: { gap: t.spacing.sm },
     cell: { paddingHorizontal: t.spacing.md },
-    header: { minHeight: look.headerHeight, backgroundColor: look.headerFill ? t.colors[look.headerFill] : undefined },
+    header: { minHeight: look.headerHeight, backgroundColor: t.colors[look.headerFill] },
     // A header the rows scroll under has to cover them.
-    pinned: { backgroundColor: look.headerFill ? t.colors[look.headerFill] : t.colors.background },
+    pinned: { backgroundColor: t.colors[look.headerFill] },
     selectCell: { paddingStart: t.spacing.md },
     // Out to the row's own edges, so the hover tint fills it.
     pressable: { marginVertical: -t.spacing.xs, paddingVertical: t.spacing.xs },
@@ -37,9 +36,7 @@ export const themed = createStyles((t) => {
     hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.border },
     stripe: { backgroundColor: t.colors.surface },
     sorted: { color: t.colors.text },
-    box: look.outlined
-      ? { borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border, borderRadius: t.radius[look.radius], overflow: 'hidden' }
-      : {},
+    box: { borderWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border, borderRadius: t.radius[look.radius], overflow: 'hidden' },
     empty: { minHeight: look.rowHeight * 2 },
   };
 });

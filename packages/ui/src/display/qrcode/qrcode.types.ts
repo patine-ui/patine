@@ -52,7 +52,7 @@ export interface QRCodeProps extends ThemableProps {
   testID?: string;
 }
 
-export interface QRCodeDesign {
+export interface QRCodeLook {
   radius: keyof Theme['radius'];
   logoRadius: keyof Theme['radius'];
 }

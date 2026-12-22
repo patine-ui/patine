@@ -2,7 +2,7 @@ import { StyleSheet, Text, type ViewProps } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { DESIGN_SHADOWS, DESIGN_TOKENS, lightTheme } from '@/core/theme/theme.constants';
+import { lightTheme } from '@/core/theme/theme.constants';
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
 import { CARD_FEEL } from './card.constants';
 
@@ -38,7 +38,7 @@ describe('Card', () => {
     expect(screen.getByRole('heading', { name: 'Plan' })).toBeTruthy();
     expect(screen.getByText('Billed yearly')).toBeTruthy();
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style)).toMatchObject({
-      borderRadius: DESIGN_TOKENS.brand.radius?.lg,
+      borderRadius: lightTheme.radius.lg,
       borderColor: lightTheme.colors.border,
     });
   });
@@ -56,17 +56,9 @@ describe('Card', () => {
     expect(StyleSheet.flatten(screen.getByText('Billed yearly').props.style)).toMatchObject({ color: '#654321' });
   });
 
-  it('fills the iOS card with the surface, inside the hairline every design draws', async () => {
-    await render(<Card testID="card" design="ios" />);
-    expect(StyleSheet.flatten(screen.getByTestId('card').props.style)).toMatchObject({
-      borderWidth: StyleSheet.hairlineWidth,
-      backgroundColor: lightTheme.colors.surface,
-    });
-  });
-
   it("casts the theme's shadow for its level, and the `shadow` prop picks another", async () => {
     const { rerender } = await render(<Card testID="card" />);
-    expect(StyleSheet.flatten(screen.getByTestId('card').props.style).boxShadow).toBe(DESIGN_SHADOWS.brand.xs);
+    expect(StyleSheet.flatten(screen.getByTestId('card').props.style).boxShadow).toBe(lightTheme.shadows.xs);
     await rerender(<Card testID="card" shadow="lg" theme={{ shadows: { lg: '0px 2px 4px red' } }} />);
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style).boxShadow).toBe('0px 2px 4px red');
   });
@@ -92,7 +84,7 @@ describe('Card', () => {
     expect(onPress).toHaveBeenCalled();
     await fireEvent(card, 'hoverIn');
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style)).toMatchObject({
-      boxShadow: DESIGN_SHADOWS.brand.md,
+      boxShadow: lightTheme.shadows.md,
       transform: [{ translateY: -CARD_FEEL.rise }, { scale: 1 + CARD_FEEL.lift }],
     });
   });

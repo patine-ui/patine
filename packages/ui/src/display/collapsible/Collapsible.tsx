@@ -4,10 +4,10 @@ import { useCollapse } from '@/core/animation';
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { CollapsibleContext, useCollapsibleContext } from './CollapsibleContext';
-import { COLLAPSIBLE_DESIGN } from './collapsible.constants';
+import { COLLAPSIBLE_LOOK } from './collapsible.constants';
 import { styles, themed } from './collapsible.styles';
 import type { CollapsibleContentProps, CollapsibleProps, CollapsibleTriggerProps, SlotProps } from './collapsible.types';
 import { useCollapsible } from './hooks/useCollapsible';
@@ -23,15 +23,14 @@ export const Collapsible = (props: CollapsibleProps) => {
     onOpenChange: _onOpenChange,
     disabled: _disabled,
     theme: themeProp,
-    design,
     trigger,
     children,
     ...rest
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const ctx = useCollapsible(props, theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <CollapsibleContext.Provider value={ctx}>
         <View {...rest}>
           {hasShorthand(trigger) ? (
@@ -65,7 +64,7 @@ export const CollapsibleTrigger = ({
 }: CollapsibleTriggerProps) => {
   const ctx = useCollapsibleContext();
   const { theme } = ctx;
-  const look = COLLAPSIBLE_DESIGN[theme.design];
+  const look = COLLAPSIBLE_LOOK;
 
   if (asChild && isValidElement<SlotProps>(children))
     return cloneElement(children, {
