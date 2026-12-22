@@ -22,13 +22,6 @@ describe('ChoiceList', () => {
     expect(onValueChange).toHaveBeenCalledWith('multiple', items[2]);
   });
 
-  it('checks the chosen segment in Material, with no sliding thumb', async () => {
-    await render(<ChoiceList items={items} value="range" onValueChange={jest.fn()} design="material" />);
-    expect(screen.getAllByText('✓')).toHaveLength(1);
-    await render(<ChoiceList items={items} value="range" onValueChange={jest.fn()} design="ios" />);
-    expect(screen.queryByText('✓')).toBeNull();
-  });
-
   it('puts the icon on the chosen side of the label', async () => {
     const withIcon = [{ label: 'Day', value: 'day', icon: <Text>☀</Text> }];
     const direction = () => StyleSheet.flatten(screen.getByLabelText('Day').props.style).flexDirection;
@@ -51,7 +44,6 @@ describe('ChoiceList', () => {
           { label: 'Week', value: 'week', icon },
         ]}
         value="week"
-        design="ios"
       />
     );
     expect(screen.getByText('on')).toBeTruthy();

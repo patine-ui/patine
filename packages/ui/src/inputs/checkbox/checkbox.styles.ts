@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { BOX_BORDER, CHECKBOX_DESIGN } from './checkbox.constants';
+import { BOX_BORDER, CHECKBOX_LOOK } from './checkbox.constants';
 
 export const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center', borderWidth: BOX_BORDER },
@@ -30,8 +30,8 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const look = CHECKBOX_DESIGN[t.design];
-  const borderRadius = look.radius === 'full' ? look.size / 2 : look.radius;
+  const look = CHECKBOX_LOOK;
+  const borderRadius = look.radius;
   return {
     box: { width: look.size, height: look.size, borderRadius, borderColor: t.colors[look.offColor] },
     warm: { borderRadius, borderColor: t.colors.primary, backgroundColor: t.colors.primaryMuted },

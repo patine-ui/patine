@@ -1,12 +1,10 @@
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import { A11Y_ACTION, ADJUSTABLE_ACTIONS, KEY } from '@/core/a11y/a11y.constants';
-import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { stepDecimals } from '@/core/utils/track.utils';
 import { TextField } from '@/inputs/textfield/TextField';
 import { StepButton } from './components/StepButton';
-import { NUMBER_BUTTONS, NUMBER_FIELD_DESIGN, STACKED_GLYPH } from './field.constants';
 import { styles, themed } from './field.styles';
 import type { NumberFieldProps } from './field.types';
 import { canStep } from './field.utils';
@@ -37,50 +35,34 @@ export const NumberField = ({
   onSubmitEditing,
   onKeyPress,
   theme: themeProp,
-  design,
   ...rest
 }: NumberFieldProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const range = { min, max, step };
   const field = useNumberField({ value, defaultValue, onValueChange, onValueChanging, formatValue }, range);
   const words = useLabels();
   const labels = { ...words.stepper, ...stepLabels };
-  const layout = NUMBER_FIELD_DESIGN[theme.design].buttons;
+
   const sheet = themed(theme);
   const blocked = disabled || readOnly;
-  const button = (direction: 1 | -1, stacked = false) => (
+  const button = (direction: 1 | -1) => (
     <StepButton
       direction={direction}
       label={direction === 1 ? labels.increment : labels.decrement}
       disabled={blocked || !canStep(field.value, direction, range)}
       onStep={() => field.step(direction)}
       focusable={false}
-      hitSlop={stacked ? undefined : STEP_SLOP}
-      glyph={stacked ? STACKED_GLYPH[direction] : undefined}
+      hitSlop={STEP_SLOP}
       theme={theme}
-      style={[stacked ? styles.stackedButton : styles.splitButton, sheet.numberButton]}
+      style={[styles.splitButton, sheet.numberButton]}
     />
   );
-  const buttons = hideButtons
-    ? {}
-    : layout === NUMBER_BUTTONS.split
-      ? { startIcon: button(-1), endIcon: button(1) }
-      : layout === NUMBER_BUTTONS.stacked
-        ? { endIcon: <View style={[styles.stacked, sheet.numberStack]}>{[button(1, true), button(-1, true)]}</View> }
-        : {
-            endIcon: (
-              <View style={[styles.stepper, sheet.numberPill]}>
-                {button(-1)}
-                <View style={[styles.divider, styles.stepDivider, sheet.rule]} />
-                {button(1)}
-              </View>
-            ),
-          };
+  const buttons = hideButtons ? {} : { startIcon: button(-1), endIcon: button(1) };
   const decimals = stepDecimals(step) > 0;
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <TextField
-        theme={themeOverride}
+        theme={themeProp}
         value={field.text}
         onValueChange={field.onChangeText}
         disabled={disabled}

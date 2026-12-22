@@ -36,10 +36,9 @@ export interface TagInputProps
   styles?: SlotStyles<TagInputSlot>;
 }
 
-export interface TagDesign {
+export interface TagLook {
   height: number;
   radius: keyof Theme['radius'];
-  outlined: boolean;
 }
 
 export interface AddTagsRules {

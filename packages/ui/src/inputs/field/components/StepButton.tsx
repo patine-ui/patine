@@ -6,7 +6,7 @@ import type { StepButtonProps } from '@/inputs/field/field.types';
 import { useRepeatPress } from '@/inputs/field/hooks/useRepeatPress';
 
 /** A − or + button that steps on a tap and keeps stepping while held. */
-export const StepButton = ({ direction, label, disabled, onStep, theme, style, glyph, focusable, hitSlop }: StepButtonProps) => {
+export const StepButton = ({ direction, label, disabled, onStep, theme, style, focusable, hitSlop }: StepButtonProps) => {
   const repeat = useRepeatPress(onStep, disabled);
   return (
     <Touchable
@@ -19,8 +19,8 @@ export const StepButton = ({ direction, label, disabled, onStep, theme, style, g
       {...repeat}
       style={[styles.stepButton, style]}
     >
-      <Text size={glyph ? 'sm' : 'lg'} weight="medium" color="text" style={styles.glyph}>
-        {glyph ?? STEP_GLYPH[direction]}
+      <Text size="lg" weight="medium" color="text" style={styles.glyph}>
+        {STEP_GLYPH[direction]}
       </Text>
     </Touchable>
   );

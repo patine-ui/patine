@@ -1,10 +1,9 @@
 import type { Insets, StyleProp, ViewStyle } from 'react-native';
 
-import type { ThemableProps, ValueOf } from '@/core/core.types';
+import type { ThemableProps } from '@/core/core.types';
 import type { StepLabels } from '@/core/theme/labels.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { TextFieldProps } from '@/inputs/textfield/textfield.types';
-import type { NUMBER_BUTTONS } from './field.constants';
 
 export interface NumberRange {
   /** Default: no limit */
@@ -22,7 +21,7 @@ export interface StepperProps extends NumberRange, ThemableProps {
   defaultValue?: number;
   /** Called with the new value when the user steps; never when `value` changes from your code */
   onValueChange?: (value: number) => void;
-  /** Draws the value between the buttons. Default: the design's (all but iOS, whose UIStepper shows only − and +) */
+  /** Draws the value between the buttons. Default: true */
   showValue?: boolean;
   /** Turns the value into text, for the display and screen readers. Default: the number as is */
   formatValue?: (value: number) => string;
@@ -55,21 +54,11 @@ export interface NumberFieldProps
   stepLabels?: Partial<StepLabels>;
 }
 
-export type NumberButtons = ValueOf<typeof NUMBER_BUTTONS>;
-
-export interface StepperDesign {
+export interface StepperLook {
   height: number;
   /** Each button's width */
   buttonWidth: number;
   radius: keyof Theme['radius'];
-  /** 'filled': one gray track (iOS). 'outlined': one outlined track (brand, web). 'separate': two tonal round buttons (Material) */
-  shape: 'filled' | 'outlined' | 'separate';
-  showValue: boolean;
-}
-
-export interface NumberFieldDesign {
-  /** 'split': − before the number, + after. 'end': both after. 'stacked': small up and down chevrons after, as a browser's number input */
-  buttons: NumberButtons;
 }
 
 export interface StepButtonProps {
@@ -80,8 +69,6 @@ export interface StepButtonProps {
   theme: Theme;
   /** The glyph's size and the button's box */
   style?: StyleProp<ViewStyle>;
-  /** The glyph: '−' and '+', or chevrons when stacked */
-  glyph?: string;
   /** Leave it out of the tab order, when the control around it takes the keys */
   focusable?: boolean;
   /** Extra touch area on every side, up to 44pt */

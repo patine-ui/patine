@@ -1,7 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
-import type { Design } from '@/core/theme/theme.types';
-import type { ChoiceArrowSide, ChoiceIconPosition, ListDesign } from './segmented.types';
+import type { ChoiceArrowSide, ChoiceIconPosition } from './segmented.types';
 
 export const CHOICE_VARIANT = {
   segmented: 'segmented',
@@ -33,18 +32,6 @@ export const THUMB_REACH = 4;
 /** How strong a label that isn't chosen is, before a mouse brings it up. */
 export const LABEL_REST = 0.7;
 export const DISABLED_ITEM_OPACITY = 0.45;
-
-/**
- * Material outlines the segments and chips and marks the chosen one with a check; the others slide a raised
- * thumb on a quiet track: `surface` with a hairline, so it still shows on a `surface` page, or iOS's translucent fill, which shows on anything.
- */
-export const LIST_DESIGN: Record<Design, ListDesign> = {
-  brand: { outlined: false, track: 'surface', trackBorder: true },
-  ios: { outlined: false, track: 'indicator', trackBorder: false },
-  material: { outlined: true, track: null, trackBorder: true },
-  web: { outlined: false, track: 'surface', trackBorder: true },
-};
-export const OUTLINED_SEGMENT_HEIGHT = 40;
 
 /** Physical sides, like scroll offsets: the left arrow always scrolls toward x = 0. */
 export const SCROLL_ARROW_SIDE = {

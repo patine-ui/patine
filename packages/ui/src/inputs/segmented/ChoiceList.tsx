@@ -2,13 +2,13 @@ import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
 import { FeelView } from '@/core/animation';
 import { Scroll } from '@/core/primitives/Scroll';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { ListItem } from './components/ListItem';
 import { ScrollArrow } from './components/ScrollArrow';
 import { useChoiceList } from './hooks/useChoiceList';
 import { useChoiceSelection } from './hooks/useChoiceSelection';
 import { useSegmentThumb } from './hooks/useSegmentThumb';
-import { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, LIST_DESIGN, SCROLL_ARROW_SIDES } from './segmented.constants';
+import { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, SCROLL_ARROW_SIDES } from './segmented.constants';
 import { styles, themed } from './segmented.styles';
 import type { ChoiceListAnyProps } from './segmented.types';
 
@@ -34,10 +34,9 @@ export const ChoiceList = <T,>({
   style,
   styles: slots,
   theme: themeProp,
-  design,
   testID,
 }: ChoiceListAnyProps<T>) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const selection = useChoiceSelection<T>({ items, type, value, defaultValue, onValueChange, isEqual });
   const list = useChoiceList<T>((_, item) => selection.select(item), theme.spacing.lg);
@@ -49,7 +48,7 @@ export const ChoiceList = <T,>({
   const thumb = useSegmentThumb(selection.selectedIndex, theme);
   const rtl = useDirection() === 'rtl';
   const segmented = variant === CHOICE_VARIANT.segmented;
-  const { outlined } = LIST_DESIGN[theme.design];
+
   const overlay = arrowPosition === ARROW_POSITION.overlay;
   const scroller = (
     <Scroll
@@ -64,19 +63,15 @@ export const ChoiceList = <T,>({
       aria-label={accessibilityLabel}
       style={[
         styles.list,
-        segmented && [styles.track, outlined && styles.outlinedTrack, sheet.track],
+        segmented && [styles.track, sheet.track],
         !showArrows && style,
         showArrows && !overlay && styles.arrowFrameList,
         slots?.container,
       ]}
-      contentContainerStyle={[
-        styles.content,
-        segmented ? (outlined ? styles.outlinedContent : styles.trackContent) : sheet.chips,
-        slots?.content,
-      ]}
+      contentContainerStyle={[styles.content, segmented ? styles.trackContent : sheet.chips, slots?.content]}
       testID={testID}
     >
-      {segmented && !outlined && thumb.placed ? <FeelView style={[styles.thumb, sheet.thumb, slots?.thumb, thumb.style]} /> : null}
+      {segmented && thumb.placed ? <FeelView style={[styles.thumb, sheet.thumb, slots?.thumb, thumb.style]} /> : null}
       {items.map((item, index) => (
         <ListItem
           key={item.label}
@@ -84,7 +79,6 @@ export const ChoiceList = <T,>({
           roving={roving}
           selected={selection.isSelected(item, index)}
           multiple={selection.multiple}
-          divided={index > 0}
           variant={variant}
           iconPosition={iconPosition}
           renderItem={renderItem}
@@ -101,7 +95,7 @@ export const ChoiceList = <T,>({
       ))}
     </Scroll>
   );
-  if (!showArrows) return <ThemeScope theme={themeOverride}>{scroller}</ThemeScope>;
+  if (!showArrows) return <ThemeScope theme={themeProp}>{scroller}</ThemeScope>;
   // Beside the list, both arrows show while it overflows, so it doesn't change width as it scrolls. Overlaid, only where items hide.
   const overflows = list.hidden.left || list.hidden.right;
   const [left, right] = SCROLL_ARROW_SIDES.map((side) =>
@@ -121,7 +115,7 @@ export const ChoiceList = <T,>({
   );
   // The arrows need a frame around the scroll view; `style` lays out that frame.
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       {overlay ? (
         <View style={style}>
           {scroller}

@@ -1,14 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { SliderDesign } from './slider.types';
-
-export const SLIDER_THUMB = {
-  /** iOS: a white knob with a shadow */
-  knob: 'knob',
-  /** Material 3: a slim bar, with a gap to the track either side */
-  bar: 'bar',
-  /** The web: a solid dot in the primary colour */
-  dot: 'dot',
-} as const;
+import type { SliderLook } from './slider.types';
 
 /** When the value bubble shows over a thumb. */
 export const SLIDER_VALUE_LABEL = {
@@ -18,75 +8,14 @@ export const SLIDER_VALUE_LABEL = {
   always: 'always',
 } as const;
 
-/** iOS's UISlider, Material 3's slider and a browser's range input. */
-export const SLIDER_DESIGN: Record<Design, SliderDesign> = {
-  brand: {
-    thumb: SLIDER_THUMB.dot,
-    thumbWidth: 22,
-    thumbHeight: 22,
-    pressedThumbWidth: 22,
-    trackHeight: 6,
-    innerRadius: 3,
-    gap: 0,
-    inactiveTrack: 'border',
-    markSize: 2,
-    stopIndicators: false,
-    valueLabel: SLIDER_VALUE_LABEL.never,
-    halo: 0,
-  },
-  ios: {
-    thumb: SLIDER_THUMB.knob,
-    thumbWidth: 28,
-    thumbHeight: 28,
-    pressedThumbWidth: 28,
-    trackHeight: 4,
-    innerRadius: 2,
-    gap: 0,
-    inactiveTrack: 'border',
-    markSize: 2,
-    stopIndicators: false,
-    valueLabel: SLIDER_VALUE_LABEL.never,
-    halo: 0,
-  },
-  material: {
-    thumb: SLIDER_THUMB.bar,
-    thumbWidth: 4,
-    thumbHeight: 44,
-    pressedThumbWidth: 2,
-    trackHeight: 16,
-    innerRadius: 2,
-    gap: 6,
-    inactiveTrack: 'primaryMuted',
-    markSize: 4,
-    stopIndicators: true,
-    valueLabel: SLIDER_VALUE_LABEL.drag,
-    halo: 0,
-  },
-  web: {
-    thumb: SLIDER_THUMB.dot,
-    thumbWidth: 18,
-    thumbHeight: 18,
-    pressedThumbWidth: 18,
-    trackHeight: 6,
-    innerRadius: 3,
-    gap: 0,
-    inactiveTrack: 'border',
-    markSize: 2,
-    stopIndicators: false,
-    valueLabel: SLIDER_VALUE_LABEL.never,
-    halo: 40,
-  },
+export const SLIDER_LOOK: SliderLook = {
+  thumbWidth: 22,
+  thumbHeight: 22,
+  trackHeight: 6,
+  innerRadius: 3,
+  inactiveTrack: 'border',
+  markSize: 2,
 };
-
-/** How strongly a thumb's halo shows: on hover or keyboard focus, and stronger, grown in, while pressed. */
-export const HALO_LEVEL = {
-  none: 0,
-  hover: 1,
-  pressed: 2,
-} as const;
-/** The halo's opacity (of the primary colour) and size at each level. */
-export const HALO_OPACITY = [0, 0.12, 0.24];
-export const HALO_SCALE = [0.5, 0.8, 1];
 
 export const DEFAULT_SLIDER_MIN = 0;
 export const DEFAULT_SLIDER_MAX = 100;

@@ -2,7 +2,7 @@ import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { SIGNATURE_DESIGN } from './signature.constants';
+import { SIGNATURE_LOOK } from './signature.constants';
 
 export const styles = StyleSheet.create({
   pad: { overflow: 'hidden' },
@@ -26,13 +26,13 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const look = SIGNATURE_DESIGN[t.design];
+  const look = SIGNATURE_LOOK;
   return {
     pad: {
       backgroundColor: t.colors[look.fill],
       borderRadius: t.radius[look.radius],
-      borderWidth: look.border === 'none' ? 0 : 1.5,
-      borderStyle: look.border === 'dashed' ? 'dashed' : 'solid',
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
       borderColor: t.colors[look.borderColor],
     },
     baseline: { backgroundColor: t.colors.border },

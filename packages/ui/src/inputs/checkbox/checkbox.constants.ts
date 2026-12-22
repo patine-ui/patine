@@ -1,13 +1,6 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { CheckboxDesign } from './checkbox.types';
+import type { CheckboxLook } from './checkbox.types';
 
-/** iOS has no checkbox; its apps (Reminders, Mail) use a circle, so the iOS design does too. */
-export const CHECKBOX_DESIGN: Record<Design, CheckboxDesign> = {
-  brand: { size: 22, radius: 7, offColor: 'outline' },
-  ios: { size: 22, radius: 'full', offColor: 'outline' },
-  material: { size: 18, radius: 2, offColor: 'textSecondary' },
-  web: { size: 16, radius: 4, offColor: 'textSecondary' },
-};
+export const CHECKBOX_LOOK: CheckboxLook = { size: 22, radius: 7, offColor: 'outline' };
 
 /** The width of the box's edge, which the fill covers. */
 export const BOX_BORDER = 1.5;

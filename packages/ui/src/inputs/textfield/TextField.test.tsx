@@ -126,13 +126,6 @@ describe('TextField', () => {
     expect(screen.getByTestId('price').props.keyboardType).toBe('decimal-pad');
     expect(ref.current).toBeTruthy();
   });
-
-  it('floats the Material label inside the field until it is focused', async () => {
-    await render(<TextField label="Email" placeholder="you@example.com" design="material" />);
-    expect(input().props.placeholder).toBe('');
-    await fireEvent(input(), 'focus');
-    expect(input().props.placeholder).toBe('you@example.com');
-  });
 });
 
 describe('TextField names', () => {
@@ -148,10 +141,9 @@ describe('TextField names', () => {
     expect(screen.queryByLabelText('Email')).toBeNull();
   });
 
-  it('takes a node as its label, drawn above in every design, and named by its words', async () => {
+  it('takes a node as its label, drawn above and named by its words', async () => {
     await render(
       <TextField
-        design="material"
         label={
           <Text>
             Phone <Text color="primary">New</Text>

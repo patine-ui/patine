@@ -1,7 +1,7 @@
 import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldFrame } from '@/overlays/sheet/components/FieldFrame';
 import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
 import { OtpCell } from './components/OtpCell';
@@ -23,16 +23,15 @@ export const InputOTP = (props: InputOTPProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.otp;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const otp = useInputOTP(props);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[disabled && cs.disabled, style]}>
         <FieldFrame error={error} helperText={helperText} centered theme={theme} slots={slots}>
           <View style={[styles.row, themed(theme).row, slots?.container]} aria-hidden>

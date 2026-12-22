@@ -1,6 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
 import { FIELD_PRESENTATION } from '@/overlays/sheet/sheet.constants';
-import type { SelectDesign } from './select.types';
 
 /** Lists with more options than this get a search field unless `searchable` says otherwise. */
 export const SEARCH_THRESHOLD = 8;
@@ -28,35 +26,5 @@ export const DISABLED_OPTION_OPACITY = 0.45;
 /** A dropdown opened from a narrow trigger, such as a `renderTrigger` button, still fits a row's icon and label. */
 export const SELECT_DROPDOWN_MIN_WIDTH = 240;
 
-export const SINGLE_INDICATOR = {
-  check: 'check',
-  radio: 'radio',
-} as const;
-
-/** Material lists run edge to edge, untinted, with a radio or a checkbox showing the choice. */
-export const SELECT_DESIGN: Record<Design, SelectDesign> = {
-  brand: {
-    singleIndicator: SINGLE_INDICATOR.check,
-    insetRows: true,
-    tintSelected: true,
-    rowHeight: 44,
-  },
-  ios: {
-    singleIndicator: SINGLE_INDICATOR.check,
-    insetRows: true,
-    tintSelected: true,
-    rowHeight: 48,
-  },
-  material: {
-    singleIndicator: SINGLE_INDICATOR.radio,
-    insetRows: false,
-    tintSelected: false,
-    rowHeight: 56,
-  },
-  web: {
-    singleIndicator: SINGLE_INDICATOR.check,
-    insetRows: true,
-    tintSelected: true,
-    rowHeight: 40,
-  },
-};
+/** A row's height, before a description grows it. */
+export const ROW_HEIGHT = 44;

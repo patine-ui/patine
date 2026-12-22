@@ -1,6 +1,6 @@
 import { comboboxProps } from '@/core/a11y/listbox.utils';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldInput } from '@/inputs/textfield/components/FieldInput';
 import { InlinePanel } from '@/overlays/sheet/components/InlinePanel';
 import { SuggestionList } from './components/SuggestionList';
@@ -32,10 +32,9 @@ export const TagInput = (props: TagInputProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     ...rest
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const field = useTagInput(props);
   const { labels, tags, open, active, editable, listId } = field;
   const chips = tags.map((tag, i) => (
@@ -51,7 +50,7 @@ export const TagInput = (props: TagInputProps) => {
   ));
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={style}>
         <FieldInput
           autoCapitalize="none"

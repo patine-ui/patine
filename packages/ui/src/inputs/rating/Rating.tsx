@@ -1,5 +1,5 @@
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { RatingItem } from './components/RatingItem';
 import { useRating } from './hooks/useRating';
 import { DEFAULT_RATING_SIZE } from './rating.constants';
@@ -18,15 +18,14 @@ export const Rating = (props: RatingProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const color = colorProp ?? theme.colors.rating;
   const rating = useRating(props, theme);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         style={[
           styles.row,

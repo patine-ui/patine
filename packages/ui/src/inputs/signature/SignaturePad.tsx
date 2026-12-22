@@ -4,7 +4,7 @@ import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Stroke } from './components/Stroke';
 import { useSignaturePad } from './hooks/useSignaturePad';
 import { CLEAR_ACTION, SIGNATURE_DEFAULTS } from './signature.constants';
@@ -29,18 +29,17 @@ export const SignaturePad = ({
   disabled = false,
   labels: labelsProp,
   theme: themeProp,
-  design,
   style,
   testID,
 }: SignaturePadProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const labels = { ...words.signature, ...labelsProp };
   const pad = useSignaturePad({ value, defaultValue, onValueChange, onBegin, onEnd, disabled });
   const color = strokeColor ?? theme.colors.text;
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.pad, getPadHeight(height), sheet.pad, disabled && cs.disabled, style]} testID={testID}>
         <View style={[styles.baseline, sheet.baseline]} />
         <Text color="textSecondary" style={styles.cross} aria-hidden>

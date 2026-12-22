@@ -1,6 +1,6 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { Checkbox } from './Checkbox';
 import { styles, themed } from './checkbox.styles';
 import type { CheckboxGroupProps } from './checkbox.types';
@@ -20,20 +20,19 @@ export const CheckboxGroup = ({
   orientation = 'vertical',
   controlPosition,
   theme: themeProp,
-  design,
   style,
   ...rest
 }: CheckboxGroupProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const [checked, setChecked] = useControllableState<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
   const horizontal = orientation === 'horizontal';
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View role="group" aria-disabled={disabled} style={[horizontal && sheet.groupGap, style]} {...rest}>
         {selectAllLabel ? (
           <Checkbox
-            theme={themeOverride}
+            theme={themeProp}
             label={selectAllLabel}
             checked={getAllChecked(options, checked)}
             onCheckedChange={() => setChecked(toggleAll(options, checked))}
@@ -45,7 +44,7 @@ export const CheckboxGroup = ({
           {options.map((option) => (
             <Checkbox
               key={option.value}
-              theme={themeOverride}
+              theme={themeProp}
               label={option.label}
               description={option.description}
               disabled={disabled || option.disabled}

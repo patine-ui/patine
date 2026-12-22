@@ -1,24 +1,21 @@
 import { useRef, useState } from 'react';
-import type { LayoutChangeEvent, PointerEvent } from 'react-native';
+import type { LayoutChangeEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
-import type { Theme } from '@/core/theme/theme.types';
-import { toFraction } from '@/core/utils/track.utils';
 import {
   DEFAULT_SLIDER_MAX,
   DEFAULT_SLIDER_MIN,
   DEFAULT_SLIDER_STEP,
   PAGE_FRACTION,
-  SLIDER_DESIGN,
+  SLIDER_LOOK,
   SLIDER_VALUE_LABEL,
 } from '@/inputs/slider/slider.constants';
 import type { SliderProps, SliderRange, SliderThumbState } from '@/inputs/slider/slider.types';
 import {
   formatSliderValue,
-  getHaloLevel,
   getKeyStep,
   getMarkLabels,
   getMarks,
@@ -39,11 +36,11 @@ import {
  * The slider's value, held while dragging and committed on release, and where everything sits on the track.
  * `onValueChanging` fires on each step of a drag; `onValueChange` once the finger lifts, or on a key or screen-reader step.
  */
-export const useSlider = (props: SliderProps, theme: Theme) => {
+export const useSlider = (props: SliderProps) => {
   const rtl = useDirection() === 'rtl';
   const words = useLabels();
   const { min = DEFAULT_SLIDER_MIN, max = DEFAULT_SLIDER_MAX, step = DEFAULT_SLIDER_STEP, disabled = false, showSteps = false } = props;
-  const design = SLIDER_DESIGN[theme.design];
+  const look = SLIDER_LOOK;
   const range = !!props.range;
   const format = props.formatValue ?? ((v: number) => formatSliderValue(v, step));
   const report = (values: number[]) => (range ? (values as SliderRange) : (values[0] ?? min));
@@ -60,8 +57,6 @@ export const useSlider = (props: SliderProps, theme: Theme) => {
   const [drag, setDrag] = useState<number[] | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [focused, setFocused] = useState<number | null>(null);
   // The pan reads these between renders, so a fast drag never works from a stale value.
   const live = useRef({ drag: null as number[] | null, thumb: 0 });
   const values = drag ?? committed;
@@ -78,7 +73,7 @@ export const useSlider = (props: SliderProps, theme: Theme) => {
     (props.onValueChanging as ((value: number | SliderRange) => void) | undefined)?.(report(next));
   };
   const pan = useTrackPan({
-    insetX: design.thumbWidth / 2,
+    insetX: look.thumbWidth / 2,
     onStart: (fraction) => {
       const thumb = nearestThumb(
         committed.map((v) => valueToFraction(v, min, max)),
@@ -106,25 +101,17 @@ export const useSlider = (props: SliderProps, theme: Theme) => {
   const pageStep = Math.max(keyStep, (max - min) * PAGE_FRACTION);
   const stepFrom = (value: number, direction: 1 | -1, by: number) =>
     onMarks ? stepToMark(value, markValues, direction) : value + direction * by;
-  const valueLabel = props.valueLabel ?? design.valueLabel;
+  const valueLabel = props.valueLabel ?? SLIDER_VALUE_LABEL.never;
   const thumbLabels = props.range ? (props.thumbLabels ?? words.slider.thumbs) : [];
 
-  const inset = design.thumbWidth / 2;
+  const inset = look.thumbWidth / 2;
   const offsets = values.map((v) => getThumbOffset(valueToFraction(v, min, max), width, inset));
-  const cut = design.gap > 0 ? design.gap + design.thumbWidth / 2 : 0;
-  const halo = {
-    enabled: design.halo > 0 && !disabled,
-    dragging,
-    hovered,
-    focused,
-  };
   const thumbs: SliderThumbState[] = values.map((value, i) => ({
     key: String(i),
     x: offsets[i] ?? 0,
-    width: dragging === i ? design.pressedThumbWidth : design.thumbWidth,
+    width: look.thumbWidth,
     dragging: dragging === i,
     showValueLabel: valueLabel === SLIDER_VALUE_LABEL.always || (valueLabel === SLIDER_VALUE_LABEL.drag && dragging === i),
-    halo: getHaloLevel(i, halo),
     valueText: format(value),
     adjustable: adjustableProps({
       label: thumbLabels[i] ?? props['aria-label'],
@@ -135,14 +122,12 @@ export const useSlider = (props: SliderProps, theme: Theme) => {
       onMin: () => setThumb(i, min),
       onMax: () => setThumb(i, max),
     }),
-    onFocus: () => setFocused(i),
-    onBlur: () => setFocused(null),
   }));
 
   return {
-    design,
+    look,
     thumbs,
-    segments: getTrackSegments(width, offsets, range, cut),
+    segments: getTrackSegments(width, offsets, range),
     marks: getMarks({
       min,
       max,
@@ -151,27 +136,13 @@ export const useSlider = (props: SliderProps, theme: Theme) => {
       inset,
       thumbs: offsets,
       range,
-      cut,
       showSteps,
-      stopIndicators: design.stopIndicators,
       custom: markValues.map((v) => valueToFraction(v, min, max)),
     }),
     markLabels: getMarkLabels(marks, { min, max, width, inset, thumbs: offsets, range }),
     reserveValueLabel: valueLabel === SLIDER_VALUE_LABEL.always,
     panHandlers: disabled ? undefined : pan.panHandlers,
-    // The thumb a click would grab: offsetX is on the track, as the thumbs let the pointer through.
-    hoverHandlers: design.halo
-      ? {
-          onPointerMove: (e: PointerEvent) =>
-            setHovered(
-              nearestThumb(
-                values.map((v) => valueToFraction(v, min, max)),
-                fromStart(toFraction(e.nativeEvent.offsetX - inset, width - 2 * inset))
-              )
-            ),
-          onPointerLeave: () => setHovered(null),
-        }
-      : undefined,
+
     onLayout: (e: LayoutChangeEvent) => {
       pan.onLayout(e);
       setWidth(e.nativeEvent.layout.width);

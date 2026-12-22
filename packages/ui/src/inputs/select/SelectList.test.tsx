@@ -24,11 +24,11 @@ describe('SelectList', () => {
     expect(screen.getByText('République française')).toBeTruthy();
   });
 
-  it('marks single choices with radios in the Material design', async () => {
-    await render(<SelectList options={tags} value="react" design="material" />);
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
-    expect(screen.getByRole('radio', { name: 'React' }).props.accessibilityState).toMatchObject({ checked: true });
-    expect(screen.getByRole('radio', { name: 'Expo' }).props.accessibilityState).toMatchObject({ checked: false });
+  it('marks the single choice as selected, with a tick', async () => {
+    await render(<SelectList options={tags} value="react" />);
+    expect(screen.getByRole('button', { name: 'React' }).props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByRole('button', { name: 'Expo' }).props.accessibilityState).toMatchObject({ selected: false });
+    expect(screen.getAllByText('✓')).toHaveLength(1);
   });
 
   it('selects one option', async () => {

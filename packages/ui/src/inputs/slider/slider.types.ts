@@ -1,12 +1,10 @@
 import type React from 'react';
-import type { Animated, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { adjustableProps } from '@/core/a11y/adjustable.utils';
 import type { ValueOf } from '@/core/core.types';
-import type { HALO_LEVEL, SLIDER_THUMB, SLIDER_VALUE_LABEL } from './slider.constants';
-
-export type SliderThumbKind = ValueOf<typeof SLIDER_THUMB>;
+import type { SLIDER_VALUE_LABEL } from './slider.constants';
 
 /** When the value bubble shows: `never`, `drag` (while dragging) or `always`. */
 export type SliderValueLabel = ValueOf<typeof SLIDER_VALUE_LABEL>;
@@ -17,42 +15,15 @@ export interface SliderMarkInput {
   label?: string;
 }
 
-/** How a design draws the slider. */
-export interface SliderDesign {
-  thumb: SliderThumbKind;
+/** How the slider is drawn. */
+export interface SliderLook {
   thumbWidth: number;
   thumbHeight: number;
-  /** The thumb's width while dragged: Material's handle narrows */
-  pressedThumbWidth: number;
   trackHeight: number;
   /** The track's corners beside a thumb; its outer ends are fully round */
   innerRadius: number;
-  /** Space between the thumb and the track on either side */
-  gap: number;
   inactiveTrack: keyof Theme['colors'];
   markSize: number;
-  /** Dots at the track's inactive ends, as Material 3 draws */
-  stopIndicators: boolean;
-  valueLabel: SliderValueLabel;
-  /** A ring of colour around the thumb on hover, focus and press, as browsers draw; 0 for none */
-  halo: number;
-}
-
-export type HaloLevel = ValueOf<typeof HALO_LEVEL>;
-
-/** The halo's animated fade and size. Named so the build can emit the hook returning it. */
-export interface HaloStyle {
-  opacity: Animated.AnimatedInterpolation<number>;
-  transform: [{ scale: Animated.AnimatedInterpolation<number> }];
-}
-
-/** Which thumb is dragged, hovered and focused, by index. */
-export interface HaloState {
-  /** The design draws a halo and the slider isn't disabled */
-  enabled: boolean;
-  dragging: number | null;
-  hovered: number | null;
-  focused: number | null;
 }
 
 export type SliderSlot = 'container' | 'track' | 'activeTrack' | 'thumb' | 'mark' | 'markLabel' | 'valueLabel' | 'valueLabelText';
@@ -74,7 +45,7 @@ interface SliderBaseProps extends ThemableProps {
   marks?: ReadonlyArray<number | SliderMarkInput>;
   /** Only the `marks` can be picked: dragging and keys jump between them. Default: false */
   snapToMarks?: boolean;
-  /** A bubble with the value over the thumb: 'never', 'drag' (while dragging) or 'always'. Default: 'drag' in the Material design, else 'never' */
+  /** A bubble with the value over the thumb: 'never', 'drag' (while dragging) or 'always'. Default: 'never' */
   valueLabel?: SliderValueLabel;
   /** The value as text, for the bubble and screen readers. Default: the number, with the step's decimals */
   formatValue?: (value: number) => string;
@@ -152,11 +123,8 @@ export interface MarkOptions {
   /** The thumbs' centres, px from the start */
   thumbs: number[];
   range: boolean;
-  /** Marks this close to a thumb hide in its gap */
-  cut: number;
   showSteps: boolean;
-  stopIndicators: boolean;
-  /** The `marks` prop's fractions; they replace the steps and stops */
+  /** The `marks` prop's fractions; they replace the steps */
   custom: number[];
 }
 
@@ -167,33 +135,22 @@ export interface SliderThumbState {
   width: number;
   dragging: boolean;
   showValueLabel: boolean;
-  halo: HaloLevel;
   valueText: string;
   adjustable: ReturnType<typeof adjustableProps>;
-  onFocus: () => void;
-  onBlur: () => void;
 }
 
 export interface SliderThumbProps {
   thumb: SliderThumbState;
-  design: SliderDesign;
+  look: SliderLook;
   theme: Theme;
   slots?: SlotStyles<SliderSlot>;
-  testID?: string;
-}
-
-export interface SliderHaloProps {
-  x: number;
-  level: HaloLevel;
-  size: number;
-  theme: Theme;
   testID?: string;
 }
 
 export interface SliderTrackProps {
   segments: TrackSegment[];
   marks: SliderMark[];
-  design: SliderDesign;
+  look: SliderLook;
   theme: Theme;
   slots?: SlotStyles<SliderSlot>;
 }
@@ -201,7 +158,7 @@ export interface SliderTrackProps {
 export interface ValueLabelProps {
   x: number;
   text: string;
-  design: SliderDesign;
+  look: SliderLook;
   theme: Theme;
   slots?: SlotStyles<SliderSlot>;
 }

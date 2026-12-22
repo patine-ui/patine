@@ -5,8 +5,8 @@ import { createStyles } from '@/core/theme/theme.utils';
 import {
   MARK_LABEL_BOX_WIDTH,
   MARK_LABEL_OFFSET,
-  SLIDER_DESIGN,
   SLIDER_DISABLED_OPACITY,
+  SLIDER_LOOK,
   VALUE_LABEL_BOX_WIDTH,
   VALUE_LABEL_SPACE,
 } from './slider.constants';
@@ -24,15 +24,13 @@ export const styles = StyleSheet.create({
   segment: { position: 'absolute', top: 0, bottom: 0 },
   mark: { position: 'absolute' },
   thumb: { position: 'absolute' },
-  halo: { position: 'absolute' },
   valueLabelBox: { position: 'absolute', width: VALUE_LABEL_BOX_WIDTH, alignItems: 'center' },
   valueLabel: { paddingHorizontal: 12, paddingVertical: 6 },
 });
 
 export const themed = createStyles((t) => ({
-  knob: { backgroundColor: t.colors.knob, boxShadow: t.shadows.sm },
   fill: { backgroundColor: t.colors.primary },
-  inactive: { backgroundColor: t.colors[SLIDER_DESIGN[t.design].inactiveTrack] },
+  inactive: { backgroundColor: t.colors[SLIDER_LOOK.inactiveTrack] },
   markOn: { backgroundColor: t.colors.onPrimary },
   row: { gap: t.spacing.md },
   valueLabel: { backgroundColor: t.colors.text, borderRadius: t.radius.full },

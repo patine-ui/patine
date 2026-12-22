@@ -5,7 +5,7 @@ import { cs } from '@/core/core.styles';
 import type { CheckedState } from '@/core/core.types';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { BOX_FEEL, MIXED } from './checkbox.constants';
 import { styles, themed } from './checkbox.styles';
 import type { CheckboxProps } from './checkbox.types';
@@ -17,12 +17,11 @@ export const Checkbox = ({
   defaultChecked = false,
   onCheckedChange,
   theme: themeProp,
-  design,
   controlPosition = CONTROL_POSITION.start,
   styles: slots,
   ...rest
 }: CheckboxProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [checked, setChecked] = useControllableState<CheckedState>(checkedProp, defaultChecked, (next) => onCheckedChange?.(next === true));
   const on = checked !== false;
   const feel = usePressFeel(theme, !!rest.disabled);
@@ -32,7 +31,7 @@ export const Checkbox = ({
   const sheet = themed(theme);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <ChoiceRow
         theme={theme}
         role="checkbox"

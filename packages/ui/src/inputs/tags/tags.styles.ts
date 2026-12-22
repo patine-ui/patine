@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { MIN_INPUT_WIDTH, TAG_DESIGN } from './tags.constants';
+import { MIN_INPUT_WIDTH, TAG_LOOK } from './tags.constants';
 
 export const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap', alignContent: 'center' },
@@ -16,15 +16,15 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const look = TAG_DESIGN[t.design];
+  const look = TAG_LOOK;
   return {
     field: { gap: 6 },
     rowContent: { gap: 6 },
     tag: {
       minHeight: look.height,
       borderRadius: t.radius[look.radius],
-      backgroundColor: look.outlined ? 'transparent' : t.colors.fill,
-      borderColor: look.outlined ? t.colors.outline : 'transparent',
+      backgroundColor: t.colors.fill,
+      borderColor: 'transparent',
       paddingHorizontal: t.spacing.sm + 2,
     },
     tagRemovable: { paddingEnd: 0 },

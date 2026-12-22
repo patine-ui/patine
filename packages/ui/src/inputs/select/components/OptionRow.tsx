@@ -8,7 +8,6 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
-import { SELECT_DESIGN, SINGLE_INDICATOR } from '@/inputs/select/select.constants';
 import { styles, themed } from '@/inputs/select/select.styles';
 import type { OptionRowProps } from '@/inputs/select/select.types';
 import { listRow } from '@/inputs/select/select.utils';
@@ -30,17 +29,15 @@ const OptionRowImpl = <T,>({
 }: OptionRowProps<T>) => {
   const dir = useDirection();
   const sheet = themed(theme);
-  const look = SELECT_DESIGN[theme.design];
-  const radio = !multiple && look.singleIndicator === SINGLE_INDICATOR.radio;
   return (
     <Touchable
       theme={theme}
       disabled={disabled}
       onPress={() => onToggle(option)}
       {...listRow(id)}
-      role={IS_WEB ? GRID_ROLE.option : multiple ? 'checkbox' : radio ? 'radio' : 'button'}
+      role={IS_WEB ? GRID_ROLE.option : multiple ? 'checkbox' : 'button'}
       aria-selected={selected}
-      aria-checked={!IS_WEB && (multiple || radio) ? selected : undefined}
+      aria-checked={!IS_WEB && multiple ? selected : undefined}
       aria-label={option.label}
       style={[
         styles.option,
@@ -79,8 +76,8 @@ const OptionRowImpl = <T,>({
               </Text>
             ) : null}
           </View>
-          {showCheckmarks && (multiple || radio || selected) ? (
-            <Check selected={selected} multiple={multiple} radio={radio} theme={theme} style={slots?.check} />
+          {showCheckmarks && (multiple || selected) ? (
+            <Check selected={selected} multiple={multiple} theme={theme} style={slots?.check} />
           ) : null}
         </>
       )}

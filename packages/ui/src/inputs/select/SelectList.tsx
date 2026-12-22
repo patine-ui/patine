@@ -7,7 +7,7 @@ import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { CreateRow } from './components/CreateRow';
 import { ErrorState } from './components/ErrorState';
 import { GroupHeader } from './components/GroupHeader';
@@ -46,7 +46,6 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     'aria-label': accessibilityLabel,
     testID,
   } = props;
@@ -55,7 +54,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
   const loadingText = loadingTextProp ?? words.loading;
   const emptyText = emptyTextProp ?? words.noResults;
   const searchPlaceholder = searchPlaceholderProp ?? words.search;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const { query, setQuery, rows, pending, failed, listRef, retry, atMax, isSelected, toggle, create } = useSelectList(
     props,
     filterOption,
@@ -132,7 +131,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
   };
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View ref={listRef} tabIndex={remote && IS_WEB ? -1 : undefined} style={[style, slots?.container]} testID={testID}>
         {ownSearch && (
           <View style={[themed(theme).search, slots?.search]}>

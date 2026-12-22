@@ -4,7 +4,7 @@ import type { PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-nati
 import type { RovingGroup, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { FieldStatusProps } from '@/overlays/sheet/sheet.types';
-import type { RADIO_INDICATOR, RADIO_VARIANT } from './radio.constants';
+import type { RADIO_VARIANT } from './radio.constants';
 
 export type RadioVariant = ValueOf<typeof RADIO_VARIANT>;
 
@@ -47,11 +47,7 @@ export interface RadioGroupItemProps extends Omit<PressableProps, 'children' | '
   styles?: SlotStyles<'label'>;
 }
 
-export type RadioIndicator = ValueOf<typeof RADIO_INDICATOR>;
-
-export interface RadioDesign {
-  /** A circle with a dot, or a check mark after the label (iOS lists) */
-  indicator: RadioIndicator;
+export interface RadioLook {
   size: number;
   dot: number;
   ringWidth: number;

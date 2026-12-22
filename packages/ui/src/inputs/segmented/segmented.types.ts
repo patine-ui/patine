@@ -129,23 +129,12 @@ export interface ScrollFrame {
   contentWidth: number;
 }
 
-export interface ListDesign {
-  /** Outlined segments and chips, the chosen one filled and checked, instead of a sliding thumb */
-  outlined: boolean;
-  /** The fill of the track and the unselected chips; null leaves them clear */
-  track: 'surface' | 'indicator' | null;
-  /** A hairline around the track and the unselected chips */
-  trackBorder: boolean;
-}
-
 export interface ListItemProps<T> {
   item: ChoiceItem<T>;
   roving: RovingGroup;
   selected: boolean;
   /** Any number can be selected, so the item is a checkbox, not a radio */
   multiple: boolean;
-  /** Not the first item, so an outlined segment draws a divider before it */
-  divided: boolean;
   variant: ChoiceVariant;
   iconPosition: ChoiceIconPosition;
   renderItem?: ChoiceListProps<T>['renderItem'];

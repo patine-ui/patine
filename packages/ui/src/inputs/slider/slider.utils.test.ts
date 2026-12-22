@@ -1,8 +1,6 @@
 import {
   formatSliderValue,
   fractionToValue,
-  getHaloBox,
-  getHaloLevel,
   getKeyStep,
   getMarkBox,
   getMarkLabels,
@@ -90,28 +88,28 @@ describe('thumbs', () => {
 
 describe('getTrackSegments', () => {
   it('is active from the start to a single thumb', () => {
-    expect(getTrackSegments(200, [50], false, 0)).toEqual([
+    expect(getTrackSegments(200, [50], false)).toEqual([
       { key: '0', start: 0, end: 50, active: true, outerStart: true, outerEnd: false },
       { key: '1', start: 50, end: 200, active: false, outerStart: false, outerEnd: true },
     ]);
   });
 
-  it('is active between a range’s thumbs, cut back around each for a gap', () => {
-    const segments = getTrackSegments(200, [50, 150], true, 8);
+  it('is active between a range’s thumbs', () => {
+    const segments = getTrackSegments(200, [50, 150], true);
     expect(segments.map((s) => [s.start, s.end, s.active])).toEqual([
-      [0, 42, false],
-      [58, 142, true],
-      [158, 200, false],
+      [0, 50, false],
+      [50, 150, true],
+      [150, 200, false],
     ]);
   });
 
-  it('drops a piece the gap swallows', () => {
-    expect(getTrackSegments(200, [2], false, 8).map((s) => s.key)).toEqual(['1']);
+  it('drops an empty piece', () => {
+    expect(getTrackSegments(200, [0], false).map((s) => s.key)).toEqual(['1']);
   });
 });
 
 describe('getMarks', () => {
-  const base = { min: 0, max: 100, width: 220, inset: 10, range: false, cut: 0, stopIndicators: false, custom: [] };
+  const base = { min: 0, max: 100, width: 220, inset: 10, range: false, custom: [] };
 
   it('puts a mark on every step, active up to the thumb', () => {
     const marks = getMarks({ ...base, step: 25, thumbs: [110], showSteps: true });
@@ -128,7 +126,7 @@ describe('getMarks', () => {
   });
 
   it('draws the marks prop’s marks instead, active ones too', () => {
-    const marks = getMarks({ ...base, step: 1, thumbs: [110], showSteps: false, stopIndicators: true, custom: [0, 0.2, 0.37, 1] });
+    const marks = getMarks({ ...base, step: 1, thumbs: [110], showSteps: false, custom: [0, 0.2, 0.37, 1] });
     expect(marks.map((m) => [m.x, m.active])).toEqual([
       [10, true],
       [50, true],
@@ -137,27 +135,8 @@ describe('getMarks', () => {
     ]);
   });
 
-  it('draws Material’s stop indicators at the inactive ends only, none in a thumb’s gap', () => {
-    const stops = { ...base, step: 1, showSteps: false, stopIndicators: true, cut: 8 };
-    expect(getMarks({ ...stops, thumbs: [110] }).map((m) => m.x)).toEqual([210]);
-    expect(getMarks({ ...stops, thumbs: [60, 160], range: true }).map((m) => m.x)).toEqual([10, 210]);
-    expect(getMarks({ ...stops, thumbs: [205] })).toEqual([]);
-  });
-});
-
-describe('getHaloLevel', () => {
-  const idle = { enabled: true, dragging: null, hovered: null, focused: null };
-
-  it('is pressed while dragged, faint while hovered or focused, else none', () => {
-    expect(getHaloLevel(0, idle)).toBe(0);
-    expect(getHaloLevel(1, { ...idle, hovered: 1 })).toBe(1);
-    expect(getHaloLevel(0, { ...idle, hovered: 1 })).toBe(0);
-    expect(getHaloLevel(0, { ...idle, focused: 0 })).toBe(1);
-    expect(getHaloLevel(0, { ...idle, hovered: 0, dragging: 0 })).toBe(2);
-  });
-
-  it('shows none without a halo or while disabled', () => {
-    expect(getHaloLevel(0, { ...idle, enabled: false, dragging: 0 })).toBe(0);
+  it('leaves out a mark under a thumb’s centre', () => {
+    expect(getMarks({ ...base, step: 50, thumbs: [110], showSteps: true }).map((m) => m.x)).toEqual([10, 210]);
   });
 });
 
@@ -198,9 +177,8 @@ describe('marks', () => {
 });
 
 describe('slider geometry', () => {
-  it('centres thumbs and halos on their value and in the 44pt track', () => {
+  it('centres thumbs on their value and in the 44pt track', () => {
     expect(getThumbBox(100, 20, 20)).toEqual({ start: 90, top: 12, width: 20, height: 20, borderRadius: 10 });
-    expect(getHaloBox(50, 40)).toMatchObject({ start: 30, top: 2, width: 40 });
   });
 
   it('rounds a segment fully at the track ends and by the inner radius beside a thumb', () => {

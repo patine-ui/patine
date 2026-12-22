@@ -71,10 +71,6 @@ export const getNodeText = (node: ReactNode): string => {
 /** '12/200' with a `maxLength`, otherwise '12'. */
 export const formatCount = (length: number, maxLength?: number) => (maxLength ? `${length}/${maxLength}` : `${length}`);
 
-/** A floating label rests inside the field only while it's empty, unfocused, single-line and has nothing before the text. */
-export const isLabelRaised = ({ focused, filled, hasStart, multiline }: Record<'focused' | 'filled' | 'hasStart' | 'multiline', boolean>) =>
-  focused || filled || hasStart || multiline;
-
 interface TextFieldAccessibilityOptions {
   label?: string;
   placeholder?: string;

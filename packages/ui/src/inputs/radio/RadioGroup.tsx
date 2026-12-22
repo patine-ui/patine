@@ -1,6 +1,6 @@
 import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
 import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
 import { getFieldMessage } from '@/overlays/sheet/sheet.utils';
@@ -27,13 +27,12 @@ export const RadioGroup = ({
   helperText,
   required = false,
   theme: themeProp,
-  design,
   style,
   options,
   children,
   ...rest
 }: RadioGroupProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const horizontal = orientation === 'horizontal';
   const sheet = themed(theme);
   const ctx = useRadioGroupState({
@@ -52,7 +51,7 @@ export const RadioGroup = ({
   // With no text around the options, `style` lays them out: a gap, a wrap.
   const bare = !label && !message;
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <RadioGroupContext.Provider value={ctx}>
         <View
           role="radiogroup"
@@ -62,10 +61,10 @@ export const RadioGroup = ({
           style={[bare && layout, style]}
           {...rest}
         >
-          {label ? <FieldLabel label={label} invalid={!!error} required={required} customTrigger theme={theme} /> : null}
+          {label ? <FieldLabel label={label} invalid={!!error} required={required} theme={theme} /> : null}
           {/* Always here, so a message that comes and goes leaves the options mounted. */}
           <View style={[layout, bare && styles.contents]}>{items}</View>
-          <FieldMessage error={error} helperText={helperText} theme={theme} style={styles.message} />
+          <FieldMessage error={error} helperText={helperText} style={styles.message} />
         </View>
       </RadioGroupContext.Provider>
     </ThemeScope>

@@ -3,22 +3,12 @@ import { clamp, roundTo, stepDecimals } from '@/core/utils/track.utils';
 import {
   CONTINUOUS_DECIMALS,
   CONTINUOUS_STEP_FRACTION,
-  HALO_LEVEL,
   MARK_LABEL_BOX_WIDTH,
   MIN_MARK_SPACING,
   VALUE_LABEL_BOX_WIDTH,
   VALUE_LABEL_GAP,
 } from './slider.constants';
-import type {
-  HaloLevel,
-  HaloState,
-  MarkOptions,
-  SliderMark,
-  SliderMarkInput,
-  SliderMarkLabel,
-  SliderRange,
-  TrackSegment,
-} from './slider.types';
+import type { MarkOptions, SliderMark, SliderMarkInput, SliderMarkLabel, SliderRange, TrackSegment } from './slider.types';
 
 const decimalsOf = (step: number) => (step > 0 ? stepDecimals(step) : CONTINUOUS_DECIMALS);
 
@@ -63,18 +53,18 @@ export const toThumbValues = (value: number | SliderRange, min: number, max: num
 export const formatSliderValue = (value: number, step: number) => String(roundTo(value, decimalsOf(step)));
 
 /**
- * The track cut at the thumbs, `cut` px either side of each (Material's gap). A single slider is active from its start
+ * The track cut at the thumbs. A single slider is active from its start
  * to the thumb; a range between its thumbs.
  */
-export const getTrackSegments = (width: number, thumbs: readonly number[], range: boolean, cut: number): TrackSegment[] => {
+export const getTrackSegments = (width: number, thumbs: readonly number[], range: boolean): TrackSegment[] => {
   const edges = [0, ...thumbs, width];
   const last = edges.length - 2;
   return edges
     .slice(1)
     .map((end, i) => ({
       key: String(i),
-      start: (edges[i] ?? 0) + (i > 0 ? cut : 0),
-      end: end - (i < last ? cut : 0),
+      start: edges[i] ?? 0,
+      end,
       active: range ? i === 1 : i === 0,
       outerStart: i === 0,
       outerEnd: i === last,
@@ -85,27 +75,12 @@ export const getTrackSegments = (width: number, thumbs: readonly number[], range
 const isActiveAt = (x: number, thumbs: readonly number[], range: boolean) =>
   range ? x >= (thumbs[0] ?? 0) && x <= (thumbs[1] ?? 0) : x <= (thumbs[0] ?? 0);
 
-/**
- * Dots on the track: one per step with `showSteps` (unless they'd run together), else Material's stop indicators at
- * the inactive ends. None in a thumb's gap.
- */
-export const getMarks = ({
-  min,
-  max,
-  step,
-  width,
-  inset,
-  thumbs,
-  range,
-  cut,
-  showSteps,
-  stopIndicators,
-  custom,
-}: MarkOptions): SliderMark[] => {
+/** Dots on the track: one per step with `showSteps` (unless they'd run together), or the `marks`. None under a thumb's centre. */
+export const getMarks = ({ min, max, step, width, inset, thumbs, range, showSteps, custom }: MarkOptions): SliderMark[] => {
   const count = step > 0 ? Math.floor((max - min) / step) : 0;
-  const steps = custom.length > 0 || (showSteps && count > 0 && (width - 2 * inset) / count >= MIN_MARK_SPACING);
+  const steps = showSteps && count > 0 && (width - 2 * inset) / count >= MIN_MARK_SPACING;
   const stepFractions = () => Array.from({ length: count + 1 }, (_, i) => (i * step) / (max - min));
-  const fractions = custom.length > 0 ? custom : steps ? stepFractions() : stopIndicators ? [0, 1] : [];
+  const fractions = custom.length > 0 ? custom : steps ? stepFractions() : [];
   return fractions
     .map((f) => {
       const x = getThumbOffset(f, width, inset);
@@ -115,14 +90,7 @@ export const getMarks = ({
         active: isActiveAt(x, thumbs, range),
       };
     })
-    .filter((mark) => (steps || !mark.active) && thumbs.every((t) => Math.abs(t - mark.x) > cut));
-};
-
-/** A thumb's halo: pressed while dragged, faint while hovered or focused, none without a halo or while disabled. */
-export const getHaloLevel = (index: number, { enabled, dragging, hovered, focused }: HaloState): HaloLevel => {
-  if (!enabled) return HALO_LEVEL.none;
-  if (dragging === index) return HALO_LEVEL.pressed;
-  return hovered === index || focused === index ? HALO_LEVEL.hover : HALO_LEVEL.none;
+    .filter((mark) => !thumbs.includes(mark.x));
 };
 
 /** The `marks` prop as `{ value, label }`, in range and in order. */
@@ -170,16 +138,13 @@ const centredBox = (x: number, width: number, height: number) => ({
 /** A thumb's box at its place on the track. */
 export const getThumbBox = (x: number, width: number, height: number) => centredBox(x, width, height);
 
-/** The web's halo, centred on its thumb. */
-export const getHaloBox = (x: number, size: number) => centredBox(x, size, size);
-
 /** The rail, centred in the 44pt touch area. */
 export const getRailBox = (trackHeight: number) => ({
   top: (MIN_TOUCH_TARGET - trackHeight) / 2,
   height: trackHeight,
 });
 
-/** A piece of track between thumbs: fully round at the track's ends, the design's inner radius beside a thumb. */
+/** A piece of track between thumbs: fully round at the track's ends, a small radius beside a thumb. */
 export const getSegmentBox = (
   segment: { start: number; end: number; outerStart: boolean; outerEnd: boolean },
   trackHeight: number,
@@ -196,7 +161,7 @@ export const getSegmentBox = (
   };
 };
 
-/** A step or stop mark, centred on the track. */
+/** A step mark, centred on the track. */
 export const getMarkBox = (x: number, size: number, trackHeight: number) => ({
   start: x - size / 2,
   top: (trackHeight - size) / 2,

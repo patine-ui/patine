@@ -8,13 +8,13 @@ import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldButton } from './components/FieldButton';
 import { styles, themed } from './textfield.styles';
 import type { SearchFieldProps } from './textfield.types';
 
 /**
- * A search box drawn as the design's own: iOS's gray search bar, Material's pill, an outlined web input. A magnifier,
+ * A search box: a magnifier,
  * a clear button while there's text, the keyboard's Search key, and an optional iOS-style Cancel.
  */
 export const SearchField = ({
@@ -30,12 +30,11 @@ export const SearchField = ({
   style,
   styles: slots,
   theme: themeProp,
-  design,
   onFocus,
   onBlur,
   ...rest
 }: SearchFieldProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const focus = useFocus();
@@ -46,7 +45,7 @@ export const SearchField = ({
   const [holding, setHolding] = useState(false);
   const showCancel = !!onCancel && (focus.focused || holding);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.searchRow, sheet.searchRow, disabled && cs.disabled, style]}>
         <SearchInput
           theme={theme}

@@ -4,17 +4,15 @@ import { cs, startAlign } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { Text } from '@/core/primitives/Text';
 import { Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { useTextField } from '@/inputs/textfield/hooks/useTextField';
 import { styles, themed } from '@/inputs/textfield/textfield.styles';
 import type { FieldInputProps } from '@/inputs/textfield/textfield.types';
-import { formatCount, getInputDirection, getNodeText, getTextFieldAccessibility, isLabelRaised } from '@/inputs/textfield/textfield.utils';
+import { formatCount, getInputDirection, getNodeText, getTextFieldAccessibility } from '@/inputs/textfield/textfield.utils';
 import { FieldEdge } from '@/overlays/sheet/components/FieldEdge';
 import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
 import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
-import { FloatingLabel } from '@/overlays/sheet/components/FloatingLabel';
 import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
-import { FIELD_DESIGN, FIELD_LABEL } from '@/overlays/sheet/sheet.constants';
 import { fieldStyles, styles as sheetStyles } from '@/overlays/sheet/sheet.styles';
 import { FieldButton } from './FieldButton';
 
@@ -44,7 +42,6 @@ export const FieldInput = (props: FieldInputProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     // Taken out of `rest`: the hook handles these.
     value: _value,
     defaultValue: _defaultValue,
@@ -61,27 +58,22 @@ export const FieldInput = (props: FieldInputProps) => {
     maxRows: _maxRows,
     ...rest
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const field = useTextField(props, theme);
   const words = useLabels();
   const labels = { ...words.textField, ...labelsProp };
-  const look = FIELD_DESIGN[theme.design];
   const box = fieldStyles(theme);
   const tf = themed(theme);
   const editable = !disabled && !readOnly;
   const invalid = !!error;
   const feel = useFieldFeel(theme, field.focused, editable);
-  // A node label (with a tooltip or a tag) can't float, so it sits above in every design.
   const textLabel = typeof label === 'string' ? label : undefined;
-  const floating = look.label === FIELD_LABEL.floating && !!textLabel;
-  const labelAbove = !!label && !floating;
   const quiet = !invalid && !slots?.label;
-  const raised = isLabelRaised({ focused: field.focused, filled: field.value !== '', hasStart: !!startIcon || !!prefix, multiline });
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={style}>
-        {labelAbove ? (
+        {label ? (
           // An error's red, and a color of the caller's own, stay at full strength.
           <FeelView nativeID={field.labelId} style={textLabel === undefined ? sheetStyles.fieldLabel : quiet && feel.label}>
             {textLabel === undefined ? (
@@ -110,18 +102,6 @@ export const FieldInput = (props: FieldInputProps) => {
           ]}
         >
           <FieldEdge feel={feel} invalid={invalid} />
-          {floating ? (
-            <FloatingLabel
-              label={textLabel ?? ''}
-              raised={raised}
-              open={field.focused}
-              invalid={invalid}
-              required={required}
-              borderWidth={1}
-              theme={theme}
-              style={[box.floatingStart, slots?.label]}
-            />
-          ) : null}
           {startIcon}
           {prefix ? (
             <Text color="textSecondary" style={slots?.affix}>
@@ -137,7 +117,7 @@ export const FieldInput = (props: FieldInputProps) => {
             onFocus={field.onFocus}
             onBlur={field.onBlur}
             onKeyPress={field.onKeyPress}
-            placeholder={floating && !raised ? '' : placeholder}
+            placeholder={placeholder}
             editable={editable}
             maxLength={maxLength}
             multiline={multiline}
@@ -152,7 +132,7 @@ export const FieldInput = (props: FieldInputProps) => {
                 helperText,
                 required,
                 disabled,
-                labelledBy: IS_WEB && labelAbove ? field.labelId : undefined,
+                labelledBy: IS_WEB && label ? field.labelId : undefined,
                 spokenName: rest['aria-label'] ?? rest.accessibilityLabel,
               },
               words
@@ -190,9 +170,9 @@ export const FieldInput = (props: FieldInputProps) => {
           {endIcon}
         </Pressable>
         <View style={styles.footer}>
-          <FieldMessage error={error} helperText={helperText} theme={theme} style={[styles.message, slots?.helperText]} />
+          <FieldMessage error={error} helperText={helperText} style={[styles.message, slots?.helperText]} />
           {showCount ? (
-            <Text theme={theme} size="sm" color="textSecondary" style={[styles.counter, floating && tf.counterFloating, slots?.counter]}>
+            <Text theme={theme} size="sm" color="textSecondary" style={[styles.counter, slots?.counter]}>
               {formatCount(field.value.length, maxLength)}
             </Text>
           ) : null}

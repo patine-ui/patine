@@ -31,5 +31,4 @@ export const themed = createStyles((t) => ({
   searchRow: { gap: t.spacing.sm },
   searchClear: { end: t.spacing.xs },
   cancel: { borderRadius: t.radius.sm, paddingHorizontal: t.spacing.xs },
-  counterFloating: { paddingEnd: t.spacing.md },
 }));

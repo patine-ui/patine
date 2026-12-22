@@ -23,8 +23,8 @@ describe('Stepper', () => {
     expect(onValueChange).toHaveBeenCalledWith(4);
   });
 
-  it('hides the value in the iOS design, as UIStepper does', async () => {
-    await render(<Stepper defaultValue={3} design="ios" />);
+  it('hides the value with showValue={false}', async () => {
+    await render(<Stepper defaultValue={3} showValue={false} />);
     expect(screen.queryByText('3', { includeHiddenElements: true })).toBeNull();
   });
 });
@@ -44,7 +44,7 @@ describe('NumberField', () => {
 
   it('steps with the buttons and clears to null', async () => {
     const onValueChange = jest.fn();
-    await render(<NumberField label="Seats" defaultValue={2} step={2} onValueChange={onValueChange} design="brand" />);
+    await render(<NumberField label="Seats" defaultValue={2} step={2} onValueChange={onValueChange} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     expect(onValueChange).toHaveBeenLastCalledWith(4);
     const input = screen.getByLabelText('Seats');

@@ -18,8 +18,8 @@ export interface TextFieldBaseProps
     ThemableProps,
     FieldStatusProps {
   /**
-   * Above the field, or inside it in Material until it's focused or filled. Screen readers read it as the field's name. A node
-   * (a label with an info tooltip or a tag) is drawn as is, above the field; its words name the field, or set `aria-label`
+   * Above the field. Screen readers read it as the field's name. A node
+   * (a label with an info tooltip or a tag) is drawn as is; its words name the field, or set `aria-label`
    */
   label?: React.ReactNode;
   /** Which way the typed text runs, aligned to its start: 'ltr' for a phone, e-mail or ID field in a right-to-left app. Default: the layout's */

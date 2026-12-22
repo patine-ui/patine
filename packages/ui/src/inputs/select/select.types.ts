@@ -5,7 +5,7 @@ import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DistributiveOmit, NoInferValue, SearchInputProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type { ChevronInfo, FieldError, FieldStatusProps, PickerFieldSlot, SheetChromeProps } from '@/overlays/sheet';
 import type { FieldTriggerProps } from '@/overlays/sheet/sheet.types';
-import type { SELECT_PRESENTATION, SELECT_ROW_TYPE, SINGLE_INDICATOR } from './select.constants';
+import type { SELECT_PRESENTATION, SELECT_ROW_TYPE } from './select.constants';
 
 export interface SelectOption<T> {
   label: string;
@@ -285,19 +285,9 @@ export interface ErrorStateProps {
   slots?: SlotStyles<SelectSlot>;
 }
 
-export interface SelectDesign {
-  singleIndicator: ValueOf<typeof SINGLE_INDICATOR>;
-  /** Rows as rounded blocks inset from the edges, or edge to edge */
-  insetRows: boolean;
-  /** Tint the chosen rows, on top of their check */
-  tintSelected: boolean;
-  rowHeight: number;
-}
-
 export interface CheckProps {
   selected: boolean;
   multiple: boolean;
-  radio: boolean;
   theme: Theme;
   style?: StyleProp<TextStyle>;
 }

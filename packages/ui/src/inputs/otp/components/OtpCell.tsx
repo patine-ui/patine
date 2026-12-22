@@ -3,7 +3,7 @@ import { AnimatedView, View } from '@/core/primitives/View';
 import { styles, themed } from '@/inputs/otp/otp.styles';
 import type { OtpCellProps } from '@/inputs/otp/otp.types';
 
-/** One character of the code in a box drawn like the design's text fields, with the caret while it's next to fill. */
+/** One character of the code in a box drawn like the text fields, with the caret while it's next to fill. */
 export const OtpCell = ({ cell, caretOpacity, invalid, theme, slots, testID }: OtpCellProps) => {
   const sheet = themed(theme);
   // An animated value: the caret blinks.

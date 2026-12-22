@@ -5,8 +5,6 @@ import {
   CHIP_HEIGHT,
   DISABLED_ITEM_OPACITY,
   ICON_POSITION_DIRECTION,
-  LIST_DESIGN,
-  OUTLINED_SEGMENT_HEIGHT,
   SCROLL_ARROW_SIZE,
   SEGMENT_GAP,
   SEGMENT_HEIGHT,
@@ -23,10 +21,6 @@ export const styles = StyleSheet.create({
   trackContent: { flexGrow: 1, padding: TRACK_PADDING, gap: SEGMENT_GAP },
   segmentSlot: { flexGrow: 1 },
   segment: { height: SEGMENT_HEIGHT },
-  outlinedTrack: { borderWidth: 1 },
-  outlinedContent: { flexGrow: 1 },
-  outlinedSegment: { borderRadius: 0 },
-  outlinedSegmentHeight: { height: OUTLINED_SEGMENT_HEIGHT },
   thumb: { position: 'absolute', top: TRACK_PADDING, bottom: TRACK_PADDING },
   arrowFrame: { flexDirection: 'row', alignItems: 'center' },
   /** Grows and shrinks from its content width: a zero basis (`flex: 1`) collapses it when the frame sizes to its children. */
@@ -47,20 +41,18 @@ export const styles = StyleSheet.create({
   top: { flexDirection: ICON_POSITION_DIRECTION.top },
   bottom: { flexDirection: ICON_POSITION_DIRECTION.bottom },
   disabledItem: { opacity: DISABLED_ITEM_OPACITY },
-  divided: { borderStartWidth: 1 },
-  undivided: { borderStartWidth: 0 },
 });
 
-/** The track, thumb, items and labels: a filled track, Material's outlined segments, or chips. */
+/** The track, thumb, items and labels: a quiet track with a raised thumb, or chips. */
 export const themed = createStyles((t) => {
-  const { outlined, track, trackBorder } = LIST_DESIGN[t.design];
+  // `surface` with a hairline, so it still shows on a `surface` page.
   const quiet = {
-    backgroundColor: track ? t.colors[track] : 'transparent',
-    borderWidth: trackBorder ? StyleSheet.hairlineWidth : 0,
+    backgroundColor: t.colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: t.colors.border,
   };
   return {
-    track: outlined ? { borderColor: t.colors.textSecondary, borderRadius: t.radius.full } : { ...quiet, borderRadius: t.radius.md },
+    track: { ...quiet, borderRadius: t.radius.md },
     chips: { gap: t.spacing.sm },
     /** Dark surfaces rise by getting lighter, and `background` can be the darkest colour there. */
     thumb: { backgroundColor: t.dark ? t.colors.ripple : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
@@ -69,12 +61,8 @@ export const themed = createStyles((t) => {
     segment: { borderRadius: t.radius.sm, backgroundColor: 'transparent' },
     chip: { ...quiet, borderRadius: t.radius.full },
     chipOn: { backgroundColor: t.colors.primaryMuted, borderColor: 'transparent' },
-    outlinedOn: { backgroundColor: t.colors.primaryMuted, borderColor: t.colors.textSecondary },
-    outlinedOff: { backgroundColor: 'transparent', borderColor: t.colors.textSecondary },
-    outlinedChipOn: { borderRadius: t.radius.sm, borderWidth: 0 },
-    outlinedChipOff: { borderRadius: t.radius.sm, borderWidth: 1 },
     label: { color: t.colors.text },
-    labelOn: { color: outlined ? t.colors.text : t.colors.primary },
+    labelOn: { color: t.colors.primary },
     segmentLabelOn: { color: t.colors.text },
     segmentLabel: { color: t.colors.text },
     content: { gap: t.spacing.xs },

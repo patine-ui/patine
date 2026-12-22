@@ -40,9 +40,8 @@ export interface SignaturePadProps extends ThemableProps {
   testID?: string;
 }
 
-export interface SignatureDesign {
+export interface SignatureLook {
   fill: keyof Theme['colors'];
-  border: 'dashed' | 'solid' | 'none';
   borderColor: keyof Theme['colors'];
   radius: keyof Theme['radius'];
 }

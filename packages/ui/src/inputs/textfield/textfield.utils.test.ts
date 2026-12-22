@@ -7,7 +7,6 @@ import {
   getNodeText,
   getTextAreaHeight,
   getTextFieldAccessibility,
-  isLabelRaised,
   isSubmitKey,
   measureTextArea,
   resolveRows,
@@ -59,18 +58,6 @@ describe('formatCount', () => {
   it('counts out of maxLength when there is one', () => {
     expect(formatCount(12, 200)).toBe('12/200');
     expect(formatCount(12)).toBe('12');
-  });
-});
-
-describe('isLabelRaised', () => {
-  const resting = { focused: false, filled: false, hasStart: false, multiline: false };
-
-  it('rests only in an empty, unfocused, single-line field with nothing before the text', () => {
-    expect(isLabelRaised(resting)).toBe(false);
-    expect(isLabelRaised({ ...resting, focused: true })).toBe(true);
-    expect(isLabelRaised({ ...resting, filled: true })).toBe(true);
-    expect(isLabelRaised({ ...resting, hasStart: true })).toBe(true);
-    expect(isLabelRaised({ ...resting, multiline: true })).toBe(true);
   });
 });
 
