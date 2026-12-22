@@ -40,7 +40,7 @@ const ROWS: [string, number, () => ReactElement][] = [
   ['Card', 0, () => <Card title="Plan" description="Billed yearly" />],
   ['Button', 5, () => <Button>Save</Button>],
   ['ListItem', 5, () => <ListItem title="Wi-Fi" onPress={() => undefined} />],
-  ['Checkbox', 6, () => <Checkbox label="Done" defaultChecked />],
+  ['Checkbox', 5, () => <Checkbox label="Done" defaultChecked />],
 ];
 
 describe('at rest', () => {

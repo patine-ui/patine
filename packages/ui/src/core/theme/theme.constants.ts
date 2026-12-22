@@ -1,6 +1,6 @@
 import type { TextStyle } from 'react-native';
 
-import { DURATION } from '@/core/animation/animation.constants';
+import { DURATION, SIGNATURE_SPRINGS } from '@/core/animation/animation.constants';
 import type { DeepPartial } from '@/core/core.types';
 import type { Design, Theme } from './theme.types';
 
@@ -71,17 +71,17 @@ export const SHADOW_LEVELS = Object.values(SHADOW_LEVEL);
 
 /**
  * Each design's elevation. brand (Patine): hairline-soft, low layers tinted with the
- * green-black ink, never a hard drop. ios: wide, diffuse shadows, with UIKit's two-layer knob shadow
+ * near-black ink, never a hard drop. ios: wide, diffuse shadows, with UIKit's two-layer knob shadow
  * at `sm`. material: Material 3's elevation levels 1 to 5 (a key and an ambient shadow). web: Tailwind's shadow scale.
  */
 export const DESIGN_SHADOWS: Record<Design, Theme['shadows']> = {
   brand: {
     none: 'none',
-    xs: '0px 1px 2px rgba(23,26,25,0.05)',
-    sm: '0px 1px 2px rgba(23,26,25,0.06), 0px 2px 6px -1px rgba(23,26,25,0.06)',
-    md: '0px 2px 4px -1px rgba(23,26,25,0.05), 0px 8px 16px -4px rgba(23,26,25,0.08)',
-    lg: '0px 4px 8px -2px rgba(23,26,25,0.06), 0px 16px 32px -8px rgba(23,26,25,0.14)',
-    xl: '0px 8px 16px -4px rgba(23,26,25,0.08), 0px 28px 56px -12px rgba(23,26,25,0.22)',
+    xs: '0px 1px 2px rgba(11,11,12,0.05)',
+    sm: '0px 1px 2px rgba(11,11,12,0.06), 0px 2px 6px -1px rgba(11,11,12,0.06)',
+    md: '0px 2px 4px -1px rgba(11,11,12,0.05), 0px 8px 16px -4px rgba(11,11,12,0.08)',
+    lg: '0px 4px 8px -2px rgba(11,11,12,0.06), 0px 16px 32px -8px rgba(11,11,12,0.14)',
+    xl: '0px 8px 16px -4px rgba(11,11,12,0.08), 0px 28px 56px -12px rgba(11,11,12,0.22)',
   },
   ios: {
     none: 'none',
@@ -120,38 +120,40 @@ const SHARED_TOKENS: Omit<Theme, 'dark' | 'colors' | 'chart'> = {
   },
   density: DENSITY.comfortable,
   animation: { duration: DURATION.base },
+  motion: { springs: SIGNATURE_SPRINGS },
   shadows: DESIGN_SHADOWS.ios,
 };
 
+/** One accent, two ways round: the lime is the mark on ink in light, and the fill under ink in dark, so it reads as text and edges in both. */
 export const lightTheme: Theme = {
   dark: false,
   colors: {
     background: '#FFFFFF',
-    surface: '#F4F2EE',
+    surface: '#F1F1EF',
     sheet: '#FFFFFF',
-    fill: '#E7E3DC',
-    text: '#171A19',
-    textSecondary: '#5F5B54',
-    textDisabled: '#ABA69D',
-    primary: '#1F6B63',
-    onPrimary: '#FFFFFF',
-    primaryMuted: 'rgba(31,107,99,0.10)',
-    border: '#E5E1D9',
-    outline: '#8C877E',
-    backdrop: 'rgba(23,26,25,0.48)',
-    indicator: 'rgba(23,26,25,0.06)',
-    handle: '#8C877E',
-    hover: 'rgba(23,26,25,0.04)',
-    ripple: 'rgba(23,26,25,0.12)',
-    danger: '#B73027',
+    fill: '#E5E5E2',
+    text: '#0B0B0C',
+    textSecondary: '#68686D',
+    textDisabled: '#B4B4B8',
+    primary: '#0B0B0C',
+    onPrimary: '#C4F82A',
+    primaryMuted: 'rgba(11,11,12,0.07)',
+    border: 'rgba(11,11,12,0.08)',
+    outline: '#83838A',
+    backdrop: 'rgba(11,11,12,0.48)',
+    indicator: 'rgba(11,11,12,0.05)',
+    handle: '#83838A',
+    hover: 'rgba(11,11,12,0.04)',
+    ripple: 'rgba(11,11,12,0.10)',
+    danger: '#B02C23',
     onDanger: '#FFFFFF',
     success: '#436E0C',
-    warning: '#8F5605',
+    warning: '#8A5204',
     media: '#000000',
     onMedia: '#FFFFFF',
     scrim: 'rgba(0,0,0,0.45)',
     knob: '#FFFFFF',
-    rating: '#BF7E00',
+    rating: '#B87900',
     fillDivider: 'rgba(255,255,255,0.35)',
     onMediaMuted: 'rgba(255,255,255,0.72)',
     mediaTrack: 'rgba(255,255,255,0.32)',
@@ -164,23 +166,23 @@ export const lightTheme: Theme = {
 export const darkTheme: Theme = {
   dark: true,
   colors: {
-    background: '#0E1312',
-    surface: '#18201E',
-    sheet: '#121816',
-    fill: '#27302D',
-    text: '#EDF0EC',
-    textSecondary: '#9AA39F',
-    textDisabled: '#4B5552',
-    primary: '#6CC4B3',
-    onPrimary: '#06201B',
-    primaryMuted: 'rgba(108,196,179,0.16)',
-    border: '#242D2A',
-    outline: '#6A7571',
+    background: '#09090A',
+    surface: '#131315',
+    sheet: '#1B1B1E',
+    fill: '#27272B',
+    text: '#F6F6F3',
+    textSecondary: '#9B9BA1',
+    textDisabled: '#56565C',
+    primary: '#C4F82A',
+    onPrimary: '#0B0B0C',
+    primaryMuted: 'rgba(196,248,42,0.16)',
+    border: 'rgba(255,255,255,0.09)',
+    outline: '#74747B',
     backdrop: 'rgba(0,0,0,0.6)',
-    indicator: 'rgba(255,255,255,0.07)',
-    handle: '#6A7571',
+    indicator: 'rgba(255,255,255,0.06)',
+    handle: '#74747B',
     hover: 'rgba(255,255,255,0.05)',
-    ripple: 'rgba(255,255,255,0.16)',
+    ripple: 'rgba(255,255,255,0.14)',
     danger: '#FF7B70',
     onDanger: '#1F0705',
     success: '#A8D46A',
@@ -201,7 +203,15 @@ export const darkTheme: Theme = {
 
 /** What each design changes on top of the light or dark theme. iOS is the base look. */
 export const DESIGN_TOKENS: Record<Design, DeepPartial<Theme>> = {
-  brand: { design: DESIGN.brand, radius: { sm: 6, md: 10, lg: 14, sheet: 20 }, shadows: DESIGN_SHADOWS.brand },
+  brand: {
+    design: DESIGN.brand,
+    radius: { sm: 12, md: 16, lg: 24, sheet: 32 },
+    typography: {
+      sizes: { display: 40, hero: 60 },
+      tracking: { md: -0.2, lg: -0.3, xl: -0.4, '2xl': -0.8, '3xl': -1, display: -1.2, hero: -1.8 },
+    },
+    shadows: DESIGN_SHADOWS.brand,
+  },
   ios: { design: DESIGN.ios, shadows: DESIGN_SHADOWS.ios },
   material: { design: DESIGN.material, radius: { sm: 8, md: 4, lg: 16, sheet: 28 }, shadows: DESIGN_SHADOWS.material },
   web: { design: DESIGN.web, radius: { sm: 6, md: 8, lg: 12, sheet: 12 }, shadows: DESIGN_SHADOWS.web },

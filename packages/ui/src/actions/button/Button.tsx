@@ -1,6 +1,7 @@
 import { Children, type ReactNode, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
+import { useReducedMotion } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';
@@ -9,7 +10,7 @@ import { isTextContent } from '@/core/utils/text.utils';
 import { BUTTON_DESIGN, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
 import { buttonStyles, styles } from './button.styles';
 import type { ButtonProps } from './button.types';
-import { getButtonBox, getButtonColors, getMarkColors, getShownStatus, iconSideOf, isRaisedVariant } from './button.utils';
+import { getButtonBox, getButtonColors, getMarkColors, getShownStatus, iconSideOf, isFilledVariant, isRaisedVariant } from './button.utils';
 import { ButtonStatusContent } from './components/ButtonStatusContent';
 
 /**
@@ -61,6 +62,9 @@ export const Button = ({
   const shown = getShownStatus(working, seen);
   // Not `disabled`: the button keeps its focus and its full color while it works and says how it went.
   const held = shown === BUTTON_STATUS.pending || shown === BUTTON_STATUS.success;
+  // A tint would muddy a strong fill, so its movement answers alone; with reduce motion nothing moves, and the tint is back.
+  const reduced = useReducedMotion();
+  const tinted = reduced || !isFilledVariant(variant);
   const spinning = loading && !status;
   const content = (
     <>
@@ -73,7 +77,7 @@ export const Button = ({
   return (
     <ThemeScope theme={themeOverride}>
       <Touchable
-        pressScale
+        pressFeel
         feedbackColor={contentColor}
         role="button"
         disabled={blocked}
@@ -81,7 +85,8 @@ export const Button = ({
         aria-disabled={blocked || held}
         aria-label={status && isTextContent(children) ? Children.toArray(children).join('') : undefined}
         {...rest}
-        ripple={!held}
+        hover={tinted}
+        ripple={tinted && !held}
         onPress={held ? (e) => e?.preventDefault?.() : onPress}
         onLongPress={held ? undefined : onLongPress}
         style={[styles.button, box, sheet.root, sheet[variant], isRaisedVariant(variant) && !blocked && sheet.raised, style]}

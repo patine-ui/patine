@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { PlatformOSType, TextStyle } from 'react-native';
 
+import type { SpringName, SpringShape } from '@/core/animation/animation.types';
 import type { DeepPartial, ValueOf } from '@/core/core.types';
 import type { Labels } from './labels.types';
 import type { COLOR_SCHEME, DENSITY, DESIGN, FONT_ROLE, SHADOW_LEVEL, TEXT_SIZE, TEXT_WEIGHT } from './theme.constants';
@@ -85,6 +86,12 @@ export interface Theme {
   /** How tightly lists, tables and controls pack. `compact` is for dense desktop screens with a pointer; touch keeps 44pt targets */
   density: Density;
   animation: { duration: number };
+  /**
+   * How things move: the three springs every press, hover and toggle picks from, so an app feels like one thing. `snap`: a
+   * press or a pick, there at once. `bounce`: something let go of, with one soft overshoot. `heavy`: something with weight,
+   * such as a card or a sheet
+   */
+  motion: { springs: Record<SpringName, SpringShape> };
   /**
    * Elevation, as CSS `box-shadow` strings that React Native draws on iOS, Android and the web. Each design fills its own:
    * soft and diffuse on iOS, Material 3's five levels, Tailwind's scale on the web. Every component that casts a shadow reads

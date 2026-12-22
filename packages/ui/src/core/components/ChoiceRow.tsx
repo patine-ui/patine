@@ -16,6 +16,7 @@ export const ChoiceRow = ({
   label,
   description,
   controlAtEnd = false,
+  tint = true,
   disabled,
   style,
   labelStyle,
@@ -49,6 +50,8 @@ export const ChoiceRow = ({
       accessibilityHint={typeof description === 'string' ? description : undefined}
       aria-checked={checked}
       disabled={disabled}
+      hover={tint}
+      ripple={tint}
       {...rest}
       style={[styles.choiceRow, themed(theme).choiceRow, controlAtEnd && styles.choiceRowReverse, style]}
     >

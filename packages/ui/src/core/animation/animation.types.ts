@@ -1,6 +1,8 @@
-import type { Animated } from 'react-native';
+import type { Animated, ViewStyle } from 'react-native';
 
-import type { SPRING } from './animation.constants';
+import type { SharedValue } from 'react-native-reanimated';
+
+import type { SIGNATURE_SPRINGS, SPRING } from './animation.constants';
 
 // React Native 0.88's types can't be named from outside the package, so a hook returning `Animated.Value` couldn't
 // emit its declaration. These are the same types under names of our own.
@@ -67,4 +69,48 @@ export interface PulseOptions {
   min?: number;
   /** One dim-and-back, in ms. Default: `PULSE.period` */
   period?: number;
+}
+
+export type SpringName = keyof typeof SIGNATURE_SPRINGS;
+
+/** A spring as Reanimated takes it. */
+export interface SpringShape {
+  mass: number;
+  stiffness: number;
+  damping: number;
+}
+
+/** What `usePressFeel` answers with. Every value runs from 0 (at rest) to 1. */
+export interface PressFeel {
+  /** Under a mouse. A finger never sets it, so nothing stays lit after a tap */
+  hover: SharedValue<number>;
+  /** Held down */
+  held: SharedValue<number>;
+  /** Spread on the pressable, through `withFeel` when the caller has handlers of its own */
+  handlers: Record<FeelEvent, () => void>;
+}
+
+export type FeelEvent = 'onHoverIn' | 'onHoverOut' | 'onPressIn' | 'onPressOut';
+
+export interface LiftOptions {
+  /** How many points it rises under a mouse. Default: 0 */
+  rise?: number;
+  /** How much it grows under a mouse, as a share of its size. Default: 0 */
+  lift?: number;
+  /** How much it gives while held, as a share of its size. Default: 0 */
+  give?: number;
+  /** The view's own transform, kept before the feel's */
+  transform?: ViewStyle['transform'];
+}
+
+export interface SlideOptions {
+  /** Where it rests, in points, at 0 and at 1 */
+  from: number;
+  to: number;
+  /** Its scale at 0; 1 at 1. Default: 1 */
+  scaleFrom?: number;
+  /** How far it leans toward the other side under a mouse, in points */
+  lean: number;
+  /** How much it stretches along its path while held, as a share of its size */
+  stretch: number;
 }

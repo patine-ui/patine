@@ -34,7 +34,7 @@ export const themed = createStyles((t) => {
       borderRadius: thumb.size / 2,
       boxShadow: t.shadows.sm,
       top: (look.trackHeight - thumb.size) / 2 - border,
-      backgroundColor: look.outlinedOff ? t.colors.textSecondary : t.colors.onPrimary,
+      backgroundColor: look.outlinedOff ? t.colors.textSecondary : t.colors.knob,
     },
     thumbOn: { borderRadius: thumb.size / 2, backgroundColor: t.colors.onPrimary },
     // A three-quarter ring that turns; with reduced motion, three still dots as wide as it.

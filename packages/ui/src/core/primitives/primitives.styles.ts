@@ -7,6 +7,8 @@ export const styles = StyleSheet.create({
   oneLine: { lineHeight: undefined },
   /** Unlike `Text`, an input's 'left' and 'right' are never mirrored. */
   inputRtl: Platform.select({ ios: { textAlign: 'right' }, default: {} }),
+  /** The default cursor over what can't be pressed. */
+  still: Platform.select({ web: { cursor: 'auto' }, default: {} }),
   ripple: { position: 'absolute' },
   tintHover: { opacity: TINT_HOVER_OPACITY },
   tintPress: { opacity: TINT_PRESS_OPACITY },

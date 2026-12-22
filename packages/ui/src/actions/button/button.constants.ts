@@ -57,10 +57,10 @@ export const ICON_BUTTON_SIDE = {
 export const BUTTON_DESIGN: Record<Design, ButtonDesign> = {
   brand: {
     heights: { sm: 36, default: 44, lg: 52 },
-    paddingX: { sm: 12, default: 16, lg: 24 },
+    paddingX: { sm: 14, default: 18, lg: 24 },
     radius: 'md',
     textSize: { sm: 'sm', default: 'md', lg: 'md' },
-    weight: 'medium',
+    weight: 'semibold',
     shadow: 'xs',
   },
   ios: {

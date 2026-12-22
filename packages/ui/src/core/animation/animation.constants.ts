@@ -29,6 +29,16 @@ export const SPRING = {
   pop: { stiffness: 400, damping: 28 },
 } as const;
 
+/** The theme's default `motion.springs`: what a component feels like to touch. Read them from the theme, so an app can retune them. */
+export const SIGNATURE_SPRINGS = {
+  snap: { mass: 1, stiffness: 420, damping: 34 },
+  bounce: { mass: 1, stiffness: 260, damping: 18 },
+  heavy: { mass: 1.2, stiffness: 150, damping: 20 },
+} as const;
+
+/** How a pressable answers: it rises this many points and grows this much under a mouse, and gives this much while held. */
+export const PRESS_FEEL = { rise: 2, lift: 0.015, give: 0.035 } as const;
+
 /** The spring iOS moves its own keyboard on, so what rides on it arrives with it. */
 export const KEYBOARD_SPRING = { mass: 3, stiffness: 1000, damping: 500 } as const;
 

@@ -1,10 +1,15 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet, type ViewStyle } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { CLEAR_SIZE, SEARCH_CLEAR_SPACE } from './textfield.constants';
+import { FIELD_DESIGN } from '@/overlays/sheet/sheet.constants';
+import { CLEAR_SIZE, FOCUS_EDGE, HALO_WIDTH, SEARCH_CLEAR_SPACE } from './textfield.constants';
 
 export const styles = StyleSheet.create({
+  /** Over the field's own 1pt border. */
+  edge: { position: 'absolute', top: -1, right: -1, bottom: -1, left: -1 },
+  /** A click anywhere on the field puts the caret in it, so the whole box says so. */
+  typing: Platform.select({ web: { cursor: 'text' as ViewStyle['cursor'] }, default: {} }),
   /** The box grows to the input's height; icons and buttons sit on its first line. */
   multilineField: { alignItems: 'flex-start' },
   /** Padding sits on the box, so a TextArea's content height is its text's alone. */
@@ -24,6 +29,12 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => ({
+  label: { color: t.colors.text },
+  edgeHover: { borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors[FIELD_DESIGN[t.design].hoverOutline] },
+  edgeFocus: { borderRadius: t.radius.md, borderWidth: FOCUS_EDGE, borderColor: t.colors.primary },
+  edgeInvalid: { borderColor: t.colors.danger },
+  halo: { borderRadius: t.radius.md, boxShadow: `0px 0px 0px ${HALO_WIDTH}px ${t.colors.primary}` },
+  haloInvalid: { boxShadow: `0px 0px 0px ${HALO_WIDTH}px ${t.colors.danger}` },
   button: { borderRadius: t.radius.sm },
   searchRow: { gap: t.spacing.sm },
   searchClear: { end: t.spacing.xs },

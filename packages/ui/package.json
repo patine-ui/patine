@@ -335,7 +335,13 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-native": ">=0.78"
+    "react-native": ">=0.78",
+    "react-native-gesture-handler": ">=3.3.0 <4",
+    "react-native-reanimated": ">=4.7.1 <5"
+  },
+  "devDependencies": {
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1"
   },
   "publishConfig": {
     "access": "public"

@@ -12,13 +12,15 @@ import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
 import { touchSize } from '@/core/utils/touch.utils';
+import { FeelPressable } from './FeelPressable';
+import { styles as primStyles } from './primitives.styles';
 import { TouchFeedback } from './TouchFeedback';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /**
  * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim or ripple, clipped to its own corners; with
- * `pressScale` a slight shrink while held; a focus ring on keyboard focus; the disabled state, announced and dimmed; and on
+ * `pressFeel` it rises under a mouse and gives under a press; a focus ring on keyboard focus; the disabled state, announced and dimmed; and on
  * phones a touch area of at least 44pt.
  */
 export const Touchable = ({
@@ -28,6 +30,7 @@ export const Touchable = ({
   hover = true,
   feedbackColor,
   pressScale = false,
+  pressFeel = false,
   focusRing = true,
   minTarget = true,
   href,
@@ -66,8 +69,11 @@ export const Touchable = ({
     focusVisible: focus.focusVisible,
   });
   const callerStyle = (state: PressableStateCallbackType) => (typeof style === 'function' ? style(withFocus(state)) : style);
+  // The browser's Pressable shows a pointer whether or not a press does anything.
+  const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
   // Defaults first, so the caller's style can change any of them.
   const styleFor = (state: PressableStateCallbackType): StyleProp<ViewStyle> => [
+    !pressable && primStyles.still,
     disabled && cs.disabled,
     focusRing && focus.focusVisible && ringStyle(theme.colors.primary),
     focusRing === 'inset' && focus.focusVisible && cs.insetRing,
@@ -75,9 +81,9 @@ export const Touchable = ({
   ];
   const slop =
     hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle({ pressed: false })) ?? undefined)) : undefined);
-  // Animated only reads a style object, so the shrink resolves the style here and adds its scale to the caller's transform.
-  const Host = pressScale ? AnimatedPressable : Pressable;
-  const scaled = pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
+  // Animated only reads a style object, so both kinds of motion resolve the style here; the shrink adds its scale to the caller's transform.
+  const Host = pressFeel ? FeelPressable : pressScale ? AnimatedPressable : Pressable;
+  const scaled = pressFeel || pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
   const scaleTransform = [...(scaled?.transform ?? []), { scale: touch.pressScale }] as unknown as ViewStyle['transform'];
 
   return (
@@ -133,7 +139,7 @@ export const Touchable = ({
         focus.onBlur();
         onBlur?.(e);
       }}
-      style={pressScale ? [scaled, { transform: scaleTransform }] : styleFor}
+      style={pressFeel ? scaled : pressScale ? [scaled, { transform: scaleTransform }] : styleFor}
     >
       {(state) => {
         return (

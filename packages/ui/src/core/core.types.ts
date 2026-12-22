@@ -215,6 +215,8 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children' | 'role'>
   feedbackColor?: string;
   /** Shrink a little while held and spring back on release, as buttons do in brand, iOS and the web (not Material). Default: false */
   pressScale?: boolean;
+  /** Rise a little under a mouse and give under a press, on the theme's `snap` spring: how a button feels. Wins over `pressScale`. Default: false */
+  pressFeel?: boolean;
   /** Draw the theme's ring on keyboard focus; `inset` draws it inside, for controls in a clipping container. Default: true */
   focusRing?: boolean | 'inset';
   /** On phones, grow the touch area to 44pt around a smaller `width`/`height` in `style`. Default: true */
@@ -394,6 +396,8 @@ export interface ChoiceRowProps extends Omit<PressableProps, 'children' | 'style
   description?: React.ReactNode;
   /** Put the control after the label, as settings lists do. Default: before */
   controlAtEnd?: boolean;
+  /** Tint and dim the whole row. Turn it off where the control itself answers the mouse and the finger. Default: true */
+  tint?: boolean;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
 }

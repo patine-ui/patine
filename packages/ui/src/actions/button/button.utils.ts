@@ -48,9 +48,12 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
   }
 };
 
+/** Filled with a strong color, rather than quiet or see-through. */
+export const isFilledVariant = (variant: ButtonVariant) => variant === BUTTON_VARIANT.default || variant === BUTTON_VARIANT.destructive;
+
 /** The check's and the cross's color: green and red where the button has no strong fill of its own, else the label's color. */
 export const getMarkColors = (colors: Theme['colors'], variant: ButtonVariant, text: string) => {
-  const filled = variant === BUTTON_VARIANT.default || variant === BUTTON_VARIANT.destructive;
+  const filled = isFilledVariant(variant);
   return {
     success: filled ? text : colors.success,
     error: filled ? text : colors.danger,

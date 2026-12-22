@@ -6,34 +6,49 @@ export {
   EASE_IN,
   EASE_OUT,
   EASE_STANDARD,
+  PRESS_FEEL,
   PULSE,
   RELEASE_SPRING,
+  SIGNATURE_SPRINGS,
   SPRING,
   SWEEP_MS,
   USE_NATIVE_DRIVER,
 } from './animation.constants';
 export type {
   AnimateToOptions,
+  LiftOptions,
   Presence,
   PresenceOptions,
+  PressFeel,
   PulseOptions,
+  SlideOptions,
+  SpringName,
   SpringOptions,
+  SpringShape,
   TimingOptions,
 } from './animation.types';
 export { blinkLoop, catchValue, cycleLoop, hoverTransition, pulseLoop, spring, sweepLoop, timing } from './animation.utils';
+export { FeelView } from './feel';
+export { withFeel } from './feel.utils';
 export { useAnimatedTo } from './hooks/useAnimatedTo';
 export { useAnimatedToggle } from './hooks/useAnimatedToggle';
 export { useAnimatedValue } from './hooks/useAnimatedValue';
 export { useBlink } from './hooks/useBlink';
 export { useCollapse } from './hooks/useCollapse';
 export { useCycle } from './hooks/useCycle';
+export { useGlowStyle } from './hooks/useGlowStyle';
 export { useHoverTransition } from './hooks/useHoverTransition';
 export { useKeyboardHeight } from './hooks/useKeyboardHeight';
+export { useLiftStyle } from './hooks/useLiftStyle';
 export { usePop } from './hooks/usePop';
 export { usePresence } from './hooks/usePresence';
+export { usePressFeel } from './hooks/usePressFeel';
 export { usePulse } from './hooks/usePulse';
 export { useReducedMotion } from './hooks/useReducedMotion';
 export { useScrollPosition } from './hooks/useScrollPosition';
 export { useSlideIn } from './hooks/useSlideIn';
+export { useSlideStyle } from './hooks/useSlideStyle';
+export { useSpringPop } from './hooks/useSpringPop';
+export { useSpringTo } from './hooks/useSpringTo';
 export { useSweep } from './hooks/useSweep';
 export { isReducedMotion } from './motion.utils';

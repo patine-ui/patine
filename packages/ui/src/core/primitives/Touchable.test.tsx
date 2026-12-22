@@ -203,4 +203,15 @@ describe('Touchable at its first press', () => {
     await fireEvent.press(button);
     expect(screen.getByText('Sent')).toBeTruthy();
   });
+
+  it('moves with pressFeel only when a press does something', async () => {
+    const transformOf = () => JSON.stringify(StyleSheet.flatten(screen.getByRole('button').props.style).transform);
+    const make = (onPress?: () => void) => <Touchable role="button" pressFeel onPress={onPress} />;
+    const { rerender } = await render(make(jest.fn()));
+    await fireEvent(screen.getByRole('button'), 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    expect(transformOf()).toContain('0.965');
+    await rerender(make());
+    await rerender(make());
+    expect(transformOf()).toContain('"scale":1}');
+  });
 });

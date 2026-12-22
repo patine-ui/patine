@@ -35,6 +35,7 @@ export {
   catchValue,
   DURATION,
   EASE_OUT,
+  FeelView,
   spring,
   timing,
   useAnimatedTo,
@@ -43,12 +44,17 @@ export {
   useBlink,
   useCollapse,
   useCycle,
+  useGlowStyle,
   useKeyboardHeight,
+  useLiftStyle,
   usePop,
   usePresence,
+  usePressFeel,
   usePulse,
   useReducedMotion,
   useSlideIn,
+  useSpringTo,
+  withFeel,
 } from './animation';
 export { IS_WEB } from './core.constants';
 export type {

@@ -1,9 +1,11 @@
+import { FeelView } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { cs, startAlign } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { Text } from '@/core/primitives/Text';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useDirection, useLabels } from '@/core/theme/ThemeProvider';
+import { useFieldFeel } from '@/inputs/textfield/hooks/useFieldFeel';
 import { useTextField } from '@/inputs/textfield/hooks/useTextField';
 import { styles, themed } from '@/inputs/textfield/textfield.styles';
 import type { FieldInputProps } from '@/inputs/textfield/textfield.types';
@@ -14,6 +16,7 @@ import { FloatingLabel } from '@/overlays/sheet/components/FloatingLabel';
 import { FIELD_DESIGN, FIELD_LABEL } from '@/overlays/sheet/sheet.constants';
 import { fieldStyles, styles as sheetStyles } from '@/overlays/sheet/sheet.styles';
 import { FieldButton } from './FieldButton';
+import { FieldEdge } from './FieldEdge';
 
 /** The field TextField and TextArea draw: the picker fields' label, box and message, around a `TextInput`. */
 export const FieldInput = (props: FieldInputProps) => {
@@ -67,24 +70,26 @@ export const FieldInput = (props: FieldInputProps) => {
   const tf = themed(theme);
   const editable = !disabled && !readOnly;
   const invalid = !!error;
-  const borderWidth = field.focused ? look.openBorderWidth : 1;
+  const feel = useFieldFeel(theme, field.focused, editable);
   // A node label (with a tooltip or a tag) can't float, so it sits above in every design.
   const textLabel = typeof label === 'string' ? label : undefined;
   const floating = look.label === FIELD_LABEL.floating && !!textLabel;
   const labelAbove = !!label && !floating;
+  const quiet = !invalid && !slots?.label;
   const raised = isLabelRaised({ focused: field.focused, filled: field.value !== '', hasStart: !!startIcon || !!prefix, multiline });
 
   return (
     <ThemeScope theme={themeOverride}>
       <View style={style}>
         {labelAbove ? (
-          <View nativeID={field.labelId} style={textLabel === undefined && sheetStyles.fieldLabel}>
+          // An error's red, and a color of the caller's own, stay at full strength.
+          <FeelView nativeID={field.labelId} style={textLabel === undefined ? sheetStyles.fieldLabel : quiet && feel.label}>
             {textLabel === undefined ? (
               label
             ) : (
-              <FieldLabel label={textLabel} invalid={invalid} required={required} theme={theme} style={slots?.label} />
+              <FieldLabel label={textLabel} invalid={invalid} required={required} theme={theme} style={[quiet && tf.label, slots?.label]} />
             )}
-          </View>
+          </FeelView>
         ) : null}
         <Pressable
           // Only a wider press target for the input: screen readers and the Tab key reach the input itself.
@@ -92,19 +97,19 @@ export const FieldInput = (props: FieldInputProps) => {
           tabIndex={-1}
           disabled={!editable}
           onPress={field.focusInput}
-          onHoverIn={field.onHoverIn}
-          onHoverOut={field.onHoverOut}
+          onHoverIn={feel.onHoverIn}
+          onHoverOut={feel.onHoverOut}
           style={[
             sheetStyles.trigger,
             box.box,
-            field.hovered && editable && box.hover,
-            field.focused && box.open,
+            editable && styles.typing,
             invalid && box.invalid,
             disabled && cs.disabled,
-            multiline && [styles.multilineField, field.focused ? box.multilineOpen : box.multiline],
+            multiline && [styles.multilineField, box.multiline],
             slots?.field,
           ]}
         >
+          <FieldEdge feel={feel} invalid={invalid} />
           {floating ? (
             <FloatingLabel
               label={textLabel ?? ''}
@@ -112,9 +117,9 @@ export const FieldInput = (props: FieldInputProps) => {
               open={field.focused}
               invalid={invalid}
               required={required}
-              borderWidth={borderWidth}
+              borderWidth={1}
               theme={theme}
-              style={[field.focused ? box.floatingStartOpen : box.floatingStart, slots?.label]}
+              style={[box.floatingStart, slots?.label]}
             />
           ) : null}
           {startIcon}

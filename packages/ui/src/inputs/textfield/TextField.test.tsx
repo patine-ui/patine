@@ -5,7 +5,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Text } from '@/core/primitives/Text';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
-import { lightTheme } from '@/core/theme/theme.constants';
 import { TextField } from './TextField';
 
 const input = (name = 'Email') => screen.getByLabelText(name);
@@ -25,7 +24,7 @@ const Controlled = ({ onValueChange }: { onValueChange: (text: string) => void }
 };
 
 describe('TextField', () => {
-  it('focuses the input when its box is pressed, and darkens the border under a pointer', async () => {
+  it('focuses the input when its box is pressed', async () => {
     const ref = createRef<ComponentRef<typeof TextInput>>();
     await render(<TextField label="Email" ref={ref} />);
     const focus = jest.fn();
@@ -33,8 +32,6 @@ describe('TextField', () => {
     const box = input().parent as NonNullable<ReturnType<typeof input>['parent']>;
     await fireEvent.press(box);
     expect(focus).toHaveBeenCalled();
-    await fireEvent(box, 'hoverIn');
-    expect(StyleSheet.flatten(box.props.style).borderColor).toBe(lightTheme.colors.textSecondary);
   });
 
   it('reports what the user types, and keeps its own text when uncontrolled', async () => {

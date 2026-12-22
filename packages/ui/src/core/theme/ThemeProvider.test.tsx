@@ -40,7 +40,7 @@ describe('useTheme', () => {
   it('defaults to the brand look on every platform, with or without a provider', async () => {
     const bare = await renderHook(() => useTheme());
     expect(bare.result.current.design).toBe('brand');
-    expect(bare.result.current.radius.sheet).toBe(20);
+    expect(bare.result.current.radius.sheet).toBe(32);
     const android = await renderHook(() => useTheme(), inProvider({ platform: 'android' }));
     expect(android.result.current.design).toBe('brand');
   });
