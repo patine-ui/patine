@@ -3,8 +3,8 @@ import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, Scroll
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
-import { useReducedMotion, useScrollPosition } from '@/core/animation';
-import type { AnimatedInterpolation } from '@/core/animation/animation.types';
+import { useReducedMotion, useScrollDrag, useScrollPosition } from '@/core/animation';
+import type { AnimatedInterpolation, ScrollElement } from '@/core/animation/animation.types';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection } from '@/core/theme/ThemeProvider';
@@ -20,6 +20,7 @@ import {
   positionRange,
   recenter,
   resolveItemSize,
+  restIndex,
   stepIndex,
   toReal,
 } from '@/display/carousel/carousel.utils';
@@ -28,7 +29,7 @@ import { useAutoplay } from './useAutoplay';
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
 type Params = Pick<
   CarouselProps,
-  'children' | 'value' | 'defaultValue' | 'onValueChange' | 'orientation' | 'itemWidth' | 'align' | 'loop' | 'autoplay'
+  'children' | 'value' | 'defaultValue' | 'onValueChange' | 'orientation' | 'itemWidth' | 'align' | 'loop' | 'autoplay' | 'scrollEnabled'
 > & { gap: number };
 
 /**
@@ -45,6 +46,7 @@ export const usePager = ({
   align = CAROUSEL_ALIGN.center,
   loop = false,
   autoplay = false,
+  scrollEnabled = true,
   gap,
 }: Params) => {
   const horizontal = orientation === ORIENTATION.horizontal;
@@ -74,9 +76,28 @@ export const usePager = ({
   /** The distance from the first slide as the scroll view's own offset, and back. */
   const flip = (offset: number) => (rtl ? flipScrollX(offset, (total - 1) * step) : offset);
 
+  const drag = useScrollDrag({
+    enabled: IS_WEB,
+    draggable: scrollEnabled && count > 1,
+    horizontal,
+    getElement: () => scrollRef.current?.getScrollableNode() as unknown as ScrollElement | null | undefined,
+    onRelease: (offset, speed) => {
+      const virtual = restIndex(flip(offset), rtl ? -speed : speed, step, total);
+      target.current = virtual;
+      settleSoon(virtual * step);
+      return flip(virtual * step);
+    },
+  });
+
   const scrollToVirtual = (virtual: number, animated: boolean) => {
     target.current = virtual;
     const offset = flip(virtual * step);
+    if (IS_WEB && animated) {
+      drag.glideTo(offset);
+      return;
+    }
+    // A glide still landing would pull the jump back.
+    drag.stop();
     scrollRef.current?.scrollTo(horizontal ? { x: offset, animated } : { y: offset, animated });
   };
 
@@ -119,13 +140,16 @@ export const usePager = ({
   const settleRef = useRef(settle);
   settleRef.current = settle;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** Settles once no scroll has moved it on for a moment, and never under a mouse that is holding it still. */
+  const settleSoon = (offset: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      if (!drag.isHeld()) settleRef.current(offset);
+    }, SETTLE_MS);
+  };
   useEffect(() => () => clearTimeout(timer.current), []);
   const offsetOf = (e: ScrollEvent) => flip(horizontal ? e.nativeEvent.contentOffset.x : e.nativeEvent.contentOffset.y);
-  const { position, onScroll } = useScrollPosition(horizontal, rtl, flip(target.current * step), (e) => {
-    const offset = offsetOf(e);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => settleRef.current(offset), SETTLE_MS);
-  });
+  const { position, onScroll } = useScrollPosition(horizontal, rtl, flip(target.current * step), (e) => settleSoon(offsetOf(e)));
 
   /** Puts the current slide in place, and the dots with it: already there means no scroll event, and right to left the first slide isn't at 0. */
   const place = () => {

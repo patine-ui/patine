@@ -11,6 +11,8 @@ export const styles = StyleSheet.create({
   snapY: Platform.select({ web: { scrollSnapType: 'y mandatory' } as object, default: {} }),
   snapCenter: Platform.select({ web: { scrollSnapAlign: 'center' } as object, default: {} }),
   snapStart: Platform.select({ web: { scrollSnapAlign: 'start' } as object, default: {} }),
+  /** The web's: an open hand over slides the mouse can drag. */
+  grab: Platform.select({ web: { cursor: 'grab' } as object, default: {} }),
   // Until it's measured, slides sized in percent are all zero wide and piled up.
   unmeasured: Platform.select({ web: {}, default: { opacity: 0 } }),
   dots: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', height: MIN_TOUCH_TARGET },
@@ -33,6 +35,7 @@ export const themed = createStyles((t) => {
       backgroundColor: t.colors[arrow.fill],
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.border,
+      boxShadow: t.shadows[arrow.shadow],
     },
     slot: { width: indicator.slot },
     dot: {

@@ -1,6 +1,8 @@
+import { FeelView } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
+import { FullMark } from './components/FullMark';
 import { useProgress } from './hooks/useProgress';
 import { PROGRESS_LOOK } from './progress.constants';
 import { styles, themed } from './progress.styles';
@@ -18,6 +20,7 @@ export const Progress = ({
   label,
   showValue = false,
   formatValue,
+  showCompletion = false,
   height,
   theme: themeProp,
   style,
@@ -26,22 +29,18 @@ export const Progress = ({
 }: ProgressProps) => {
   const theme = useTheme(themeProp);
   const reading = getProgressReading({ value, max, formatValue });
-  const progress = useProgress(reading.ratio);
+  const progress = useProgress(reading.ratio, theme);
   const size = height ?? PROGRESS_LOOK.height;
   const sheet = themed(theme);
   const a11y = { ...reading.a11y, 'aria-label': typeof label === 'string' ? label : undefined };
   const track = [styles.track, sheet.track, getBarShape(size)];
-  const indicator = (
-    <AnimatedView
-      style={[
-        getBarShape(size),
-        sheet.indicator,
-        progress.indeterminate ? [styles.fill, progress.segment] : progress.fill,
-        slots?.indicator,
-      ]}
-    />
+  const bar = [getBarShape(size), sheet.indicator];
+  const indicator = progress.indeterminate ? (
+    <AnimatedView style={[bar, styles.fill, progress.segment, slots?.indicator]} />
+  ) : (
+    <FeelView style={[bar, progress.fill, slots?.indicator]} />
   );
-  if (!label && !showValue)
+  if (!label && !showValue && !showCompletion)
     return (
       <View {...a11y} style={[track, style]} {...rest}>
         {indicator}
@@ -53,10 +52,15 @@ export const Progress = ({
         <Text theme={theme} size="sm" weight="medium" style={[styles.label, slots?.label]}>
           {label}
         </Text>
-        {showValue ? (
-          <Text theme={theme} size="sm" color="textSecondary" font="numeric" style={slots?.value}>
-            {reading.text}
-          </Text>
+        {showValue || showCompletion ? (
+          <View style={[styles.end, sheet.end]}>
+            {showCompletion ? <FullMark full={reading.ratio === 1} size="sm" theme={theme} style={styles.mark} /> : null}
+            {showValue ? (
+              <Text theme={theme} size="sm" color="textSecondary" font="numeric" style={slots?.value}>
+                {reading.text}
+              </Text>
+            ) : null}
+          </View>
         ) : null}
       </View>
       <View style={track}>{indicator}</View>

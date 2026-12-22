@@ -1,4 +1,12 @@
-import { getProgressRatio } from './progress.utils';
+import { getMarkSize, getProgressRatio } from './progress.utils';
+
+describe('getMarkSize', () => {
+  it('is the largest check with room around it inside the ring', () => {
+    expect(getMarkSize(48, 5)).toBe('sm');
+    expect(getMarkSize(72, 7)).toBe('md');
+    expect(getMarkSize(120, 12)).toBe('lg');
+  });
+});
 
 describe('getProgressRatio', () => {
   it('turns a value into a share of max', () => {

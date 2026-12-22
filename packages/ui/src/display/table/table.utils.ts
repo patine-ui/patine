@@ -3,6 +3,7 @@ import type { ViewStyle } from 'react-native';
 import { endAlign, startAlign } from '@/core/core.styles';
 import type { CheckedState } from '@/core/core.types';
 import type { FontRole, LayoutDirection } from '@/core/theme/theme.types';
+import { SORT_ARROW } from './table.constants';
 import { styles } from './table.styles';
 import type { TableAlign, TableColumn, TableSort } from './table.types';
 
@@ -59,6 +60,10 @@ export const nextSort = (current: TableSort | null | undefined, key: string): Ta
 /** The `aria-sort` of a header. */
 export const getAriaSort = (sort: TableSort | null | undefined, key: string): 'ascending' | 'descending' | 'none' =>
   sort?.key === key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none';
+
+/** What a phone's screen reader calls the header the table is sorted by; any other header is read as it is. */
+export const getSortLabel = <T>(sort: TableSort | null | undefined, column: Pick<TableColumn<T>, 'key' | 'title'>) =>
+  sort?.key === column.key ? `${column.title} ${SORT_ARROW[sort.direction]}` : undefined;
 
 /** A column's share of the row: its fixed width, or its flex (1 by default). */
 export const getColumnBox = <T>(column: TableColumn<T>): ViewStyle => (column.width ? { width: column.width } : { flex: column.flex ?? 1 });

@@ -2,7 +2,7 @@ import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Avatar } from './Avatar';
-import { DEFAULT_OVERLAP, GROUP_RING, INITIALS_SCALE } from './avatar.constants';
+import { AVATAR_LOOK, DEFAULT_OVERLAP, GROUP_RING } from './avatar.constants';
 import { styles, themed } from './avatar.styles';
 import type { AvatarGroupProps } from './avatar.types';
 import { describeGroup, getAvatarBox, getInitialsSize, getTuck, splitAvatars, toAvatarSize } from './avatar.utils';
@@ -28,6 +28,7 @@ export const AvatarGroup = ({
   const side = toAvatarSize(size);
   const sheet = themed(theme);
   const ringed = side + GROUP_RING * 2;
+  const box = getAvatarBox(ringed, shape === 'circle', theme.radius.md);
   return (
     <ThemeScope theme={themeProp}>
       <View
@@ -39,22 +40,18 @@ export const AvatarGroup = ({
       >
         {shown.map((avatar, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: two people can share a name; the order is the identity.
-          <View key={i} aria-hidden style={getTuck(i, side, overlap)}>
+          <View key={i} aria-hidden style={[box, sheet.backing, getTuck(i, side, overlap)]}>
             <Avatar {...avatar} size={ringed} shape={shape} style={sheet.ring} />
           </View>
         ))}
         {more > 0 ? (
-          <View
-            aria-hidden
-            style={[
-              sheet.ring,
-              getTuck(1, side, overlap),
-              getAvatarBox(ringed, shape === 'circle', theme.radius.md),
-              styles.more,
-              sheet.moreFill,
-            ]}
-          >
-            <Text weight="medium" color="textSecondary" maxFontSizeMultiplier={1} style={getInitialsSize(side, INITIALS_SCALE * 0.9)}>
+          <View aria-hidden style={[sheet.ring, getTuck(1, side, overlap), box, styles.more, sheet.moreFill]}>
+            <Text
+              weight={AVATAR_LOOK.weight}
+              color="textSecondary"
+              maxFontSizeMultiplier={1}
+              style={getInitialsSize(side, AVATAR_LOOK.more)}
+            >
               {`+${more}`}
             </Text>
           </View>

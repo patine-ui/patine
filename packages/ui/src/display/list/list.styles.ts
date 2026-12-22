@@ -38,6 +38,7 @@ export const themed = createStyles((t) => {
     leading: { marginEnd: t.spacing.md, paddingVertical: t.spacing.md },
     content: { minHeight: look.minHeight, paddingEnd: t.spacing.lg, paddingVertical: t.spacing.sm, gap: t.spacing.sm },
     end: { gap: t.spacing.sm },
+    text: { gap: t.spacing.xs / 2 },
     // The text as the row's button: the row's full height, so it's as easy to hit as a whole row.
     press: { alignSelf: 'stretch', justifyContent: 'center', marginVertical: -t.spacing.sm, paddingVertical: t.spacing.sm },
     item: { paddingStart: t.spacing.lg },

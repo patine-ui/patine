@@ -2,7 +2,7 @@ import type React from 'react';
 import type { GestureResponderEvent, ViewProps } from 'react-native';
 
 import type { SlotStyles, ThemableProps } from '@/core/core.types';
-import type { Theme } from '@/core/theme/theme.types';
+import type { TextWeight, Theme } from '@/core/theme/theme.types';
 import type { ThemeColor } from '@/foundations/text/text.types';
 
 export interface ListProps extends ViewProps, ThemableProps {
@@ -57,4 +57,6 @@ export interface ListLook {
   fill: 'background' | 'surface';
   minHeight: number;
   headerColor: ThemeColor;
+  /** The section heading's and each row's title */
+  weight: TextWeight;
 }

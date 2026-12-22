@@ -1,6 +1,9 @@
 import type { ViewStyle } from 'react-native';
 
 import { clamp01 } from '@/core/utils/track.utils';
+import { COMPLETION_SIZE } from '@/feedback/completion/completion.constants';
+import type { CompletionSize } from '@/feedback/completion/completion.types';
+import { MARK_ROOM } from './progress.constants';
 
 interface ProgressReading {
   value: number | null | undefined;
@@ -39,6 +42,12 @@ export const getProgressReading = ({ value, max, formatValue }: ProgressReading)
       'aria-valuetext': custom,
     },
   };
+};
+
+/** The largest check that fits inside a ring. */
+export const getMarkSize = (size: number, thickness: number): CompletionSize => {
+  const room = size - 2 * (thickness + MARK_ROOM);
+  return room >= COMPLETION_SIZE.lg ? 'lg' : room >= COMPLETION_SIZE.md ? 'md' : 'sm';
 };
 
 /** The ring's box, its two halves (windows half as wide) and the half circle that turns behind each. */

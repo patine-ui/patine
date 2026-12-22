@@ -28,7 +28,9 @@ describe('Table', () => {
     await fireEvent.press(screen.getByText('Customer'));
     expect(onSortChange).toHaveBeenLastCalledWith({ key: 'customer', direction: 'asc' });
     expect(screen.getAllByText(/INV-/).map((t) => t.props.children)).toEqual(['INV-1', 'INV-2']);
-    expect(screen.getByText('Customer ↑')).toBeTruthy();
+    expect(screen.getByRole('columnheader', { name: 'Customer ↑' })).toBeTruthy();
+    await fireEvent.press(screen.getByText('Customer'));
+    expect(screen.getByRole('columnheader', { name: 'Customer ↓' })).toBeTruthy();
   });
 
   it('keeps the given order with manualSort', async () => {

@@ -1,5 +1,6 @@
 import { Children, createContext, useContext } from 'react';
 
+import { ROW_FEEL } from '@/core/animation';
 import { ChevronMark } from '@/core/components/ChevronMark';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
@@ -31,7 +32,7 @@ export const List = ({ title, footer, theme: themeProp, style, styles: slots, ch
     <ThemeScope theme={themeProp}>
       <View style={[sheet.root, !inset && styles.flush, style]} {...rest}>
         {title ? (
-          <Heading level={3} size="sm" weight="medium" color={look.headerColor} style={[styles.heading, sheet.padded]}>
+          <Heading level={3} size="sm" weight={look.weight} color={look.headerColor} style={[styles.heading, sheet.padded]}>
             {title}
           </Heading>
         ) : null}
@@ -84,11 +85,20 @@ export const ListItem = ({
   const trailingControl = pressable && hasControl(trailing);
   // With a control in it, the row is a box and only its text is the button, so no button holds another control.
   const split = leadingControl || trailingControl;
-  const press = { role: 'button' as const, disabled, onPress, href, external };
+  const press = {
+    role: 'button' as const,
+    disabled,
+    onPress,
+    href,
+    external,
+    pressFeel: ROW_FEEL,
+    // The group clips its corners, and a ring outside the row with them.
+    focusRing: 'inset' as const,
+  };
   const text = (
     <>
       {isTextContent(title) ? (
-        <Text color={destructive ? 'danger' : muted ? 'textSecondary' : 'text'} style={slots?.title}>
+        <Text weight={LIST_LOOK.weight} color={destructive ? 'danger' : muted ? 'textSecondary' : 'text'} style={slots?.title}>
           {title}
         </Text>
       ) : (
@@ -112,11 +122,11 @@ export const ListItem = ({
       ) : null}
       <View style={[styles.row, styles.content, sheet.content, !first && sheet.line]}>
         {split ? (
-          <Touchable {...press} style={[styles.text, sheet.press, disabled && styles.opaque]} {...rest}>
+          <Touchable {...press} style={[styles.text, sheet.text, sheet.press, disabled && styles.opaque]} {...rest}>
             {text}
           </Touchable>
         ) : (
-          <View style={styles.text}>{text}</View>
+          <View style={[styles.text, sheet.text]}>{text}</View>
         )}
         <View style={[styles.end, sheet.end, value ? styles.endYields : null]}>
           {value ? (

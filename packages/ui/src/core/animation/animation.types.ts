@@ -130,6 +130,8 @@ export interface SettleOptions {
 export interface SpringPresenceOptions {
   visible: boolean;
   spring: SpringShape;
+  /** Move in when it's there from the first draw too. Default: true */
+  appear?: boolean;
   onShown?: () => void;
   onHidden?: () => void;
 }
@@ -216,4 +218,55 @@ export interface ItemPresenceOptions {
   gap: number;
   spring: SpringShape;
   onGone: () => void;
+}
+
+/** For `useBlockPresence`. */
+export interface BlockPresenceOptions extends Pick<SpringPresenceOptions, 'visible' | 'spring' | 'appear'> {
+  /** The view's own bottom margin, which closes with it */
+  margin: number;
+}
+
+/** The members of a scroll view's element that `useScrollDrag` needs; the library is typed without the DOM. */
+export interface ScrollElement {
+  scrollLeft: number;
+  scrollTop: number;
+  style: Record<string, string>;
+  parentElement?: ScrollElement | null;
+  setPointerCapture: (pointerId: number) => void;
+  addEventListener: (type: string, listener: (event: ScrollPointerEvent) => void, capture?: boolean) => void;
+  removeEventListener: (type: string, listener: (event: ScrollPointerEvent) => void, capture?: boolean) => void;
+}
+
+export interface ScrollPointerEvent {
+  pointerId: number;
+  pointerType: string;
+  button: number;
+  buttons: number;
+  clientX: number;
+  clientY: number;
+  target: unknown;
+  preventDefault: () => void;
+  stopPropagation: () => void;
+}
+
+/** For `useScrollDrag`. */
+export interface ScrollDragOptions {
+  /** On the web only: elsewhere a scroll view already follows the finger */
+  enabled: boolean;
+  /** Let the mouse drag it. `glideTo` works either way */
+  draggable: boolean;
+  horizontal: boolean;
+  /** The scroll view's element */
+  getElement: () => ScrollElement | null | undefined;
+  /** Let go at `offset`, moving at `speed` points per ms: returns the offset to come to rest at */
+  onRelease: (offset: number, speed: number) => number;
+}
+
+export interface ScrollDrag {
+  /** Whether the mouse has it now */
+  isHeld: () => boolean;
+  /** Springs to an offset from wherever it is */
+  glideTo: (offset: number) => void;
+  /** Ends a glide where it is and lets CSS snap again, before a jump */
+  stop: () => void;
 }

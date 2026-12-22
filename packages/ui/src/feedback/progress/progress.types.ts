@@ -14,6 +14,8 @@ interface ProgressValueProps {
   showValue?: boolean;
   /** The amount as text, such as "3 of 5 files", drawn with `showValue` and read by screen readers. Default: the percentage */
   formatValue?: (value: number, max: number) => string;
+  /** Draws a check once it's full, and announces "Done", for a task that ends. Leave it off for a gauge, such as storage used. Default: false */
+  showCompletion?: boolean;
 }
 
 export interface ProgressProps extends ViewProps, ThemableProps, ProgressValueProps {
@@ -38,5 +40,7 @@ export interface ProgressCircleProps extends ViewProps, ThemableProps, ProgressV
 
 export interface ProgressLook {
   height: number;
+  /** The bar's color */
+  fill: keyof Theme['colors'];
   track: keyof Theme['colors'];
 }

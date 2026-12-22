@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { Theme } from '@/core/theme/theme.types';
-import { TREND, TREND_WORD } from './stat.constants';
+import { canRoll } from '@/inputs/field/field.utils';
+import { ROLL_MAX, TREND, TREND_WORD } from './stat.constants';
 import type { Trend, TrendTone } from './stat.types';
 
 /** The trend a change shows: down for a minus sign, neutral for zero, up otherwise. */
@@ -29,6 +30,12 @@ export const TONE_COLOR = { good: 'success', bad: 'danger', neutral: 'textSecond
 export const getTrendColor = (colors: Theme['colors'], trend: Trend, invert: boolean) => colors[TONE_COLOR[getTrendTone(trend, invert)]];
 
 const textOf = (node: ReactNode) => (typeof node === 'string' || typeof node === 'number' ? String(node) : '');
+
+/** The figure as text whose digits can roll, or null: a node, words, or text long enough to need a second line. */
+export const getRollingText = (value: ReactNode) => {
+  const text = textOf(value);
+  return canRoll(text) && text.length <= ROLL_MAX ? text : null;
+};
 
 /** The whole stat as one sentence for screen readers: "Revenue, $12k, up 8%, vs last month". */
 export const getStatLabel = (label: string, value: ReactNode, changeText: string | null, trend: Trend, description: ReactNode) =>

@@ -2,11 +2,19 @@ import type React from 'react';
 import type { ImageSourcePropType, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import type { ThemableProps } from '@/core/core.types';
+import type { TextWeight } from '@/core/theme/theme.types';
 import type { AVATAR_SIZE } from './avatar.constants';
 
 export type AvatarSize = keyof typeof AVATAR_SIZE | number;
 export type AvatarShape = 'circle' | 'square';
 export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
+
+export interface AvatarLook {
+  initials: number;
+  more: number;
+  weight: TextWeight;
+  corner: number;
+}
 
 export interface AvatarProps extends Omit<ViewProps, 'children'>, ThemableProps {
   /** The picture: a URL or an image source. Falls back to the initials when missing or when it fails to load */

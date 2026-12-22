@@ -17,8 +17,8 @@ const HIDDEN = { 'aria-hidden': true };
 
 /**
  * Slides that snap into place, with the next one peeking in when `itemWidth` is under 100%: dots that follow the finger,
- * arrows on the web, loop and autoplay. A paging scroll view, so it swipes natively on iOS and Android and snaps with CSS
- * on the web. Arrow keys, Home and End move it when focused on the web.
+ * arrows on the web, loop and autoplay. A paging scroll view, so it swipes natively on iOS and Android; on the web it snaps with
+ * CSS, and the mouse drags it too and can throw it to the next slide. Arrow keys, Home and End move it when focused on the web.
  */
 export const Carousel = ({
   theme: themeProp,
@@ -37,7 +37,7 @@ export const Carousel = ({
   const platform = usePlatform();
   const words = useLabels();
   const labels = { ...words.carousel, ...labelsProp };
-  const pager = usePager({ ...rest, gap: gapProp ?? theme.spacing.md });
+  const pager = usePager({ ...rest, scrollEnabled, gap: gapProp ?? theme.spacing.md });
   const fallback = useAnimatedTo(pager.index, { duration: theme.animation.duration });
   const focus = useFocusVisible();
   const arrows = (showArrows ?? platform === 'web') && pager.count > 1;
@@ -75,7 +75,11 @@ export const Carousel = ({
             decelerationRate="fast"
             disableIntervalMomentum
             {...pager.scrollProps}
-            style={[pager.horizontal ? styles.snapX : styles.snapY, pager.step <= 0 && styles.unmeasured]}
+            style={[
+              pager.horizontal ? styles.snapX : styles.snapY,
+              pager.step <= 0 && styles.unmeasured,
+              scrollEnabled && pager.count > 1 && styles.grab,
+            ]}
             contentContainerStyle={getTrackStyle(gapProp ?? theme.spacing.md, pager.horizontal, pager.lead, pager.trail)}
             testID={testID ? `${testID}-scroll` : undefined}
           >

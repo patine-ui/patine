@@ -1,7 +1,7 @@
 import type { ImageSourcePropType, TextStyle, ViewStyle } from 'react-native';
 
 import type { AvatarLabels } from '@/core/theme/labels.types';
-import { AVATAR_SIZE, STATUS_DOT } from './avatar.constants';
+import { AVATAR_LOOK, AVATAR_SIZE, STATUS_DOT } from './avatar.constants';
 import type { AvatarSize } from './avatar.types';
 
 /** Up to two initials: first and last word ("Ada Lovelace" → "AL"), or the first letter of a single word. */
@@ -43,11 +43,11 @@ export const describeGroup = (names: readonly (string | undefined)[], rest: numb
   return words.pair.replace('{names}', () => named.slice(0, -1).join(', ')).replace('{last}', () => last);
 };
 
-/** An avatar's box: a circle, or a square with the theme's `md` corners. */
-export const getAvatarBox = (side: number, circle: boolean, squareRadius: number): ViewStyle => ({
+/** An avatar's box: a circle, or a square with corners in proportion, up to `maxRadius`. */
+export const getAvatarBox = (side: number, circle: boolean, maxRadius: number): ViewStyle => ({
   width: side,
   height: side,
-  borderRadius: circle ? side / 2 : squareRadius,
+  borderRadius: circle ? side / 2 : Math.min(maxRadius, side * AVATAR_LOOK.corner),
 });
 
 /** Initials (or "+N") sized to the avatar. */

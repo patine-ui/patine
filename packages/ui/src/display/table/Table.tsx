@@ -1,4 +1,6 @@
+import { ROW_FEEL } from '@/core/animation';
 import { useAnimatedTo } from '@/core/animation/hooks/useAnimatedTo';
+import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
@@ -21,6 +23,7 @@ import {
   getMaxHeight,
   getRowKey,
   getRowName,
+  getSortLabel,
   getTableWidth,
   nextSort,
   sortRows,
@@ -76,6 +79,7 @@ export const Table = <T,>({
     <HeaderTitle
       title={column.title}
       align={column.align}
+      sortable={column.sortable}
       sort={column.sortable && sort?.key === column.key ? sort : null}
       style={slots?.headerCell}
     />
@@ -98,6 +102,9 @@ export const Table = <T,>({
             key={column.key}
             role="columnheader"
             aria-sort={getAriaSort(sort, column.key)}
+            // Phones have no word for a sorted column, so the arrow is read with its title.
+            aria-label={IS_WEB ? undefined : getSortLabel(sort, column)}
+            focusRing="inset"
             onPress={() => setSort(nextSort(sort, column.key))}
             style={cellBox(column)}
           >
@@ -141,7 +148,13 @@ export const Table = <T,>({
             onToggle={() => selection.toggle(key)}
           />
           {onRowPress ? (
-            <Touchable role="button" onPress={() => onRowPress(row, index)} style={[styles.pressable, sheet.pressable]}>
+            <Touchable
+              role="button"
+              pressFeel={ROW_FEEL}
+              focusRing="inset"
+              onPress={() => onRowPress(row, index)}
+              style={[styles.pressable, sheet.pressable]}
+            >
               {cells}
             </Touchable>
           ) : (
@@ -150,7 +163,7 @@ export const Table = <T,>({
         </View>
       );
     return onRowPress ? (
-      <Touchable key={key} role="row" onPress={() => onRowPress(row, index)} style={rowStyle}>
+      <Touchable key={key} role="row" pressFeel={ROW_FEEL} focusRing="inset" onPress={() => onRowPress(row, index)} style={rowStyle}>
         {cells}
       </Touchable>
     ) : (

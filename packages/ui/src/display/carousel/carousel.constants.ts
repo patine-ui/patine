@@ -18,6 +18,12 @@ export const SETTLE_MS = 120;
 
 /** A primary pill sliding over soft dots, and round outlined arrows over the edges. */
 export const CAROUSEL_LOOK: CarouselLook = {
-  indicator: { dot: 8, slot: 16, activeWidth: 20, activeColor: 'primary', inactiveColor: 'border' },
-  arrow: { size: 40, fill: 'background', radius: 'full' },
+  indicator: { dot: 8, slot: 16, activeWidth: 16, activeColor: 'primary', inactiveColor: 'border' },
+  arrow: { size: 44, fill: 'background', radius: 'full', shadow: 'sm' },
 };
+
+/** A dot swells under a mouse, since a tint would draw the box around it. */
+export const DOT_FEEL = { rise: 0, lift: 0.3, give: 0.15 } as const;
+
+/** Faster than this, in points per ms, a slide let go of goes on to the next one, however far it was dragged. */
+export const FLING_SPEED = 0.3;

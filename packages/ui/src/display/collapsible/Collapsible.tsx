@@ -1,9 +1,9 @@
 import { cloneElement, isValidElement } from 'react';
 
-import { useCollapse } from '@/core/animation';
+import { FeelView, ROW_FEEL, usePressFeel, useUnfold, withFeel } from '@/core/animation';
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { Touchable } from '@/core/primitives/Touchable';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { CollapsibleContext, useCollapsibleContext } from './CollapsibleContext';
@@ -65,6 +65,7 @@ export const CollapsibleTrigger = ({
   const ctx = useCollapsibleContext();
   const { theme } = ctx;
   const look = COLLAPSIBLE_LOOK;
+  const feel = usePressFeel(theme, ctx.disabled);
 
   if (asChild && isValidElement<SlotProps>(children))
     return cloneElement(children, {
@@ -88,12 +89,15 @@ export const CollapsibleTrigger = ({
       aria-expanded={ctx.open}
       disabled={ctx.disabled}
       onPress={ctx.toggle}
+      pressFeel={ROW_FEEL}
       {...rest}
+      {...withFeel(feel, rest)}
       style={[styles.trigger, themed(theme).trigger, style]}
     >
       <DisclosureLabel
         open={ctx.open}
         theme={theme}
+        hover={feel.hover}
         look={look}
         options={{ icon, renderIcon, iconPosition, rotation }}
         labelStyle={slots?.label}
@@ -104,16 +108,16 @@ export const CollapsibleTrigger = ({
   );
 };
 
-/** What the Collapsible shows while open. Its height animates open and shut (at once with reduce motion), and it unmounts once closed. */
+/** What the Collapsible shows while open. It opens and shuts on a spring that a second press turns around (at once with reduce motion), and it unmounts once closed. */
 export const CollapsibleContent = ({ style, children, ...rest }: CollapsibleContentProps) => {
   const { open, theme, contentId, triggerId } = useCollapsibleContext();
-  const collapse = useCollapse(open, theme.animation.duration);
+  const collapse = useUnfold(open, theme.motion.springs.heavy);
   if (!collapse.mounted) return null;
   return (
-    <AnimatedView role="region" id={contentId} aria-labelledby={triggerId} aria-hidden={!open} style={[styles.collapse, collapse.style]}>
+    <FeelView role="region" id={contentId} aria-labelledby={triggerId} aria-hidden={!open} style={collapse.style}>
       <View onLayout={collapse.onContentLayout} style={style} {...rest}>
         {children}
       </View>
-    </AnimatedView>
+    </FeelView>
   );
 };

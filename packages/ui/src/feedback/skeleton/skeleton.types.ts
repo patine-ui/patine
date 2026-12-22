@@ -12,3 +12,9 @@ export interface SkeletonProps extends ViewProps {
   radius?: keyof Theme['radius'] | number;
   theme?: DeepPartial<Theme>;
 }
+
+export interface SkeletonLook {
+  height: number;
+  radius: keyof Theme['radius'];
+  fill: keyof Theme['colors'];
+}

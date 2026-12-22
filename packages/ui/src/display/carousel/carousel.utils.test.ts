@@ -7,6 +7,7 @@ import {
   positionRange,
   recenter,
   resolveItemSize,
+  restIndex,
   stepIndex,
   toReal,
 } from './carousel.utils';
@@ -33,6 +34,15 @@ describe('carousel utils', () => {
     expect(indexAtOffset(9999, 100, 5)).toBe(4);
     expect(indexAtOffset(-50, 100, 5)).toBe(0);
     expect(indexAtOffset(300, 0, 5)).toBe(0);
+  });
+
+  it('rests on the nearest slide, or on the next one along after a throw', () => {
+    expect(restIndex(140, 0, 100, 5)).toBe(1);
+    expect(restIndex(120, 1, 100, 5)).toBe(2);
+    expect(restIndex(180, -1, 100, 5)).toBe(1);
+    expect(restIndex(-20, -1, 100, 5)).toBe(0);
+    expect(restIndex(420, 1, 100, 5)).toBe(4);
+    expect(restIndex(100, 1, 0, 5)).toBe(0);
   });
 
   it('maps rendered slides to real ones', () => {

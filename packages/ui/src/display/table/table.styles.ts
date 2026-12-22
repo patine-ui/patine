@@ -11,6 +11,8 @@ export const styles = StyleSheet.create({
   center: { alignItems: 'center' },
   end: { alignItems: 'flex-end' },
   textCenter: { textAlign: 'center' },
+  headerTitle: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%' },
+  shrink: { flexShrink: 1 },
   numbers: { fontVariant: ['tabular-nums'] },
   selectCell: { width: SELECT_WIDTH, justifyContent: 'center' },
   pressable: { flex: 1, flexDirection: 'row' },
@@ -24,7 +26,9 @@ export const themed = createStyles((t) => {
   return {
     root: { gap: t.spacing.sm },
     cell: { paddingHorizontal: t.spacing.md },
-    header: { minHeight: look.headerHeight, backgroundColor: t.colors[look.headerFill] },
+    // With the cells' own padding, the text starts where a list's does, clear of the corners.
+    header: { minHeight: look.headerHeight, backgroundColor: t.colors[look.headerFill], paddingHorizontal: t.spacing.xs },
+    headerTitle: { gap: t.spacing.xs },
     // A header the rows scroll under has to cover them.
     pinned: { backgroundColor: t.colors[look.headerFill] },
     selectCell: { paddingStart: t.spacing.md },
@@ -32,7 +36,7 @@ export const themed = createStyles((t) => {
     pressable: { marginVertical: -t.spacing.xs, paddingVertical: t.spacing.xs },
     selected: { backgroundColor: t.colors.primaryMuted },
     footer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.border },
-    row: { minHeight: look.rowHeight, paddingVertical: t.spacing.xs },
+    row: { minHeight: look.rowHeight, padding: t.spacing.xs },
     hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.border },
     stripe: { backgroundColor: t.colors.surface },
     sorted: { color: t.colors.text },

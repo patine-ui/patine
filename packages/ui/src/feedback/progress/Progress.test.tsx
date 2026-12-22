@@ -37,6 +37,25 @@ describe('Progress with text', () => {
   });
 });
 
+describe('showCompletion', () => {
+  it('draws the check only once it is full, beside the bar’s value and in place of the ring’s', async () => {
+    await render(<Progress value={90} label="Uploading" showValue showCompletion />);
+    expect(screen.queryByRole('img')).toBeNull();
+    await screen.rerender(<Progress value={100} label="Uploading" showValue showCompletion />);
+    expect(screen.getByText('100%')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
+    await screen.rerender(<ProgressCircle value={100} showValue showCompletion />);
+    expect(screen.queryByText('100%')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
+  });
+
+  it('leaves a full gauge a gauge', async () => {
+    await render(<ProgressCircle value={100} showValue />);
+    expect(screen.getByText('100%')).toBeTruthy();
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+});
+
 describe('ProgressCircle', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());

@@ -12,9 +12,9 @@ import { isReducedMotion } from '@/core/animation/motion.utils';
  * `usePresence` on a spring and the UI thread: mounts when `visible` turns on, springs in, and on hide leaves first and unmounts
  * after. Turned around half way it carries on from where it is, at the speed it has.
  */
-export const useSpringPresence = ({ visible, spring, onShown, onHidden }: SpringPresenceOptions): SpringPresence => {
+export const useSpringPresence = ({ visible, spring, appear = true, onShown, onHidden }: SpringPresenceOptions): SpringPresence => {
   const [mounted, setMounted] = useState(visible);
-  const progress = useSharedValue(0);
+  const progress = useSharedValue(visible && !appear ? 1 : 0);
   const latest = useRef({ visible, onShown, onHidden });
   latest.current = { visible, onShown, onHidden };
 

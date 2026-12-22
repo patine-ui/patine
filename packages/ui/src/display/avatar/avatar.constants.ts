@@ -1,4 +1,4 @@
-import type { AvatarStatus } from './avatar.types';
+import type { AvatarLook, AvatarStatus } from './avatar.types';
 
 export const AVATAR_SIZE = {
   sm: 32,
@@ -6,8 +6,8 @@ export const AVATAR_SIZE = {
   lg: 56,
 } as const;
 
-/** Initials take this share of the avatar's size. */
-export const INITIALS_SCALE = 0.4;
+/** Initials take `initials` of the avatar's size, and a group's "+N" `more`. A square's corners are `corner` of it, up to the theme's `md`: at a set radius a small one would be a circle. */
+export const AVATAR_LOOK: AvatarLook = { initials: 0.4, more: 0.36, weight: 'semibold', corner: 0.3 };
 
 /** A group's ring around each avatar, in the background color, so overlapping ones stay apart. */
 export const GROUP_RING = 2;

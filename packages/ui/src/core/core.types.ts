@@ -15,6 +15,8 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import type { SharedValue } from 'react-native-reanimated';
+
 import type { DIRECTION, GRID_RANK, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import type { LiftOptions } from '@/core/animation/animation.types';
 import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY } from './core.constants';
@@ -72,6 +74,8 @@ export interface DisclosureIconProps extends Omit<DisclosureIconOptions, 'iconPo
   theme: Theme;
   /** The turn used when `rotation` is left out */
   defaultRotation: DisclosureRotation;
+  /** 0 → 1 as a mouse comes over the trigger: the default chevron dips the way it points */
+  hover?: SharedValue<number>;
 }
 
 /** How a disclosure trigger draws its icon and label. */
@@ -84,6 +88,8 @@ export interface DisclosureLook {
 export interface DisclosureLabelProps {
   open: boolean;
   theme: Theme;
+  /** 0 → 1 as a mouse comes over the trigger */
+  hover?: SharedValue<number>;
   look: DisclosureLook;
   options: DisclosureIconOptions;
   /** A string is drawn in the theme's text style; anything else as it is */

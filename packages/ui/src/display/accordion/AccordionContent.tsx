@@ -1,26 +1,20 @@
-import { useCollapse } from '@/core/animation';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { FeelView, useUnfold } from '@/core/animation';
+import { View } from '@/core/primitives/View';
 import { useAccordion, useAccordionItem } from './AccordionContext';
-import { styles, themed } from './accordion.styles';
+import { themed } from './accordion.styles';
 import type { AccordionContentProps } from './accordion.types';
 
-/** What an item shows while open. Its height animates open and shut, and it unmounts once closed. */
+/** What an item shows while open. It opens and shuts on a spring that a second press turns around, and it unmounts once closed. */
 export const AccordionContent = ({ style, children, ...rest }: AccordionContentProps) => {
   const { theme } = useAccordion();
   const item = useAccordionItem();
-  const collapse = useCollapse(item.open, theme.animation.duration);
+  const collapse = useUnfold(item.open, theme.motion.springs.heavy);
   if (!collapse.mounted) return null;
   return (
-    <AnimatedView
-      role="region"
-      id={item.contentId}
-      aria-labelledby={item.triggerId}
-      aria-hidden={!item.open}
-      style={[styles.collapse, collapse.style]}
-    >
+    <FeelView role="region" id={item.contentId} aria-labelledby={item.triggerId} aria-hidden={!item.open} style={collapse.style}>
       <View onLayout={collapse.onContentLayout} style={[themed(theme).content, style]} {...rest}>
         {children}
       </View>
-    </AnimatedView>
+    </FeelView>
   );
 };

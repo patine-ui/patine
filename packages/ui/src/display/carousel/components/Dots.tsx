@@ -4,7 +4,7 @@ import { IS_WEB } from '@/core/core.constants';
 import { Touchable } from '@/core/primitives/Touchable';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
-import { CAROUSEL_LOOK } from '@/display/carousel/carousel.constants';
+import { CAROUSEL_LOOK, DOT_FEEL } from '@/display/carousel/carousel.constants';
 import { styles, themed } from '@/display/carousel/carousel.styles';
 import type { DotsProps } from '@/display/carousel/carousel.types';
 import { formatSlideLabel, stepIndex } from '@/display/carousel/carousel.utils';
@@ -39,6 +39,8 @@ export const Dots = ({ count, position, value, label, theme, onValueChange, styl
           tabIndex={-1}
           focusRing={false}
           ripple={false}
+          hover={false}
+          pressFeel={DOT_FEEL}
           disabled={!onValueChange}
           onPress={() => onValueChange?.(i)}
           style={[styles.dotSlot, sheet.slot, !onValueChange && styles.undimmed]}

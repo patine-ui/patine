@@ -1,6 +1,6 @@
 import type { ProgressLook } from './progress.types';
 
-export const PROGRESS_LOOK: ProgressLook = { height: 8, track: 'fill' };
+export const PROGRESS_LOOK: ProgressLook = { height: 8, fill: 'primary', track: 'fill' };
 
 /** How much of the track the moving segment covers while indeterminate. */
 export const INDETERMINATE_SHARE = 0.4;
@@ -10,5 +10,5 @@ export const CIRCLE_SHARE = 0.25;
 export const CIRCLE_TURN_MS = 1000;
 export const CIRCLE_SIZE = 48;
 
-/** How long the fill takes to reach a new value, in ms. */
-export const PROGRESS_FILL_MS = 250;
+/** The room between a ring and the check drawn in it, on each side, in points. */
+export const MARK_ROOM = 4;

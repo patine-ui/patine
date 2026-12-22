@@ -5,7 +5,6 @@ import { COLLAPSIBLE_LOOK } from './collapsible.constants';
 
 export const styles = StyleSheet.create({
   trigger: { flexDirection: 'row', alignItems: 'center' },
-  collapse: { overflow: 'hidden' },
 });
 
 export const themed = createStyles((t) => ({
@@ -18,5 +17,4 @@ export const themed = createStyles((t) => ({
     marginHorizontal: -t.spacing.sm,
     borderRadius: t.radius.sm,
   },
-  content: { paddingBottom: t.spacing.lg },
 }));

@@ -3,7 +3,7 @@ import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { isTextContent } from '@/core/utils/text.utils';
-import { BADGE_VARIANT } from './badge.constants';
+import { BADGE_LOOK, BADGE_VARIANT } from './badge.constants';
 import { styles, themed } from './badge.styles';
 import type { BadgeProps } from './badge.types';
 import { getBadgeColors } from './badge.utils';
@@ -26,7 +26,7 @@ export const Badge = ({
         <ContentColor color={getBadgeColors(theme.colors, variant).text}>
           {startIcon}
           {isTextContent(children) ? (
-            <Text size="xs" weight="medium" numberOfLines={1} style={[sheet[`${variant}Text`], slots?.label]}>
+            <Text size={BADGE_LOOK.textSize} weight={BADGE_LOOK.weight} numberOfLines={1} style={[sheet[`${variant}Text`], slots?.label]}>
               {children}
             </Text>
           ) : (

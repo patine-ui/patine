@@ -1,6 +1,6 @@
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 
 import { Text } from '@/core/primitives/Text';
 import { lightTheme } from '@/core/theme/theme.constants';
@@ -29,6 +29,23 @@ describe('Alert', () => {
     );
     expect(screen.getByTestId('alert').props.role).toBeUndefined();
     expect(announce).not.toHaveBeenCalled();
+  });
+});
+
+describe('Alert open', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('leaves before it unmounts, and is announced each time it comes back', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockClear();
+    const { rerender } = await render(<Alert variant="destructive" title="Payment failed" />);
+    await rerender(<Alert variant="destructive" title="Payment failed" open={false} />);
+    expect(screen.getByText('Payment failed')).toBeTruthy();
+    await act(async () => jest.runAllTimers());
+    expect(screen.queryByText('Payment failed')).toBeNull();
+    await rerender(<Alert variant="destructive" title="Payment failed" open />);
+    expect(screen.getByText('Payment failed')).toBeTruthy();
+    expect(announce).toHaveBeenCalledTimes(2);
   });
 });
 

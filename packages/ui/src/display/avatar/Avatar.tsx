@@ -2,7 +2,7 @@ import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { INITIALS_SCALE } from './avatar.constants';
+import { AVATAR_LOOK } from './avatar.constants';
 import { styles, themed } from './avatar.styles';
 import type { AvatarProps } from './avatar.types';
 import { getAvatarBox, getInitials, getInitialsSize, toAvatarSize, toImageSource } from './avatar.utils';
@@ -48,7 +48,13 @@ export const Avatar = ({
         fallback ? (
           <ContentColor color={theme.colors.primary}>{fallback}</ContentColor>
         ) : (
-          <Text weight="medium" color="primary" maxFontSizeMultiplier={1} style={getInitialsSize(side, INITIALS_SCALE)} aria-hidden>
+          <Text
+            weight={AVATAR_LOOK.weight}
+            color="primary"
+            maxFontSizeMultiplier={1}
+            style={getInitialsSize(side, AVATAR_LOOK.initials)}
+            aria-hidden
+          >
             {getInitials(name).toUpperCase()}
           </Text>
         )

@@ -27,6 +27,7 @@ export const CarouselArrow = ({ forward, vertical, label, disabled, onPress, the
       role="button"
       aria-label={label}
       disabled={disabled}
+      pressFeel
       onPress={onPress}
       style={[styles.arrow, getArrowPlace(vertical, forward, look.size, theme.spacing.sm), themed(theme).arrow, style as object]}
     >

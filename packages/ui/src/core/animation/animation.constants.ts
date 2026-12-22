@@ -39,6 +39,9 @@ export const SIGNATURE_SPRINGS = {
 /** How a pressable answers: it rises this many points and grows this much under a mouse, and gives this much while held. */
 export const PRESS_FEEL = { rise: 2, lift: 0.015, give: 0.035 } as const;
 
+/** A row or a wide heading in a list: the tint answers the mouse, and it only gives under a press, since rising would open a gap in the list. */
+export const ROW_FEEL = { rise: 0, lift: 0, give: 0.015 } as const;
+
 /** The spring iOS moves its own keyboard on, so what rides on it arrives with it. */
 export const KEYBOARD_SPRING = { mass: 3, stiffness: 1000, damping: 500 } as const;
 

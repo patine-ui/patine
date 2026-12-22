@@ -25,5 +25,7 @@ export const themed = createStyles((t) => ({
   bar: { width: '56%', height: 2, borderRadius: 1 },
   hollow: { position: 'absolute', top: 2, bottom: 2, start: 2, end: 2, borderRadius: t.radius.full },
   ring: { borderWidth: GROUP_RING, borderColor: t.colors.background },
+  // The tint under initials is see-through, and the avatar before would show in it.
+  backing: { backgroundColor: t.colors.background },
   moreFill: { backgroundColor: t.colors.surface },
 }));

@@ -9,6 +9,7 @@ export {
   PRESS_FEEL,
   PULSE,
   RELEASE_SPRING,
+  ROW_FEEL,
   SIGNATURE_SPRINGS,
   SPRING,
   SWEEP_MS,
@@ -35,11 +36,14 @@ export { holdAt, onJS, settle, springTo, withFeel } from './feel.utils';
 export { useAnimatedTo } from './hooks/useAnimatedTo';
 export { useAnimatedToggle } from './hooks/useAnimatedToggle';
 export { useAnimatedValue } from './hooks/useAnimatedValue';
+export { useArcStyles } from './hooks/useArcStyles';
 export { useArriveStyle } from './hooks/useArriveStyle';
 export { useBlink } from './hooks/useBlink';
+export { useBlockPresence } from './hooks/useBlockPresence';
 export { useCollapse } from './hooks/useCollapse';
 export { useCycle } from './hooks/useCycle';
 export { useDragGesture } from './hooks/useDragGesture';
+export { useFillStyle } from './hooks/useFillStyle';
 export { useGlide } from './hooks/useGlide';
 export { useGlowStyle } from './hooks/useGlowStyle';
 export { useHoverTransition } from './hooks/useHoverTransition';
@@ -52,6 +56,7 @@ export { usePressFeel } from './hooks/usePressFeel';
 export { usePulse } from './hooks/usePulse';
 export { useReducedMotion } from './hooks/useReducedMotion';
 export { useRideStyle } from './hooks/useRideStyle';
+export { useScrollDrag } from './hooks/useScrollDrag';
 export { useScrollPosition } from './hooks/useScrollPosition';
 export { useShake } from './hooks/useShake';
 export { useSheetMotion } from './hooks/useSheetMotion';
@@ -63,4 +68,5 @@ export { useSpringPresence } from './hooks/useSpringPresence';
 export { useSpringTo } from './hooks/useSpringTo';
 export { useSweep } from './hooks/useSweep';
 export { useTurnStyle } from './hooks/useTurnStyle';
+export { useUnfold } from './hooks/useUnfold';
 export { isReducedMotion } from './motion.utils';

@@ -6,6 +6,7 @@ export const LIST_LOOK: ListLook = {
   fill: 'background',
   minHeight: 52,
   headerColor: 'textSecondary',
+  weight: 'medium',
 };
 
 /** The mark before each BulletList item. */

@@ -1,3 +1,4 @@
+import { ROW_FEEL, usePressFeel, withFeel } from '@/core/animation';
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -23,6 +24,7 @@ export const AccordionTrigger = ({
   const { accordion, item, ref, itemProps } = useAccordionTrigger(rest);
   const { theme } = accordion;
   const look = ACCORDION_LOOK;
+  const feel = usePressFeel(theme, item.disabled);
 
   return (
     <View role="heading" aria-level={HEADING_LEVEL}>
@@ -34,7 +36,9 @@ export const AccordionTrigger = ({
         aria-expanded={item.open}
         disabled={item.disabled}
         onPress={() => accordion.toggle(item.value)}
+        pressFeel={ROW_FEEL}
         {...rest}
+        {...withFeel(feel, rest)}
         ref={ref}
         {...itemProps}
         // Each heading is a Tab stop of its own; arrow keys are a shortcut between them.
@@ -44,6 +48,7 @@ export const AccordionTrigger = ({
         <DisclosureLabel
           open={item.open}
           theme={theme}
+          hover={feel.hover}
           look={look}
           options={{ icon, renderIcon, iconPosition, rotation }}
           labelStyle={slots?.label}

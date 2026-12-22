@@ -1,3 +1,5 @@
+import type { ViewStyle } from 'react-native';
+
 import type { Theme } from '@/core/theme/theme.types';
 import { ALERT_VARIANT } from './alert.constants';
 import type { AlertVariant } from './alert.types';
@@ -14,4 +16,10 @@ export const getAlertAccent = (colors: Theme['colors'], variant: AlertVariant) =
     default:
       return colors.text;
   }
+};
+
+/** The bottom margin a style gives, in points, which an alert closes as it leaves. */
+export const getBottomMargin = (style: ViewStyle | null | undefined) => {
+  const margin = style?.marginBottom ?? style?.marginVertical ?? style?.margin;
+  return typeof margin === 'number' ? margin : 0;
 };

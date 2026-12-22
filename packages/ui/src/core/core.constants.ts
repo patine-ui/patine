@@ -28,8 +28,8 @@ export const HOVER_FILL_SPREAD = 999;
 
 export const CHECK_MARK = '✓';
 
-/** The drawn chevron of Accordion, Collapsible and tree rows: its arm length and stroke, in points. */
-export const DISCLOSURE_CHEVRON = { size: 8, stroke: 1.75 } as const;
+/** The drawn chevron of Accordion, Collapsible and tree rows: its arm length and stroke, and how far it dips under a mouse, in points. */
+export const DISCLOSURE_CHEVRON = { size: 8, stroke: 1.75, dip: 2 } as const;
 /** The drawn ✕ of close and clear buttons: the square it fills, per size, and its stroke. Drawn, so every font shows the same mark. */
 export const CLOSE_MARK = { sm: 9, md: 11, stroke: 1.6 } as const;
 

@@ -1,5 +1,5 @@
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
-import { describeGroup, getInitials, splitAvatars, toAvatarSize, toImageSource } from './avatar.utils';
+import { describeGroup, getAvatarBox, getInitials, splitAvatars, toAvatarSize, toImageSource } from './avatar.utils';
 
 describe('getInitials', () => {
   it.each([
@@ -23,6 +23,14 @@ describe('toAvatarSize / toImageSource', () => {
   it('wraps a URL in a source', () => {
     expect(toImageSource('https://x.dev/a.png')).toEqual({ uri: 'https://x.dev/a.png' });
     expect(toImageSource(undefined)).toBeUndefined();
+  });
+});
+
+describe('getAvatarBox', () => {
+  it('keeps a small square a square, and a large one to the theme’s corners', () => {
+    expect(getAvatarBox(32, false, 16).borderRadius).toBeCloseTo(9.6);
+    expect(getAvatarBox(96, false, 16).borderRadius).toBe(16);
+    expect(getAvatarBox(32, true, 16).borderRadius).toBe(16);
   });
 });
 

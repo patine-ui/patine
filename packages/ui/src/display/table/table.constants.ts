@@ -1,12 +1,12 @@
 import type { TableLook } from './table.types';
 
-/** Outlined, with a tinted header. */
+/** Outlined with a list's corners, and a tinted header as tall as a finger needs to sort by it. */
 export const TABLE_LOOK: TableLook = {
-  headerHeight: 40,
+  headerHeight: 44,
   rowHeight: 48,
   headerFill: 'surface',
   cellSize: 'sm',
-  radius: 'md',
+  radius: 'lg',
 };
 
 /** The checkbox column: a box and the space around it. */
@@ -21,4 +21,5 @@ export const STICKY_HEADER = [0];
 /** Rows waiting for the data that replaces them. */
 export const STALE_OPACITY = 0.5;
 
+/** Drawn pointing up, and turned over for descending. */
 export const SORT_ARROW = { asc: '↑', desc: '↓' } as const;

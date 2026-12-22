@@ -1,5 +1,6 @@
 import { flipScrollX } from '@/core/utils/scroll.utils';
 import { clamp } from '@/core/utils/track.utils';
+import { FLING_SPEED } from './carousel.constants';
 import type { ItemSize } from './carousel.types';
 
 /** Loop renders the slides three times and keeps the middle copy in view, so either neighbour is always there. */
@@ -15,6 +16,14 @@ export const edgePadding = (container: number, item: number, center: boolean) =>
 /** The slide nearest a scroll offset, among `total` rendered ones. */
 export const indexAtOffset = (offset: number, step: number, total: number) =>
   step > 0 ? clamp(Math.round(offset / step), 0, total - 1) : 0;
+
+/** The slide a drag comes to rest on: the nearest, or the next one along when it was let go of at `speed`. */
+export const restIndex = (offset: number, speed: number, step: number, total: number) => {
+  if (step <= 0) return 0;
+  const at = offset / step;
+  const slide = Math.abs(speed) < FLING_SPEED ? Math.round(at) : speed > 0 ? Math.ceil(at) : Math.floor(at);
+  return clamp(slide, 0, total - 1);
+};
 
 /** A rendered slide's real index. */
 export const toReal = (virtual: number, count: number) => (count > 0 ? ((virtual % count) + count) % count : 0);

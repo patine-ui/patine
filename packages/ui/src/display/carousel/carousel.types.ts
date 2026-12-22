@@ -3,7 +3,7 @@ import type { Animated, StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { CarouselLabels } from '@/core/theme/labels.types';
-import type { Theme } from '@/core/theme/theme.types';
+import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 import type { CAROUSEL_ALIGN, ORIENTATION } from './carousel.constants';
 
 export type CarouselOrientation = ValueOf<typeof ORIENTATION>;
@@ -81,6 +81,7 @@ export interface ArrowLook {
   size: number;
   fill: keyof Theme['colors'];
   radius: keyof Theme['radius'];
+  shadow: ShadowLevel;
 }
 
 export interface CarouselLook {
