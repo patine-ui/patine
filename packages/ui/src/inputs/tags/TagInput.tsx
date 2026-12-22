@@ -1,3 +1,4 @@
+import { comboboxProps } from '@/core/a11y/listbox.utils';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
 import { FieldInput } from '@/inputs/textfield/components/FieldInput';
@@ -8,7 +9,7 @@ import { TagRow } from './components/TagRow';
 import { useTagInput } from './hooks/useTagInput';
 import { styles, themed } from './tags.styles';
 import type { TagInputProps } from './tags.types';
-import { comboboxProps, getInputName } from './tags.utils';
+import { getInputName } from './tags.utils';
 
 /**
  * Short texts typed one after another, each kept as a tag: Enter, a comma, leaving the field or pasting a list adds them, and

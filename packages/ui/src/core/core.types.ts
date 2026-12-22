@@ -353,6 +353,7 @@ export interface TrackPanOptions {
 export interface WebElement {
   getBoundingClientRect: () => Rect;
   focus: () => void;
+  scrollIntoView: (options: { block: 'nearest' }) => void;
   click: () => void;
   tagName: string;
   getAttribute: (name: string) => string | null;

@@ -1,6 +1,9 @@
 import { memo } from 'react';
 
-import { startAlign } from '@/core/core.styles';
+import { focusRing } from '@/core/a11y/a11y.utils';
+import { GRID_ROLE } from '@/core/a11y/grid.utils';
+import { IS_WEB } from '@/core/core.constants';
+import { cs, startAlign } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -8,9 +11,13 @@ import { useDirection } from '@/core/theme/ThemeProvider';
 import { SELECT_DESIGN, SINGLE_INDICATOR } from '@/inputs/select/select.constants';
 import { styles, themed } from '@/inputs/select/select.styles';
 import type { OptionRowProps } from '@/inputs/select/select.types';
+import { listRow } from '@/inputs/select/select.utils';
 import { Check } from './Check';
 
 const OptionRowImpl = <T,>({
+  id,
+  active,
+  ring,
   option,
   selected,
   disabled,
@@ -30,14 +37,17 @@ const OptionRowImpl = <T,>({
       theme={theme}
       disabled={disabled}
       onPress={() => onToggle(option)}
-      role={multiple ? 'checkbox' : radio ? 'radio' : 'button'}
+      {...listRow(id)}
+      role={IS_WEB ? GRID_ROLE.option : multiple ? 'checkbox' : radio ? 'radio' : 'button'}
       aria-selected={selected}
-      aria-checked={multiple || radio ? selected : undefined}
+      aria-checked={!IS_WEB && (multiple || radio) ? selected : undefined}
       aria-label={option.label}
       style={[
         styles.option,
         sheet.row,
         selected && sheet.rowOn,
+        active && sheet.rowActive,
+        ring && [focusRing(theme.colors.primary), cs.insetRing],
         disabled && styles.disabledOption,
         slots?.option,
         selected && slots?.selectedOption,

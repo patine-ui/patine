@@ -1,3 +1,4 @@
+import { IS_WEB } from '@/core/core.constants';
 import { BUILT_IN_LIST_SHEET_HEIGHT, SEARCH_THRESHOLD, SELECT_ROW_TYPE } from './select.constants';
 import type { SelectOption, SelectProps, SelectRow } from './select.types';
 
@@ -89,6 +90,9 @@ export const isOptionDisabled = <T>(option: SelectOption<T>, selected: boolean, 
   !!option.disabled || (atMax && !selected);
 
 export const getSelectedLabel = <T>(selected: SelectOption<T>[]) => selected.map((o) => o.label).join(', ');
+
+/** A row of a list that is one Tab stop: the keys go to the list or its search field, so the row has an `id` to point at instead. */
+export const listRow = (id: string | undefined) => (IS_WEB ? { id, tabIndex: -1 as const } : null);
 
 type SheetOptions = SelectProps<unknown>['sheet'];
 

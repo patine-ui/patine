@@ -5,6 +5,7 @@ import { FieldFrame } from '@/overlays/sheet/components/FieldFrame';
 import { Dropdown } from '@/overlays/sheet/Dropdown';
 import { SelectSearchField } from './components/SelectSearchField';
 import { SelectTrigger } from './components/SelectTrigger';
+import { ListNavContext, useNewListNav } from './hooks/useListNav';
 import { useSelect } from './hooks/useSelect';
 import { useSelectValue } from './hooks/useSelectValue';
 import { SelectList } from './SelectList';
@@ -47,17 +48,21 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
   const placeholder = placeholderProp ?? words.select;
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
   const picker = useSelect(props, isEqual);
+  const nav = useNewListNav();
   const list = (
-    <SelectList<T>
-      {...(listProps as Omit<SelectListBaseProps<T>, 'isEqual' | 'theme' | 'styles'>)}
-      {...picker.valueProps}
-      query={picker.searchInField ? picker.query : undefined}
-      onCreate={picker.onCreate}
-      isEqual={isEqual}
-      theme={themeOverride}
-      styles={slots}
-      style={LIST_STYLE[picker.presentation]}
-    />
+    <ListNavContext.Provider value={nav}>
+      <SelectList<T>
+        {...(listProps as Omit<SelectListBaseProps<T>, 'isEqual' | 'theme' | 'styles'>)}
+        {...picker.valueProps}
+        query={picker.searchInField ? picker.query : undefined}
+        onCreate={picker.onCreate}
+        isEqual={isEqual}
+        theme={themeOverride}
+        styles={slots}
+        style={LIST_STYLE[picker.presentation]}
+        aria-label={sheetTitle ?? label ?? placeholder}
+      />
+    </ListNavContext.Provider>
   );
 
   return (
@@ -107,6 +112,7 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
             overlay={
               picker.searchInField ? (
                 <SelectSearchField
+                  nav={nav}
                   query={picker.query}
                   onChangeQuery={picker.setQuery}
                   placeholder={(!props.multiple && picker.selected[0]?.label) || listProps.searchPlaceholder || words.search}

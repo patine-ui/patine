@@ -18,7 +18,7 @@ const ALLOWED = [
 // patine-ui's budgets in kB, about 10% over what they were when set. Raise one in the PR that needs it, and say why there.
 const MAX_UNPACKED_KB = 4750;
 // The JavaScript one subpath's import reads, comments included: a stray import of a big folder shows up here.
-const MAX_REACH_KB = { './text': 45, './button': 140, './select': 305, './date': 350 };
+const MAX_REACH_KB = { './text': 45, './button': 140, './select': 320, './date': 365 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Role } from 'react-native';
 
-import { IS_WEB } from '@/core/core.constants';
 import type { AddTagsResult, AddTagsRules, TagKeyAction, WebTextInput } from './tags.types';
 
 const LINE_ENDS = ['\n', '\r', '\t'];
@@ -96,28 +94,8 @@ export const stepActive = (active: number, step: 1 | -1, count: number) => {
   return (active + step + count) % count;
 };
 
-export const optionId = (listId: string, index: number) => `${listId}-${index}`;
-
-/** Ties the text to its suggestions on the web, where the caret stays while the highlight moves. */
-export const comboboxProps = (open: boolean, listId: string, active: number) =>
-  IS_WEB
-    ? {
-        role: 'combobox' as const,
-        'aria-expanded': open,
-        'aria-autocomplete': 'list',
-        'aria-controls': open ? listId : undefined,
-        'aria-activedescendant': open && active >= 0 ? optionId(listId, active) : undefined,
-      }
-    : null;
-
 /** Without a label the placeholder names the field, and it goes away with the first tag; its words stay the name. */
 export const getInputName = (spokenName: string | undefined, label: ReactNode, placeholder: string | undefined) => {
   const name = spokenName ?? (label ? undefined : placeholder);
   return name ? { 'aria-label': name } : null;
 };
-
-/** Spread on what's pressed beside the text: on the web the press leaves the caret where it is, so nothing blurs. */
-export const KEEP_FOCUS = IS_WEB ? { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } : {};
-
-/** React Native has no listbox role; the browser does, and phones read the rows as buttons in order. */
-export const LISTBOX = IS_WEB ? { role: 'listbox' as Role } : {};

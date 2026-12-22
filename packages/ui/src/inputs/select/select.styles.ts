@@ -48,6 +48,7 @@ export const themed = createStyles((t) => {
       marginHorizontal: look.insetRows ? t.spacing.sm : 0,
       borderRadius: look.insetRows ? t.radius.md : 0,
     },
+    rowActive: { backgroundColor: t.colors.hover },
     rowOn: { backgroundColor: look.tintSelected ? t.colors.primaryMuted : 'transparent' },
     leading: { marginEnd: t.spacing.md },
     trailing: { marginStart: t.spacing.md },

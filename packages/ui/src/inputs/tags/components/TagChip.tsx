@@ -1,3 +1,4 @@
+import { KEEP_FOCUS } from '@/core/a11y/listbox.utils';
 import { CloseMark } from '@/core/components/CloseMark';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -5,7 +6,6 @@ import { View } from '@/core/primitives/View';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { styles, themed } from '@/inputs/tags/tags.styles';
 import type { TagChipProps } from '@/inputs/tags/tags.types';
-import { KEEP_FOCUS } from '@/inputs/tags/tags.utils';
 
 /** One tag and its ✕. On the web the ✕ is out of the Tab order: arrow keys reach it from the text. */
 export const TagChip = ({ tag, removeLabel, onRemove, onKeyDown, buttonRef, slots }: TagChipProps) => {
