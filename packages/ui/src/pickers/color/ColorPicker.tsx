@@ -1,4 +1,5 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { useHydrated } from '@/core/hooks/useHydrated';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
 import { COLOR_DISPLAY, COLOR_DISPLAY_DESIGN, DEFAULT_COLORS } from './color.constants';
@@ -35,6 +36,7 @@ export const ColorPicker = ({
   testID,
 }: ColorPickerProps) => {
   const words = useLabels();
+  const hydrated = useHydrated();
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
   const picker = useColorPicker({ value, defaultValue, onValueChange, showAlpha });
   const Layout = showCustom ? LAYOUTS[display ?? COLOR_DISPLAY_DESIGN[theme.design]] : SwatchesOnly;
@@ -46,7 +48,7 @@ export const ColorPicker = ({
           colors={colors}
           showCustom={showCustom}
           showAlpha={showAlpha}
-          copy={onCopy ?? getDefaultCopy()}
+          copy={onCopy ?? (hydrated ? getDefaultCopy() : null)}
           labels={resolveColorLabels(labels, words.color)}
           theme={theme}
           slots={slots}
