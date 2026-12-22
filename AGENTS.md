@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. (To *use* the library 
 
 ## Project
 
-`patine-ui` (working name): a cross-platform UI component library for React Native, Expo and React Native Web. One codebase for iOS, Android and the web. **No native code and no runtime dependencies**: only React Native core APIs (`Animated` with the native driver, `PanResponder`, `FlatList`, `Modal`), so it installs with one command and runs in Expo Go, Snack and the browser. Don't add a dependency or native module to the free core.
+`patine-ui` (working name): a cross-platform UI component library for React Native, Expo and React Native Web. One codebase for iOS, Android and the web. **Two peers, nothing else**: `react-native-reanimated` and `react-native-gesture-handler`, which Expo's default template and Expo Go already carry, so motion follows the finger, can be interrupted, and feels the same in the free core and in Pro. No Skia, no other dependency and no native module of our own in the free core: it still runs in Expo Go and the browser. (Until 1.0 lands, older components still animate with React Native's `Animated`; they move over one by one.)
 
 pnpm monorepo:
 
