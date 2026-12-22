@@ -1,7 +1,7 @@
 import { commonStyles } from '@/core/core.styles';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { COLOR_DESIGN } from '@/pickers/color/color.constants';
+import { COLOR_LOOK } from '@/pickers/color/color.constants';
 import { styles, themed } from '@/pickers/color/color.styles';
 import type { ColorLayoutProps } from '@/pickers/color/color.types';
 import { AlphaSlider, HueSlider } from '@/pickers/color/components/ChannelSliders';
@@ -18,7 +18,7 @@ export const WebColorLayout = ({ picker, colors, showAlpha, copy, labels, theme,
   const shared = { picker, labels, theme, slots, testID };
   return (
     <View style={[styles.column, commonStyles(theme).gapMd]}>
-      <SaturationPad {...shared} height={COLOR_DESIGN[theme.design].padHeight} testID={testID ? `${testID}-pad` : undefined} />
+      <SaturationPad {...shared} height={COLOR_LOOK.padHeight} testID={testID ? `${testID}-pad` : undefined} />
       <View style={[styles.row, styles.center, commonStyles(theme).gapMd]}>
         {pick ? (
           <Touchable
@@ -52,8 +52,8 @@ export const WebColorLayout = ({ picker, colors, showAlpha, copy, labels, theme,
       {colors.length ? (
         <SwatchGrid
           colors={colors}
-          shape={COLOR_DESIGN[theme.design].swatchShape}
-          size={COLOR_DESIGN[theme.design].swatchSize}
+          shape={COLOR_LOOK.swatchShape}
+          size={COLOR_LOOK.swatchSize}
           selected={picker.rgb}
           onSelect={picker.select}
           theme={theme}

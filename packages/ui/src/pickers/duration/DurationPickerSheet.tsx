@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
 import { DurationPicker } from './DurationPicker';
@@ -14,13 +13,11 @@ export const DurationPickerSheet = ({
   showCancel,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   value,
   onConfirm,
   ...rest
 }: DurationPickerSheetProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const [draft, setDraft] = useDraft(snapDuration(value ?? 0, rest), visible, { commit: onConfirm });
   return (

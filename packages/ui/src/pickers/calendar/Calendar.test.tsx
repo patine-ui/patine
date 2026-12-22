@@ -20,13 +20,11 @@ describe('Calendar', () => {
     expect(dayCell(15).props.accessibilityState).toMatchObject({ selected: true });
   });
 
-  it('labels weekdays with one letter in Material, and the short names elsewhere', async () => {
-    const { rerender } = await render(<Calendar initialMonth={OCTOBER} locale="en-US" design="material" />);
+  it('labels weekdays with their short names, or one letter with weekdayFormat="narrow"', async () => {
+    const { rerender } = await render(<Calendar initialMonth={OCTOBER} locale="en-US" />);
+    expect(screen.getByText('Sun')).toBeTruthy();
+    await rerender(<Calendar initialMonth={OCTOBER} locale="en-US" weekdayFormat="narrow" />);
     expect(screen.getAllByText('S')).toHaveLength(2);
-    await rerender(<Calendar initialMonth={OCTOBER} locale="en-US" design="web" />);
-    expect(screen.getByText('Sun')).toBeTruthy();
-    await rerender(<Calendar initialMonth={OCTOBER} locale="en-US" design="material" weekdayFormat="short" />);
-    expect(screen.getByText('Sun')).toBeTruthy();
   });
 
   it('builds a range from two taps', async () => {

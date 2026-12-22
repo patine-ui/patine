@@ -4,7 +4,7 @@ import type { Animated, GestureResponderHandlers, StyleProp, ViewStyle } from 'r
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DeepPartial, FocusGrid, ValueOf } from '@/core/core.types';
 import type { ChoiceListProps } from '@/inputs/segmented/segmented.types';
-import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, DAY_SELECTION, TODAY_MARK, WEEKDAY_FORMAT } from './calendar.constants';
+import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, WEEKDAY_FORMAT } from './calendar.constants';
 
 export interface DateRange {
   start: Date | null;
@@ -102,7 +102,7 @@ export interface CalendarBaseProps extends ThemableProps {
   enableSwipe?: boolean;
   /** Tap the title to jump by month / year. Default: true */
   enableQuickJump?: boolean;
-  /** Default: from the design: 'short' in brand, iOS and the web, 'narrow' (S M T) in Material */
+  /** 'short' (Sun), or 'narrow' (S). Default: 'short' */
   weekdayFormat?: ValueOf<typeof WEEKDAY_FORMAT>;
   /** The row of weekday names over the days. Default: true */
   showWeekdays?: boolean;
@@ -317,17 +317,4 @@ export interface QuickGridProps {
   onSelect: (value: number) => void;
   theme: Theme;
   slots?: SlotStyles<CalendarSlot>;
-}
-
-export interface CalendarDesign {
-  /** The chosen day filled with the primary colour, or tinted with its number in the primary colour */
-  selection: ValueOf<typeof DAY_SELECTION>;
-  today: ValueOf<typeof TODAY_MARK>;
-  /** Rounded squares rather than circles */
-  squareDays: boolean;
-  weekdayFormat: ValueOf<typeof WEEKDAY_FORMAT>;
-  uppercaseWeekdays: boolean;
-  arrowColor: keyof Theme['colors'];
-  /** What the expand handle under the days draws: a grabber, as a sheet has, or a chevron that flips */
-  expandHandle: 'grabber' | 'chevron';
 }

@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { RangeEndsLayout, TimeDisplay } from './time.types';
+import type { TimeDisplay } from './time.types';
 
 export const SECONDS_PER_MINUTE = 60;
 export const SECONDS_PER_HOUR = 3600;
@@ -30,30 +29,7 @@ export const TIME_DISPLAY = {
   input: 'input',
 } as const;
 
-/** iOS scrolls wheels, Material turns a clock dial, and the web picks from a list, like a desktop calendar app. */
-export const TIME_DISPLAY_DESIGN: Record<Design, TimeDisplay> = {
-  brand: TIME_DISPLAY.list,
-  ios: TIME_DISPLAY.wheel,
-  material: TIME_DISPLAY.dial,
-  web: TIME_DISPLAY.list,
-};
-
-export const RANGE_ENDS_LAYOUT = {
-  /** Calendar's rows, each opening its own picker under it */
-  rows: 'rows',
-  /** Large time boxes side by side, labelled above */
-  boxes: 'boxes',
-  /** Outlined cards side by side, labelled inside */
-  cards: 'cards',
-} as const;
-
-/** How a time range shows its Start and End: Calendar's rows on iOS, Material's time boxes, cards on the web. */
-export const RANGE_ENDS_DESIGN: Record<Design, RangeEndsLayout> = {
-  brand: RANGE_ENDS_LAYOUT.boxes,
-  ios: RANGE_ENDS_LAYOUT.rows,
-  material: RANGE_ENDS_LAYOUT.boxes,
-  web: RANGE_ENDS_LAYOUT.cards,
-};
+export const DEFAULT_TIME_DISPLAY: TimeDisplay = TIME_DISPLAY.list;
 
 export const TIME_RANGE_END = {
   start: 'start',
@@ -88,7 +64,7 @@ export const CLOCK_PERIOD_WIDTH = 52;
 export const ENTRY_ICON_SIZE = 22;
 export const ENTRY_TOGGLE_SIZE = 40;
 
-/** The web's time panel: columns of clickable hours, minutes and AM/PM. */
+/** The time panel: columns of clickable hours, minutes and AM/PM. */
 export const TIME_CELL_HEIGHT = 36;
 export const TIME_COLUMN_WIDTH = 56;
 export const DEFAULT_PANEL_ROWS = 7;

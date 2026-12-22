@@ -1,7 +1,7 @@
 import { commonStyles } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { SegmentedControl } from '@/inputs/segmented';
-import { COLOR_DESIGN, COLOR_TAB } from '@/pickers/color/color.constants';
+import { COLOR_TAB, TABS_LAYOUT } from '@/pickers/color/color.constants';
 import { styles } from '@/pickers/color/color.styles';
 import type { ColorLayoutProps } from '@/pickers/color/color.types';
 import { AlphaSlider, RgbSliders } from '@/pickers/color/components/ChannelSliders';
@@ -26,7 +26,7 @@ export const IosColorLayout = ({ picker, colors, showAlpha, copy, labels, theme,
       <SegmentedControl items={tabs} value={view.tab} onValueChange={view.setTab} theme={theme} />
       {view.tab === COLOR_TAB.grid ? <IosGrid selected={picker.rgb} onSelect={picker.select} theme={theme} /> : null}
       {view.tab === COLOR_TAB.spectrum ? (
-        <SpectrumPad {...shared} height={COLOR_DESIGN.ios.padHeight} testID={testID ? `${testID}-spectrum` : undefined} />
+        <SpectrumPad {...shared} height={TABS_LAYOUT.padHeight} testID={testID ? `${testID}-spectrum` : undefined} />
       ) : null}
       {view.tab === COLOR_TAB.sliders ? (
         <View style={[styles.column, commonStyles(theme).gapSm]}>
@@ -53,7 +53,7 @@ export const IosColorLayout = ({ picker, colors, showAlpha, copy, labels, theme,
             <SwatchGrid
               colors={colors}
               shape="circle"
-              size={COLOR_DESIGN.ios.swatchSize}
+              size={TABS_LAYOUT.swatchSize}
               scroll
               selected={picker.rgb}
               onSelect={picker.select}

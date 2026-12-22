@@ -6,7 +6,7 @@ import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { fillOf } from '@/core/utils/style.utils';
 import { clamp01 } from '@/core/utils/track.utils';
-import { COLOR_DESIGN, COLOR_STEP } from '@/pickers/color/color.constants';
+import { COLOR_LOOK, COLOR_STEP } from '@/pickers/color/color.constants';
 import { knobStyles, styles, themed } from '@/pickers/color/color.styles';
 import type { ColorSliderProps } from '@/pickers/color/color.types';
 import { getCenteredTop, getRailBox, getThumbPlace, roundOf, toSlices } from '@/pickers/color/color.utils';
@@ -30,7 +30,7 @@ export const ColorSlider = ({
   testID,
 }: ColorSliderProps) => {
   const pan = useTrackPan({ onMove: (x) => onValueChange(x), insetX: INSET });
-  const { trackHeight } = COLOR_DESIGN[theme.design];
+  const { trackHeight } = COLOR_LOOK;
   return (
     <View>
       {showLabel || showValue ? (

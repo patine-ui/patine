@@ -8,7 +8,7 @@ import type { HostRef } from '@/core/core.types';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { View } from '@/core/primitives/View';
 import { AnimatedVirtualList } from '@/core/primitives/VirtualList';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { WheelIndicator } from './components/WheelIndicator';
 import { WheelRow } from './components/WheelRow';
 import { WheelTypingInput } from './components/WheelTypingInput';
@@ -44,11 +44,10 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     'aria-label': accessibilityLabel,
     testID,
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const items = useMemo(() => rawItems.map((input) => normalizeItem<T>(input)), [rawItems]);
   const visibleItems = toOddCount(requestedVisibleItems);
   const padding = ((visibleItems - 1) / 2) * itemHeight;
@@ -130,7 +129,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
   );
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         ref={wheelRef}
         style={[styles.clip, getItemHeight(itemHeight * visibleItems), style, slots?.container]}

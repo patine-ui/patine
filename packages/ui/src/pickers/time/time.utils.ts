@@ -1,12 +1,12 @@
 import type React from 'react';
 
-import type { Design } from '@/core/theme/theme.types';
 import { formatDate, uses12HourClock } from '@/core/utils/date.utils';
 import { clamp } from '@/core/utils/track.utils';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
 import {
   CLOCK_MODE,
   DEFAULT_RANGE_MINUTES,
+  DEFAULT_TIME_DISPLAY,
   DEGREES_PER_HOUR,
   DEGREES_PER_MINUTE,
   DIAL_INNER_RADIUS,
@@ -23,7 +23,6 @@ import {
   TIME_CELL_HEIGHT,
   TIME_COLUMN,
   TIME_DISPLAY,
-  TIME_DISPLAY_DESIGN,
   TIME_FORMAT,
   TIME_RANGE_END,
   TIME_RANGE_SEPARATOR,
@@ -209,9 +208,9 @@ export const formatTimeValue = (
     hour12: is12HourFormat(format, locale),
   });
 
-/** The display to draw: the one asked for, else the design's; a dial or time input has no seconds, so it falls back to wheels. */
-export const resolveTimeDisplay = (display: TimeDisplay | undefined, design: Design, showSeconds: boolean): TimeDisplay => {
-  const chosen = display ?? TIME_DISPLAY_DESIGN[design];
+/** The display to draw: the one asked for, else the columns; a dial or time input has no seconds, so it falls back to wheels. */
+export const resolveTimeDisplay = (display: TimeDisplay | undefined, showSeconds: boolean): TimeDisplay => {
+  const chosen = display ?? DEFAULT_TIME_DISPLAY;
   const clock = chosen === TIME_DISPLAY.dial || chosen === TIME_DISPLAY.input;
   return clock && showSeconds ? TIME_DISPLAY.wheel : chosen;
 };

@@ -8,7 +8,7 @@ import { formatDayLabel, getDayItems, getDayTimeBounds, getDayWheelBounds, withD
 import { useTimeColumns } from '@/pickers/time/hooks/useTimeColumns';
 import { MultiWheelPicker } from '@/pickers/wheel';
 
-/** iOS-style: one day wheel next to the time wheels, under a single selection band. */
+/** One day wheel next to the time wheels, under a single selection band. */
 export const DateTimeWheels = ({
   date,
   onValueChange,

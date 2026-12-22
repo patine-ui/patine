@@ -5,10 +5,10 @@ import { ColorPicker } from './ColorPicker';
 const action = (actionName: string) => ({ nativeEvent: { actionName } });
 
 describe('ColorPicker', () => {
-  describe('iOS: tabs', () => {
+  describe('tabs', () => {
     it('picks from the grid, and shows the colour beside your swatches', async () => {
       const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} design="ios" />);
+      await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} display="tabs" />);
       await fireEvent.press(screen.getByLabelText('#FFFFFF'));
       expect(onValueChange).toHaveBeenLastCalledWith('#FFFFFF');
       expect(screen.getByLabelText('#FFFFFF').props.accessibilityState).toMatchObject({ selected: true });
@@ -18,7 +18,7 @@ describe('ColorPicker', () => {
 
     it('moves across the spectrum, and sets red, green and blue on the sliders', async () => {
       const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} design="ios" testID="color" />);
+      await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} display="tabs" testID="color" />);
       await fireEvent.press(screen.getByText('Spectrum'));
       await fireEvent(screen.getByTestId('color-spectrum'), 'accessibilityAction', action('down'));
       expect(onValueChange.mock.lastCall?.[0]).not.toBe('#FF0000');
@@ -29,10 +29,10 @@ describe('ColorPicker', () => {
     });
   });
 
-  describe('Material: swatches', () => {
+  describe('swatches', () => {
     it('picks a circle, and opens the custom colour from the last one', async () => {
       const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} design="material" testID="color" />);
+      await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} display="swatches" testID="color" />);
       expect(screen.getByLabelText('Blue').props.accessibilityState).toMatchObject({ selected: true });
       expect(screen.queryByTestId('color-pad')).toBeNull();
       await fireEvent.press(screen.getByLabelText('Custom colour'));
@@ -42,16 +42,16 @@ describe('ColorPicker', () => {
     });
 
     it('opens on the custom colour for a colour off the palette', async () => {
-      await render(<ColorPicker value="#123456" design="material" testID="color" />);
+      await render(<ColorPicker value="#123456" display="swatches" testID="color" />);
       expect(screen.getByLabelText('Custom colour').props.accessibilityState).toMatchObject({ selected: true, expanded: true });
       expect(screen.getByTestId('color-pad')).toBeTruthy();
     });
   });
 
-  describe('web: spectrum', () => {
+  describe('spectrum, the default', () => {
     it('steps the square, keeps the hue through grey, and takes a typed hex code', async () => {
       const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} design="web" testID="color" />);
+      await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} testID="color" />);
       await fireEvent(screen.getByTestId('color-hue'), 'accessibilityAction', action('increment'));
       for (let i = 0; i < 40; i++) await fireEvent(screen.getByTestId('color-pad'), 'accessibilityAction', action('decrement'));
       expect(onValueChange).toHaveBeenLastCalledWith('#FFFFFF');
@@ -64,7 +64,7 @@ describe('ColorPicker', () => {
     it('copies the hex code with onCopy, and says so', async () => {
       jest.useFakeTimers();
       const onCopy = jest.fn();
-      await render(<ColorPicker value="#E4572E" onCopy={onCopy} design="web" testID="color" />);
+      await render(<ColorPicker value="#E4572E" onCopy={onCopy} testID="color" />);
       await fireEvent.press(screen.getByLabelText('Copy'));
       expect(onCopy).toHaveBeenCalledWith('#E4572E');
       expect(screen.getByLabelText('Copied')).toBeTruthy();
@@ -74,26 +74,26 @@ describe('ColorPicker', () => {
     });
 
     it('has no copy button on native without onCopy', async () => {
-      await render(<ColorPicker value="#E4572E" design="web" />);
+      await render(<ColorPicker value="#E4572E" />);
       expect(screen.queryByLabelText('Copy')).toBeNull();
     });
   });
 
   it('adds opacity with showAlpha, as two more hex digits', async () => {
     const onValueChange = jest.fn();
-    await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} showAlpha design="web" testID="color" />);
+    await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} showAlpha testID="color" />);
     expect(screen.getByTestId('color-opacity').props['aria-valuetext']).toEqual('100%');
     await fireEvent(screen.getByTestId('color-opacity'), 'accessibilityAction', action('decrement'));
     expect(onValueChange.mock.lastCall?.[0]).toMatch(/^#FF0000[0-9A-F]{2}$/);
   });
 
   it('keeps the colour opaque without showAlpha', async () => {
-    await render(<ColorPicker value="#FF000080" design="web" testID="color" />);
+    await render(<ColorPicker value="#FF000080" testID="color" />);
     expect(screen.getByTestId('color-hex').props.value).toBe('#FF0000');
   });
 
-  it('shows only your swatches without showCustom, in any design', async () => {
-    await render(<ColorPicker colors={['#111111', '#222222']} showCustom={false} design="ios" testID="color" />);
+  it('shows only your swatches without showCustom', async () => {
+    await render(<ColorPicker colors={['#111111', '#222222']} showCustom={false} testID="color" />);
     expect(screen.getByLabelText('#111111')).toBeTruthy();
     expect(screen.queryByText('Grid')).toBeNull();
     expect(screen.queryByTestId('color-hex')).toBeNull();

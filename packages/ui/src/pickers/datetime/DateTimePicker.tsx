@@ -1,45 +1,32 @@
 import { PICKER_DISPLAY } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
 import { clampDate } from '@/core/utils/date.utils';
+import { DEFAULT_TIME_DISPLAY } from '@/pickers/time/time.constants';
 import { DateTimeCalendar } from './components/DateTimeCalendar';
 import { DateTimeWheels } from './components/DateTimeWheels';
-import { DATETIME_DESIGN } from './datetime.constants';
+import { TIME_POSITION } from './datetime.constants';
 import type { DateTimePickerProps } from './datetime.types';
 
 /**
  * Date and time picker.
- * - `display="wheel"` (the iOS default): day, hour, minute (and AM/PM) wheels in one row
- * - `display="calendar"` (the Material and web default): month grid with the time under it (Material) or beside it (web), as the design shows time
+ * - `display="wheel"`: day, hour, minute (and AM/PM) wheels in one row
+ * - `display="calendar"` (the default): a month grid with the time under it, or beside it with `timePosition="beside"`
  */
 export const DateTimePicker = ({
   value,
   defaultValue,
   onValueChange,
-  display: displayProp,
-  timePosition,
-  timeDisplay,
+  display = PICKER_DISPLAY.calendar,
+  timePosition = TIME_POSITION.below,
+  timeDisplay = DEFAULT_TIME_DISPLAY,
   theme,
-  design,
   ...rest
 }: DateTimePickerProps) => {
-  const { theme: resolved, themeOverride } = useComponentTheme(theme, design);
-  const look = DATETIME_DESIGN[resolved.design];
-  const display = displayProp ?? look.display;
   const [date, setDate] = useControllableState(
     value,
     () => clampDate(defaultValue ?? new Date(), rest.minDate, rest.maxDate),
     onValueChange
   );
   const Display = display === PICKER_DISPLAY.calendar ? DateTimeCalendar : DateTimeWheels;
-  return (
-    <Display
-      {...rest}
-      theme={themeOverride}
-      timeDisplay={timeDisplay ?? look.timeDisplay}
-      timePosition={timePosition ?? look.timePosition}
-      date={date}
-      onValueChange={setDate}
-    />
-  );
+  return <Display {...rest} theme={theme} timeDisplay={timeDisplay} timePosition={timePosition} date={date} onValueChange={setDate} />;
 };

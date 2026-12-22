@@ -8,7 +8,7 @@ import { getCalendarTimeRows, getDayTimeBounds, withDay } from '@/pickers/dateti
 import { useBesideFit } from '@/pickers/datetime/hooks/useBesideFit';
 import { TimePicker } from '@/pickers/time/TimePicker';
 
-/** A month grid for the day, and the time beside it (when both fit) or under it: wheels, a dial, Material's time input or the web's time panel. */
+/** A month grid for the day, and the time beside it (when both fit) or under it: wheels, a dial, a time input or a time panel. */
 export const DateTimeCalendar = ({
   date,
   onValueChange,

@@ -21,19 +21,16 @@ import {
   CALENDAR_VIEW,
   DAY_MAX_WIDTH,
   DAY_MS,
-  DAY_SELECTION,
   DAYS_PER_WEEK,
   DEFAULT_YEAR_SPAN,
   EMPTY_RANGE,
   EXPAND_DRAG_COMMIT,
   MAX_DAY_SIZE,
   QUICK_GRID_COLUMNS,
-  TODAY_MARK,
   WEEKDAY_ROW_HEIGHT,
   YEARS_PER_PAGE,
 } from './calendar.constants';
 import type {
-  CalendarDesign,
   CalendarSelection,
   CalendarView,
   DateRange,
@@ -195,9 +192,8 @@ export const getWeekStates = (grid: Date[][], params: Omit<Parameters<typeof get
 export const showsRangeBand = (state: DayState, hasRangeEnd: boolean) =>
   state.inRange || (hasRangeEnd && (state.rangeStart || state.rangeEnd) && !(state.rangeStart && state.rangeEnd));
 
-/** `tinted`: the chosen day is tinted rather than filled, so its number takes the primary colour. */
-export const getDayTextColor = (state: DayState, colors: Theme['colors'], tinted = false) => {
-  if (state.selected) return tinted ? colors.primary : colors.onPrimary;
+export const getDayTextColor = (state: DayState, colors: Theme['colors']) => {
+  if (state.selected) return colors.onPrimary;
   if (state.disabled) return colors.textDisabled;
   if (state.marking?.textColor !== undefined) return state.marking.textColor;
   if (state.outside) return colors.textSecondary;
@@ -282,17 +278,12 @@ export const chunkRows = <T>(cells: T[], columns = QUICK_GRID_COLUMNS): T[][] =>
 export const getQuickGridHeight = (dayHeight: number, fixedWeeks: boolean, showWeekdays: boolean) =>
   dayHeight * (fixedWeeks ? 6 : 5) + (showWeekdays ? WEEKDAY_ROW_HEIGHT : 0);
 
-/** How a day is drawn in the design: tinted or filled when chosen (range ends always filled), and how today is marked. */
-export const getDayLook = (state: DayState, design: CalendarDesign) => {
-  const tinted = state.selected && design.selection === DAY_SELECTION.tint && !state.ranged;
-  return {
-    tinted,
-    filled: state.selected && !tinted,
-    todayRing: !state.selected && state.today && design.today === TODAY_MARK.ring,
-    // An opaque square would cut a hole in the range band.
-    todaySurface: !state.selected && !state.inRange && state.today && design.today === TODAY_MARK.surface,
-  };
-};
+/** How a day is drawn: filled when chosen, and today shaded. */
+export const getDayLook = (state: DayState) => ({
+  filled: state.selected,
+  // An opaque square would cut a hole in the range band.
+  todaySurface: !state.selected && !state.inRange && state.today,
+});
 
 /** The first day of the week holding `date`, at midnight. */
 export const getWeekStart = (date: Date, firstDayOfWeek: number) =>
@@ -387,8 +378,8 @@ export const getDayBox = (size: number, radius: number) => ({
 });
 
 /** A day number's colour, struck through when it can't be picked (and isn't just outside the month). */
-export const getDayTextStyle = (state: DayState, colors: Theme['colors'], tinted: boolean) => ({
-  color: getDayTextColor(state, colors, tinted),
+export const getDayTextStyle = (state: DayState, colors: Theme['colors']) => ({
+  color: getDayTextColor(state, colors),
   textDecorationLine: state.disabled && !state.outside ? ('line-through' as const) : ('none' as const),
 });
 

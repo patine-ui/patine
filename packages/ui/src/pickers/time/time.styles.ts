@@ -18,9 +18,6 @@ const CENTER = DIAL_SIZE / 2;
 
 export const styles = StyleSheet.create({
   fillArea: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  rangeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, paddingHorizontal: 16 },
-  rangeSeparator: { height: StyleSheet.hairlineWidth, marginStart: 16 },
-  rangePill: { paddingHorizontal: 12, paddingVertical: 6 },
   rangeBoxes: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', marginBottom: 16 },
   rangeBox: { minWidth: 120, paddingHorizontal: 16, paddingVertical: 10 },
   rangeArrow: { alignItems: 'center', minWidth: 48 },
@@ -99,10 +96,6 @@ export const themed = createStyles((t) => ({
   round: { borderRadius: t.radius.full },
   iconStroke: { borderColor: t.colors.textSecondary },
   iconFill: { backgroundColor: t.colors.textSecondary },
-  separator: { backgroundColor: t.colors.border },
-  pill: { backgroundColor: t.colors.surface, borderRadius: t.radius.sm },
-  card: { borderWidth: 1, borderColor: t.colors.border, borderRadius: t.radius.md },
-  cardOn: { borderColor: t.colors.primary },
   box: { backgroundColor: t.colors.surface, borderRadius: t.radius.sm },
   boxOn: { backgroundColor: t.colors.primaryMuted },
   panel: { borderColor: t.colors.border, borderRadius: t.radius.md, backgroundColor: t.colors.background },

@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { ColorDesign, ColorDisplay, ColorOption } from './color.types';
+import type { ColorDisplay, ColorLook, ColorOption } from './color.types';
 
 export const DEFAULT_COLOR = '#2196F3';
 
@@ -40,12 +39,7 @@ export const COLOR_DISPLAY = {
   spectrum: 'spectrum',
 } as const;
 
-export const COLOR_DISPLAY_DESIGN: Record<Design, ColorDisplay> = {
-  brand: COLOR_DISPLAY.spectrum,
-  ios: COLOR_DISPLAY.tabs,
-  material: COLOR_DISPLAY.swatches,
-  web: COLOR_DISPLAY.spectrum,
-};
+export const DEFAULT_COLOR_DISPLAY: ColorDisplay = COLOR_DISPLAY.spectrum;
 
 export const COLOR_TAB = {
   grid: 'grid',
@@ -93,13 +87,12 @@ export const IOS_GRID_SHADES: { saturation: number; brightness: number }[] = [
   { saturation: 0.18, brightness: 1 },
 ];
 
-/** iOS's saved colours are small circles in a row; Google's are 40dp circles; the browser's are small squares. */
-export const COLOR_DESIGN: Record<Design, ColorDesign> = {
-  brand: { swatchShape: 'circle', swatchSize: 32, trackHeight: 12, padHeight: 160 },
-  ios: { swatchShape: 'circle', swatchSize: 30, trackHeight: 28, padHeight: 200 },
-  material: { swatchShape: 'circle', swatchSize: 40, trackHeight: 12, padHeight: 140 },
-  web: { swatchShape: 'square', swatchSize: 22, trackHeight: 10, padHeight: 150 },
-};
+/** The swatches, the sliders' track and the square of the default layout. */
+export const COLOR_LOOK: ColorLook = { swatchShape: 'circle', swatchSize: 32, trackHeight: 12, padHeight: 160 };
+/** The swatches and the spectrum of the `tabs` display. */
+export const TABS_LAYOUT = { swatchSize: 30, padHeight: 200 } as const;
+/** The swatches and the square of the `swatches` display. */
+export const SWATCHES_LAYOUT = { swatchSize: 40, padHeight: 140 } as const;
 
 /** iOS's grid cells: as wide as the sheet allows, this tall, so the grid keeps its height on wide screens. */
 export const IOS_GRID_CELL_HEIGHT = 24;

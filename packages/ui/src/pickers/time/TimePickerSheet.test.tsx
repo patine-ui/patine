@@ -13,7 +13,7 @@ describe('TimePickerSheet', () => {
     const onClose = jest.fn();
     await render(
       <TimePickerSheet
-        design="ios"
+        display="wheel"
         open
         value={new Date(2026, 9, 25, 10, 30)}
         format="24h"
@@ -36,7 +36,7 @@ describe('TimePickerSheet', () => {
     const onConfirm = jest.fn();
     await render(
       <TimePickerSheet
-        design="ios"
+        display="wheel"
         open
         value={new Date(2026, 9, 25, 10, 7, 42)}
         minuteInterval={5}

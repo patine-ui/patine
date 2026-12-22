@@ -27,7 +27,7 @@ export type ColorLabels = Record<
 
 export type ColorPickerSlot = 'container' | 'swatch' | 'pad' | 'slider' | 'sliderThumb' | 'sliderLabel' | 'hexInput' | 'preview';
 
-export interface ColorDesign {
+export interface ColorLook {
   swatchShape: 'circle' | 'square';
   swatchSize: number;
   trackHeight: number;
@@ -41,7 +41,7 @@ export interface ColorPickerProps extends ThemableProps {
   defaultValue?: string;
   /** Fires with the colour as '#RRGGBB' ('#RRGGBBAA' below full opacity) on a tap, a slider or pad move, or a typed code. */
   onValueChange?: (color: string) => void;
-  /** iOS's tabs, Google's circles with a Custom one, or the browser's spectrum. Default: from the design */
+  /** iOS's tabs, Google's circles with a Custom one, or the browser's spectrum. Default: 'spectrum' */
   display?: ColorDisplay;
   /** Your swatches. Default: 24 colours, named for screen readers */
   colors?: ColorOption[];
@@ -93,7 +93,7 @@ export interface SwatchCell {
 
 export interface SwatchGridProps {
   colors: ColorOption[];
-  shape: ColorDesign['swatchShape'];
+  shape: ColorLook['swatchShape'];
   size: number;
   /** One row to scroll sideways, as iOS shows saved colours, instead of rows that wrap */
   scroll?: boolean;

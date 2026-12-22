@@ -8,7 +8,7 @@ import { useMonthGrid } from '@/pickers/month/hooks/useMonthGrid';
 import { MONTH_GRID_HEIGHT } from '@/pickers/month/month.constants';
 import type { MonthGridProps } from '@/pickers/month/month.types';
 
-/** Material's and the web's month picker: the months of a year to tap, under the year; tap the year for a grid of years. */
+/** The months of a year to tap, under the year; tap the year for a grid of years. */
 export const MonthGrid = (props: MonthGridProps) => {
   const { theme, style, styles: slots, testID } = props;
   const grid = useMonthGrid(props);

@@ -1,9 +1,9 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { clampDate, startOfMonth } from '@/core/utils/date.utils';
 import { DateWheelPicker } from '@/pickers/date/DateWheelPicker';
 import { MonthGrid } from './components/MonthGrid';
-import { MONTH_DISPLAY, MONTH_DISPLAY_DESIGN } from './month.constants';
+import { DEFAULT_MONTH_DISPLAY, MONTH_DISPLAY } from './month.constants';
 import type { MonthPickerProps } from './month.types';
 import { getMonthOrder } from './month.utils';
 
@@ -25,16 +25,15 @@ export const MonthPicker = ({
   style,
   styles,
   theme: themeProp,
-  design,
   testID,
 }: MonthPickerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [month, setMonth] = useControllableState(
     value,
     () => startOfMonth(clampDate(defaultValue ?? new Date(), minDate, maxDate)),
     onValueChange
   );
-  const display = displayProp ?? MONTH_DISPLAY_DESIGN[theme.design];
+  const display = displayProp ?? DEFAULT_MONTH_DISPLAY;
 
   if (display === MONTH_DISPLAY.grid) {
     return (
@@ -53,7 +52,7 @@ export const MonthPicker = ({
     );
   }
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <DateWheelPicker
         value={startOfMonth(month)}
         onValueChange={(date) => setMonth(startOfMonth(date))}
@@ -69,7 +68,7 @@ export const MonthPicker = ({
         variant={variant}
         style={style}
         styles={styles}
-        theme={themeOverride}
+        theme={themeProp}
         testID={testID}
       />
     </ThemeScope>

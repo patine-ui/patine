@@ -1,5 +1,4 @@
-import { memo, useCallback } from 'react';
-import type { HostInstance } from 'react-native';
+import { memo } from 'react';
 
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { GRID_ROLE } from '@/core/a11y/grid.utils';
@@ -12,7 +11,7 @@ import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
 import { Pressable, View } from '@/core/primitives/View';
 import { formatDate, toDateKey } from '@/core/utils/date.utils';
-import { CALENDAR_DESIGN, MAX_MARKING_DOTS } from '@/pickers/calendar/calendar.constants';
+import { MAX_MARKING_DOTS } from '@/pickers/calendar/calendar.constants';
 import { styles, themed } from '@/pickers/calendar/calendar.styles';
 import type { DayCellProps } from '@/pickers/calendar/calendar.types';
 import {
@@ -31,29 +30,20 @@ const ACCESSIBLE_DATE: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'num
 
 export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
   const touch = useTouchFeedback(theme, state.disabled);
-  // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's circle.
+  // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's square.
   const focus = useFocusVisible();
   const cell = useGridCell(grid, { value: toDateKey(state.date), rank: getDayRank(state) });
-  const custom = !!renderDay;
-  const setRef = useCallback(
-    (node: HostInstance | null) => {
-      cell.ref.current = node;
-      // A custom day has no circle to hold the effects, so they cover the whole cell instead.
-      if (custom) touch.ref.current = node;
-    },
-    [cell.ref, custom, touch.ref]
-  );
   if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
   const { date, selected, disabled, outside, today, rangeStart, rangeEnd, marking } = state;
   const c = theme.colors;
   const sheet = themed(theme);
   const size = getDaySize(height);
-  const look = getDayLook(state, CALENDAR_DESIGN[theme.design]);
-  const radius = CALENDAR_DESIGN[theme.design].squareDays ? theme.radius.sm : size / 2;
+  const look = getDayLook(state);
+  const radius = theme.radius.sm;
 
   return (
     <Pressable
-      ref={setRef}
+      ref={cell.ref}
       {...touch.handlers}
       onPress={disabled ? undefined : () => onSelect(date)}
       onKeyDown={IS_WEB ? pressWithKeys : undefined}
@@ -88,13 +78,10 @@ export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale,
             renderDay(state, theme)
           ) : (
             <View
-              ref={touch.ref}
               style={[
                 styles.dayInner,
                 getDayBox(size, radius),
                 look.filled && sheet.filled,
-                look.tinted && sheet.tinted,
-                look.todayRing && [styles.todayRing, sheet.todayRing],
                 look.todaySurface && sheet.todaySurface,
                 slots?.dayInner,
                 today && slots?.todayDay,
@@ -106,7 +93,7 @@ export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale,
                 theme={theme}
                 weight={selected || today ? 'semibold' : 'regular'}
                 style={[
-                  getDayTextStyle(state, c, look.tinted),
+                  getDayTextStyle(state, c),
                   slots?.dayText,
                   outside && slots?.outsideDayText,
                   disabled && slots?.disabledDayText,

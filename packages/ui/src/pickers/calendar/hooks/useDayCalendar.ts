@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { getFirstDayOfWeek, getWeekdayNames } from '@/core/utils/date.utils';
-import { CALENDAR_DESIGN } from '@/pickers/calendar/calendar.constants';
+import { WEEKDAY_FORMAT } from '@/pickers/calendar/calendar.constants';
 import type { WeekStripProps } from '@/pickers/calendar/calendar.types';
 import { isDayDisabled, orderWeekdays } from '@/pickers/calendar/calendar.utils';
 import { useCalendarSelection } from './useCalendarSelection';
@@ -20,10 +20,9 @@ export const useDayCalendar = ({
   firstDayOfWeek: firstDayOfWeekProp,
   weekdayFormat: weekdayFormatProp,
   theme: themeProp,
-  design,
 }: WeekStripProps) => {
-  const { theme } = useComponentTheme(themeProp, design);
-  const weekdayFormat = weekdayFormatProp ?? CALENDAR_DESIGN[theme.design].weekdayFormat;
+  const theme = useTheme(themeProp);
+  const weekdayFormat = weekdayFormatProp ?? WEEKDAY_FORMAT.short;
   const firstDayOfWeek = firstDayOfWeekProp ?? getFirstDayOfWeek(locale);
   const today = useMemo(() => new Date(), []);
   const isDisabled = useCallback(

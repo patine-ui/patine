@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
 import { ColorPicker } from './ColorPicker';
@@ -15,13 +14,11 @@ export const ColorPickerSheet = ({
   showCancel,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   value,
   onConfirm,
   ...rest
 }: ColorPickerSheetProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const [draft, setDraft] = useDraft((value && normalizeHex(value)) ?? DEFAULT_COLOR, visible, { commit: onConfirm });
   return (

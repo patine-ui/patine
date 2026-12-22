@@ -1,5 +1,5 @@
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { fillOf } from '@/core/utils/style.utils';
 import { PickerField } from '@/overlays/sheet';
 import { useFieldValue } from '@/overlays/sheet/hooks/useFieldValue';
@@ -13,10 +13,10 @@ import { normalizeHex } from './color.utils';
 export const ColorPickerField = (props: ColorPickerFieldProps) => {
   const { field, sheet } = splitFieldProps(props);
   const v = useFieldValue(props);
-  const { theme, themeOverride } = useComponentTheme(props.theme, props.design);
+  const theme = useTheme(props.theme);
   const hex = v.value ? normalizeHex(v.value) : null;
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={props.theme}>
       <PickerField
         {...field}
         onClear={v.clear}

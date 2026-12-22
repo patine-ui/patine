@@ -1,15 +1,12 @@
 import { PICKER_DISPLAY } from '@/core/core.constants';
-import { useDesignOverride, useTheme } from '@/core/theme/ThemeProvider';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
 import { Calendar } from '@/pickers/calendar/Calendar';
 import { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
 import type { CalendarSelectionProps } from '@/pickers/calendar/calendar.types';
-import { DateHeadline } from './components/DateHeadline';
 import { DateWheelPicker } from './DateWheelPicker';
-import { DATE_HEADLINE } from './date.constants';
 import type { DateDraft, DatePickerSheetProps } from './date.types';
-import { formatDateHeadline, getEmptyDraft, getSheetDisplay, isDraftReady } from './date.utils';
+import { getEmptyDraft, getSheetDisplay, isDraftReady } from './date.utils';
 
 export const DatePickerSheet = (props: DatePickerSheetProps) => {
   const {
@@ -21,8 +18,7 @@ export const DatePickerSheet = (props: DatePickerSheetProps) => {
     showCancel,
     presentation,
     sheetProps,
-    theme: themeProp,
-    design,
+    theme,
     display: displayProp = PICKER_DISPLAY.calendar,
     wheelProps,
     confirmOnSelect,
@@ -31,7 +27,6 @@ export const DatePickerSheet = (props: DatePickerSheetProps) => {
     onConfirm,
     ...calendarProps
   } = props;
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const display = getSheetDisplay(mode, displayProp);
   // The sheet holds whichever value shape the mode uses; `mode` ties value, draft and onConfirm together, so a new mode starts a new draft.
@@ -46,9 +41,6 @@ export const DatePickerSheet = (props: DatePickerSheetProps) => {
     commit: confirmsOnSelect ? undefined : commit,
   });
   const ready = isDraftReady(mode, draft);
-  const resolved = useTheme(theme);
-  const headline =
-    DATE_HEADLINE[resolved.design] && display === PICKER_DISPLAY.calendar ? formatDateHeadline(mode, draft, calendarProps.locale) : null;
 
   const confirm = () => {
     if (!ready) return;
@@ -90,7 +82,6 @@ export const DatePickerSheet = (props: DatePickerSheetProps) => {
         </SheetContent>
       ) : (
         <SheetContent compact>
-          {headline ? <DateHeadline text={headline} theme={resolved} /> : null}
           <Calendar {...calendarProps} {...selectionProps} theme={theme} />
         </SheetContent>
       )}

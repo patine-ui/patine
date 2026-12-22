@@ -14,9 +14,9 @@ describe('TimePicker', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('picks from columns of hours and minutes in the web design, keeping the day', async () => {
+  it('picks from columns of hours and minutes by default, keeping the day', async () => {
     const onValueChange = jest.fn();
-    await render(<TimePicker value={at(9, 0)} onValueChange={onValueChange} format="24h" minuteInterval={15} design="web" testID="time" />);
+    await render(<TimePicker value={at(9, 0)} onValueChange={onValueChange} format="24h" minuteInterval={15} testID="time" />);
     expect(screen.getByLabelText('Hour 09').props.accessibilityState).toMatchObject({ selected: true });
     await fireEvent.press(screen.getByLabelText('Minute 30'));
     expect(hhmm(onValueChange.mock.calls[0][0])).toBe('9:30');
@@ -53,7 +53,7 @@ describe('TimePicker', () => {
       await fireEvent(dial, 'responderRelease', { nativeEvent: touch, touchHistory });
     };
 
-    it('is the Material default: pick the hour on the dial, then the minutes', async () => {
+    it('picks the hour on the dial, then the minutes', async () => {
       const onValueChange = jest.fn();
       const { rerender } = await render(
         <TimePicker
@@ -61,7 +61,7 @@ describe('TimePicker', () => {
           onValueChange={onValueChange}
           format="12h"
           dayPeriodLabels={['AM', 'PM']}
-          design="material"
+          display="dial"
           testID="time"
         />
       );
@@ -74,7 +74,7 @@ describe('TimePicker', () => {
           onValueChange={onValueChange}
           format="12h"
           dayPeriodLabels={['AM', 'PM']}
-          design="material"
+          display="dial"
           testID="time"
         />
       );
@@ -93,7 +93,7 @@ describe('TimePicker', () => {
           format="12h"
           dayPeriodLabels={['AM', 'PM']}
           minuteInterval={5}
-          design="material"
+          display="dial"
           testID="time"
         />
       );
@@ -106,7 +106,7 @@ describe('TimePicker', () => {
 
     it('types the time instead, after switching to the keyboard, and goes back to the dial', async () => {
       const onValueChange = jest.fn();
-      await render(<TimePicker value={at(9, 0)} onValueChange={onValueChange} format="24h" design="material" testID="time" />);
+      await render(<TimePicker value={at(9, 0)} onValueChange={onValueChange} format="24h" display="dial" testID="time" />);
       await fireEvent.press(screen.getByLabelText('Type the time'));
       expect(screen.queryByTestId('time-dial')).toBeNull();
       await fireEvent.changeText(screen.getByTestId('time-hour'), '25');
@@ -121,40 +121,40 @@ describe('TimePicker', () => {
     });
 
     it('falls back to wheels when seconds show', async () => {
-      await render(<TimePicker value={at(9, 0)} design="material" showSeconds testID="time" />);
+      await render(<TimePicker value={at(9, 0)} display="dial" showSeconds testID="time" />);
       expect(screen.queryByTestId('time-dial')).toBeNull();
       expect(screen.getByTestId('time-second')).toBeTruthy();
     });
 
     it('shows only the typed fields with display="input"', async () => {
-      await render(<TimePicker value={at(9, 0)} format="24h" design="material" display="input" testID="time" />);
+      await render(<TimePicker value={at(9, 0)} format="24h" display="input" testID="time" />);
       expect(screen.queryByTestId('time-dial')).toBeNull();
       expect(screen.queryByLabelText('Pick the time on the dial')).toBeNull();
       expect(screen.getByTestId('time-hour').props.value).toBe('09');
     });
   });
 
-  it('keeps the wheels in the web design with display="wheel"', async () => {
-    await render(<TimePicker value={at(9, 5)} format="24h" loop={false} design="web" display="wheel" testID="time" />);
+  it('shows wheels with display="wheel"', async () => {
+    await render(<TimePicker value={at(9, 5)} format="24h" loop={false} display="wheel" testID="time" />);
     expect(screen.getByTestId('time-hour')).toBeTruthy();
   });
 
   it('shows 24h columns with padded hours', async () => {
-    await render(<TimePicker design="ios" value={at(9, 5)} format="24h" loop={false} testID="time" />);
+    await render(<TimePicker display="wheel" value={at(9, 5)} format="24h" loop={false} testID="time" />);
     expect(screen.getByTestId('time-hour').props['aria-valuetext']).toBe('09');
     expect(screen.getByTestId('time-minute').props['aria-valuetext']).toBe('05');
     expect(screen.queryByTestId('time-period')).toBeNull();
   });
 
   it('shows 12h columns with AM/PM', async () => {
-    await render(<TimePicker design="ios" value={at(14, 30)} format="12h" dayPeriodLabels={['AM', 'PM']} loop={false} testID="time" />);
+    await render(<TimePicker display="wheel" value={at(14, 30)} format="12h" dayPeriodLabels={['AM', 'PM']} loop={false} testID="time" />);
     expect(screen.getByTestId('time-hour').props['aria-valuetext']).toBe('2');
     expect(screen.getByTestId('time-period').props['aria-valuetext']).toBe('PM');
   });
 
   it('commits a new minute and keeps the date', async () => {
     const onValueChange = jest.fn();
-    await render(<TimePicker design="ios" value={at(10, 30)} format="24h" loop={false} onValueChange={onValueChange} testID="time" />);
+    await render(<TimePicker display="wheel" value={at(10, 30)} format="24h" loop={false} onValueChange={onValueChange} testID="time" />);
     await scrollColumn('minute', 45);
     const next: Date = onValueChange.mock.calls[0][0];
     expect(hhmm(next)).toBe('10:45');
@@ -165,7 +165,7 @@ describe('TimePicker', () => {
     const onValueChange = jest.fn();
     await render(
       <TimePicker
-        design="ios"
+        display="wheel"
         value={at(14, 30)}
         format="12h"
         dayPeriodLabels={['AM', 'PM']}
@@ -182,7 +182,7 @@ describe('TimePicker', () => {
     const onValueChange = jest.fn();
     await render(
       <TimePicker
-        design="ios"
+        display="wheel"
         value={at(14)}
         minTime={at(10)}
         format="12h"

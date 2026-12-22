@@ -13,10 +13,8 @@ export const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   weekdays: { marginBottom: 4 },
   weekdayText: { textAlign: 'center' },
-  uppercase: { textTransform: 'uppercase' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   dayInner: { alignItems: 'center', justifyContent: 'center' },
-  todayRing: { borderWidth: 1.5 },
   band: { position: 'absolute', start: 0, end: 0 },
   bandFromCenter: { start: '50%' },
   bandToCenter: { end: '50%' },
@@ -29,7 +27,6 @@ export const styles = StyleSheet.create({
   expandHandle: { alignItems: 'center', justifyContent: 'center', height: 28 },
   /** On the web, a touch on it doesn't scroll the page */
   expandDrag: Platform.select({ web: { touchAction: 'none' } as object, default: {} }),
-  grabber: { width: 36, height: 5, borderRadius: 3 },
   quickCell: { flex: 1, marginHorizontal: 6, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
 });
 
@@ -40,13 +37,10 @@ export const themed = createStyles((t) => ({
   header: { paddingHorizontal: t.spacing.sm, marginBottom: t.spacing.sm },
   title: { borderRadius: t.radius.sm },
   round: { borderRadius: t.radius.full },
-  handle: { backgroundColor: t.colors.handle },
   quickGrid: { paddingHorizontal: t.spacing.sm },
   quickOn: { backgroundColor: t.colors.primary },
   band: { backgroundColor: t.colors.primaryMuted },
   filled: { backgroundColor: t.colors.primary },
-  tinted: { backgroundColor: t.colors.primaryMuted },
-  todayRing: { borderColor: t.colors.primary },
   todaySurface: { backgroundColor: t.colors.surface },
   labelOnFill: { color: t.colors.onPrimary },
   label: { color: t.colors.textSecondary },

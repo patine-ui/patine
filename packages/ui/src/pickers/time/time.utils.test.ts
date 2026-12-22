@@ -184,14 +184,13 @@ describe('formatTimeValue', () => {
 });
 
 describe('time display', () => {
-  it('follows the design unless asked, and turns a dial into wheels when seconds show', () => {
-    expect(resolveTimeDisplay(undefined, 'ios', false)).toBe('wheel');
-    expect(resolveTimeDisplay(undefined, 'material', false)).toBe('dial');
-    expect(resolveTimeDisplay(undefined, 'web', false)).toBe('list');
-    expect(resolveTimeDisplay('list', 'material', false)).toBe('list');
-    expect(resolveTimeDisplay(undefined, 'material', true)).toBe('wheel');
-    expect(resolveTimeDisplay('input', 'web', true)).toBe('wheel');
-    expect(resolveTimeDisplay('input', 'web', false)).toBe('input');
+  it('is the columns unless asked, and turns a dial or time input into wheels when seconds show', () => {
+    expect(resolveTimeDisplay(undefined, false)).toBe('list');
+    expect(resolveTimeDisplay(undefined, true)).toBe('list');
+    expect(resolveTimeDisplay('dial', false)).toBe('dial');
+    expect(resolveTimeDisplay('dial', true)).toBe('wheel');
+    expect(resolveTimeDisplay('input', true)).toBe('wheel');
+    expect(resolveTimeDisplay('input', false)).toBe('input');
   });
 });
 

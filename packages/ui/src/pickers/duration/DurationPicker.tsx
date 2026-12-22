@@ -1,10 +1,10 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { TimePanel } from '@/pickers/time/components/TimePanel';
 import { TIME_DISPLAY } from '@/pickers/time/time.constants';
 import { MultiWheelPicker } from '@/pickers/wheel';
 import { DurationInput } from './components/DurationInput';
-import { DURATION_DISPLAY_DESIGN } from './duration.constants';
+import { DEFAULT_DURATION_DISPLAY } from './duration.constants';
 import type { DurationPickerProps } from './duration.types';
 import { useDurationColumns } from './hooks/useDurationColumns';
 
@@ -20,14 +20,13 @@ export const DurationPicker = ({
   style,
   styles,
   theme: themeProp,
-  design,
   testID,
   ...options
 }: DurationPickerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [seconds, setSeconds] = useControllableState(value, defaultValue ?? 0, onValueChange);
   const columns = useDurationColumns({ ...options, value: seconds, onValueChange: setSeconds, testID });
-  const display = displayProp ?? DURATION_DISPLAY_DESIGN[theme.design];
+  const display = displayProp ?? DEFAULT_DURATION_DISPLAY;
 
   if (display === TIME_DISPLAY.input) {
     return <DurationInput columns={columns} theme={theme} style={style} testID={testID} />;
@@ -36,7 +35,7 @@ export const DurationPicker = ({
     return <TimePanel columns={columns} visibleRows={visibleItems} theme={theme} style={style} testID={testID} />;
   }
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <MultiWheelPicker
         columns={columns}
         itemHeight={itemHeight}
@@ -44,7 +43,7 @@ export const DurationPicker = ({
         variant={variant}
         style={style}
         styles={styles}
-        theme={themeOverride}
+        theme={themeProp}
         testID={testID}
       />
     </ThemeScope>

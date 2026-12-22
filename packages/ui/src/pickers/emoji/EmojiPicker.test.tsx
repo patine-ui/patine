@@ -1,9 +1,5 @@
-import { StyleSheet } from 'react-native';
-
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { lightTheme } from '@/core/theme/theme.constants';
-import type { Design } from '@/core/theme/theme.types';
 import { EmojiPicker } from './EmojiPicker';
 import { EmojiPickerSheet } from './EmojiPickerSheet';
 import { findEmoji } from './emojis';
@@ -21,11 +17,6 @@ const inOrder = (node: Node): Node[] => [node, ...node.children.flatMap((child) 
 const barIsBelowGrid = () => {
   const nodes = inOrder(screen.getByTestId('emoji'));
   return nodes.indexOf(screen.getByRole('tab', { name: 'Food & Drink' })) > nodes.indexOf(screen.getByTestId('emoji-grid'));
-};
-
-const renderDesign = async (design: Design) => {
-  await render(<EmojiPicker testID="emoji" onSelect={jest.fn()} design={design} />);
-  await layoutGrid();
 };
 
 describe('EmojiPicker', () => {
@@ -135,36 +126,13 @@ describe('EmojiPicker', () => {
   });
 });
 
-describe('EmojiPicker designs', () => {
-  it('puts the categories at the bottom on iOS and Material, like their emoji keyboards, and on top on the web', async () => {
-    await renderDesign('ios');
-    expect(barIsBelowGrid()).toBe(true);
-    await renderDesign('material');
-    expect(barIsBelowGrid()).toBe(true);
-    await renderDesign('web');
-    expect(barIsBelowGrid()).toBe(false);
-  });
-
-  it('lets categoryBarPosition override the design', async () => {
-    await render(<EmojiPicker testID="emoji" onSelect={jest.fn()} design="ios" categoryBarPosition="top" />);
+describe('EmojiPicker category bar', () => {
+  it('sits on top, or at the bottom with categoryBarPosition', async () => {
+    const { rerender } = await render(<EmojiPicker testID="emoji" onSelect={jest.fn()} />);
     await layoutGrid();
     expect(barIsBelowGrid()).toBe(false);
-  });
-
-  it('marks the current category with a gray fill on iOS and a tinted pill in Material', async () => {
-    const background = () => StyleSheet.flatten(screen.getByRole('tab', { selected: true }).props.style).backgroundColor;
-    await renderDesign('ios');
-    expect(background()).toBe(lightTheme.colors.surface);
-    await renderDesign('material');
-    expect(background()).toBe(lightTheme.colors.primaryMuted);
-  });
-
-  it('writes section titles in capitals on iOS only', async () => {
-    const transform = () => StyleSheet.flatten(screen.getByText('Smileys & Emotion').props.style).textTransform;
-    await renderDesign('ios');
-    expect(transform()).toBe('uppercase');
-    await renderDesign('web');
-    expect(transform()).toBeUndefined();
+    await rerender(<EmojiPicker testID="emoji" onSelect={jest.fn()} categoryBarPosition="bottom" />);
+    expect(barIsBelowGrid()).toBe(true);
   });
 });
 

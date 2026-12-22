@@ -24,7 +24,7 @@ export interface DurationPickerProps extends ThemableProps {
   onValueChange?: (seconds: number) => void;
   /** Fires on every tick while scrolling (for haptics). */
   onValueChanging?: (seconds: number) => void;
-  /** Wheels, boxes to type the numbers into, or columns of cells to click. Default: the design's: the columns in brand and on the web, wheels on iOS, boxes in Material */
+  /** Wheels, boxes to type the numbers into, or columns of cells to click. Default: 'list', the columns */
   display?: DurationDisplay;
   /** Show an hours wheel. Without it, minutes count past 59. Default: true */
   showHours?: boolean;

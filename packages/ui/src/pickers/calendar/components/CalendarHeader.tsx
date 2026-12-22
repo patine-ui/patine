@@ -6,7 +6,7 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
-import { ARROW_DIRECTION, ARROW_DIRECTIONS, CALENDAR_DESIGN, CALENDAR_VIEW } from '@/pickers/calendar/calendar.constants';
+import { ARROW_DIRECTION, ARROW_DIRECTIONS, CALENDAR_VIEW } from '@/pickers/calendar/calendar.constants';
 import { styles, themed } from '@/pickers/calendar/calendar.styles';
 import type { CalendarHeaderProps } from '@/pickers/calendar/calendar.types';
 
@@ -68,7 +68,7 @@ export const CalendarHeader = ({
                 // The `arrowText` slot's color tints the drawn chevron.
                 <ChevronMark
                   direction={direction === ARROW_DIRECTION.prev ? 'back' : 'forward'}
-                  color={String(StyleSheet.flatten(slots?.arrowText)?.color ?? theme.colors[CALENDAR_DESIGN[theme.design].arrowColor])}
+                  color={String(StyleSheet.flatten(slots?.arrowText)?.color ?? theme.colors.textSecondary)}
                 />
               )}
             </Touchable>

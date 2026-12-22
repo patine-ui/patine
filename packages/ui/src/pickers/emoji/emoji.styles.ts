@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { SEARCH_DESIGN } from '@/core/core.constants';
+import { SEARCH_HEIGHT } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 import { INACTIVE_TAB_OPACITY, SECTION_HEADER_HEIGHT, TONE_POPOVER_PADDING } from './emoji.constants';
 
@@ -21,13 +21,10 @@ export const styles = StyleSheet.create({
   barTop: { borderBottomWidth: StyleSheet.hairlineWidth },
   barBottom: { borderTopWidth: StyleSheet.hairlineWidth },
   tab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' },
-  markedBar: { paddingHorizontal: 4 },
-  markedTab: { height: 32, marginVertical: 4 },
   tabIcon: { fontSize: 18 },
   tabIndicator: { position: 'absolute', left: '25%', right: '25%', height: 2.5, borderRadius: 2 },
   tabIndicatorTop: { bottom: 0 },
   tabIndicatorBottom: { top: 0 },
-  uppercase: { textTransform: 'uppercase' },
   sectionHeader: { height: SECTION_HEADER_HEIGHT, justifyContent: 'flex-end', paddingHorizontal: 4, paddingBottom: 6 },
   cell: { alignItems: 'center', justifyContent: 'center' },
   cellPressed: { transform: [{ scale: 1.15 }] },
@@ -35,24 +32,18 @@ export const styles = StyleSheet.create({
 });
 
 /** The picker's header, category bar, tabs and skin-tone menus in the theme's colours. */
-export const themed = createStyles((t) => {
-  const search = SEARCH_DESIGN[t.design];
-  return {
-    container: { backgroundColor: t.colors.background },
-    list: { paddingHorizontal: t.spacing.xs },
-    empty: { padding: t.spacing.xl },
-    bar: { borderColor: t.colors.border },
-    pillTab: { borderRadius: t.radius.full },
-    tab: { borderRadius: t.radius.sm },
-    pillOn: { backgroundColor: t.colors.primaryMuted },
-    tabOn: { backgroundColor: t.colors.surface },
-    indicatorOn: { backgroundColor: t.colors.primary },
-    header: { paddingHorizontal: t.spacing.sm, paddingTop: t.spacing.sm, gap: t.spacing.sm },
-    toneButton: { width: search.height, height: search.height, backgroundColor: t.colors.surface, borderRadius: t.radius[search.radius] },
-    toneMenu: { marginHorizontal: t.spacing.sm, backgroundColor: t.colors.surface, borderRadius: t.radius.md },
-    toneOption: { borderRadius: t.radius.sm },
-    toneOn: { backgroundColor: t.colors.primaryMuted },
-    popover: { backgroundColor: t.colors.sheet, borderColor: t.colors.border, borderRadius: t.radius.md, boxShadow: t.shadows.lg },
-    cell: { borderRadius: t.radius.sm },
-  };
-});
+export const themed = createStyles((t) => ({
+  container: { backgroundColor: t.colors.background },
+  list: { paddingHorizontal: t.spacing.xs },
+  empty: { padding: t.spacing.xl },
+  bar: { borderColor: t.colors.border },
+  tab: { borderRadius: t.radius.sm },
+  indicatorOn: { backgroundColor: t.colors.primary },
+  header: { paddingHorizontal: t.spacing.sm, paddingTop: t.spacing.sm, gap: t.spacing.sm },
+  toneButton: { width: SEARCH_HEIGHT, height: SEARCH_HEIGHT, backgroundColor: t.colors.surface, borderRadius: t.radius.md },
+  toneMenu: { marginHorizontal: t.spacing.sm, backgroundColor: t.colors.surface, borderRadius: t.radius.md },
+  toneOption: { borderRadius: t.radius.sm },
+  toneOn: { backgroundColor: t.colors.primaryMuted },
+  popover: { backgroundColor: t.colors.sheet, borderColor: t.colors.border, borderRadius: t.radius.md, boxShadow: t.shadows.lg },
+  cell: { borderRadius: t.radius.sm },
+}));

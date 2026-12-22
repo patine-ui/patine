@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { heightOf } from '@/core/utils/style.utils';
 import { WheelIndicator } from './components/WheelIndicator';
 import { WheelPicker } from './WheelPicker';
@@ -22,13 +22,12 @@ export const MultiWheelPicker = ({
   style,
   styles: slots,
   theme: themeProp,
-  design,
   testID,
 }: MultiWheelPickerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const visible = toOddCount(visibleItems);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[heightOf(itemHeight * visible), style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
         <WheelIndicator itemHeight={itemHeight} theme={theme} style={slots?.indicator} />
         <View style={styles.columns}>
@@ -49,7 +48,7 @@ export const MultiWheelPicker = ({
                 )}
                 <WheelPicker
                   {...column}
-                  theme={themeOverride}
+                  theme={themeProp}
                   itemHeight={itemHeight}
                   visibleItems={visible}
                   variant={variant}

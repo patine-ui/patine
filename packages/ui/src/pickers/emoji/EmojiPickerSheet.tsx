@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { PickerSheet } from '@/overlays/sheet';
 import { EmojiPicker } from './EmojiPicker';
 import { DEFAULT_SHEET_HEIGHT } from './emoji.constants';
@@ -14,8 +13,7 @@ export const EmojiPickerSheet = ({
   showCancel = false,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   closeOnSelect = true,
   onSelect,
   height = DEFAULT_SHEET_HEIGHT,
@@ -24,7 +22,6 @@ export const EmojiPickerSheet = ({
   onRecentChange,
   ...rest
 }: EmojiPickerSheetProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const recent = useSheetRecent({ visible, closeOnSelect, recent: recentProp, defaultRecent, onRecentChange });
   return (

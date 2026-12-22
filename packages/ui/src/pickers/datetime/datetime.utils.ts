@@ -80,7 +80,7 @@ export const formatDateTimeValue = (
     hour12: is12HourFormat(format, locale),
   });
 
-/** Rows of time with the calendar: as tall as the calendar beside it; under it, a few wheels or a taller web panel. */
+/** Rows of time with the calendar: as tall as the calendar beside it; under it, a few wheels or a taller panel. */
 export const getCalendarTimeRows = (timeDisplay: TimeDisplay, timePosition: TimePosition) => {
   if (timePosition === TIME_POSITION.beside) return BESIDE_TIME_ROWS;
   return timeDisplay === TIME_DISPLAY.list ? BELOW_PANEL_ROWS : CALENDAR_TIME_VISIBLE_ITEMS;

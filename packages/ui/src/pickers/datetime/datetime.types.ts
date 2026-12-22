@@ -21,11 +21,11 @@ export interface DateTimePickerProps extends ThemableProps, Omit<TimeOptions, 'm
   defaultValue?: Date;
   /** Called when the user changes the value; never when `value` changes from your code */
   onValueChange?: (date: Date) => void;
-  /** 'wheel': one row of day + time wheels (the iOS default). 'calendar': a month grid and the time, as the design shows time (the Material and web default) */
+  /** 'wheel': one row of day + time wheels. 'calendar': a month grid and the time. Default: 'calendar' */
   display?: DateTimeDisplay;
-  /** Calendar display: the time beside the calendar (under it when there's no room) or below it. Default: 'beside' on the web, 'below' in brand, iOS and Material */
+  /** Calendar display: the time beside the calendar (under it when there's no room) or below it. Default: 'below' */
   timePosition?: TimePosition;
-  /** Calendar display: how the time is picked: 'wheel', 'dial', 'input' or 'list'. Default: 'list' in brand and on the web, wheels in iOS, 'input' in Material */
+  /** Calendar display: how the time is picked: 'wheel', 'dial', 'input' or 'list'. Default: 'list' */
   timeDisplay?: TimeDisplay;
   /** Earliest selectable moment (date and time) */
   minDate?: Date;
@@ -37,7 +37,7 @@ export interface DateTimePickerProps extends ThemableProps, Omit<TimeOptions, 'm
   calendarProps?: DateTimeCalendarProps;
   /** Wheel row height, in points */
   itemHeight?: number;
-  /** Default: 5 for the wheel display; 3 wheels or 5 web time rows under the calendar, 9 rows beside it */
+  /** Default: 5 for the wheel display; 3 wheels or 5 rows of the 'list' under the calendar, 9 rows beside it */
   visibleItems?: number;
   /** '3d' cylinder or 'flat' list. Default: '3d' */
   variant?: WheelVariant;
@@ -67,9 +67,3 @@ export type DateTimeViewProps = Omit<
   timeDisplay: TimeDisplay;
   timePosition: TimePosition;
 };
-
-export interface DateTimeDesign {
-  display: DateTimeDisplay;
-  timeDisplay: TimeDisplay;
-  timePosition: TimePosition;
-}

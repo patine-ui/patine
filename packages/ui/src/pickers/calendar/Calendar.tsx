@@ -2,9 +2,9 @@ import { useCallback, useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
-import { CALENDAR_DESIGN, CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT } from './calendar.constants';
+import { CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT, WEEKDAY_FORMAT } from './calendar.constants';
 import { themed } from './calendar.styles';
 import type { CalendarProps } from './calendar.types';
 import {
@@ -49,11 +49,10 @@ export const Calendar = (props: CalendarProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const weekdayFormat = weekdayFormatProp ?? CALENDAR_DESIGN[theme.design].weekdayFormat;
+  const theme = useTheme(themeProp);
+  const weekdayFormat = weekdayFormatProp ?? WEEKDAY_FORMAT.short;
   const firstDayOfWeek = props.firstDayOfWeek ?? getFirstDayOfWeek(locale);
   const today = useMemo(() => new Date(), []);
 
@@ -93,7 +92,7 @@ export const Calendar = (props: CalendarProps) => {
   const quickGridHeight = getQuickGridHeight(dayHeight, fixedWeeks, showWeekdays);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[themed(theme).container, style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
         {range?.presets?.length ? (
           <RangePresets
@@ -102,7 +101,7 @@ export const Calendar = (props: CalendarProps) => {
             rules={range}
             isDisabled={isDisabled}
             onSelect={selectRange}
-            theme={themeOverride}
+            theme={themeProp}
             listProps={range.presetsProps}
           />
         ) : null}

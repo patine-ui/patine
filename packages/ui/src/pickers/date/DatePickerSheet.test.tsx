@@ -21,17 +21,6 @@ describe('DatePickerSheet', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('shows the picked day in large type above the calendar in the Material design only', async () => {
-    const { rerender } = await render(
-      <DatePickerSheet open onOpenChange={jest.fn()} onConfirm={jest.fn()} initialMonth={OCTOBER} design="material" />
-    );
-    expect(screen.getByRole('heading', { name: 'Selected date' })).toBeTruthy();
-    await pressDay(15);
-    expect(screen.getByRole('heading', { name: 'Thu, Oct 15' })).toBeTruthy();
-    await rerender(<DatePickerSheet open onOpenChange={jest.fn()} onConfirm={jest.fn()} initialMonth={OCTOBER} design="ios" />);
-    expect(screen.queryByRole('heading', { name: /Oct 15/ })).toBeNull();
-  });
-
   it('confirms a range picked from a preset', async () => {
     const onConfirm = jest.fn();
     const presets = [{ label: 'Week one', start: new Date(2026, 9, 1), end: new Date(2026, 9, 7) }];

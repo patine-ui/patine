@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
 import { TimePicker } from './TimePicker';
@@ -14,13 +13,11 @@ export const TimePickerSheet = ({
   showCancel,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   value,
   onConfirm,
   ...rest
 }: TimePickerSheetProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const commit = (next: Date) => onConfirm(snapTime(next, rest));
   const [draft, setDraft] = useDraft(value ?? new Date(), visible, { commit });

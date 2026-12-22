@@ -1,6 +1,6 @@
 import { lightTheme } from '@/core';
 import { buildMonthGrid, toDateKey } from '@/core/utils/date.utils';
-import { CALENDAR_DESIGN, EMPTY_RANGE } from './calendar.constants';
+import { EMPTY_RANGE } from './calendar.constants';
 import type { CalendarSelection, DayState } from './calendar.types';
 import {
   canGoToMonth,
@@ -282,16 +282,12 @@ describe('showsRangeBand / getDayTextColor', () => {
     expect(getDayTextColor(state({ outside: true }), c)).toBe(c.textSecondary);
     expect(getDayTextColor(state({ today: true }), c)).toBe(c.primary);
     expect(getDayTextColor(state({}), c)).toBe(c.text);
-    expect(getDayTextColor(state({ selected: true }), c, true)).toBe(c.primary);
   });
-  it('tints the chosen day on iOS but fills range ends, rings today in Material and shades it on the web', () => {
-    expect(getDayLook(state({ selected: true }), CALENDAR_DESIGN.ios)).toMatchObject({ tinted: true, filled: false });
-    expect(getDayLook(state({ selected: true, ranged: true }), CALENDAR_DESIGN.ios)).toMatchObject({ tinted: false, filled: true });
-    expect(getDayLook(state({ selected: true }), CALENDAR_DESIGN.material)).toMatchObject({ tinted: false, filled: true });
-    expect(getDayLook(state({ today: true }), CALENDAR_DESIGN.material)).toMatchObject({ todayRing: true, todaySurface: false });
-    expect(getDayLook(state({ today: true }), CALENDAR_DESIGN.web)).toMatchObject({ todayRing: false, todaySurface: true });
-    expect(getDayLook(state({ today: true, selected: true }), CALENDAR_DESIGN.web)).toMatchObject({ todaySurface: false, filled: true });
-    expect(getDayLook(state({ today: true, inRange: true }), CALENDAR_DESIGN.web)).toMatchObject({ todaySurface: false });
+  it('fills the chosen day and shades today, but not inside a range', () => {
+    expect(getDayLook(state({ selected: true }))).toEqual({ filled: true, todaySurface: false });
+    expect(getDayLook(state({ today: true }))).toEqual({ filled: false, todaySurface: true });
+    expect(getDayLook(state({ today: true, selected: true }))).toEqual({ filled: true, todaySurface: false });
+    expect(getDayLook(state({ today: true, inRange: true }))).toEqual({ filled: false, todaySurface: false });
   });
 });
 

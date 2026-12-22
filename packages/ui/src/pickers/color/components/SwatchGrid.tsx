@@ -12,7 +12,7 @@ import { getBox, getCheckColor, isSwatch, toSwatchCells } from '@/pickers/color/
 
 const CUSTOM_KEY = 'custom';
 
-/** Your swatches at the design's size, wrapping to fill the width (or in one row to scroll); Material adds a Custom circle at the end. */
+/** Your swatches, wrapping to fill the width (or in one row to scroll); `custom` adds a Custom circle at the end. */
 export const SwatchGrid = ({ colors, shape, size, scroll = false, selected, onSelect, custom, theme, slots, testID }: SwatchGridProps) => {
   const grid = useFocusGrid();
   const radius = shape === 'circle' ? size / 2 : theme.radius.sm;

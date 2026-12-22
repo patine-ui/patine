@@ -5,7 +5,7 @@ import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { heightOf } from '@/core/utils/style.utils';
 import { CategoryBar } from './components/CategoryBar';
 import { EmojiGridRow } from './components/EmojiGridRow';
@@ -20,7 +20,6 @@ import {
   DEFAULT_HEIGHT,
   DEFAULT_MAX_RECENT,
   EMOJI_CATEGORIES,
-  EMOJI_DESIGN,
   EMOJI_ROW_TYPE,
 } from './emoji.constants';
 import { styles, themed } from './emoji.styles';
@@ -53,15 +52,13 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
   const words = useLabels();
   const emptyText = emptyTextProp ?? words.emoji.empty;
   const searchPlaceholder = searchPlaceholderProp ?? words.emoji.search;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const categoryBarPosition =
-    categoryBarPositionProp === CATEGORY_BAR_POSITION.auto ? EMOJI_DESIGN[theme.design].categoryBarPosition : categoryBarPositionProp;
+  const theme = useTheme(themeProp);
+  const categoryBarPosition = categoryBarPositionProp === CATEGORY_BAR_POSITION.auto ? CATEGORY_BAR_POSITION.top : categoryBarPositionProp;
   const selection = useEmojiSelection(props, showRecent, maxRecent);
   const grid = useEmojiGrid({
     recent: selection.recent,
@@ -110,7 +107,7 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
   );
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         ref={popover.rootRef}
         style={[heightOf(height), themed(theme).container, style, slots?.container]}

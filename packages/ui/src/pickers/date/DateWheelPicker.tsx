@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useDesignOverride, useLabels } from '@/core/theme/ThemeProvider';
+import { useLabels } from '@/core/theme/ThemeProvider';
 import { clampDate } from '@/core/utils/date.utils';
 import { getYearBounds } from '@/pickers/calendar/calendar.utils';
 import { MultiWheelPicker } from '@/pickers/wheel';
@@ -26,11 +26,9 @@ export const DateWheelPicker = ({
   variant,
   style,
   styles,
-  theme: themeProp,
-  design,
+  theme,
   testID,
 }: DateWheelPickerProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const { dateColumns: columnNames } = useLabels();
   const [date, commit] = useControllableState(value, () => clampDate(defaultValue ?? new Date(), minDate, maxDate), onValueChange);
 

@@ -1,5 +1,5 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { MultiWheelPicker } from '@/pickers/wheel';
 import { ClockDial } from './components/ClockDial';
 import { TimePanel } from './components/TimePanel';
@@ -19,14 +19,13 @@ export const TimePicker = ({
   style,
   styles,
   theme: themeProp,
-  design,
   testID,
   ...options
 }: TimePickerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [date, setDate] = useControllableState(value, () => defaultValue ?? new Date(), onValueChange);
   const { columns, separator } = useTimeColumns({ ...options, date, onValueChange: setDate, testID });
-  const display = resolveTimeDisplay(displayProp, theme.design, !!options.showSeconds);
+  const display = resolveTimeDisplay(displayProp, !!options.showSeconds);
 
   if (display === TIME_DISPLAY.dial || display === TIME_DISPLAY.input) {
     return (
@@ -45,7 +44,7 @@ export const TimePicker = ({
     return <TimePanel columns={columns} visibleRows={visibleItems} theme={theme} style={style} testID={testID} />;
   }
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <MultiWheelPicker
         columns={columns}
         separator={separator}
@@ -54,7 +53,7 @@ export const TimePicker = ({
         variant={variant}
         style={style}
         styles={styles}
-        theme={themeOverride}
+        theme={themeProp}
         testID={testID}
       />
     </ThemeScope>
