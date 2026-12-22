@@ -255,4 +255,15 @@ describe('BottomSheet with snapPoints', () => {
     await setup({ presentation: 'modal' });
     expect(screen.queryByRole('slider')).toBeNull();
   });
+
+  it('without stops, stays under the top of the screen above the keyboard', async () => {
+    await setup({ snapPoints: undefined });
+    const sheet = () => screen.getByLabelText('Places');
+    const maxHeight = () => StyleSheet.flatten(sheet().props.style).maxHeight;
+    expect(maxHeight()).toBe(900);
+    let room = sheet().parent;
+    while (room && !room.props.onLayout) room = room.parent;
+    await act(() => room?.props.onLayout({ nativeEvent: { layout: { height: 600 } } }));
+    expect(maxHeight()).toBe(600 - 54);
+  });
 });

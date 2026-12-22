@@ -1,6 +1,7 @@
 import type { ViewStyle } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
+import type { Rect } from '@/core/core.types';
 
 /**
  * Turns how far a right-to-left row has scrolled from its start into its scroll view's `contentOffset.x`, and back. Native
@@ -10,3 +11,30 @@ export const flipScrollX = (x: number, max: number) => (IS_WEB ? 0 - x : max - x
 
 /** Whether a scroll view's content is a column with a widest width, centred in it. */
 export const isCentredColumn = (style: ViewStyle | null | undefined) => style?.maxWidth !== undefined && style.alignSelf === 'center';
+
+/** What a field and the scroll view around it answer as host nodes (React Native 0.82 and later). */
+export interface FieldNode {
+  getBoundingClientRect?: () => Pick<Rect, 'top' | 'bottom'>;
+  parentElement?: FieldNode | null;
+  scrollTop?: number;
+  scrollTo?: (options: { y: number; animated: boolean }) => void;
+}
+
+/** Room around a field brought into view: its label above, its hint or error below. */
+const FIELD_ROOM = 32;
+/** The box a TextField draws around its input. */
+const FIELD_FRAME = 12;
+
+/** Scrolls whatever holds `field` until it's in view, its top first when it's taller than the view. Nothing when it's in view already. */
+export const scrollToField = (field: FieldNode, animated: boolean) => {
+  let scroller = field.parentElement;
+  while (scroller && !scroller.scrollTo) scroller = scroller.parentElement;
+  const box = scroller?.getBoundingClientRect?.();
+  const at = field.getBoundingClientRect?.();
+  if (!box || !at) return;
+  const above = at.top - box.top;
+  const below = at.bottom - box.bottom;
+  if (above >= FIELD_FRAME && below <= -FIELD_FRAME) return;
+  const by = above < FIELD_FRAME ? above - FIELD_ROOM : Math.min(below + FIELD_ROOM, Math.max(0, above - FIELD_ROOM));
+  scroller?.scrollTo?.({ y: Math.max(0, (scroller.scrollTop ?? 0) + by), animated });
+};

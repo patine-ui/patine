@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Animated } from 'react-native';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
+import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { usePresence } from '@/core/animation/hooks/usePresence';
 import { IS_WEB } from '@/core/core.constants';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
@@ -19,6 +20,7 @@ export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFoc
   });
   useReturnFocus(mounted);
   useScrollLock(mounted);
+  useFieldInView(mounted);
   const scale: Animated.AnimatedInterpolation<number> = useMemo(
     () => progress.interpolate({ inputRange: [0, 1], outputRange: [look.scaleFrom, 1] }),
     [progress, look.scaleFrom]

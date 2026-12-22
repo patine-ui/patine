@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, useWindowDimensions } from 'react-native';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Modal } from '@/core/primitives/Modal';
@@ -93,6 +94,9 @@ const SheetPanel = ({
     onClosed,
   });
   const expandedPx = resolveSheetHeight(expandedHeight, areaHeight) ?? areaHeight - defaults.expandedTopInset;
+  const keyboard = areaHeight - (free ?? areaHeight);
+  // Above the keyboard it keeps clear of the top, instead of sliding off it.
+  const maxHeight = Math.min(areaHeight * maxHeightRatio, keyboard > 0 ? areaHeight - keyboard - defaults.expandedTopInset : areaHeight);
   const snap = useSheetSnap({
     snapPoints: dialog ? undefined : snapPoints,
     activeSnapPoint,
@@ -103,7 +107,7 @@ const SheetPanel = ({
     slide,
     area: areaHeight,
     topInset: defaults.expandedTopInset,
-    keyboard: areaHeight - (free ?? areaHeight),
+    keyboard,
     maxContent: areaHeight * DEFAULT_MAX_HEIGHT_RATIO,
     canClose: enableSwipeToClose,
     onClose,
@@ -122,6 +126,7 @@ const SheetPanel = ({
   // An animated value: the backdrop (and a dialog) fade in.
   const fade = { opacity: progress };
   useReturnFocus(mounted);
+  useFieldInView(mounted);
 
   if (!mounted) return null;
   const resolvedHeight = resolveSheetHeight(height, areaHeight);
@@ -147,7 +152,7 @@ const SheetPanel = ({
           <View
             style={dialog ? styles.dialogContainer : styles.container}
             pointerEvents="box-none"
-            onLayout={snap ? (e) => setFree(e.nativeEvent.layout.height) : undefined}
+            onLayout={(e) => setFree(e.nativeEvent.layout.height)}
           >
             {/* Two layers: the frame slides and drags, the sheet clips its content */}
             {snap ? (
@@ -175,7 +180,7 @@ const SheetPanel = ({
                   style={[
                     styles.sheet,
                     surface.surface,
-                    getSheetBox(resize.expanded, expandedPx, areaHeight * maxHeightRatio, resolvedHeight),
+                    getSheetBox(resize.expanded, expandedPx, maxHeight, resolvedHeight),
                     dialog ? surface.dialog : [surface.sheet, getBottomInset(bottomInset)],
                     slots?.sheet,
                   ]}
