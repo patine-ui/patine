@@ -1,3 +1,5 @@
+import { GRID_ROLE } from '@/core/a11y/grid.utils';
+import { gridKeys, useFocusGrid } from '@/core/a11y/hooks/useFocusGrid';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
@@ -70,6 +72,7 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
     showSectionHeaders,
     columns,
   });
+  const cells = useFocusGrid();
   const fontSize = getEmojiFontSize(grid.cellSize, emojiSize);
   const popover = useTonePopover(grid.cellSize, selection.select);
   const labels = { ...words.emoji.categories, ...categoryLabels };
@@ -79,6 +82,7 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
       <SectionHeader label={labels[item.key]} theme={theme} slots={slots} />
     ) : (
       <EmojiGridRow
+        grid={cells}
         items={item.items}
         chars={item.chars}
         tone={selection.tone}
@@ -128,7 +132,13 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
         )}
         {selection.toneMenuOpen && <SkinToneMenu tone={selection.tone} onSelect={selection.pickTone} theme={theme} slots={slots} />}
         {categoryBarPosition === CATEGORY_BAR_POSITION.top && categoryBar}
-        <View style={[styles.flex, themed(theme).list]} onLayout={grid.onLayout} testID={testID ? `${testID}-grid` : undefined}>
+        <View
+          role={grid.rows.length ? GRID_ROLE.grid : undefined}
+          {...gridKeys(cells)}
+          style={[styles.flex, themed(theme).list]}
+          onLayout={grid.onLayout}
+          testID={testID ? `${testID}-grid` : undefined}
+        >
           {grid.measured && (
             <OwnScroll>
               <VirtualList

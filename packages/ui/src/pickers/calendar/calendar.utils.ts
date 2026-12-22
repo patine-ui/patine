@@ -1,4 +1,5 @@
 import type { Theme } from '@/core';
+import { GRID_RANK, KEY } from '@/core/a11y/a11y.constants';
 import { SWIPE } from '@/core/core.constants';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import type { Labels } from '@/core/theme/labels.types';
@@ -296,6 +297,31 @@ export const getDayLook = (state: DayState, design: CalendarDesign) => {
 /** The first day of the week holding `date`, at midnight. */
 export const getWeekStart = (date: Date, firstDayOfWeek: number) =>
   addDays(startOfDay(date), -((date.getDay() - firstDayOfWeek + DAYS_PER_WEEK) % DAYS_PER_WEEK));
+
+/** The day a key moves to from `date`: a day, a week, the ends of the week, a month, or with Shift a year. None for other keys. */
+export const getDateForKey = (key: string, date: Date, firstDayOfWeek: number, rtl: boolean, shift: boolean): Date | undefined => {
+  const forward = rtl ? -1 : 1;
+  const months = shift ? 12 : 1;
+  const moves: Partial<Record<string, () => Date>> = {
+    [KEY.left]: () => addDays(date, -forward),
+    [KEY.right]: () => addDays(date, forward),
+    [KEY.up]: () => addDays(date, -DAYS_PER_WEEK),
+    [KEY.down]: () => addDays(date, DAYS_PER_WEEK),
+    [KEY.home]: () => getWeekStart(date, firstDayOfWeek),
+    [KEY.end]: () => addDays(getWeekStart(date, firstDayOfWeek), DAYS_PER_WEEK - 1),
+    [KEY.pageUp]: () => addMonths(date, -months),
+    [KEY.pageDown]: () => addMonths(date, months),
+  };
+  return moves[key]?.();
+};
+
+/** Where Tab stops among the days: the chosen one, else today, else the first that can be chosen. */
+export const getDayRank = ({ outside, selected, disabled, today }: DayState) => {
+  if (outside) return GRID_RANK.outside;
+  if (selected) return GRID_RANK.selected;
+  if (disabled) return GRID_RANK.dimmed;
+  return today ? GRID_RANK.today : GRID_RANK.plain;
+};
 
 export const getWeekDays = (weekStart: Date) => Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDays(weekStart, i));
 

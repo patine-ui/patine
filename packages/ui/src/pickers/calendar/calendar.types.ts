@@ -2,7 +2,7 @@ import type React from 'react';
 import type { Animated, GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
 
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DeepPartial, ValueOf } from '@/core/core.types';
+import type { DeepPartial, FocusGrid, ValueOf } from '@/core/core.types';
 import type { ChoiceListProps } from '@/inputs/segmented/segmented.types';
 import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, DAY_SELECTION, TODAY_MARK, WEEKDAY_FORMAT } from './calendar.constants';
 
@@ -257,7 +257,15 @@ export interface CalendarHeaderProps {
 }
 
 export interface DayGridProps {
+  /** What the grid is called: its month */
+  label: string;
+  /** More than one day can be chosen */
+  multiple?: boolean;
   weeks: DayState[][];
+  minDate?: Date;
+  maxDate?: Date;
+  /** Turns to the month or week `date` is in, for the arrow keys */
+  onShowDate: (date: Date) => void;
   weekdays: Weekday[];
   showWeekdays: boolean;
   showOutsideDays: boolean;
@@ -277,6 +285,7 @@ export interface WeekdayRowProps {
 }
 
 export interface DayCellProps {
+  grid: FocusGrid;
   state: DayState;
   hidden: boolean;
   hasRangeEnd: boolean;
@@ -299,6 +308,8 @@ export interface RangePresetsProps {
 }
 
 export interface QuickGridProps {
+  /** What the grid is called: the year, or the years */
+  label: string;
   cells: QuickCell[];
   height: number;
   onSelect: (value: number) => void;

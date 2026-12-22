@@ -8,6 +8,7 @@ import {
   chunkRows,
   getAnchorMonth,
   getCollapseDate,
+  getDateForKey,
   getDayLook,
   getDayState,
   getDayTextColor,
@@ -410,5 +411,24 @@ describe('expanding and collapsing', () => {
     expect(shouldExpand(0.1, 0.1, 0)).toBe(false);
     expect(shouldExpand(0.8, 0, 1)).toBe(false);
     expect(shouldExpand(0.9, 0, 1)).toBe(true);
+  });
+});
+
+describe('getDateForKey', () => {
+  const from = new Date(2026, 9, 31);
+  const move = (key: string, shift = false, rtl = false) => {
+    const to = getDateForKey(key, from, 0, rtl, shift);
+    return to && toDateKey(to);
+  };
+
+  it('moves by days, weeks, months and years', () => {
+    expect(move('ArrowRight')).toBe('2026-11-01');
+    expect(move('ArrowRight', false, true)).toBe('2026-10-30');
+    expect(move('ArrowUp')).toBe('2026-10-24');
+    expect(move('Home')).toBe('2026-10-25');
+    expect(move('End')).toBe('2026-10-31');
+    expect(move('PageDown')).toBe('2026-11-30');
+    expect(move('PageUp', true)).toBe('2025-10-31');
+    expect(move('a')).toBeUndefined();
   });
 });

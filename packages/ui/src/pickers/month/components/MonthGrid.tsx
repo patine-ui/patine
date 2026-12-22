@@ -26,7 +26,7 @@ export const MonthGrid = (props: MonthGridProps) => {
         theme={theme}
         slots={slots}
       />
-      <QuickGrid cells={grid.cells} height={MONTH_GRID_HEIGHT} onSelect={grid.select} theme={theme} slots={slots} />
+      <QuickGrid label={grid.title} cells={grid.cells} height={MONTH_GRID_HEIGHT} onSelect={grid.select} theme={theme} slots={slots} />
     </View>
   );
 };

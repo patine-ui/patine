@@ -120,6 +120,7 @@ export const Calendar = (props: CalendarProps) => {
         />
         {view === CALENDAR_VIEW.months && (
           <QuickGrid
+            label={getHeaderLabel(view, month, title)}
             cells={getMonthCells(month, getMonthNames(locale, 'short'), minDate, maxDate)}
             height={quickGridHeight}
             onSelect={nav.pickMonth}
@@ -129,6 +130,7 @@ export const Calendar = (props: CalendarProps) => {
         )}
         {view === CALENDAR_VIEW.years && (
           <QuickGrid
+            label={getHeaderLabel(view, month, title)}
             cells={getYearCells(month, getYearBounds(today, yearRange, minDate, maxDate))}
             height={quickGridHeight}
             onSelect={nav.pickYear}
@@ -139,6 +141,11 @@ export const Calendar = (props: CalendarProps) => {
         {view === CALENDAR_VIEW.days && (
           <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
             <DayGrid
+              label={title}
+              multiple={selection.mode !== CALENDAR_MODE.single}
+              minDate={minDate}
+              maxDate={maxDate}
+              onShowDate={nav.goToDate}
               weeks={weeks}
               weekdays={weekdays}
               showWeekdays={showWeekdays}

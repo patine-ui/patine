@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { RovingGroup, ValueOf } from '@/core/core.types';
+import type { FocusGrid, RovingGroup, ValueOf } from '@/core/core.types';
 import type { FieldValueProps, SheetChromeProps, WithPickerField } from '@/overlays/sheet';
 import type { ACTIVE_TAB, CATEGORY_BAR_POSITION, EMOJI_CATEGORY, EMOJI_ROW_TYPE, EMOJI_SECTION } from './emoji.constants';
 
@@ -156,6 +156,7 @@ export interface EmojiGridOptions {
 }
 
 export interface EmojiCellProps {
+  grid: FocusGrid;
   emoji: Emoji;
   char: string;
   size: number;

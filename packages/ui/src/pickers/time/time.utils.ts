@@ -315,12 +315,14 @@ export const parseTypedTime = (
 export const getPanelTopRow = (index: number, count: number, rows: number) =>
   Math.max(0, Math.min(index - Math.floor(rows / 2), count - rows));
 
+type NamedColumn = Pick<TimePanelColumn, 'key' | 'aria-label'>;
+
+/** What a time panel's column is called, when it has a name. */
+export const getColumnName = ({ key, 'aria-label': label }: NamedColumn) => label ?? TIME_COLUMN_LABEL[key];
+
 /** A time panel cell's screen-reader label: its column and value, like "Hour 09". */
-export const getPanelCellLabel = (
-  { key, 'aria-label': accessibilityLabel }: Pick<TimePanelColumn, 'key' | 'aria-label'>,
-  label: string
-) => {
-  const name = accessibilityLabel ?? TIME_COLUMN_LABEL[key];
+export const getPanelCellLabel = (column: NamedColumn, label: string) => {
+  const name = getColumnName(column);
   return name ? `${name} ${label}` : label;
 };
 

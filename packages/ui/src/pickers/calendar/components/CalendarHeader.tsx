@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { ChevronMark } from '@/core/components/ChevronMark';
+import { IS_WEB } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -22,6 +23,8 @@ export const CalendarHeader = ({
   slots,
 }: CalendarHeaderProps) => {
   const words = useLabels();
+  // The web says the new month when an arrow or a key turns to it.
+  const live = IS_WEB ? 'polite' : undefined;
   return (
     <View style={[styles.header, themed(theme).header, slots?.header]}>
       {enableQuickJump ? (
@@ -32,7 +35,7 @@ export const CalendarHeader = ({
           role="button"
           aria-label={spokenLabel}
         >
-          <Text theme={theme} weight="semibold" style={slots?.headerTitle}>
+          <Text theme={theme} weight="semibold" style={slots?.headerTitle} aria-live={live}>
             {label}
           </Text>
           <Text theme={theme} size="sm" weight="semibold" color="primary" style={styles.caret}>
@@ -41,7 +44,7 @@ export const CalendarHeader = ({
         </Touchable>
       ) : (
         <View style={styles.titleButton} role="heading" aria-label={spokenLabel}>
-          <Text theme={theme} weight="semibold" style={slots?.headerTitle}>
+          <Text theme={theme} weight="semibold" style={slots?.headerTitle} aria-live={live}>
             {label}
           </Text>
         </View>

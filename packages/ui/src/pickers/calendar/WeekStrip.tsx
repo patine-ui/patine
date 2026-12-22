@@ -69,6 +69,10 @@ export const WeekStrip = (props: WeekStripProps) => {
       ) : null}
       <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
         <DayGrid
+          label={title}
+          minDate={minDate}
+          maxDate={maxDate}
+          onShowDate={nav.goToDate}
           weeks={week}
           weekdays={weekdays}
           showWeekdays={showWeekdays}

@@ -96,6 +96,10 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
           <AnimatedView style={expansion.gridStyle}>
             <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
               <DayGrid
+                label={title}
+                minDate={minDate}
+                maxDate={maxDate}
+                onShowDate={nav.goToDate}
                 weeks={weeks}
                 weekdays={weekdays}
                 showWeekdays={false}

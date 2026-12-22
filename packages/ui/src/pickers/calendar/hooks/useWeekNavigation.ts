@@ -4,7 +4,7 @@ import { useSlideIn } from '@/core/animation/hooks/useSlideIn';
 import { useSwipe } from '@/core/hooks/useSwipe';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { addDays, isSameDay, toDateKey } from '@/core/utils/date.utils';
-import { ARROW_DIRECTION, DAYS_PER_WEEK } from '@/pickers/calendar/calendar.constants';
+import { ARROW_DIRECTION, DAY_MS, DAYS_PER_WEEK } from '@/pickers/calendar/calendar.constants';
 import type { ArrowDirection } from '@/pickers/calendar/calendar.types';
 import { canGoToWeek, getWeekStart } from '@/pickers/calendar/calendar.utils';
 
@@ -54,12 +54,17 @@ export const useWeekNavigation = ({
     [canNext, canPrev, onWeekChange, slide, weekStart]
   );
 
+  /** Turns to `date`'s week, as the arrows do. Rounded, since a week with a clock change isn't 7 × 24 hours. */
+  const goToDate = (date: Date) =>
+    goWeek(Math.round((getWeekStart(date, firstDayOfWeek).getTime() - weekStart.getTime()) / (DAYS_PER_WEEK * DAY_MS)));
+
   const panHandlers = useSwipe(goWeek);
 
   return {
     weekStart,
     /** Shows the week holding `date`, without the slide or `onWeekChange`: for a calendar folding into it. */
     showWeek: (date: Date) => setWeekStart(getWeekStart(date, firstDayOfWeek)),
+    goToDate,
     rtl: rtl,
     slideStyle: slide.style,
     panHandlers,

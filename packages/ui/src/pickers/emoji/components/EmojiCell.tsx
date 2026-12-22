@@ -1,17 +1,17 @@
 import { memo } from 'react';
 
+import { GridCell } from '@/core/components/GridCell';
 import { Text } from '@/core/primitives/Text';
-import { Touchable } from '@/core/primitives/Touchable';
 import { fontSizeOf } from '@/core/utils/style.utils';
 import { styles } from '@/pickers/emoji/emoji.styles';
 import type { EmojiCellProps } from '@/pickers/emoji/emoji.types';
 
-export const EmojiCell = memo(({ emoji, char, size, fontSize, renderEmoji, onSelect, onLongPress, theme, slots }: EmojiCellProps) => (
-  <Touchable
+export const EmojiCell = memo(({ grid, emoji, char, size, fontSize, renderEmoji, onSelect, onLongPress, theme, slots }: EmojiCellProps) => (
+  <GridCell
+    grid={grid}
     theme={theme}
     onPress={() => onSelect(emoji, char)}
     onLongPress={onLongPress && (() => onLongPress(emoji))}
-    role="button"
     aria-label={emoji.name}
     style={({ pressed }) => [
       styles.cell,
@@ -27,5 +27,5 @@ export const EmojiCell = memo(({ emoji, char, size, fontSize, renderEmoji, onSel
         {char}
       </Text>
     )}
-  </Touchable>
+  </GridCell>
 ));

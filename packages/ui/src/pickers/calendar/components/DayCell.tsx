@@ -1,12 +1,17 @@
-import { memo } from 'react';
+import { memo, useCallback } from 'react';
+import type { HostInstance } from 'react-native';
 
 import { focusRing } from '@/core/a11y/a11y.utils';
+import { GRID_ROLE } from '@/core/a11y/grid.utils';
+import { useGridCell } from '@/core/a11y/hooks/useFocusGrid';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
+import { pressWithKeys } from '@/core/a11y/press.utils';
+import { IS_WEB } from '@/core/core.constants';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
 import { Pressable, View } from '@/core/primitives/View';
-import { formatDate } from '@/core/utils/date.utils';
+import { formatDate, toDateKey } from '@/core/utils/date.utils';
 import { CALENDAR_DESIGN, MAX_MARKING_DOTS } from '@/pickers/calendar/calendar.constants';
 import { styles, themed } from '@/pickers/calendar/calendar.styles';
 import type { DayCellProps } from '@/pickers/calendar/calendar.types';
@@ -15,6 +20,7 @@ import {
   getCellHeight,
   getDayBox,
   getDayLook,
+  getDayRank,
   getDaySize,
   getDayTextStyle,
   getDotColor,
@@ -23,10 +29,20 @@ import {
 
 const ACCESSIBLE_DATE: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 
-export const DayCell = memo(({ state, hidden, hasRangeEnd, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
+export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
   const touch = useTouchFeedback(theme, state.disabled);
   // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's circle.
   const focus = useFocusVisible();
+  const cell = useGridCell(grid, { value: toDateKey(state.date), rank: getDayRank(state) });
+  const custom = !!renderDay;
+  const setRef = useCallback(
+    (node: HostInstance | null) => {
+      cell.ref.current = node;
+      // A custom day has no circle to hold the effects, so they cover the whole cell instead.
+      if (custom) touch.ref.current = node;
+    },
+    [cell.ref, custom, touch.ref]
+  );
   if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
   const { date, selected, disabled, outside, today, rangeStart, rangeEnd, marking } = state;
   const c = theme.colors;
@@ -37,16 +53,21 @@ export const DayCell = memo(({ state, hidden, hasRangeEnd, height, locale, rende
 
   return (
     <Pressable
-      // A custom day has no circle to hold the effects, so they cover the whole cell instead.
-      ref={renderDay ? touch.ref : undefined}
+      ref={setRef}
       {...touch.handlers}
       onPress={disabled ? undefined : () => onSelect(date)}
-      onFocus={focus.onFocus}
+      onKeyDown={IS_WEB ? pressWithKeys : undefined}
+      onFocus={() => {
+        focus.onFocus();
+        cell.onFocus?.();
+      }}
       onBlur={focus.onBlur}
       style={[styles.cell, getCellHeight(height), focus.focusVisible && focusRing(c.primary), slots?.day]}
-      role="button"
+      tabIndex={cell.focusable === false ? -1 : undefined}
+      role={GRID_ROLE.cell}
       aria-label={formatDate(date, locale, ACCESSIBLE_DATE)}
       aria-selected={selected}
+      aria-current={IS_WEB && today ? 'date' : undefined}
       aria-disabled={disabled}
     >
       {() => (

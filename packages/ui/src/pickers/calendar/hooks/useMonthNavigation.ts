@@ -52,6 +52,9 @@ export const useMonthNavigation = ({
     [canNext, canPrev, month, onMonthChange, slide]
   );
 
+  /** Turns to `date`'s month, as the arrows do. */
+  const goToDate = (date: Date) => goMonth((date.getFullYear() - month.getFullYear()) * 12 + date.getMonth() - month.getMonth());
+
   const panHandlers = useSwipe(goMonth);
 
   const isArrowDisabled = useCallback(
@@ -92,6 +95,7 @@ export const useMonthNavigation = ({
     month,
     /** Shows `date`'s month, without the slide or `onMonthChange`: for a week opening into it. */
     showMonth: (date: Date) => setMonth(startOfMonth(date)),
+    goToDate,
     view,
     rtl,
     slideStyle: slide.style,

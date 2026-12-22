@@ -1,6 +1,8 @@
+import { GRID_ROLE } from '@/core/a11y/grid.utils';
+import { gridKeys, useFocusGrid } from '@/core/a11y/hooks/useFocusGrid';
+import { GridCell } from '@/core/components/GridCell';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
-import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { fillOf, inkOf } from '@/core/utils/style.utils';
 import { CUSTOM_PLUS, SWATCH_CHECK } from '@/pickers/color/color.constants';
@@ -12,6 +14,7 @@ const CUSTOM_KEY = 'custom';
 
 /** Your swatches at the design's size, wrapping to fill the width (or in one row to scroll); Material adds a Custom circle at the end. */
 export const SwatchGrid = ({ colors, shape, size, scroll = false, selected, onSelect, custom, theme, slots, testID }: SwatchGridProps) => {
+  const grid = useFocusGrid();
   const radius = shape === 'circle' ? size / 2 : theme.radius.sm;
   const customChosen = !!custom && !isSwatch(colors, selected);
   const cells = toSwatchCells(colors);
@@ -20,14 +23,14 @@ export const SwatchGrid = ({ colors, shape, size, scroll = false, selected, onSe
     const isCustom = key === CUSTOM_KEY;
     const chosen = isCustom ? customChosen : value === selected;
     return (
-      <Touchable
+      <GridCell
         key={key}
+        grid={grid}
+        selected={chosen}
         theme={theme}
         onPress={isCustom ? custom?.onPress : () => onSelect(value)}
-        role="button"
         aria-label={label}
         aria-expanded={isCustom ? custom?.open : undefined}
-        aria-selected={chosen}
         style={[
           styles.swatch,
           getBox(size, size, radius),
@@ -45,17 +48,23 @@ export const SwatchGrid = ({ colors, shape, size, scroll = false, selected, onSe
             {CUSTOM_PLUS}
           </Text>
         ) : null}
-      </Touchable>
+      </GridCell>
     );
   });
   const gap = themed(theme).swatchGap;
-  return scroll ? (
-    <Scroll horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.swatchRow, gap]} testID={testID}>
-      {swatches}
-    </Scroll>
-  ) : (
-    <View style={[styles.swatches, gap]} testID={testID}>
-      {swatches}
+  return (
+    <View role={GRID_ROLE.grid} {...gridKeys(grid)}>
+      <View role={GRID_ROLE.row}>
+        {scroll ? (
+          <Scroll horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles.swatchRow, gap]} testID={testID}>
+            {swatches}
+          </Scroll>
+        ) : (
+          <View style={[styles.swatches, gap]} testID={testID}>
+            {swatches}
+          </View>
+        )}
+      </View>
     </View>
   );
 };
