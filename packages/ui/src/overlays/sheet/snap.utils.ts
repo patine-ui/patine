@@ -7,11 +7,18 @@ export const resolveSnapPoints = (points: readonly SnapPoint[], { area, room, co
   points.map((point) => Math.min(room, point === SNAP_CONTENT ? content : (resolveSheetHeight(point, area) ?? 0)));
 
 /** Past an end the sheet follows less and less of the finger, never reaching `size` more, as iOS scroll views do. */
-const resist = (over: number, size: number) => size * (1 - 1 / ((over * SNAP_RESISTANCE) / size + 1));
-const unresist = (shown: number, size: number) => (size / SNAP_RESISTANCE) * (1 / (1 - shown / size) - 1);
+const resist = (over: number, size: number) => {
+  'worklet';
+  return size * (1 - 1 / ((over * SNAP_RESISTANCE) / size + 1));
+};
+const unresist = (shown: number, size: number) => {
+  'worklet';
+  return (size / SNAP_RESISTANCE) * (1 / (1 - shown / size) - 1);
+};
 
 /** How tall the sheet shows for where the finger has it: the same between the stops, resisting past the ends. */
 export const toPosition = (raw: number, { lowest, highest, canClose }: SnapLimits) => {
+  'worklet';
   if (raw > highest) return highest + resist(raw - highest, highest);
   if (raw < lowest && !canClose) return lowest - resist(lowest - raw, lowest);
   return raw;
@@ -19,6 +26,7 @@ export const toPosition = (raw: number, { lowest, highest, canClose }: SnapLimit
 
 /** Undoes `toPosition`, for a sheet caught on its way. */
 export const fromPosition = (shown: number, { lowest, highest, canClose }: SnapLimits) => {
+  'worklet';
   if (shown > highest) return highest + unresist(shown - highest, highest);
   if (shown < lowest && !canClose) return lowest - unresist(lowest - shown, lowest);
   return shown;
@@ -29,6 +37,7 @@ export const fromPosition = (shown: number, { lowest, highest, canClose }: SnapL
  * as when the keyboard leaves room for no more, it stays on `current`.
  */
 export const getSnapTarget = (shown: number, vy: number, heights: readonly number[], canClose: boolean, current = 0): number | null => {
+  'worklet';
   const heading = shown - vy * SNAP_PROJECTION_MS;
   const distance = (height: number) => Math.abs(height - heading);
   const nearest = heights.reduce((best, height, i) => (distance(height) < distance(heights[best] ?? 0) ? i : best), current);

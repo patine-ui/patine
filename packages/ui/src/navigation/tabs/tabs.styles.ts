@@ -49,6 +49,6 @@ export const themed = createStyles((t) => {
     underlineInset: { paddingHorizontal: t.spacing.lg },
     pillsActive: { color: t.colors.text },
     underlineActive: { color: t.colors[look.activeLabel] },
-    idle: { color: t.colors.textSecondary },
+    idle: { color: t.colors.text },
   };
 });

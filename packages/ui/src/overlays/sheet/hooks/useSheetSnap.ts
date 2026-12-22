@@ -1,22 +1,15 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type {
-  GestureResponderEvent,
-  HostInstance,
-  KeyDownEvent,
-  LayoutChangeEvent,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-} from 'react-native';
+import type { HostInstance, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+
+import { useSharedValue } from 'react-native-reanimated';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { animatedAdd, animatedSubtract } from '@/core/animation/animated';
-import { catchValue, spring } from '@/core/animation/animation.utils';
-import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
+import { holdAt, onJS, settle, springTo, useDragGesture, useReducedMotion, useSheetMotion } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { scaleGesture, toLayoutScale } from '@/core/utils/touch.utils';
-import { LOWEST_DIM, SNAP_CONTENT } from '@/overlays/sheet/sheet.constants';
+import { ANSWERED_MS, DRAG_START_DISTANCE, LOWEST_DIM, SNAP_CONTENT } from '@/overlays/sheet/sheet.constants';
 import type { SheetSnapOptions, SheetSnapState, SnapPoint } from '@/overlays/sheet/sheet.types';
 import { isVerticalDrag } from '@/overlays/sheet/sheet.utils';
 import { dragsSheet, fromPosition, getSnapTarget, resolveSnapPoints, stepSnap, toPosition } from '@/overlays/sheet/snap.utils';
@@ -39,7 +32,8 @@ export const useSheetSnap = ({
   onActiveSnapPointChange,
   mounted,
   visible,
-  slide,
+  progress,
+  spring,
   area,
   topInset,
   keyboard,
@@ -78,34 +72,41 @@ export const useSheetSnap = ({
   const limits = { lowest, highest, canClose };
   const atTop = height >= highest;
 
-  const y = useAnimatedValue(box);
+  const y = useSharedValue(box);
   const low = box - lowest;
-  /** How far down the footer is held at the window's edge: a value, as the keyboard changes it. */
-  const hold = useAnimatedValue(low);
   const sheetRef = useRef<HostInstance>(null);
   /** The height it rests at or is on its way to; null before it's placed. */
   const goal = useRef<number | null>(null);
   const placed = useRef({ box, height });
-  /** Where the finger has the sheet, before any resistance, at the start of a drag; null until the native driver says. */
-  const caught = useRef<number | null>(null);
+  /** Where the finger has the sheet, before any resistance, at the start of a drag. */
+  const caught = useSharedValue(0);
+  const still = useReducedMotion();
+  /** The pointer has been answered: the click or tap that follows it isn't a press on the handle. */
+  const answered = useRef(false);
   const scroll = useRef({ count: 0, y: 0, from: 0 }).current;
 
-  const glideTo = (to: number, velocity = 0) => {
+  const rest = useCallback(() => setMoving(false), []);
+
+  const glideTo = (to: number) => {
     goal.current = to;
     setMoving(true);
-    // Clamped, so a hard flick arrives without a bounce.
-    spring(y, box - to, { velocity, clamp: true }).start(({ finished }) => {
-      if (finished) setMoving(false);
-    });
+    // Clamped, so it arrives without a bounce.
+    springTo(y, box - to, spring, { clamp: true, onEnd: rest });
   };
 
-  const snapTo = (target: number | null, velocity?: number) => {
-    glideTo(target === null ? 0 : (heights[target] ?? 0), velocity);
+  /** The state behind a move that's under way to the stop at `target`, or off the window. */
+  const commit = (target: number | null) => {
+    goal.current = target === null ? 0 : (heights[target] ?? 0);
     const point = target === null ? undefined : snapPoints[target];
     if (point === undefined) onClose();
     else if (target !== index) setActive(point);
     // Rendered even when nothing changed, so a sheet whose parent kept its stop, or kept it open, goes back.
     rerender((n) => n + 1);
+  };
+
+  const snapTo = (target: number | null) => {
+    glideTo(target === null ? 0 : (heights[target] ?? 0));
+    commit(target);
   };
 
   // No dependencies: every render compares where the sheet is with where it should be.
@@ -123,45 +124,74 @@ export const useSheetSnap = ({
     const last = placed.current;
     placed.current = { box, height };
     if (goal.current === null) {
-      y.setValue(box - height);
+      y.set(box - height);
       if (measured || !atContent) goal.current = height;
       return;
     }
     if (!visible) return;
     // The window changed: the same height shows, measured from the new top.
-    if (last.box !== box) y.setValue(box - last.height);
+    if (last.box !== box) y.set(box - last.height);
     if (last.box !== box || goal.current !== height) glideTo(height);
   });
-
-  useLayoutEffect(() => hold.setValue(low), [hold, low]);
 
   const step = (direction: 1 | -1) => {
     const next = stepSnap(heights, index, direction);
     if (next !== index) snapTo(next);
   };
 
-  const drag = {
-    onStart: () => {
-      caught.current = null;
-      catchValue(y, (at) => {
-        caught.current = fromPosition(box - at, limits);
-      });
-    },
-    onMove: (dy: number) => {
-      if (caught.current === null) return;
-      y.setValue(box - toPosition(caught.current - dy, limits));
-      if (!moving) setMoving(true);
-    },
-    onEnd: (dy: number, vy: number) => {
-      const raw = (caught.current ?? height) - dy;
-      const shown = toPosition(raw, limits);
-      if (!moving && Math.abs(shown - height) < 1 && !vy) return false;
-      // How far the sheet itself would go in the next ms, which is less than the finger past an end.
-      snapTo(getSnapTarget(shown, vy, heights, canClose, index), shown - toPosition(raw - vy, limits));
-      return true;
-    },
-    onCancel: () => snapTo(index),
-  };
+  const press = () => (atTop ? snapTo(heights.indexOf(Math.min(...heights))) : step(1));
+  const latest = useRef({ commit, press });
+  latest.current = { commit, press };
+
+  // The handle's gesture runs these on the UI thread; the content's responder, further down, on the JS one.
+  const heightsKey = heights.join();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `heights` is a new array each render; `heightsKey` says when it differs
+  const drag = useMemo(() => {
+    const onCommit = (target: number | null) => latest.current.commit(target);
+    const onLifted = () => {
+      answered.current = true;
+      setMoving(true);
+    };
+    const onStopped = () => {
+      answered.current = true;
+    };
+    // The click comes right after the finger; a press from the keyboard later on is a press.
+    const onLeft = () =>
+      setTimeout(() => {
+        answered.current = false;
+      }, ANSWERED_MS);
+    return {
+      onGrab: () => {
+        'worklet';
+        const at = holdAt(y);
+        caught.set(fromPosition(box - at, limits));
+        if (Math.abs(box - at - height) >= 1) onJS(onStopped)();
+      },
+      onLift: () => {
+        'worklet';
+        onJS(onLifted)();
+      },
+      onMove: (dy: number) => {
+        'worklet';
+        y.set(box - toPosition(caught.get() - dy, limits));
+      },
+      onRelease: (dy: number, vy: number) => {
+        'worklet';
+        onJS(onLeft)();
+        const raw = caught.get() - dy;
+        const shown = toPosition(raw, limits);
+        if (Math.abs(shown - height) < 1 && !vy) {
+          onJS(rest)();
+          return;
+        }
+        const target = getSnapTarget(shown, vy, heights, canClose, index);
+        // How far the sheet itself would go in the next ms, which is less than the finger past an end.
+        const velocity = shown - toPosition(raw - vy, limits);
+        settle(y, box - (target === null ? 0 : (heights[target] ?? 0)), spring, { velocity, clamp: true, still, onEnd: rest });
+        onJS(onCommit)(target);
+      },
+    };
+  }, [box, canClose, caught, height, heightsKey, highest, index, lowest, rest, spring, still, y]);
 
   const claimed = useSheetTouch(sheetRef, enabled && visible && mounted, (dy, contentAtStart) => dragsSheet(dy, atTop, contentAtStart));
   useSheetWheel(sheetRef, enabled && visible && mounted, (deltaY) => {
@@ -171,81 +201,56 @@ export const useSheetSnap = ({
   });
 
   const claimsContent = (dy: number) => (IS_WEB ? claimed.current : scroll.count > 0 && dragsSheet(dy, atTop, scroll.from <= 0));
-  const press = () => (atTop ? snapTo(heights.indexOf(Math.min(...heights))) : step(1));
-  const latest = useRef({ drag, claimsContent, moving, press });
-  latest.current = { drag, claimsContent, moving, press };
+  const now = useRef({ drag, claimsContent });
+  now.current = { drag, claimsContent };
 
-  const responders = useMemo(() => {
+  const contentHandlers = useMemo(() => {
     let scale = 1;
     const release = (g: Parameters<typeof scaleGesture>[0]) => {
       const { dy, vy } = scaleGesture(g, scale);
-      return latest.current.drag.onEnd(dy, vy);
+      now.current.drag.onRelease(dy, vy);
     };
-    const shared = {
-      onPanResponderGrant: (e: { currentTarget?: unknown }) => {
+    return createPanResponder({
+      // A list that scrolls keeps its drag to the end, even back at its start: React Native's ScrollView won't give it up.
+      onStartShouldSetPanResponderCapture: () => {
+        scroll.from = scroll.y;
+        return false;
+      },
+      onMoveShouldSetPanResponderCapture: (_, g) => isVerticalDrag(g.dx, g.dy) && now.current.claimsContent(g.dy),
+      onPanResponderGrant: (e) => {
         scale = toLayoutScale(e.currentTarget);
-        latest.current.drag.onStart();
+        now.current.drag.onGrab();
+        now.current.drag.onLift();
       },
-      onPanResponderMove: (_: unknown, g: Parameters<typeof scaleGesture>[0]) => {
-        latest.current.drag.onMove(scaleGesture(g, scale).dy);
-      },
-      onPanResponderRelease: (_: unknown, g: Parameters<typeof scaleGesture>[0]) => {
-        release(g);
-      },
-      onPanResponderTerminate: () => latest.current.drag.onCancel(),
+      onPanResponderMove: (_, g) => now.current.drag.onMove(scaleGesture(g, scale).dy),
+      onPanResponderRelease: (_, g) => release(g),
+      onPanResponderTerminate: () => now.current.drag.onRelease(0, 0),
       onPanResponderTerminationRequest: () => false,
-    };
-    const header = {
-      ...shared,
-      // On touch down, as the resizable sheet does; a button in the header sits deeper and still gets its taps.
-      onStartShouldSetPanResponder: () => true,
-      // Ahead of anything inside while the sheet is on its way, so a touch stops it there.
-      onStartShouldSetPanResponderCapture: () => latest.current.moving,
-      onMoveShouldSetPanResponder: (_: unknown, g: Parameters<typeof scaleGesture>[0]) => isVerticalDrag(g.dx, g.dy),
-    };
-    return {
-      header: createPanResponder(header).panHandlers,
-      handle: createPanResponder({
-        ...header,
-        // Always ahead of the button inside: a quick mouse is off the strip by its first move, which would then be nobody's.
-        onStartShouldSetPanResponderCapture: () => true,
-        onPanResponderRelease: (_, g) => {
-          if (!release(g)) latest.current.press();
-        },
-      }).panHandlers,
-      content: createPanResponder({
-        ...shared,
-        // A list that scrolls keeps its drag to the end, even back at its start: React Native's ScrollView won't give it up.
-        onStartShouldSetPanResponderCapture: () => {
-          scroll.from = scroll.y;
-          return false;
-        },
-        onMoveShouldSetPanResponderCapture: (_, g) => isVerticalDrag(g.dx, g.dy) && latest.current.claimsContent(g.dy),
-      }).panHandlers,
-    };
+    }).panHandlers;
   }, [scroll]);
+
+  const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(sheetRef.current) : undefined), []);
+  const grip = {
+    axis: 'y' as const,
+    enabled: enabled && visible && mounted,
+    slop: DRAG_START_DISTANCE,
+    scaleOf,
+    ...drag,
+  };
+  const handleGesture = useDragGesture(grip);
+  const headerGesture = useDragGesture(grip);
 
   // The backdrop goes by the stops as they are without the keyboard, so it doesn't change under it.
   const tallest = resolveSnapPoints(snapPoints, { area, room: full, content: content ?? cap });
   const dimTop = box - Math.max(1, ...tallest);
   const dimLow = box - Math.max(1, Math.min(...tallest));
-  const drawn = useMemo(() => {
-    const translateY = animatedAdd(slide, y);
-    // Below `hold` the footer goes down with the sheet: -min(y, hold), in what the native driver can add up.
-    // Pulled above its top stop, it rises with the sheet.
-    const down = y.interpolate({ inputRange: [0, box], outputRange: [0, box], extrapolate: 'clamp' });
-    const above = animatedSubtract(down, hold).interpolate({ inputRange: [-box, 0], outputRange: [box, 0], extrapolate: 'clamp' });
-    return {
-      frame: { transform: [{ translateY }] },
-      dim: {
-        opacity:
-          dimLow > dimTop
-            ? translateY.interpolate({ inputRange: [dimTop, dimLow, box], outputRange: [1, LOWEST_DIM, 0], extrapolate: 'clamp' })
-            : translateY.interpolate({ inputRange: [dimTop, box], outputRange: [1, 0], extrapolate: 'clamp' }),
-      },
-      footer: { transform: [{ translateY: animatedSubtract(above, hold) }] },
-    };
-  }, [box, dimLow, dimTop, hold, slide, y]);
+  const motion = useSheetMotion({
+    progress,
+    distance: height,
+    y,
+    dim: { top: dimTop, low: dimLow, bottom: box, strength: LOWEST_DIM },
+    hold: low,
+  });
 
   const scrollEnabled = atTop || scroll.y > 0;
   const register = useCallback(() => {
@@ -282,12 +287,12 @@ export const useSheetSnap = ({
     box,
     cut,
     fitsContent,
-    frameStyle: drawn.frame,
-    dimStyle: drawn.dim,
-    footerStyle: drawn.footer,
-    handleHandlers: responders.handle,
-    headerHandlers: responders.header,
-    contentHandlers: responders.content,
+    frameStyle: motion.frame,
+    dimStyle: motion.backdrop,
+    footerStyle: motion.footer,
+    handleGesture,
+    headerGesture,
+    contentHandlers,
     scrollContext,
     holdsTouch: IS_WEB ? undefined : holdTouch,
     onSpaceLayout: (e: LayoutChangeEvent) => {
@@ -301,18 +306,8 @@ export const useSheetSnap = ({
       'aria-valuemin': 0,
       'aria-valuemax': 100,
       'aria-valuenow': percent,
-      // For screen readers and keys. A pointer's click (`detail` counts them) follows a release the strip already answered.
-      onPress: (e: GestureResponderEvent) => {
-        if (!(e?.nativeEvent as { detail?: number } | undefined)?.detail) press();
-      },
-      // The browser presses a slider with Enter only.
-      onKeyDown: (e: KeyDownEvent) => {
-        if (!IS_WEB || e.nativeEvent.key !== ' ') {
-          adjustable.onKeyDown?.(e);
-          return;
-        }
-        e.preventDefault();
-        press();
+      onPress: () => {
+        if (!answered.current) press();
       },
     },
   };

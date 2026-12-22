@@ -5,18 +5,18 @@ import { Input } from '@/core/primitives/Input';
 import { Text } from '@/core/primitives/Text';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useDirection, useLabels } from '@/core/theme/ThemeProvider';
-import { useFieldFeel } from '@/inputs/textfield/hooks/useFieldFeel';
 import { useTextField } from '@/inputs/textfield/hooks/useTextField';
 import { styles, themed } from '@/inputs/textfield/textfield.styles';
 import type { FieldInputProps } from '@/inputs/textfield/textfield.types';
 import { formatCount, getInputDirection, getNodeText, getTextFieldAccessibility, isLabelRaised } from '@/inputs/textfield/textfield.utils';
+import { FieldEdge } from '@/overlays/sheet/components/FieldEdge';
 import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
 import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
 import { FloatingLabel } from '@/overlays/sheet/components/FloatingLabel';
+import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { FIELD_DESIGN, FIELD_LABEL } from '@/overlays/sheet/sheet.constants';
 import { fieldStyles, styles as sheetStyles } from '@/overlays/sheet/sheet.styles';
 import { FieldButton } from './FieldButton';
-import { FieldEdge } from './FieldEdge';
 
 /** The field TextField and TextArea draw: the picker fields' label, box and message, around a `TextInput`. */
 export const FieldInput = (props: FieldInputProps) => {

@@ -1,8 +1,9 @@
 import { KeyboardAvoidingView, StyleSheet } from 'react-native';
 
+import { FeelView } from '@/core/animation';
 import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { Modal } from '@/core/primitives/Modal';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { useDialogContext } from '@/overlays/dialog/DialogContext';
 import type { useDialogContent } from '@/overlays/dialog/hooks/useDialogContent';
@@ -33,9 +34,6 @@ export const ModalPanel = ({
   const closeLabel = closeLabelProp ?? words.close;
   const ctx = useDialogContext();
   const top = (StyleSheet.flatten(frame.panel)?.paddingTop as number | undefined) ?? 0;
-  // Animated values: the backdrop fades and the panel fades and moves in.
-  const fade = { opacity: content.progress };
-  const enter = { opacity: content.progress, transform: frame.transform };
   return (
     <Modal
       visible
@@ -47,14 +45,14 @@ export const ModalPanel = ({
       testID={rest.testID ? `${rest.testID}-modal` : undefined}
     >
       {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the panel doesn't close it */}
-      <AnimatedView
+      <FeelView
         testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
-        style={[styles.fill, themed(ctx.theme).backdrop, fade]}
+        style={[styles.fill, themed(ctx.theme).backdrop, content.fade]}
         onStartShouldSetResponder={() => !!content.onBackdropPress}
         onResponderRelease={content.onBackdropPress}
       />
       {/* On a view the keyboard never moves, as in DialogContent */}
-      <AnimatedView style={[styles.fill, enter]} pointerEvents="box-none">
+      <FeelView style={[styles.fill, content.arrive]} pointerEvents="box-none">
         <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill} pointerEvents="box-none">
           <View style={frame.container} pointerEvents="box-none">
             <View
@@ -72,7 +70,7 @@ export const ModalPanel = ({
             </View>
           </View>
         </KeyboardAvoidingView>
-      </AnimatedView>
+      </FeelView>
     </Modal>
   );
 };

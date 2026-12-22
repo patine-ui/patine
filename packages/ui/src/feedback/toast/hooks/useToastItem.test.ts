@@ -1,9 +1,10 @@
-import type { Animated, GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
+import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
 import { PanResponder } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
 import * as animation from '@/core/animation';
+import { SIGNATURE_SPRINGS } from '@/core/animation';
 import type { ToastData } from '@/feedback/toast/toast.types';
 import { useToastItem } from './useToastItem';
 
@@ -12,6 +13,7 @@ jest.mock('@/core/animation', () => ({
   ...jest.requireActual('@/core/animation'),
 }));
 
+const HEAVY = SIGNATURE_SPRINGS.heavy;
 const EVENT = {} as GestureResponderEvent;
 const gesture = (g: Partial<PanResponderGestureState>) =>
   ({
@@ -21,19 +23,21 @@ const gesture = (g: Partial<PanResponderGestureState>) =>
     vy: 0,
     ...g,
   }) as PanResponderGestureState;
-const read = (value: Animated.Value) => (value as unknown as { __getValue: () => number }).__getValue();
 
 const setup = async () => {
   const create = jest.spyOn(PanResponder, 'create');
-  const spring = jest.spyOn(animation, 'spring').mockReturnValue({ start: jest.fn() } as never);
+  const spring = jest.spyOn(animation, 'springTo').mockImplementation(() => {});
   const onDismiss = jest.fn();
   const data: ToastData = { id: 1, type: 'default', message: 'Saved', open: true, onDismiss };
-  const { result, unmount } = await renderHook(() =>
-    useToastItem(data, { duration: Number.POSITIVE_INFINITY, animationDuration: 200, position: 'top' })
+  const { result, rerender, unmount } = await renderHook(() =>
+    useToastItem(data, { duration: Number.POSITIVE_INFINITY, spring: HEAVY, position: 'top' })
   );
-  const [, slide] = result.current.style.transform as [unknown, { translateX: Animated.Value }];
   return {
-    drag: slide.translateX,
+    /** Where the finger has it, as drawn. */
+    pulled: async () => {
+      await rerender(undefined);
+      return (result.current.style.transform as unknown as [{ translateX: number }])[0].translateX;
+    },
     responder: create.mock.calls[0]?.[0] as PanResponderCallbacks,
     spring,
     unmount,
@@ -44,25 +48,29 @@ describe('useToastItem', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('carries on from where it was caught, and springs back at the speed it was let go', async () => {
-    const { drag, responder, spring, unmount } = await setup();
-    drag.setValue(20);
+    const { pulled, responder, spring, unmount } = await setup();
+    // Let go at 20, on a spring that never gets anywhere, and caught there.
     await act(() => {
       responder.onPanResponderGrant?.(EVENT, gesture({}));
+      responder.onPanResponderMove?.(EVENT, gesture({ dx: 20 }));
+      responder.onPanResponderRelease?.(EVENT, gesture({ dx: 20 }));
+      responder.onPanResponderGrant?.(EVENT, gesture({}));
       responder.onPanResponderMove?.(EVENT, gesture({ dx: 5 }));
+      // At once: a finger that rests before letting go has no speed.
+      responder.onPanResponderRelease?.(EVENT, gesture({ dx: 5, vx: 0.1 }));
     });
-    expect(read(drag)).toBe(25);
-    await act(() => responder.onPanResponderRelease?.(EVENT, gesture({ dx: 5, vx: 0.1 })));
-    expect(spring).toHaveBeenLastCalledWith(drag, 0, { velocity: 0.1 });
+    expect(await pulled()).toBe(25);
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 0, HEAVY, { velocity: 0.1 });
     await unmount();
   });
 
   it.each([1, -1])('keeps going the way it was thrown (%i)', async (way) => {
-    const { drag, responder, spring, unmount } = await setup();
+    const { responder, spring, unmount } = await setup();
     await act(() => {
       responder.onPanResponderGrant?.(EVENT, gesture({}));
       responder.onPanResponderRelease?.(EVENT, gesture({ dx: 80 * way, vx: 2 * way }));
     });
-    expect(spring).toHaveBeenLastCalledWith(drag, 480 * way, { velocity: 2 * way });
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 560 * way, HEAVY, { velocity: 2 * way });
     await unmount();
   });
 

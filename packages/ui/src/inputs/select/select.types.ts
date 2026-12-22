@@ -292,7 +292,6 @@ export interface SelectDesign {
   /** Tint the chosen rows, on top of their check */
   tintSelected: boolean;
   rowHeight: number;
-  checkbox: { size: number; radius: number; offColor: keyof Theme['colors'] };
 }
 
 export interface CheckProps {

@@ -20,7 +20,10 @@ export const TOAST_POSITION = {
 export const TOAST_DURATION = 4000;
 export const TOAST_MAX = 3;
 /** How far (px) a toast slides in from, toward its edge. */
-export const TOAST_ENTER_OFFSET = 16;
+export const TOAST_ENTER_OFFSET = 48;
+export const TOAST_ENTER_SCALE = 0.92;
+/** A thrown toast keeps going as far as its speed would take it in this long, while it fades. */
+export const THROW_MS = 240;
 /** How often (ms) a Toaster inside a scrolling page checks that its toasts are still on screen. */
 export const TOAST_FOLLOW_MS = 250;
 export const TOAST_ICON_SIZE = 20;

@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { Animated, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { NoInferValue, RovingGroup, ValueOf } from '@/core/core.types';
@@ -115,9 +115,11 @@ export interface ItemLayout {
 
 /** The segmented control's sliding thumb: its animated position, whether it has a place yet, and the items' layout callback. */
 export interface SegmentThumb {
-  style: { width: Animated.Value } & ({ left: Animated.Value } | { end: Animated.Value });
+  style: ViewStyle;
   placed: boolean;
   onItemLayout: (index: number, layout: ItemLayout) => void;
+  /** A mouse came over an enabled item, or left it */
+  onItemHover: (index: number, over: boolean) => void;
 }
 
 /** The visible window of a horizontal scroll view over its content. */
@@ -149,6 +151,7 @@ export interface ListItemProps<T> {
   renderItem?: ChoiceListProps<T>['renderItem'];
   onPress: () => void;
   onLayout: (layout: ItemLayout) => void;
+  onHover: (over: boolean) => void;
   theme: Theme;
   slots?: SlotStyles<ChoiceSlot>;
   testID?: string;

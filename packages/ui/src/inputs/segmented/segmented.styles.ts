@@ -76,7 +76,8 @@ export const themed = createStyles((t) => {
     label: { color: t.colors.text },
     labelOn: { color: outlined ? t.colors.text : t.colors.primary },
     segmentLabelOn: { color: t.colors.text },
-    segmentLabel: { color: outlined ? t.colors.text : t.colors.textSecondary },
+    segmentLabel: { color: t.colors.text },
+    content: { gap: t.spacing.xs },
     arrow: { backgroundColor: t.colors.background, borderColor: t.colors.border, borderRadius: t.radius.full, boxShadow: t.shadows.xs },
     arrowFrame: { gap: t.spacing.xs },
   };

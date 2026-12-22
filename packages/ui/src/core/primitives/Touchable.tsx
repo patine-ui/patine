@@ -98,6 +98,7 @@ export const Touchable = ({
       // React Native Web's Pressable reads `tabIndex` only, so without it a group of radios would be a Tab stop each.
       tabIndex={focusable === false ? -1 : undefined}
       {...rest}
+      {...(pressFeel ? { feel: pressFeel } : null)}
       onKeyDown={
         IS_WEB
           ? (e) => {

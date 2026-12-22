@@ -1,6 +1,7 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
+import { FeelView } from '@/core/animation';
 import { Scroll } from '@/core/primitives/Scroll';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
 import { ListItem } from './components/ListItem';
 import { ScrollArrow } from './components/ScrollArrow';
@@ -45,7 +46,7 @@ export const ChoiceList = <T,>({
     const item = items[index];
     if (item && !selection.multiple) list.press(item, index);
   });
-  const thumb = useSegmentThumb(selection.selectedIndex, theme.animation.duration);
+  const thumb = useSegmentThumb(selection.selectedIndex, theme);
   const rtl = useDirection() === 'rtl';
   const segmented = variant === CHOICE_VARIANT.segmented;
   const { outlined } = LIST_DESIGN[theme.design];
@@ -75,7 +76,7 @@ export const ChoiceList = <T,>({
       ]}
       testID={testID}
     >
-      {segmented && !outlined && thumb.placed ? <AnimatedView style={[styles.thumb, thumb.style, sheet.thumb, slots?.thumb]} /> : null}
+      {segmented && !outlined && thumb.placed ? <FeelView style={[styles.thumb, sheet.thumb, slots?.thumb, thumb.style]} /> : null}
       {items.map((item, index) => (
         <ListItem
           key={item.label}
@@ -92,6 +93,7 @@ export const ChoiceList = <T,>({
             list.onItemLayout(index, layout);
             thumb.onItemLayout(index, layout);
           }}
+          onHover={(over) => thumb.onItemHover(index, over)}
           theme={theme}
           slots={slots}
           testID={testID ? `${testID}-item-${index}` : undefined}

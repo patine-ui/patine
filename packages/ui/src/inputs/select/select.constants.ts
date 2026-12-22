@@ -33,34 +33,30 @@ export const SINGLE_INDICATOR = {
   radio: 'radio',
 } as const;
 
-/** Material lists run edge to edge, untinted, with a radio or a small square checkbox showing the choice. */
+/** Material lists run edge to edge, untinted, with a radio or a checkbox showing the choice. */
 export const SELECT_DESIGN: Record<Design, SelectDesign> = {
   brand: {
     singleIndicator: SINGLE_INDICATOR.check,
     insetRows: true,
     tintSelected: true,
     rowHeight: 44,
-    checkbox: { size: 20, radius: 5, offColor: 'outline' },
   },
   ios: {
     singleIndicator: SINGLE_INDICATOR.check,
     insetRows: true,
     tintSelected: true,
     rowHeight: 48,
-    checkbox: { size: 22, radius: 6, offColor: 'outline' },
   },
   material: {
     singleIndicator: SINGLE_INDICATOR.radio,
     insetRows: false,
     tintSelected: false,
     rowHeight: 56,
-    checkbox: { size: 18, radius: 2, offColor: 'textSecondary' },
   },
   web: {
     singleIndicator: SINGLE_INDICATOR.check,
     insetRows: true,
     tintSelected: true,
     rowHeight: 40,
-    checkbox: { size: 18, radius: 4, offColor: 'textSecondary' },
   },
 };

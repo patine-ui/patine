@@ -7,7 +7,8 @@ import {
   DROPDOWN_PADDING,
   FIELD_DESIGN,
   FLOATING_LABEL_PADDING,
-  FOCUS_RING_WIDTH,
+  FOCUS_EDGE,
+  HALO_WIDTH,
   SHEET_MAX_WIDTH,
 } from './sheet.constants';
 
@@ -17,15 +18,13 @@ export const styles = StyleSheet.create({
   dialogContainer: { flex: 1, justifyContent: 'center', padding: DIALOG_MARGIN },
   sheetFrame: { width: '100%', alignSelf: 'center', maxWidth: SHEET_MAX_WIDTH },
   sheet: { width: '100%', overflow: 'hidden' },
-  /** Sheet-coloured, under the sheet: what shows below it while it's dragged above its height. */
-  filler: { position: 'absolute', top: '100%', left: 0, right: 0 },
-  /** Overlaps by a pixel: a sheet caught between two pixels would show a hairline there. */
-  snapFiller: { marginTop: -1 },
-  dragContent: { width: '100%' },
+  /** Sheet-coloured, under the sheet: what shows below it while it's dragged above its height. Overlaps by a pixel: a sheet caught
+   * between two pixels would show a hairline there. */
+  filler: { position: 'absolute', top: '100%', left: 0, right: 0, marginTop: -1 },
   dialogHeader: { paddingTop: 12 },
   /** A mouse that drags the sheet by its header would select the text it passes. */
-  dragArea: Platform.select({ web: { userSelect: 'none' } as object, default: {} }),
-  handleArea: { alignItems: 'center', paddingTop: 8, paddingBottom: 6 },
+  dragArea: Platform.select({ web: { userSelect: 'none', cursor: 'grab' } as object, default: {} }),
+  handleArea: { alignItems: 'center', paddingTop: 8, paddingBottom: 10 },
   /** Over the strip and the top of the header, so its 44pt touch area takes no room of its own. */
   contents: { display: 'contents' },
   snapHandleStrip: { height: 25 },
@@ -43,6 +42,7 @@ export const styles = StyleSheet.create({
   button: { paddingVertical: 6, paddingHorizontal: 8, marginHorizontal: -8 },
   /** Its glyph lines up with the header's edge; the rest of the 44pt is touch room. */
   close: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', marginEnd: -14 },
+  unplaced: { opacity: 0 },
   dropdownOverlay: { position: 'absolute' },
   dropdown: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, paddingVertical: DROPDOWN_PADDING, overflow: 'hidden' },
   dropdownScroll: { flexGrow: 0, flexShrink: 1 },
@@ -60,6 +60,8 @@ export const styles = StyleSheet.create({
   fieldMessage: { marginTop: 4 },
   centeredMessage: { textAlign: 'center' },
   trigger: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
+  /** Over a field's own 1pt border. */
+  fieldEdge: { position: 'absolute', top: -1, right: -1, bottom: -1, left: -1 },
   floatingLabelBox: { justifyContent: 'center', alignItems: 'flex-start' },
   floatingLabel: { paddingHorizontal: FLOATING_LABEL_PADDING },
   triggerRow: { flexDirection: 'row', alignItems: 'center' },
@@ -79,8 +81,8 @@ export const styles = StyleSheet.create({
 });
 
 /**
- * The design's text-field box, shared by TextField, picker fields and PhoneField: resting, open (a thicker border that grows
- * inward so the text doesn't shift, with the design's ring) and invalid. `floatingStart` lines a floating label up with the text.
+ * The design's text-field box, shared by TextField, picker fields and PhoneField, resting and invalid; `FieldEdge` draws the rest
+ * over it. `floatingStart` lines a floating label up with the text.
  */
 export const fieldStyles = createStyles((t) => {
   const look = FIELD_DESIGN[t.design];
@@ -95,20 +97,20 @@ export const fieldStyles = createStyles((t) => {
       borderRadius: t.radius.md,
       paddingHorizontal: inset(1),
     },
-    open: {
-      borderWidth: look.openBorderWidth,
-      borderColor: t.colors.primary,
-      paddingHorizontal: inset(look.openBorderWidth),
-      boxShadow: look.focusRing ? `0px 0px 0px ${FOCUS_RING_WIDTH}px ${t.colors.primaryMuted}` : undefined,
-    },
-    hover: { borderColor: t.colors[look.hoverOutline] },
     invalid: { borderColor: t.colors.danger },
     multiline: { paddingVertical: inset(1) },
-    multilineOpen: { paddingVertical: inset(look.openBorderWidth) },
     floatingStart: { marginStart: t.spacing.md - FLOATING_LABEL_PADDING },
-    floatingStartOpen: { marginStart: t.spacing.md - FLOATING_LABEL_PADDING - (look.openBorderWidth - 1) },
   };
 });
+
+/** What `FieldEdge` draws over that box: the hovered edge, the focused one and its halo. */
+export const edgeStyles = createStyles((t) => ({
+  hover: { borderRadius: t.radius.md, borderWidth: 1, borderColor: t.colors[FIELD_DESIGN[t.design].hoverOutline] },
+  focus: { borderRadius: t.radius.md, borderWidth: FOCUS_EDGE, borderColor: t.colors.primary },
+  invalid: { borderColor: t.colors.danger },
+  halo: { borderRadius: t.radius.md, boxShadow: `0px 0px 0px ${HALO_WIDTH}px ${t.colors.primary}` },
+  haloInvalid: { boxShadow: `0px 0px 0px ${HALO_WIDTH}px ${t.colors.danger}` },
+}));
 
 /** The sheet's surface: the backdrop, the sheet and its filler, the handle, the footer, and its corners as a sheet or a dialog. */
 export const sheetStyles = createStyles((t) => ({

@@ -1,9 +1,9 @@
-import type { Animated } from 'react-native';
 import { useWindowDimensions } from 'react-native';
 
 import { PLATFORM } from '@/core/core.constants';
 import { useDirection, usePlatform } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
+import { DIALOG_RISE } from '@/overlays/dialog/dialog.constants';
 import { resolveDialogRadius } from '@/overlays/dialog/dialog.utils';
 import { DRAWER_SIDE, FULL_SCREEN_RISE, MODAL_LAYOUT, MODAL_SIZE } from '@/overlays/modal/modal.constants';
 import { styles } from '@/overlays/modal/modal.styles';
@@ -17,8 +17,6 @@ interface FrameOptions {
   side?: DrawerSide;
   theme: Theme;
   look: ModalDesign;
-  progress: Animated.Value;
-  scale: Animated.AnimatedInterpolation<number>;
 }
 
 /**
@@ -26,7 +24,7 @@ interface FrameOptions {
  * bar and above the home indicator, rising in. Drawer: a full-height side panel sliding in from its edge.
  */
 // ponytail: fixed status-bar and home-indicator insets (core has no safe-area API), the same ones BottomSheet uses.
-export const useModalFrame = ({ layout, size, side = DRAWER_SIDE.end, theme, look, progress, scale }: FrameOptions): ModalFrame => {
+export const useModalFrame = ({ layout, size, side = DRAWER_SIDE.end, theme, look }: FrameOptions): ModalFrame => {
   const rtl = useDirection() === 'rtl';
   const window = useWindowDimensions();
   const platform = usePlatform();
@@ -38,14 +36,14 @@ export const useModalFrame = ({ layout, size, side = DRAWER_SIDE.end, theme, loo
       layout,
       container: styles.centered,
       panel: [styles.centeredPanel, surface, { maxWidth: MODAL_SIZE[size].modal, borderRadius: resolveDialogRadius(look.radius, theme) }],
-      transform: [{ scale }],
+      from: { y: DIALOG_RISE, scaleFrom: look.scaleFrom },
     };
   if (layout === MODAL_LAYOUT.fullScreen)
     return {
       layout,
       container: styles.fill,
       panel: [styles.fullPanel, surface, insets],
-      transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [FULL_SCREEN_RISE, 0] }) }],
+      from: { y: FULL_SCREEN_RISE, tight: true },
     };
 
   const width = getDrawerWidth(size, window.width);
@@ -65,6 +63,6 @@ export const useModalFrame = ({ layout, size, side = DRAWER_SIDE.end, theme, loo
         ? { borderTopEndRadius: corner, borderBottomEndRadius: corner }
         : { borderTopStartRadius: corner, borderBottomStartRadius: corner },
     ],
-    transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [offscreen, 0] }) }],
+    from: { x: offscreen, tight: true },
   };
 };

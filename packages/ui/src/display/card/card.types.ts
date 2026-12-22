@@ -42,8 +42,6 @@ export interface CardDesign {
   shadow: ShadowLevel;
   /** How many steps up the shadow scale a hovered or focused card rises */
   hoverSteps: number;
-  /** How far up a hovered card moves, in points. 0 keeps it in place, as Material's state layer does */
-  hoverLift: number;
   /** Tint the card while hovered, as Material's state layer does. Designs that lift it show the lift alone */
   hoverTint: boolean;
 }
@@ -53,6 +51,6 @@ export interface CardPressState {
   /** The theme for the press feedback: without the hover tint in designs that lift instead */
   feedbackTheme: Theme;
   handlers: { onHoverIn: () => void; onHoverOut: () => void };
-  /** The card's lift and shadow for its hover, focus and press state */
+  /** The card's shadow and edge for its hover, focus and press state */
   style: (state: TouchableState) => StyleProp<ViewStyle>;
 }

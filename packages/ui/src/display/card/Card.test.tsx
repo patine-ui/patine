@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DESIGN_SHADOWS, DESIGN_TOKENS, lightTheme } from '@/core/theme/theme.constants';
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './Card';
+import { CARD_FEEL } from './card.constants';
 
 describe('Card', () => {
   it('lays a CardAction at the end of the header, beside the title, composed or as the `action` shorthand', async () => {
@@ -92,7 +93,7 @@ describe('Card', () => {
     await fireEvent(card, 'hoverIn');
     expect(StyleSheet.flatten(screen.getByTestId('card').props.style)).toMatchObject({
       boxShadow: DESIGN_SHADOWS.brand.md,
-      transform: [{ translateY: -2 }],
+      transform: [{ translateY: -CARD_FEEL.rise }, { scale: 1 + CARD_FEEL.lift }],
     });
   });
 

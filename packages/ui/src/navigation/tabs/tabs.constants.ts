@@ -18,6 +18,10 @@ export const INDICATOR_FIT = {
 
 /** Space between the pill track's edge and its tabs. */
 export const TRACK_PADDING = 3;
+/** How far the marker reaches toward the tab under the mouse. */
+export const INDICATOR_REACH = 4;
+/** How strong a label that isn't active is, before a mouse brings it up. */
+export const LABEL_REST = 0.7;
 
 /**
  * Brand: shadcn's muted track with the active tab raised, the tabs sharing its width. iOS: a segmented control. Material 3: primary tabs, full width,

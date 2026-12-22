@@ -18,6 +18,7 @@ import type {
 } from 'react-native';
 
 import type { DIRECTION, GRID_RANK, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import type { LiftOptions } from '@/core/animation/animation.types';
 import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY, PRESS_FEEDBACK } from './core.constants';
 import type { DesignPreference, TextWeight, Theme } from './theme/theme.types';
 
@@ -215,8 +216,11 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children' | 'role'>
   feedbackColor?: string;
   /** Shrink a little while held and spring back on release, as buttons do in brand, iOS and the web (not Material). Default: false */
   pressScale?: boolean;
-  /** Rise a little under a mouse and give under a press, on the theme's `snap` spring: how a button feels. Wins over `pressScale`. Default: false */
-  pressFeel?: boolean;
+  /**
+   * Rise a little under a mouse and give under a press, on the theme's `snap` spring: how a button feels, or by how much. Wins
+   * over `pressScale`. Default: false
+   */
+  pressFeel?: boolean | PressFeelOptions;
   /** Draw the theme's ring on keyboard focus; `inset` draws it inside, for controls in a clipping container. Default: true */
   focusRing?: boolean | 'inset';
   /** On phones, grow the touch area to 44pt around a smaller `width`/`height` in `style`. Default: true */
@@ -384,6 +388,11 @@ export interface Rect {
 /** A checkbox, switch or radio's checked state. `'mixed'` is a checkbox that's partly checked. */
 export type CheckedState = boolean | 'mixed';
 
+export interface PressFeelOptions extends Pick<LiftOptions, 'rise' | 'lift' | 'give'> {
+  /** Answer even with no `onPress`, for something a link or a gesture around it handles. Default: false */
+  always?: boolean;
+}
+
 export interface ChoiceRowProps extends Omit<PressableProps, 'children' | 'style' | 'role'> {
   theme: Theme;
   ref?: React.Ref<HostInstance>;
@@ -398,6 +407,8 @@ export interface ChoiceRowProps extends Omit<PressableProps, 'children' | 'style
   controlAtEnd?: boolean;
   /** Tint and dim the whole row. Turn it off where the control itself answers the mouse and the finger. Default: true */
   tint?: boolean;
+  /** The whole row rises and gives, for one drawn as a card. Default: false */
+  pressFeel?: boolean;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
 }

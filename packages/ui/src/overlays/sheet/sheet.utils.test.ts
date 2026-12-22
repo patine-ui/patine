@@ -1,4 +1,3 @@
-import { DRAG_REACH } from './sheet.constants';
 import type { ScrollNode } from './sheet.types';
 import {
   canScrollWithin,
@@ -9,9 +8,7 @@ import {
   getFieldMessage,
   getFloatingLabelShift,
   getReleaseTarget,
-  getSettledSnap,
   getSheetDefaults,
-  getSnapOffsets,
   getWheelTarget,
   isVerticalDrag,
   resolveFieldPresentation,
@@ -20,6 +17,7 @@ import {
   shouldCollapseOnPress,
   shouldDismiss,
   splitFieldProps,
+  toDragShift,
   toLocalRect,
 } from './sheet.utils';
 
@@ -59,36 +57,16 @@ describe('getDragFrame', () => {
 });
 
 describe('getDragStops', () => {
-  it('rests DRAG_REACH down with the close stop a sheet height below and the expanded stop the extra height above', () => {
-    expect(getDragStops(400, 760, true, true)).toEqual({ close: DRAG_REACH - 400, base: DRAG_REACH, expanded: DRAG_REACH + 360 });
-  });
-
-  it('rests at the top without swipe to close, and has no room above when not expandable', () => {
-    expect(getDragStops(400, 760, false, false)).toEqual({ close: -400, base: 0, expanded: 0 });
-    expect(getDragStops(800, 760, true, true).expanded).toBe(DRAG_REACH);
+  it('expands up by the extra height, and nowhere without any', () => {
+    expect(getDragStops(400, 760)).toEqual({ base: 0, expanded: -360 });
+    expect(getDragStops(400, 400)).toEqual({ base: 0, expanded: 0 });
   });
 });
 
-describe('getSnapOffsets', () => {
-  it('drops stops below the content and duplicates', () => {
-    expect(getSnapOffsets({ close: 3600, base: 4000, expanded: 4360 })).toEqual([3600, 4000, 4360]);
-    expect(getSnapOffsets({ close: -400, base: 0, expanded: 0 })).toEqual([0]);
-  });
-});
-
-describe('getSettledSnap', () => {
-  const stops = { close: 3600, base: 4000, expanded: 4360 };
-
-  it('names the stop it rests on, counting anywhere past close as closed', () => {
-    expect(getSettledSnap(3600, stops)).toBe('close');
-    expect(getSettledSnap(100, stops)).toBe('close');
-    expect(getSettledSnap(4000.5, stops)).toBe('base');
-    expect(getSettledSnap(4360, stops)).toBe('expanded');
-  });
-
-  it('is null between stops, and never expanded when there is no room to', () => {
-    expect(getSettledSnap(3900, stops)).toBeNull();
-    expect(getSettledSnap(4000, { close: 3600, base: 4000, expanded: 4000 })).toBe('base');
+describe('toDragShift', () => {
+  it('is how far down a drag frame puts the sheet, and negative above its place', () => {
+    expect(toDragShift({ height: 400, offset: 120 }, 400)).toBe(120);
+    expect(toDragShift({ height: 500, offset: 0 }, 400)).toBe(-100);
   });
 });
 
@@ -194,15 +172,15 @@ describe('getDropdownFrame', () => {
   });
 
   it('opens below the field with its width', () => {
-    expect(getDropdownFrame(field(100), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, top: 152, maxHeight: 320 });
+    expect(getDropdownFrame(field(100), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, top: 154, maxHeight: 320 });
   });
 
   it('flips above when there is more room there', () => {
-    expect(getDropdownFrame(field(600), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, bottom: 204, maxHeight: 320 });
+    expect(getDropdownFrame(field(600), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, bottom: 206, maxHeight: 320 });
   });
 
   it('stays below and shrinks when below still has more room', () => {
-    expect(getDropdownFrame(field(300), { width: 400, height: 800 }, 500)).toEqual({ left: 16, width: 300, top: 352, maxHeight: 440 });
+    expect(getDropdownFrame(field(300), { width: 400, height: 800 }, 500)).toEqual({ left: 16, width: 300, top: 354, maxHeight: 438 });
   });
 
   it('grows to minWidth and shifts left to stay inside the window', () => {

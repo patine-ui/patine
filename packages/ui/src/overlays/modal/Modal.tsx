@@ -76,16 +76,14 @@ export const ModalDescription = DialogDescription;
  */
 export const ModalContent = ({ size = 'md', fullScreen, ...rest }: ModalContentProps) => {
   const ctx = useDialogContext();
-  const content = useDialogContent(ctx);
   const window = useWindowDimensions();
   const frame = useModalFrame({
     layout: resolveModalLayout(size, fullScreen, window.width),
     size,
     theme: ctx.theme,
     look: MODAL_DESIGN[ctx.theme.design],
-    progress: content.progress,
-    scale: content.scale,
   });
+  const content = useDialogContent(ctx, frame.from);
   if (!content.mounted) return null;
   return <ModalPanel frame={frame} content={content} {...rest} />;
 };

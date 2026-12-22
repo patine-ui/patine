@@ -3,8 +3,10 @@ import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { FieldEdge } from '@/overlays/sheet/components/FieldEdge';
 import { FieldFrame } from '@/overlays/sheet/components/FieldFrame';
 import { FloatingLabel } from '@/overlays/sheet/components/FloatingLabel';
+import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { FIELD_DESIGN, FIELD_LABEL } from '@/overlays/sheet/sheet.constants';
 import { fieldStyles, styles as sheetStyles } from '@/overlays/sheet/sheet.styles';
 import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
@@ -47,7 +49,7 @@ export const PhoneField = (props: PhoneFieldProps) => {
   const country = getCountry(phone.country);
   const look = FIELD_DESIGN[theme.design];
   const active = focus.focused || phone.picking;
-  const borderWidth = active ? look.openBorderWidth : 1;
+  const feel = useFieldFeel(theme, active, !disabled);
   const invalid = !!error;
 
   return (
@@ -55,15 +57,17 @@ export const PhoneField = (props: PhoneFieldProps) => {
       <View style={style}>
         <FieldFrame label={label} error={error} helperText={helperText} required={required} theme={theme} slots={slots}>
           <View
+            onPointerEnter={feel.onHoverIn}
+            onPointerLeave={feel.onHoverOut}
             style={[
               sheetStyles.trigger,
               fieldStyles(theme).box,
-              active && fieldStyles(theme).open,
               invalid && fieldStyles(theme).invalid,
               disabled && cs.disabled,
               slots?.field,
             ]}
           >
+            <FieldEdge feel={feel} invalid={invalid} />
             {label && look.label === FIELD_LABEL.floating ? (
               // Raised for good: the calling code sits where a resting label would.
               <FloatingLabel
@@ -72,9 +76,9 @@ export const PhoneField = (props: PhoneFieldProps) => {
                 open={active}
                 invalid={invalid}
                 required={required}
-                borderWidth={borderWidth}
+                borderWidth={1}
                 theme={theme}
-                style={[active ? fieldStyles(theme).floatingStartOpen : fieldStyles(theme).floatingStart, slots?.label]}
+                style={[fieldStyles(theme).floatingStart, slots?.label]}
               />
             ) : null}
             <View style={styles.phoneRow}>

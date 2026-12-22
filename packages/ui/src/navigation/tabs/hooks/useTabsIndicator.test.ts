@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 
+import { lightTheme } from '@/core/theme/theme.constants';
 import { useTabsIndicator } from './useTabsIndicator';
 
 const box = (x: number) => ({
@@ -11,7 +12,7 @@ const box = (x: number) => ({
 
 describe('useTabsIndicator', () => {
   it('jumps under the active tab once it is laid out, and hides while the active tab has no layout', async () => {
-    const { result, rerender } = await renderHook(({ selected }: { selected: string }) => useTabsIndicator(selected, false, 200), {
+    const { result, rerender } = await renderHook(({ selected }: { selected: string }) => useTabsIndicator(selected, false, lightTheme), {
       initialProps: { selected: 'a' },
     });
     expect(result.current.placed).toBe(false);
@@ -28,7 +29,7 @@ describe('useTabsIndicator', () => {
   });
 
   it('runs along the column when vertical', async () => {
-    const { result } = await renderHook(() => useTabsIndicator('a', true, 200));
+    const { result } = await renderHook(() => useTabsIndicator('a', true, lightTheme));
     await act(() => result.current.onTabLayout('a', { x: 0, y: 40, width: 120, height: 44 }));
     expect(JSON.stringify((result.current.style as { top: unknown }).top)).toBe('40');
     expect(JSON.stringify((result.current.style as { height: unknown }).height)).toBe('44');

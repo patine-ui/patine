@@ -11,7 +11,6 @@ import {
   DISMISS_DISTANCE,
   DISMISS_HEIGHT_RATIO,
   DISMISS_VELOCITY,
-  DRAG_REACH,
   DRAG_START_DISTANCE,
   DROPDOWN_EDGE_MARGIN,
   DROPDOWN_GAP,
@@ -25,7 +24,6 @@ import {
   SHEET_MAX_WIDTH,
   SHEET_PRESENTATION,
   SHEET_SNAP,
-  SNAP_TOLERANCE,
 } from './sheet.constants';
 import type {
   AnchorRect,
@@ -48,11 +46,14 @@ export const resolveSheetHeight = (height: number | undefined, windowHeight: num
 
 export const isVerticalDrag = (dx: number, dy: number) => Math.abs(dy) > DRAG_START_DISTANCE && Math.abs(dy) > Math.abs(dx);
 
-export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) =>
-  dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
+export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) => {
+  'worklet';
+  return dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
+};
 
 /** Above `base` the sheet grows (up to `max`); below it, it's pulled down towards closing. */
 export const getDragFrame = (startHeight: number, dy: number, base: number, max: number, canClose: boolean): SheetDragFrame => {
+  'worklet';
   const height = startHeight - dy;
   return {
     height: clamp(height, base, Math.max(max, base)),
@@ -61,6 +62,7 @@ export const getDragFrame = (startHeight: number, dy: number, base: number, max:
 };
 
 export const getReleaseTarget = (frame: SheetDragFrame, vy: number, base: number, max: number, canClose: boolean): SheetSnap => {
+  'worklet';
   if (frame.offset > 0) return canClose && shouldDismiss(frame.offset, vy, base) ? SHEET_SNAP.close : SHEET_SNAP.base;
   if (max <= base) return SHEET_SNAP.base;
   if (vy < -EXPAND_FLICK_VELOCITY) return SHEET_SNAP.expanded;
@@ -68,27 +70,18 @@ export const getReleaseTarget = (frame: SheetDragFrame, vy: number, base: number
   return frame.height - base > (max - base) / 2 ? SHEET_SNAP.expanded : SHEET_SNAP.base;
 };
 
-/** Where the drag area rests for each snap. With swipe to close it rests `DRAG_REACH` down, so it can scroll the sheet away. */
-export const getDragStops = (base: number, expandedHeight: number, expandable: boolean, swipeToClose: boolean): SheetDragStops => {
-  const rest = swipeToClose ? DRAG_REACH : 0;
-  return {
-    close: rest - base,
-    base: rest,
-    expanded: rest + (expandable ? Math.max(0, expandedHeight - base) : 0),
-  };
+/** How far down from its place the sheet is for a drag frame: negative above it. */
+export const toDragShift = (frame: SheetDragFrame, base: number) => {
+  'worklet';
+  return frame.offset - (frame.height - base);
 };
 
-/** The drag area's snap points, without the close stop when it can't close (it's then below the content). */
-export const getSnapOffsets = ({ close, base, expanded }: SheetDragStops) =>
-  [close, base, expanded].filter((offset, i, all) => offset >= 0 && all.indexOf(offset) === i);
-
-/** The snap a drag area has come to rest on, or null while it's still on its way. Anywhere past the close stop is closed. */
-export const getSettledSnap = (offset: number, stops: SheetDragStops): SheetSnap | null => {
-  if (offset <= stops.close + SNAP_TOLERANCE) return SHEET_SNAP.close;
-  if (stops.expanded > stops.base && Math.abs(offset - stops.expanded) < SNAP_TOLERANCE) return SHEET_SNAP.expanded;
-  if (Math.abs(offset - stops.base) < SNAP_TOLERANCE) return SHEET_SNAP.base;
-  return null;
-};
+/** Where the sheet settles for each snap that keeps it open, down from its place. */
+export const getDragStops = (base: number, max: number): SheetDragStops => ({
+  base: 0,
+  // Not -0.
+  expanded: Math.min(0, base - max) || 0,
+});
 
 /** Wheel up expands, wheel down collapses an expanded sheet or closes one at its base height. */
 export const getWheelTarget = (deltaY: number, expanded: boolean, expandable: boolean, canClose: boolean): SheetSnap | null => {

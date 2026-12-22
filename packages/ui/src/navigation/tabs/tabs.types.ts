@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { Animated, LayoutChangeEvent, PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
 
 import type { RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
@@ -99,13 +99,12 @@ export interface TabLayout {
 }
 
 export interface TabsIndicator {
-  style:
-    | { left: Animated.Value; width: Animated.Value }
-    | { end: Animated.Value; width: Animated.Value }
-    | { top: Animated.Value; height: Animated.Value };
+  style: ViewStyle;
   /** Whether the active tab has been laid out, so the indicator has somewhere to be */
   placed: boolean;
   onTabLayout: (value: string, layout: TabLayout) => void;
+  /** A mouse came over an enabled tab, or left it */
+  onTabHover: (value: string, over: boolean) => void;
 }
 
 /** What `useTabsTrigger` gives a tab. */

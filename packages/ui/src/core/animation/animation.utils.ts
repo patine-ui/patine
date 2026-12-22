@@ -73,11 +73,11 @@ export const sweepLoop = (value: Animated.Value, period: number) =>
     ])
   );
 
-/** A web-only CSS transition for `box-shadow` and `transform`, or none. React Native Web reads these style props; native ignores them. */
-export const hoverTransition = (on: boolean, duration: number): ViewStyle =>
+/** A web-only CSS transition for `box-shadow` and `transform` (or the `properties` named), or none. React Native Web reads these style props; native ignores them. */
+export const hoverTransition = (on: boolean, duration: number, properties = 'box-shadow, transform'): ViewStyle =>
   on
     ? ({
-        transitionProperty: 'box-shadow, transform',
+        transitionProperty: properties,
         transitionDuration: `${duration}ms`,
         transitionTimingFunction: 'ease-out',
       } as ViewStyle)

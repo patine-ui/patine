@@ -1,5 +1,6 @@
+import { FeelView } from '@/core/animation';
 import { Scroll } from '@/core/primitives/Scroll';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useTabs } from './TabsContext';
 import { TABS_DESIGN, TABS_VARIANT } from './tabs.constants';
 import { styles, themed } from './tabs.styles';
@@ -14,9 +15,9 @@ export const TabsList = ({ style, children, ...rest }: TabsListProps) => {
   const frame = pills ? [styles.track, sheet.track] : vertical ? sheet.lineDown : sheet.lineAcross;
   const content = [pills && styles.trackContent, !vertical && look.fullWidth && styles.fill];
   const bar = pills ? (
-    <AnimatedView style={[styles.pill, vertical ? styles.pillVertical : styles.pillHorizontal, sheet.pill, indicator.style]} />
+    <FeelView style={[styles.pill, vertical ? styles.pillVertical : styles.pillHorizontal, sheet.pill, indicator.style]} />
   ) : (
-    <AnimatedView
+    <FeelView
       style={[
         styles.underline,
         vertical ? [styles.underlineVertical, sheet.underlineDown] : [styles.underlineHorizontal, sheet.underlineAcross],

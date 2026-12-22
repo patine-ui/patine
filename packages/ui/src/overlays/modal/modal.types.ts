@@ -1,11 +1,10 @@
 import type React from 'react';
-import type { Animated, ScrollViewProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { ScrollViewProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
+import type { ArriveOptions } from '@/core/animation/animation.types';
 import type { ValueOf } from '@/core/core.types';
 import type { DialogDesign, DialogProps } from '@/overlays/dialog/dialog.types';
 import type { DRAWER_SIDE, MODAL_LAYOUT, MODAL_SIZE } from './modal.constants';
-
-type AnimatedNumber = Animated.AnimatedInterpolation<number>;
 
 export type ModalSize = keyof typeof MODAL_SIZE;
 export type DrawerSide = ValueOf<typeof DRAWER_SIDE>;
@@ -82,6 +81,6 @@ export interface ModalFrame {
   layout: ModalLayout;
   container: StyleProp<ViewStyle>;
   panel: StyleProp<ViewStyle>;
-  /** Its entrance: a scale, a rise or a slide from the side */
-  transform: ({ scale: Animated.AnimatedInterpolation<number> } | { translateX: AnimatedNumber } | { translateY: AnimatedNumber })[];
+  /** Where it enters from: smaller, below or beside */
+  from: ArriveOptions;
 }

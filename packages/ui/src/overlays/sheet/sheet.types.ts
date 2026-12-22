@@ -12,7 +12,10 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import type { SharedValue } from 'react-native-reanimated';
+
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
+import type { DragGesture, PressFeel, SpringShape } from '@/core/animation/animation.types';
 import type { DistributiveOmit, OpenStateProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type {
   FIELD_ARROW,
@@ -194,8 +197,11 @@ export interface SheetDragFrame {
 export interface SheetResizeOptions {
   /** True while the sheet is shown. */
   active: boolean;
-  /** The open and close slide, added to the drag. */
-  slide: Animated.AnimatedInterpolation<number>;
+  /** 0 off the window → 1 in place */
+  progress: SharedValue<number>;
+  spring: SpringShape;
+  /** How far it comes in from. Default: its own height */
+  distance?: number;
   draggable: boolean;
   expandable: boolean;
   swipeToClose: boolean;
@@ -205,31 +211,19 @@ export interface SheetResizeOptions {
 
 /** Scroll offsets of the drag area where the sheet is closed, at its base height and expanded; pulling down lowers it. */
 export interface SheetDragStops {
-  close: number;
   base: number;
   expanded: number;
 }
 
-export interface SheetDragAreaProps {
-  contentHeight: number;
-  initialOffset: number;
-  snapToOffsets: number[];
-  onScroll: ReturnType<typeof Animated.event>;
-  onDragEnd: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  /** Cancels the sheet's own drag, so the area stays put under the finger while the sheet moves. */
-  style: { transform: { translateY: Animated.AnimatedSubtraction }[] };
-}
-
 export interface SheetResize {
   sheetRef: RefObject<HostInstance | null>;
-  /** The web's drag: a pointer can't scroll the native drag area. */
-  panHandlers: GestureResponderHandlers | undefined;
+  /** For the `DragArea` around the handle, or the handle and the header */
+  gesture: DragGesture;
   onLayout: (e: LayoutChangeEvent) => void;
   expanded: boolean;
   /** The sheet frame's slide and drag. Expanded, it hangs below the window by the extra height and is lifted back by the drag. */
-  frameStyle: { marginBottom: number; transform: { translateY: Animated.AnimatedAddition }[] };
-  /** The native drag: null on the web and before the sheet is measured. */
-  dragArea: SheetDragAreaProps | null;
+  frameStyle: StyleProp<ViewStyle>;
+  dimStyle: StyleProp<ViewStyle>;
 }
 
 /** The parts of a DOM element the web wheel handling reads; the library builds without DOM typings. */
@@ -278,7 +272,8 @@ export interface SheetSnapOptions
   extends Pick<BottomSheetProps, 'snapPoints' | 'activeSnapPoint' | 'defaultActiveSnapPoint' | 'onActiveSnapPointChange'> {
   mounted: boolean;
   visible: boolean;
-  slide: Animated.AnimatedInterpolation<number>;
+  progress: SharedValue<number>;
+  spring: SpringShape;
   area: number;
   /** Kept clear above the sheet, for the status bar */
   topInset: number;
@@ -306,11 +301,11 @@ export interface SheetSnapState {
   /** How much of it hangs below the window at rest, which the content stays out of. */
   cut: number;
   fitsContent: boolean;
-  frameStyle: { transform: { translateY: Animated.AnimatedAddition }[] };
-  dimStyle: { opacity: Animated.AnimatedInterpolation<number> };
-  footerStyle: { transform: { translateY: Animated.AnimatedSubtraction }[] };
-  handleHandlers: GestureResponderHandlers;
-  headerHandlers: GestureResponderHandlers;
+  frameStyle: StyleProp<ViewStyle>;
+  dimStyle: StyleProp<ViewStyle>;
+  footerStyle: StyleProp<ViewStyle>;
+  handleGesture: DragGesture;
+  headerGesture: DragGesture;
   contentHandlers: GestureResponderHandlers;
   scrollContext: SheetScrollContextValue | null;
   /**
@@ -339,18 +334,9 @@ export interface WheelHost extends ScrollNode {
   removeEventListener: (type: 'wheel', listener: (e: WheelEventLike) => void) => void;
 }
 
-export interface SheetAnimation {
-  mounted: boolean;
-  progress: Animated.Value;
-  /** How far below its place the sheet is, sliding in or out. */
-  slide: Animated.AnimatedInterpolation<number>;
-}
-
 export interface SheetAnimationOptions {
   visible: boolean;
-  duration: number;
-  /** How far the sheet travels while opening: the window height for a bottom sheet, a short rise for a dialog. */
-  slideDistance: number;
+  theme: Theme;
   onOpened?: () => void;
   onClosed?: () => void;
 }
@@ -417,6 +403,8 @@ export interface ChevronInfo {
 
 export interface ChevronProps {
   open: boolean;
+  /** 0 → 1 as a mouse comes over what it belongs to: it dips the way it points */
+  hover?: PressFeel['hover'];
   renderChevron?: (info: ChevronInfo) => React.ReactNode;
   theme: Theme;
   style?: StyleProp<ViewStyle>;

@@ -1,5 +1,6 @@
 import type { Animated, ViewStyle } from 'react-native';
 
+import type { Gesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { SIGNATURE_SPRINGS, SPRING } from './animation.constants';
@@ -113,4 +114,74 @@ export interface SlideOptions {
   lean: number;
   /** How much it stretches along its path while held, as a share of its size */
   stretch: number;
+}
+
+export interface SettleOptions {
+  /** A finger's speed, per ms. Default: the speed the value already has */
+  velocity?: number;
+  /** Stop on arriving instead of going past. Default: false */
+  clamp?: boolean;
+  /** Jump instead: reduce motion is on. Default: false */
+  still?: boolean;
+  /** Runs on the JS thread once it arrives, and not when something else moves it first */
+  onEnd?: () => void;
+}
+
+export interface SpringPresenceOptions {
+  visible: boolean;
+  spring: SpringShape;
+  onShown?: () => void;
+  onHidden?: () => void;
+}
+
+export interface SpringPresence {
+  /** Stays true until it has left, so the content can move out before it unmounts */
+  mounted: boolean;
+  /** 0 hidden → 1 shown, a touch past it as the spring settles */
+  progress: SharedValue<number>;
+}
+
+export interface ArriveOptions {
+  /** Where it comes from, in points off its place. Default: 0 */
+  x?: number;
+  y?: number;
+  /** The size it grows from, as a share of its own. Default: 1 */
+  scaleFrom?: number;
+  /** Stop at its place, for a panel against the window's edge, where going past would show a gap. Default: false */
+  tight?: boolean;
+  /** A sideways drag, added to it */
+  drag?: SharedValue<number>;
+}
+
+export interface SheetMotionOptions {
+  /** 0 off the screen → 1 in place */
+  progress: SharedValue<number>;
+  /** How far below its place it starts, in points */
+  distance: number;
+  /** How far a finger or a stop pushes it down from its place; negative when it's pulled above it */
+  y: SharedValue<number>;
+  /** The backdrop: full with the sheet at `top` or above, `strength` at `low`, gone at `bottom` */
+  dim: { top: number; low: number; bottom: number; strength: number };
+  /** The footer stays at the window's edge until the sheet is this far down, then leaves with it. Default: 0 */
+  hold?: number;
+}
+
+/** What `useDragGesture` makes, for a `DragArea`. */
+export type DragGesture = ReturnType<(typeof Gesture)['Pan']>;
+
+/** A finger's drag, in layout points and points per ms. Every callback is a worklet. */
+export interface DragGestureOptions {
+  axis: 'x' | 'y';
+  enabled: boolean;
+  /** How far a finger goes before it's a drag and not a tap */
+  slop: number;
+  /** Touch down: stop what is moving */
+  onGrab: () => void;
+  /** The drag starts */
+  onLift?: () => void;
+  onMove: (distance: number) => void;
+  /** Let go, always after `onGrab`. `moved` is false for a tap */
+  onRelease: (distance: number, speed: number, moved: boolean) => void;
+  /** The web's: layout points per screen pixel, inside a zoomed region */
+  scaleOf?: () => number;
 }

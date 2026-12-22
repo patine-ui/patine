@@ -10,7 +10,6 @@ import { ALERT_VARIANT } from '@/feedback/alert/alert.constants';
 import { getAlertAccent } from '@/feedback/alert/alert.utils';
 import { CHECKBOX_DESIGN } from '@/inputs/checkbox/checkbox.constants';
 import { RADIO_DESIGN, RADIO_INDICATOR } from '@/inputs/radio/radio.constants';
-import { SELECT_DESIGN } from '@/inputs/select/select.constants';
 import { themed as switchStyles } from '@/inputs/switch/switch.styles';
 import { TABBAR_DESIGN } from '@/navigation/tabbar/tabbar.constants';
 import { FIELD_DESIGN } from '@/overlays/sheet/sheet.constants';
@@ -86,7 +85,6 @@ const pairsOf = (theme: Theme): Pair[] => {
       ['error text', colors.danger, on, TEXT],
       ...Object.values(ALERT_VARIANT).map((v): Pair => [`${v} alert title`, getAlertAccent(colors, v), on, TEXT]),
       ['checkbox', colors[CHECKBOX_DESIGN[design].offColor], on, CONTROL],
-      ['multi-select checkbox', colors[SELECT_DESIGN[design].checkbox.offColor], on, CONTROL],
       ['field outline', colors[FIELD_DESIGN[design].outline], on, CONTROL],
       ['switch, off', String(track.borderWidth ? track.borderColor : track.backgroundColor), on, CONTROL],
       ['switch, on', colors.primary, on, CONTROL],

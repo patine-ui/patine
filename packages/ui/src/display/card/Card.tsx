@@ -8,11 +8,14 @@ import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { Heading } from '@/foundations/text/Heading';
 import type { HeadingProps, TextProps } from '@/foundations/text/text.types';
 import { CardThemeContext, useCardTheme } from './CardContext';
-import { CARD_DESIGN } from './card.constants';
+import { CARD_DESIGN, CARD_FEEL } from './card.constants';
 import { shadowStyles, styles, themed } from './card.styles';
 import type { CardProps, CardSectionProps } from './card.types';
 import { splitCardAction } from './card.utils';
 import { useCardPress } from './hooks/useCardPress';
+
+/** A card a link or a gesture around it handles rises with no handler of its own. */
+const INTERACTIVE_FEEL = { ...CARD_FEEL, always: true };
 
 /**
  * A surface that groups related content. Give it `title`, `description` and `footer` (children are the body), or put
@@ -83,6 +86,7 @@ export const Card = ({
   return (
     <Touchable
       theme={press.feedbackTheme}
+      pressFeel={pressable ? CARD_FEEL : INTERACTIVE_FEEL}
       role={pressable ? 'button' : 'none'}
       disabled={disabled}
       onPress={onPress}

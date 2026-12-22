@@ -53,3 +53,6 @@ export const BLINK_MS = 500;
 
 /** One sweep of an indeterminate progress bar, in ms. */
 export const SWEEP_MS = 1400;
+
+/** How long the `heavy` spring takes to look landed. */
+export const ARRIVED_MS = 320;

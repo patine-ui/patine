@@ -1,11 +1,13 @@
 import type { RefObject } from 'react';
+import type { HostInstance } from 'react-native';
 
 import { Button } from '@/actions/button/Button';
+import { FeelView } from '@/core/animation';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
 import type { WebElement } from '@/core/core.types';
 import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { useToastFocus } from '@/feedback/toast/hooks/useToastFocus';
 import { useToastItem } from '@/feedback/toast/hooks/useToastItem';
@@ -31,7 +33,7 @@ export const ToastItem = ({ toast: t, look, position, duration, focusBefore, clo
   const sheet = themed(theme);
   const item = useToastItem(t, {
     duration,
-    animationDuration: theme.animation.duration,
+    spring: theme.motion.springs.heavy,
     position,
   });
   const root = useToastFocus(t.open, focusBefore);
@@ -39,8 +41,8 @@ export const ToastItem = ({ toast: t, look, position, duration, focusBefore, clo
   const assertive = isAssertive(t.type);
 
   return (
-    <AnimatedView
-      ref={(node) => {
+    <FeelView
+      ref={(node: HostInstance | null) => {
         root.current = node as unknown as WebElement | null;
       }}
       style={[styles.item, sheet.item, item.style]}
@@ -78,6 +80,6 @@ export const ToastItem = ({ toast: t, look, position, duration, focusBefore, clo
           </Button>
         ) : null}
       </View>
-    </AnimatedView>
+    </FeelView>
   );
 };

@@ -1,11 +1,12 @@
 import { Children, isValidElement, useContext } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
 
+import { FeelView } from '@/core/animation';
 import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { Modal } from '@/core/primitives/Modal';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { Heading } from '@/foundations/text/Heading';
 import type { HeadingProps, TextProps } from '@/foundations/text/text.types';
@@ -13,7 +14,7 @@ import { DialogButton } from './components/DialogButton';
 import { DialogCloseButton } from './components/DialogCloseButton';
 import { PressSlot } from './components/PressSlot';
 import { DialogCloseRoomContext, DialogContext, useDialogContext } from './DialogContext';
-import { DIALOG_FOOTER } from './dialog.constants';
+import { DIALOG_FOOTER, DIALOG_RISE } from './dialog.constants';
 import { styles, themed } from './dialog.styles';
 import type {
   DialogAction,
@@ -74,7 +75,7 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
   const ctx = useDialogContext();
   const { theme, alert } = ctx;
   const showClose = showCloseButton ?? !alert;
-  const content = useDialogContent(ctx);
+  const content = useDialogContent(ctx, { y: DIALOG_RISE, scaleFrom: ctx.look.scaleFrom });
   const sheet = themed(theme);
   if (!content.mounted) return null;
 
@@ -89,7 +90,7 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
       testID={rest.testID ? `${rest.testID}-modal` : undefined}
     >
       {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the card doesn't close it */}
-      <AnimatedView
+      <FeelView
         testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
         style={[styles.fill, sheet.backdrop, content.fade]}
         onStartShouldSetResponder={() => !!content.onBackdropPress}
@@ -97,7 +98,7 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
       />
       {/* The fade is on a view the keyboard never moves: a card moved by it while fading in would be left at the opacity it
           started with, so a dialog that opens with a field focused would stay invisible on iOS */}
-      <AnimatedView style={[styles.fill, content.pop]} pointerEvents="box-none">
+      <FeelView style={[styles.fill, content.arrive]} pointerEvents="box-none">
         <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill} pointerEvents="box-none">
           <View style={styles.container} pointerEvents="box-none">
             <View
@@ -117,7 +118,7 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
             </View>
           </View>
         </KeyboardAvoidingView>
-      </AnimatedView>
+      </FeelView>
     </Modal>
   );
 };

@@ -1,9 +1,10 @@
-import type { ComponentType } from 'react';
-import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { ComponentType, Ref } from 'react';
+import type { HostInstance, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import Reanimated from 'react-native-reanimated';
 
 export interface FeelViewProps extends Omit<ViewProps, 'style'> {
+  ref?: Ref<HostInstance>;
   style?: StyleProp<ViewStyle>;
 }
 

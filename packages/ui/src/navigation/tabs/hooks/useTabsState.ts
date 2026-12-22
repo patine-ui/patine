@@ -19,7 +19,7 @@ interface Params {
 export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, theme, variant, vertical }: Params): TabsContextValue => {
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue);
   const baseId = useId();
-  const indicator = useTabsIndicator(value, vertical, theme.animation.duration);
+  const indicator = useTabsIndicator(value, vertical, theme);
 
   const select = (next: string) => {
     if (next === value) return;

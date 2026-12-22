@@ -1,221 +1,156 @@
-import type { GestureResponderEvent, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { Animated } from 'react-native';
+import { type LayoutChangeEvent, StyleSheet } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
+import { useSharedValue } from 'react-native-reanimated';
 
-import * as utils from '@/core/animation/animation.utils';
-import { DRAG_REACH } from '@/overlays/sheet/sheet.constants';
+import * as animation from '@/core/animation';
+import { SIGNATURE_SPRINGS } from '@/core/animation';
 import type { SheetResizeOptions } from '@/overlays/sheet/sheet.types';
 import { useSheetResize } from './useSheetResize';
 
-jest.mock('@/core/animation/animation.utils', () => ({
+jest.mock('@/core/animation', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation/animation.utils'),
+  ...jest.requireActual('@/core/animation'),
 }));
 
-let mockWeb = false;
-jest.mock('@/core/core.constants', () => ({
-  ...jest.requireActual('@/core/core.constants'),
-  get IS_WEB() {
-    return mockWeb;
-  },
-}));
-
-/** A single finger that started at y=500 and has now moved `dy`, the shape PanResponder reads from the responder system. */
-const touch = (dy: number, time: number, previousDy = 0) =>
-  ({
-    nativeEvent: {},
-    touchHistory: {
-      numberActiveTouches: 1,
-      indexOfSingleActiveTouch: 0,
-      mostRecentTimeStamp: time,
-      touchBank: [
-        {
-          touchActive: true,
-          startPageX: 0,
-          startPageY: 500,
-          startTimeStamp: 0,
-          currentPageX: 0,
-          currentPageY: 500 + dy,
-          currentTimeStamp: time,
-          previousPageX: 0,
-          previousPageY: 500 + previousDy,
-          previousTimeStamp: time - 16,
-        },
-      ],
-    },
-  }) as unknown as GestureResponderEvent;
-
-const setup = async (overrides: Partial<SheetResizeOptions> = {}) => {
+const setup = async (overrides: Partial<SheetResizeOptions> = {}, opening = 1) => {
   const onClose = jest.fn();
-  const hook = await renderHook(() =>
-    useSheetResize({
+  const hook = await renderHook(() => {
+    const progress = useSharedValue(opening);
+    const resize = useSheetResize({
       active: true,
-      slide: new Animated.Value(0).interpolate({ inputRange: [0, 1], outputRange: [0, 1] }),
+      progress,
+      spring: SIGNATURE_SPRINGS.heavy,
       draggable: true,
       expandable: true,
       swipeToClose: true,
       expandedHeight: 760,
       onClose,
       ...overrides,
-    })
-  );
+    });
+    return resize;
+  });
   await act(() => hook.result.current.onLayout({ nativeEvent: { layout: { height: 400 } } } as LayoutChangeEvent));
+  const frame = async () => {
+    await hook.rerender(undefined);
+    return StyleSheet.flatten(hook.result.current.frameStyle) as { marginBottom: number; transform: [{ translateY: number }] };
+  };
   return {
     ...hook,
     onClose,
+    frame,
+    translate: async () => (await frame()).transform[0].translateY,
   };
 };
 
+type Hook = Awaited<ReturnType<typeof setup>>;
+type Handlers = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize', (e: { translationY: number }) => void>;
+const handlersOf = ({ result }: Hook) => result.current.gesture.handlers as unknown as Handlers;
+
 /** Moves the finger slowly in small steps, so the release has no flick velocity. */
-const dragTo = async (handlers: ReturnType<typeof useSheetResize>['panHandlers'] = {}, dy: number) => {
-  const steps = 20;
+const dragTo = async (hook: Hook, dy: number, stepMs = 1000) => {
+  const now = jest.spyOn(Date, 'now');
   let time = 1000;
-  let previous = 0;
-  const first = touch(dy / steps, time);
-  // The capture pass is where PanResponder measures the move; the bubble pass then asks whether to claim it.
-  handlers.onMoveShouldSetResponderCapture?.(first);
-  const claimed = handlers.onMoveShouldSetResponder?.(first) ?? false;
-  if (!claimed) return false;
-  await act(() => handlers.onResponderGrant?.(first));
-  for (let i = 1; i <= steps; i++) {
-    time += 1000;
-    const next = (dy * i) / steps;
-    await act(() => handlers.onResponderMove?.(touch(next, time, previous)));
-    previous = next;
-  }
-  time += 1000;
-  await act(() => handlers.onResponderRelease?.(touch(dy, time, dy)));
-  return true;
+  now.mockImplementation(() => time);
+  await act(() => {
+    const { onBegin, onStart, onUpdate, onFinalize } = handlersOf(hook);
+    onBegin({ translationY: 0 });
+    onStart({ translationY: 0 });
+    for (let i = 1; i <= 20; i++) {
+      time += stepMs;
+      onUpdate({ translationY: (dy * i) / 20 });
+    }
+    onFinalize({ translationY: dy });
+  });
+  now.mockRestore();
 };
 
-const translateOf = (result: { current: ReturnType<typeof useSheetResize> }) => {
-  const [{ translateY }] = result.current.frameStyle.transform as [{ translateY: unknown }];
-  return (translateY as { __getValue: () => number }).__getValue();
-};
+describe('useSheetResize', () => {
+  afterEach(() => jest.restoreAllMocks());
 
-const settle = (y: number) => ({ nativeEvent: { contentOffset: { x: 0, y } } }) as NativeSyntheticEvent<NativeScrollEvent>;
-
-describe('useSheetResize on native', () => {
-  beforeEach(() => {
-    mockWeb = false;
+  it('grows with an upward drag and stays expanded past halfway, hanging below the window so its top stays put', async () => {
+    const hook = await setup();
+    await dragTo(hook, -300);
+    expect(hook.result.current.expanded).toBe(true);
+    expect(await hook.frame()).toMatchObject({ marginBottom: -360, transform: [{ translateY: -360 }] });
+    expect(hook.onClose).not.toHaveBeenCalled();
   });
 
-  it('drags with a scroll view resting where pulling down has room to close the sheet', async () => {
-    const { result } = await setup();
-    expect(result.current.panHandlers).toBeUndefined();
-    expect(result.current.dragArea).toMatchObject({
-      initialOffset: DRAG_REACH,
-      snapToOffsets: [DRAG_REACH - 400, DRAG_REACH, DRAG_REACH + 360],
-      contentHeight: 400 + DRAG_REACH + 360,
+  it('collapses once dragged back down', async () => {
+    const hook = await setup();
+    await dragTo(hook, -300);
+    await dragTo(hook, 300);
+    await act(() => new Promise((resolve) => setTimeout(() => resolve(undefined), 5)));
+    expect(hook.result.current.expanded).toBe(false);
+    expect(await hook.translate()).toBe(0);
+    expect(hook.onClose).not.toHaveBeenCalled();
+  });
+
+  it('follows the finger from where the drag was picked up, capped at the expanded height', async () => {
+    const hook = await setup();
+    const { onBegin, onStart, onUpdate } = handlersOf(hook);
+    await act(() => {
+      onBegin({ translationY: 0 });
+      onStart({ translationY: -10 });
+      onUpdate({ translationY: -200 });
     });
+    expect(await hook.translate()).toBe(-190);
+    await act(() => onUpdate({ translationY: -900 }));
+    expect(await hook.translate()).toBe(-360);
   });
 
-  it('closes once settled on the close stop, and only once', async () => {
-    const { result, onClose } = await setup();
-    await act(() => result.current.dragArea?.onDragEnd(settle(DRAG_REACH - 400)));
-    await act(() => result.current.dragArea?.onDragEnd(settle(DRAG_REACH - 400)));
-    expect(onClose).toHaveBeenCalledTimes(1);
+  it('caught while it opens, carries on from where it is', async () => {
+    const hook = await setup({}, 0.75);
+    expect(await hook.translate()).toBe(100);
+    await act(() => {
+      const { onBegin, onStart, onUpdate } = handlersOf(hook);
+      onBegin({ translationY: 0 });
+      onStart({ translationY: 0 });
+      onUpdate({ translationY: -20 });
+    });
+    expect(await hook.translate()).toBe(80);
   });
 
-  it('expands on the top stop, hanging the taller sheet below the window so its top stays put', async () => {
-    const { result, onClose } = await setup();
-    await act(() => result.current.dragArea?.onDragEnd(settle(DRAG_REACH + 360)));
-    expect(result.current.expanded).toBe(true);
-    expect(result.current.frameStyle.marginBottom).toBe(-360);
-    expect(result.current.dragArea?.contentHeight).toBe(760 + DRAG_REACH + 360);
-    await act(() => result.current.dragArea?.onDragEnd(settle(DRAG_REACH)));
-    expect(result.current.expanded).toBe(false);
-    expect(onClose).not.toHaveBeenCalled();
+  it('lets go at the finger’s speed, and with none after a rest', async () => {
+    const settle = jest.spyOn(animation, 'settle');
+    const hook = await setup();
+    // 1 px/ms, upwards.
+    await dragTo(hook, -100, 5);
+    expect(settle).toHaveBeenLastCalledWith(
+      expect.anything(),
+      -360,
+      expect.anything(),
+      expect.objectContaining({ velocity: expect.closeTo(-1) })
+    );
+    await dragTo(hook, 100, 1000);
+    expect(settle.mock.lastCall?.[3]?.velocity).toBeCloseTo(0.005);
   });
 
-  it('ignores a release between stops: the snap is still on its way', async () => {
-    const { result, onClose } = await setup();
-    await act(() => result.current.dragArea?.onDragEnd(settle(DRAG_REACH - 100)));
-    expect(onClose).not.toHaveBeenCalled();
-    expect(result.current.expanded).toBe(false);
+  it('closes when dragged down past the dismiss distance, once', async () => {
+    const hook = await setup();
+    await dragTo(hook, 200);
+    expect(hook.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('comes back when it’s kept open all the same', async () => {
+    const hook = await setup();
+    await dragTo(hook, 200);
+    expect(await hook.translate()).toBe(0);
   });
 
   it("can't be pulled down without swipe to close", async () => {
-    const { result } = await setup({ swipeToClose: false, expandable: false });
-    expect(result.current.dragArea?.snapToOffsets).toEqual([0]);
-  });
-
-  it('has no drag area when not draggable', async () => {
-    const { result } = await setup({ draggable: false });
-    expect(result.current.dragArea).toBeNull();
-  });
-});
-
-describe('useSheetResize on the web', () => {
-  beforeEach(() => {
-    mockWeb = true;
-  });
-
-  it('grows with an upward drag and stays expanded past halfway', async () => {
-    const { result, onClose } = await setup();
-    expect(result.current.dragArea).toBeNull();
-    expect(await dragTo(result.current.panHandlers, -300)).toBe(true);
-    expect(result.current.expanded).toBe(true);
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('follows the finger while dragging up, capped at the expanded height', async () => {
-    const { result } = await setup();
-    const panHandlers = result.current.panHandlers ?? {};
-    const start = touch(-10, 1000);
-    panHandlers.onMoveShouldSetResponderCapture?.(start);
-    panHandlers.onMoveShouldSetResponder?.(start);
-    await act(() => panHandlers.onResponderGrant?.(start));
-    await act(() => panHandlers.onResponderMove?.(touch(-200, 2000, -10)));
-    // Measured from where the drag was picked up, so the sheet doesn't jump by the start distance.
-    expect(translateOf(result)).toBe(-190);
-    await act(() => panHandlers.onResponderMove?.(touch(-900, 3000, -200)));
-    expect(translateOf(result)).toBe(-360);
-  });
-
-  it('caught mid-snap, carries on from where it is', async () => {
-    const spring = jest.spyOn(utils, 'spring').mockImplementation((value) => ({ start: () => value.setValue(DRAG_REACH + 100) }) as never);
-    const { result } = await setup();
-    // Expanding (360 up), and caught 100 up.
-    await dragTo(result.current.panHandlers, -300);
-    expect(translateOf(result)).toBe(-100);
-    const { panHandlers } = result.current;
-    const start = touch(0, 30000);
-    panHandlers?.onStartShouldSetResponder?.(start);
-    await act(() => panHandlers?.onResponderGrant?.(start));
-    await act(() => panHandlers?.onResponderMove?.(touch(-4, 30000)));
-    await act(() => panHandlers?.onResponderMove?.(touch(-20, 30016, -4)));
-    expect(translateOf(result)).toBe(-120);
-    // Let go at 1 px/ms, upwards.
-    await act(() => panHandlers?.onResponderRelease?.(touch(-20, 30016, -4)));
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), DRAG_REACH + 360, { velocity: expect.closeTo(1), clamp: true });
-    // The same flick, let go after a rest: no speed is left of it.
-    await act(() => panHandlers?.onResponderGrant?.(start));
-    await act(() => panHandlers?.onResponderMove?.(touch(-4, 30000)));
-    await act(() => panHandlers?.onResponderMove?.(touch(-20, 30016, -4)));
-    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 500);
-    await act(() => panHandlers?.onResponderRelease?.(touch(-20, 30016, -4)));
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), { velocity: expect.closeTo(0), clamp: true });
-    clock.mockRestore();
-    spring.mockRestore();
-  });
-
-  it('closes when dragged down past the dismiss distance', async () => {
-    const { result, onClose } = await setup();
-    await dragTo(result.current.panHandlers, 200);
-    expect(onClose).toHaveBeenCalled();
-  });
-
-  it('claims the touch on press, so the header gets the moves', async () => {
-    const { result } = await setup();
-    expect(result.current.panHandlers?.onStartShouldSetResponder?.(touch(0, 1000))).toBe(true);
+    const hook = await setup({ swipeToClose: false, expandable: false });
+    await act(() => {
+      const { onBegin, onStart, onUpdate } = handlersOf(hook);
+      onBegin({ translationY: 0 });
+      onStart({ translationY: 0 });
+      onUpdate({ translationY: 200 });
+    });
+    expect(await hook.translate()).toBe(0);
   });
 
   it('ignores drags when not draggable', async () => {
-    const { result, onClose } = await setup({ draggable: false });
-    expect(result.current.panHandlers?.onStartShouldSetResponder?.(touch(0, 1000))).toBe(false);
-    expect(await dragTo(result.current.panHandlers, 200)).toBe(false);
-    expect(onClose).not.toHaveBeenCalled();
+    const { result } = await setup({ draggable: false });
+    expect(result.current.gesture.config.enabled).toBe(false);
   });
 });

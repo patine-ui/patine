@@ -1,12 +1,51 @@
-import { type SharedValue, withSpring } from 'react-native-reanimated';
+import { cancelAnimation, runOnJS, type SharedValue, withSpring } from 'react-native-reanimated';
 
 import { IS_WEB } from '@/core/core.constants';
-import type { FeelEvent, PressFeel, SpringShape } from './animation.types';
+import type { FeelEvent, PressFeel, SettleOptions, SpringShape } from './animation.types';
 import { isReducedMotion } from './motion.utils';
 
+/**
+ * Lets a value go toward `target` on the UI thread, at the speed a finger left it with. Callable from a gesture as well as from
+ * JS, so `still` (reduce motion, where it jumps) is handed in.
+ */
+export const settle = (
+  value: SharedValue<number>,
+  target: number,
+  spring: SpringShape,
+  { velocity, clamp = false, still = false, onEnd }: SettleOptions = {}
+) => {
+  'worklet';
+  if (still) {
+    value.set(target);
+    if (onEnd) runOnJS(onEnd)();
+    return;
+  }
+  // Without `velocity` it keeps the speed it has, so only a finger's own speed is passed on.
+  const shape = velocity === undefined ? spring : { ...spring, velocity: velocity * 1000 };
+  value.set(
+    withSpring(target, { ...shape, overshootClamping: clamp }, (finished) => {
+      'worklet';
+      if (finished && onEnd) runOnJS(onEnd)();
+    })
+  );
+};
+
 /** Springs a value to `target` from wherever it is, keeping its speed, or jumps there with reduce motion. */
-export const springTo = (value: SharedValue<number>, target: number, spring: SpringShape) =>
-  value.set(isReducedMotion() ? target : withSpring(target, spring));
+export const springTo = (value: SharedValue<number>, target: number, spring: SpringShape, options?: Omit<SettleOptions, 'still'>) =>
+  settle(value, target, spring, { ...options, still: isReducedMotion() });
+
+/** Stops a value where it is, for a finger that catches it, and says where that was. */
+export const holdAt = (value: SharedValue<number>) => {
+  'worklet';
+  cancelAnimation(value);
+  return value.get();
+};
+
+/** Runs a JS function from a gesture. */
+export const onJS = <A extends unknown[]>(fn: (...args: A) => void) => {
+  'worklet';
+  return runOnJS(fn) as (...args: A) => void;
+};
 
 /**
  * The dependency list of a Reanimated hook. A bundler without the worklets plugin (Vite, webpack) needs it to know what a

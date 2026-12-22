@@ -90,7 +90,16 @@ export const FIELD_DESIGN: Record<Design, FieldDesign> = {
     focusRing: true,
   },
 };
+/** How strong the label is at rest, before a mouse or the caret brings it up to full ink, and the halo around a focused field. */
+export const LABEL_REST = 0.7;
+export const HALO_STRENGTH = 0.16;
+/** The focused edge, a little heavier than the resting one and drawn over it, so the text never shifts. */
+export const FOCUS_EDGE = 1.5;
+export const HALO_WIDTH = 4;
 export const FOCUS_RING_WIDTH = 3;
+/** How far a field's chevron dips under a mouse, in points. */
+export const CHEVRON_DIP = 2;
+
 /** Space either side of a floating label, cut out of the border behind it. */
 export const FLOATING_LABEL_PADDING = 4;
 /** A raised floating label shrinks from the body text size to this one. */
@@ -101,11 +110,10 @@ export const DEFAULT_MAX_HEIGHT_RATIO = 0.9;
 export const IOS_BOTTOM_INSET = 24;
 export const DEFAULT_BOTTOM_INSET = 12;
 
-/** Opening runs a little longer than closing so the sheet settles instead of snapping in. */
-export const OPEN_EXTRA_DURATION_MS = 60;
-
 /** Downward movement before a drag is treated as a swipe-to-close rather than a tap. */
 export const DRAG_START_DISTANCE = 6;
+/** A click that comes this soon after a drag of the handle belongs to the drag, in ms. */
+export const ANSWERED_MS = 60;
 /** Released past this many px (or this fraction of the sheet, whichever is smaller) closes the sheet. */
 export const DISMISS_DISTANCE = 140;
 export const DISMISS_HEIGHT_RATIO = 0.3;
@@ -119,14 +127,6 @@ export const EXPANDED_TOP_INSET: Partial<Record<PlatformOSType, number>> = {
 };
 /** A flick faster than this (px/ms) snaps an expandable sheet up or down regardless of distance. */
 export const EXPAND_FLICK_VELOCITY = 0.5;
-
-/**
- * On native, the sheet drags with an invisible scroll view, so the UI thread moves it even while JS is busy. It rests this far
- * down its content, which leaves room to pull any sheet closed.
- */
-export const DRAG_REACH = 4000;
-/** A drag area within this many px of a stop has settled on it. */
-export const SNAP_TOLERANCE = 1;
 
 /** The stop that's as tall as the content, in `snapPoints`. */
 export const SNAP_CONTENT = 'content';
@@ -143,6 +143,10 @@ export const WHEEL_THRESHOLD = 40;
 export const WHEEL_IDLE_MS = 180;
 export const SCROLLABLE_OVERFLOW = ['auto', 'scroll'];
 
+/** The handle under a mouse and under a finger, and how strong it is with neither. */
+export const HANDLE_FEEL = { lift: 0.2, give: 0.1 } as const;
+export const HANDLE_REST = 0.75;
+
 export const SHEET_MAX_WIDTH = 640;
 /** Space kept around the dialog on wide web windows. */
 export const DIALOG_MARGIN = 24;
@@ -151,8 +155,10 @@ export const DIALOG_RISE = 24;
 
 export const DROPDOWN_MAX_HEIGHT = 320;
 export const DROPDOWN_PADDING = 6;
+/** How far a dropdown comes down from its field as it opens. */
+export const DROPDOWN_DROP = 8;
 /** Space between the field and the dropdown. */
-export const DROPDOWN_GAP = 4;
+export const DROPDOWN_GAP = 6;
 /** Space kept between the dropdown and the window edge. */
 export const DROPDOWN_EDGE_MARGIN = 8;
 /** A picker in a dropdown is at least this wide, so a calendar keeps its tap targets under a narrow field. */

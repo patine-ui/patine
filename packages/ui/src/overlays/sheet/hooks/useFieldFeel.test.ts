@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import { lightTheme } from '@/core/theme/theme.constants';
-import { HALO_STRENGTH, LABEL_REST } from '@/inputs/textfield/textfield.constants';
+import { HALO_STRENGTH, LABEL_REST } from '@/overlays/sheet/sheet.constants';
 import { useFieldFeel } from './useFieldFeel';
 
 const setup = (props: { focused: boolean; editable: boolean }) =>

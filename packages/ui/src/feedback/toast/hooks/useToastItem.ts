@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Animated } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { catchValue, spring, timing, useAnimatedValue, usePresence, useReducedMotion } from '@/core/animation';
+import { holdAt, springTo, useArriveStyle, useReducedMotion, useSpringPresence, useSpringTo } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
-import { TOAST_ENTER_OFFSET, TOAST_POSITION } from '@/feedback/toast/toast.constants';
+import { THROW_MS, TOAST_ENTER_OFFSET, TOAST_ENTER_SCALE, TOAST_POSITION } from '@/feedback/toast/toast.constants';
 import type { ToastData, ToastPosition } from '@/feedback/toast/toast.types';
 import { dismissToast, getToastAnnouncement, getToastDuration, isAssertive, removeToast } from '@/feedback/toast/toast.utils';
 import { useToastTimer } from './useToastTimer';
@@ -14,24 +14,24 @@ import { useToastTimer } from './useToastTimer';
 interface Options {
   /** The Toaster's default duration */
   duration: number;
-  animationDuration: number;
+  spring: SpringShape;
   position: ToastPosition;
 }
 
 /**
- * One toast's life: it slides in (fades only when reducing motion), closes on its timer, which pauses while it's touched or
+ * One toast's life: it lands on the `heavy` spring (at once when reducing motion), closes on its timer, which pauses while it's touched or
  * hovered, swipes away sideways, and on iOS and Android has the screen reader say it.
  */
-export const useToastItem = (t: ToastData, { duration, animationDuration, position }: Options) => {
+export const useToastItem = (t: ToastData, { duration, spring, position }: Options) => {
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const reduceMotion = useReducedMotion();
-  const drag = useAnimatedValue(0);
-  /** Where the toast was when it was caught, or null until the native driver says (and until it's ever touched). */
+  const drag = useSpringTo(0, spring);
+  /** Where the toast was when it was caught; null until it's ever touched. */
   const caughtAt = useRef<number | null>(null);
-  const presence = usePresence({
+  const presence = useSpringPresence({
     visible: t.open,
-    duration: animationDuration,
+    spring,
     onHidden: () => removeToast(t.id),
   });
   const dismiss = () => dismissToast(t.id);
@@ -47,51 +47,39 @@ export const useToastItem = (t: ToastData, { duration, animationDuration, positi
 
   // Reopened while it was being thrown off (a promise settled): bring it back.
   useEffect(() => {
-    if (t.open && caughtAt.current !== null) timing(drag, 0, { duration: animationDuration }).start();
-  }, [animationDuration, drag, t.open]);
+    if (t.open && caughtAt.current !== null) springTo(drag, 0, spring);
+  }, [drag, spring, t.open]);
 
   const panHandlers = useDrag({
     onStart: () => {
       setPressed(true);
-      caughtAt.current = null;
-      catchValue(drag, (at) => {
-        caughtAt.current = at;
-      });
+      caughtAt.current = holdAt(drag);
     },
     onMove: ({ dx }) => {
-      if (caughtAt.current !== null) drag.setValue(caughtAt.current + dx);
+      if (caughtAt.current !== null) drag.set(caughtAt.current + dx);
     },
     onEnd: ({ dx, vx }) => {
       setPressed(false);
       const at = (caughtAt.current ?? 0) + dx;
       if (!getSwipeDelta(at, vx, false)) {
-        spring(drag, 0, { velocity: vx }).start();
+        springTo(drag, 0, spring, { velocity: vx });
         return;
       }
       dismiss();
       // Thrown, it keeps going while it fades.
-      if (!reduceMotion && at * vx > 0) spring(drag, at + vx * animationDuration, { velocity: vx }).start();
+      if (!reduceMotion && at * vx > 0) springTo(drag, at + vx * THROW_MS, spring, { velocity: vx });
     },
     onCancel: () => {
       setPressed(false);
-      spring(drag, 0).start();
+      springTo(drag, 0, spring);
     },
   });
 
-  const enterFrom = reduceMotion ? 0 : position === TOAST_POSITION.top ? -TOAST_ENTER_OFFSET : TOAST_ENTER_OFFSET;
-  const style: {
-    opacity: Animated.Value;
-    transform: ({ translateY: Animated.AnimatedInterpolation<number> } | { translateX: Animated.Value })[];
-  } = useMemo(
-    () => ({
-      opacity: presence.progress,
-      transform: [
-        { translateY: presence.progress.interpolate<number>({ inputRange: [0, 1], outputRange: [enterFrom, 0] }) },
-        { translateX: drag },
-      ],
-    }),
-    [drag, enterFrom, presence.progress]
-  );
+  const style = useArriveStyle(presence.progress, {
+    y: position === TOAST_POSITION.top ? -TOAST_ENTER_OFFSET : TOAST_ENTER_OFFSET,
+    scaleFrom: TOAST_ENTER_SCALE,
+    drag,
+  });
 
   return {
     mounted: presence.mounted,

@@ -11,8 +11,6 @@ export const styles = StyleSheet.create({
   icon: { alignItems: 'center', justifyContent: 'center' },
   description: { marginTop: 2 },
   groupHeaderText: { textTransform: 'uppercase', letterSpacing: 0.6 },
-  checkBox: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  checkBoxMark: { fontSize: 13, fontWeight: '700', lineHeight: 16 },
   radio: { width: 20, height: 20, borderWidth: 2, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   empty: { alignItems: 'center' },
@@ -39,7 +37,6 @@ export const LIST_STYLE: Record<SelectPresentation, ViewStyle> = {
 /** The design's rows (inset blocks or edge to edge, tinted when chosen), checks and the search field. */
 export const themed = createStyles((t) => {
   const look = SELECT_DESIGN[t.design];
-  const { size, radius, offColor } = look.checkbox;
   return {
     groupHeader: { paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md, paddingBottom: t.spacing.xs },
     row: {
@@ -55,20 +52,10 @@ export const themed = createStyles((t) => {
     radioOn: { borderColor: t.colors.primary },
     radioOff: { borderColor: t.colors.textSecondary },
     dot: { backgroundColor: t.colors.primary },
-    box: { width: size, height: size, borderRadius: radius },
-    boxOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primary },
-    boxOff: { borderColor: t.colors[offColor], backgroundColor: 'transparent' },
-    mark: { color: t.colors.onPrimary },
     search: { paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.sm },
     empty: { padding: t.spacing.xl },
     error: { paddingHorizontal: t.spacing.lg, paddingVertical: t.spacing.sm },
     loading: { padding: t.spacing.lg, gap: t.spacing.sm },
-    searchField: {
-      backgroundColor: t.colors.background,
-      borderColor: t.colors.primary,
-      borderRadius: t.radius.md,
-      paddingHorizontal: t.spacing.md,
-    },
     chip: { backgroundColor: t.colors.primaryMuted, borderRadius: t.radius.full },
   };
 });

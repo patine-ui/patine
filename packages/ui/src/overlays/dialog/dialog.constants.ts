@@ -17,6 +17,9 @@ export const DIALOG_BUTTONS = {
  */
 export const ALERT_DIALOG_MAX_WIDTH: Record<Design, number> = { brand: 360, ios: 270, material: 312, web: 384 };
 
+/** How far below its place a dialog starts, so it lands with some weight. */
+export const DIALOG_RISE = 28;
+
 /** iOS stacks its alert buttons when there are more than this many. */
 export const IOS_MAX_SIDE_BY_SIDE = 2;
 
@@ -40,7 +43,7 @@ export const DIALOG_DESIGN: Record<Design, DialogDesign> = {
     titleSize: 'lg',
     descriptionSize: 'sm',
     shadow: 'xl',
-    scaleFrom: 0.95,
+    scaleFrom: 0.9,
     footer: DIALOG_FOOTER.row,
     buttons: DIALOG_BUTTONS.filled,
   },

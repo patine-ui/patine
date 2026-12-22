@@ -2,10 +2,13 @@ import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureS
 import { PanResponder, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Gesture } from 'react-native-gesture-handler';
 
-import * as animation from '@/core/animation/animation.utils';
+import * as animation from '@/core/animation';
+import type { SettleOptions } from '@/core/animation/animation.types';
 import { BottomSheet } from './BottomSheet';
 import { BottomSheetScrollView } from './BottomSheetScrollView';
+import { ANSWERED_MS } from './sheet.constants';
 import type { BottomSheetProps } from './sheet.types';
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -17,9 +20,9 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
     fontScale: 1,
   }),
 }));
-jest.mock('@/core/animation/animation.utils', () => ({
+jest.mock('@/core/animation', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation/animation.utils'),
+  ...jest.requireActual('@/core/animation'),
 }));
 
 const EVENT = { currentTarget: null } as unknown as GestureResponderEvent;
@@ -32,17 +35,15 @@ const gesture = (g: Partial<PanResponderGestureState>) =>
     ...g,
   }) as PanResponderGestureState;
 
-/** Springs land at once, and what the sheet's handle and its content gave PanResponder. */
+/** Springs land at once, and what the sheet's handle gave Gesture Handler and its content PanResponder. */
 const setup = async (props: Partial<BottomSheetProps> = {}) => {
-  const spring = jest.spyOn(animation, 'spring').mockImplementation(
-    (value, to) =>
-      ({
-        start: (done?: (r: { finished: boolean }) => void) => {
-          value.setValue(to);
-          done?.({ finished: true });
-        },
-      }) as never
-  );
+  const land = (value: { set: (to: number) => void }, to: number, options?: SettleOptions) => {
+    value.set(to);
+    options?.onEnd?.();
+  };
+  const spring = jest.spyOn(animation, 'settle').mockImplementation((value, to, _shape, options) => land(value, to, options));
+  jest.spyOn(animation, 'springTo').mockImplementation((value, to, shape, options) => animation.settle(value, to, shape, options));
+  const pans = jest.spyOn(Gesture, 'Pan');
   const create = jest.spyOn(PanResponder, 'create');
   const onOpenChange = jest.fn();
   const onActiveSnapPointChange = jest.fn();
@@ -66,17 +67,38 @@ const setup = async (props: Partial<BottomSheetProps> = {}) => {
     onOpenChange,
     onActiveSnapPointChange,
     update: (more: Partial<BottomSheetProps>) => view.rerender(element(more)),
-    // The handle's own: it takes the touch ahead of the button inside.
-    handle: made.find((c) => c.onStartShouldSetPanResponderCapture?.(EVENT, gesture({}))) as PanResponderCallbacks,
+    /** The latest one that's on: a new stop makes a new gesture, and the drag of a sheet without stops is off. */
+    handle: () => {
+      const gestures = pans.mock.results.map(({ value }) => value).filter((pan) => pan.config.enabled);
+      return gestures[gestures.length - 1].handlers as PanHandlers;
+    },
     content: made.find((c) => c.onMoveShouldSetPanResponderCapture) as PanResponderCallbacks,
   };
 };
 
-const drag = (responder: PanResponderCallbacks, dy: number, vy = 0) =>
+type PanHandlers = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize', (e: { translationY: number }) => void>;
+
+/** A finger on the handle: down, `dy` in one move at `vy` px/ms, and up, right away or after a `rest`. */
+const drag = (handle: () => PanHandlers, dy: number, vy = 0, rest = 0) =>
   act(() => {
-    responder.onPanResponderGrant?.(EVENT, gesture({}));
-    responder.onPanResponderMove?.(EVENT, gesture({ dy }));
-    responder.onPanResponderRelease?.(EVENT, gesture({ dy, vy }));
+    const { onBegin, onStart, onUpdate, onFinalize } = handle();
+    const now = jest.spyOn(Date, 'now');
+    let time = 10_000;
+    const at = (ms: number) => {
+      time += ms;
+      now.mockReturnValue(time);
+    };
+    at(0);
+    onBegin({ translationY: 0 });
+    if (dy) {
+      onStart({ translationY: 0 });
+      // Half of a single move's speed counts.
+      at(vy ? Math.abs(dy / vy) / 2 : 100_000);
+      onUpdate({ translationY: dy });
+    }
+    at(rest);
+    onFinalize({ translationY: dy });
+    now.mockRestore();
   });
 
 const height = () => screen.getByRole('slider').props['aria-valuetext'] ?? screen.getByRole('slider').props.accessibilityValue?.text;
@@ -104,20 +126,19 @@ describe('BottomSheet with snapPoints', () => {
 
   it('forgets the speed of a finger that stopped before letting go', async () => {
     const { handle } = await setup();
-    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
-    await act(() => {
-      handle.onPanResponderGrant?.(EVENT, gesture({}));
-      handle.onPanResponderMove?.(EVENT, gesture({ dy: -40, vy: -2 }));
-      now.mockReturnValue(1300);
-      handle.onPanResponderRelease?.(EVENT, gesture({ dy: -40, vy: -2 }));
-    });
+    await drag(handle, -40, -2, 300);
     expect(height()).toBe('30%');
   });
 
   it('leaves at the finger’s speed, and closes when dragged off the bottom', async () => {
     const { handle, spring, onOpenChange, onActiveSnapPointChange } = await setup();
     await drag(handle, 40, 0.1);
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 600, expect.objectContaining({ velocity: expect.closeTo(0.1) }));
+    expect(spring).toHaveBeenCalledWith(
+      expect.anything(),
+      600,
+      expect.anything(),
+      expect.objectContaining({ velocity: expect.closeTo(0.1) })
+    );
     expect(onOpenChange).not.toHaveBeenCalled();
     await drag(handle, 200);
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -147,7 +168,7 @@ describe('BottomSheet with snapPoints', () => {
     await drag(handle, -250);
     expect(onActiveSnapPointChange).toHaveBeenCalledWith(0.6);
     expect(height()).toBe('30%');
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 600, expect.anything());
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 600, expect.anything(), expect.anything());
     onActiveSnapPointChange.mockClear();
     await update({ activeSnapPoint: 0.9 });
     expect(height()).toBe('90%');
@@ -174,15 +195,21 @@ describe('BottomSheet with snapPoints', () => {
   it('takes a tap on the handle as a press, but not one that only stops the sheet', async () => {
     const { handle, spring } = await setup();
     await drag(handle, 0);
-    // The browser's click after it.
-    await fireEvent.press(screen.getByRole('slider'), { nativeEvent: { detail: 1 } });
+    await fireEvent.press(screen.getByRole('slider'));
     expect(height()).toBe('60%');
-    // A spring that never lands: the sheet is still on its way when it's touched.
-    spring.mockImplementation(() => ({ start: jest.fn() }) as never);
+    // The browser's click after a drag of it is the drag's.
     await drag(handle, -250);
     expect(height()).toBe('90%');
+    await fireEvent.press(screen.getByRole('slider'));
+    expect(height()).toBe('90%');
+    await act(() => new Promise((resolve) => setTimeout(() => resolve(undefined), 2 * ANSWERED_MS)));
+    // A spring that never lands: the sheet is still on its way when it's touched.
+    spring.mockImplementation(() => {});
+    await fireEvent.press(screen.getByRole('slider'));
+    expect(height()).toBe('30%');
     await drag(handle, 0);
-    expect(height()).not.toBe('30%');
+    await fireEvent.press(screen.getByRole('slider'));
+    expect(height()).not.toBe('60%');
   });
 
   it('takes a drag on scrolling content only while the content has no use for it', async () => {

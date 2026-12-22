@@ -3,15 +3,16 @@ import { KeyboardAvoidingView, useWindowDimensions } from 'react-native';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { DragArea, DragRoot, FeelView, useGlowStyle, usePressFeel } from '@/core/animation';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Modal } from '@/core/primitives/Modal';
 import { Slot } from '@/core/primitives/Slot';
-import { AnimatedView, Pressable, View } from '@/core/primitives/View';
+import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { HandleBar } from './components/HandleBar';
 import { SheetCloseButton } from './components/SheetCloseButton';
-import { SheetDragArea } from './components/SheetDragArea';
 import { SheetHeader } from './components/SheetHeader';
 import { SnapSheet } from './components/SnapSheet';
 import { useSheetAnimation } from './hooks/useSheetAnimation';
@@ -86,10 +87,9 @@ const SheetPanel = ({
   const draggable = draggableProp ?? defaults.draggable;
   const bottomInset = bottomInsetProp ?? defaults.bottomInset;
   const dialog = resolvePresentation(presentation, platform, windowWidth) === SHEET_PRESENTATION.modal;
-  const { mounted, progress, slide } = useSheetAnimation({
+  const { mounted, progress } = useSheetAnimation({
     visible,
-    duration: theme.animation.duration,
-    slideDistance: dialog ? DIALOG_RISE : windowHeight,
+    theme,
     onOpened,
     onClosed,
   });
@@ -104,7 +104,8 @@ const SheetPanel = ({
     onActiveSnapPointChange,
     mounted,
     visible,
-    slide,
+    progress,
+    spring: theme.motion.springs.heavy,
     area: areaHeight,
     topInset: defaults.expandedTopInset,
     keyboard,
@@ -115,7 +116,9 @@ const SheetPanel = ({
   });
   const resize = useSheetResize({
     active: mounted && visible && !snap,
-    slide,
+    progress,
+    spring: theme.motion.springs.heavy,
+    distance: dialog ? DIALOG_RISE : undefined,
     draggable: !dialog,
     expandable: expandable && !dialog,
     swipeToClose: enableSwipeToClose && !dialog,
@@ -123,8 +126,8 @@ const SheetPanel = ({
     onClose,
   });
   const surface = sheetStyles(theme);
-  // An animated value: the backdrop (and a dialog) fade in.
-  const fade = { opacity: progress };
+  const feel = usePressFeel(theme);
+  const fade = useGlowStyle(progress);
   useReturnFocus(mounted);
   useFieldInView(mounted);
 
@@ -134,93 +137,102 @@ const SheetPanel = ({
     dialog && showCloseButton && !headerRight ? <SheetCloseButton label={closeLabel} onPress={onClose} theme={theme} /> : null;
   const right = headerRight ?? closeButton;
 
+  const header =
+    title || headerLeft || right ? (
+      <SheetHeader title={title} headerLeft={headerLeft} headerRight={right} theme={theme} slots={slots} />
+    ) : null;
+  // Only a pointer takes hold of it: a keyboard closes the sheet with Escape.
+  const grip =
+    !dialog && showHandle ? (
+      <Pressable accessible={false} tabIndex={-1} {...feel.handlers} style={[styles.handleArea, styles.dragArea]}>
+        <HandleBar feel={feel} theme={theme} style={slots?.handle} />
+      </Pressable>
+    ) : null;
+
   return (
     <ThemeScope theme={themeOverride}>
       <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose} testID={testID}>
-        <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill} onLayout={(e) => setArea(e.nativeEvent.layout.height)}>
-          <AnimatedView style={[styles.fill, surface.backdrop, snap?.dimStyle ?? fade, slots?.backdrop]}>
-            {/* Only a button when it closes the sheet, so a screen reader never lands on a "Close" that does nothing */}
-            <Pressable
-              style={styles.fill}
-              onPress={closeOnBackdropPress ? onClose : undefined}
-              accessible={closeOnBackdropPress}
-              tabIndex={-1}
-              role={closeOnBackdropPress ? 'button' : undefined}
-              aria-label={closeOnBackdropPress ? closeLabel : undefined}
-            />
-          </AnimatedView>
-          <View
-            style={dialog ? styles.dialogContainer : styles.container}
-            pointerEvents="box-none"
-            onLayout={(e) => setFree(e.nativeEvent.layout.height)}
+        <DragRoot style={styles.fill}>
+          <KeyboardAvoidingView
+            behavior={KEYBOARD_AVOID_BEHAVIOR}
+            style={styles.fill}
+            onLayout={(e) => setArea(e.nativeEvent.layout.height)}
           >
-            {/* Two layers: the frame slides and drags, the sheet clips its content */}
-            {snap ? (
-              <SnapSheet
-                snap={snap}
-                title={title}
-                headerLeft={headerLeft}
-                headerRight={headerRight}
-                footer={footer}
-                showHandle={showHandle}
-                draggable={draggable}
-                bottomInset={bottomInset}
-                onClose={onClose}
-                theme={theme}
-                slots={slots}
-              >
-                {children}
-              </SnapSheet>
-            ) : (
-              <AnimatedView style={[styles.sheetFrame, resize.frameStyle, dialog && fade]}>
-                <View
-                  ref={resize.sheetRef}
-                  {...ARROW_FOCUS}
-                  onLayout={resize.onLayout}
-                  style={[
-                    styles.sheet,
-                    surface.surface,
-                    getSheetBox(resize.expanded, expandedPx, maxHeight, resolvedHeight),
-                    dialog ? surface.dialog : [surface.sheet, getBottomInset(bottomInset)],
-                    slots?.sheet,
-                  ]}
-                  role="dialog"
-                  aria-modal
-                  aria-label={typeof title === 'string' ? title : undefined}
-                  accessibilityViewIsModal
-                  onAccessibilityEscape={onClose}
+            <FeelView style={[styles.fill, surface.backdrop, (snap ?? resize).dimStyle, slots?.backdrop]}>
+              {/* Only a button when it closes the sheet, so a screen reader never lands on a "Close" that does nothing */}
+              <Pressable
+                style={styles.fill}
+                onPress={closeOnBackdropPress ? onClose : undefined}
+                accessible={closeOnBackdropPress}
+                tabIndex={-1}
+                role={closeOnBackdropPress ? 'button' : undefined}
+                aria-label={closeOnBackdropPress ? closeLabel : undefined}
+              />
+            </FeelView>
+            <View
+              style={dialog ? styles.dialogContainer : styles.container}
+              pointerEvents="box-none"
+              onLayout={(e) => setFree(e.nativeEvent.layout.height)}
+            >
+              {/* Two layers: the frame slides and drags, the sheet clips its content */}
+              {snap ? (
+                <SnapSheet
+                  snap={snap}
+                  title={title}
+                  headerLeft={headerLeft}
+                  headerRight={headerRight}
+                  footer={footer}
+                  showHandle={showHandle}
+                  draggable={draggable}
+                  bottomInset={bottomInset}
+                  onClose={onClose}
+                  theme={theme}
+                  slots={slots}
                 >
-                  {resize.dragArea ? <SheetDragArea {...resize.dragArea} /> : null}
-                  {/* collapsable={false}: not flattened away, so a touch anywhere on the strip reaches the drag handlers */}
-                  <View style={dialog && styles.dialogHeader} pointerEvents="box-none">
-                    {!dialog && showHandle && (
-                      <View
-                        {...resize.panHandlers}
-                        collapsable={false}
-                        pointerEvents={resize.dragArea ? 'none' : undefined}
-                        style={styles.handleArea}
-                      >
-                        <View style={[styles.handle, surface.handle, slots?.handle]} />
+                  {children}
+                </SnapSheet>
+              ) : (
+                <FeelView style={[styles.sheetFrame, resize.frameStyle, dialog && fade]}>
+                  <View
+                    ref={resize.sheetRef}
+                    {...ARROW_FOCUS}
+                    onLayout={resize.onLayout}
+                    style={[
+                      styles.sheet,
+                      surface.surface,
+                      getSheetBox(resize.expanded, expandedPx, maxHeight, resolvedHeight),
+                      dialog ? surface.dialog : [surface.sheet, getBottomInset(bottomInset)],
+                      slots?.sheet,
+                    ]}
+                    role="dialog"
+                    aria-modal
+                    aria-label={typeof title === 'string' ? title : undefined}
+                    accessibilityViewIsModal
+                    onAccessibilityEscape={onClose}
+                  >
+                    {grip && draggable ? null : (
+                      <View style={dialog && styles.dialogHeader} pointerEvents="box-none">
+                        {grip ? <DragArea gesture={resize.gesture}>{grip}</DragArea> : null}
+                        {header}
                       </View>
                     )}
-                    {(title || headerLeft || right) && (
-                      <View
-                        {...(draggable && !dialog ? resize.panHandlers : null)}
-                        collapsable={false}
-                        pointerEvents={draggable && resize.dragArea ? 'box-none' : undefined}
-                      >
-                        <SheetHeader title={title} headerLeft={headerLeft} headerRight={right} theme={theme} slots={slots} />
-                      </View>
-                    )}
+                    {grip && draggable ? (
+                      <DragArea gesture={resize.gesture}>
+                        <View collapsable={false} style={styles.dragArea}>
+                          {grip}
+                          {header}
+                        </View>
+                      </DragArea>
+                    ) : null}
+                    <View style={[resolvedHeight || resize.expanded ? styles.flex : styles.shrink, slots?.content]}>{children}</View>
+                    {footer ? <View style={[surface.footer, slots?.footer]}>{footer}</View> : null}
                   </View>
-                  <View style={[resolvedHeight || resize.expanded ? styles.flex : styles.shrink, slots?.content]}>{children}</View>
-                  {footer ? <View style={[surface.footer, slots?.footer]}>{footer}</View> : null}
-                </View>
-                {dialog ? null : <View style={[styles.filler, surface.surface, getHeight(expandedPx)]} />}
-              </AnimatedView>
-            )}
-          </View>
-        </KeyboardAvoidingView>
+                  {dialog ? null : <View style={[styles.filler, surface.surface, getHeight(expandedPx)]} />}
+                </FeelView>
+              )}
+            </View>
+          </KeyboardAvoidingView>
+        </DragRoot>
       </Modal>
     </ThemeScope>
   );
