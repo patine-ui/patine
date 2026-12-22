@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { TABLE_DESIGN } from './table.constants';
+import { SELECT_WIDTH, TABLE_DESIGN } from './table.constants';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
@@ -13,6 +13,8 @@ export const styles = StyleSheet.create({
   textCenter: { textAlign: 'center' },
   uppercase: { textTransform: 'uppercase', letterSpacing: 0.4 },
   numbers: { fontVariant: ['tabular-nums'] },
+  selectCell: { width: SELECT_WIDTH, justifyContent: 'center' },
+  pressable: { flex: 1, flexDirection: 'row' },
   empty: { alignItems: 'center', justifyContent: 'center' },
   scrollContent: { flexGrow: 1 },
 });
@@ -24,6 +26,13 @@ export const themed = createStyles((t) => {
     root: { gap: t.spacing.sm },
     cell: { paddingHorizontal: t.spacing.md },
     header: { minHeight: look.headerHeight, backgroundColor: look.headerFill ? t.colors[look.headerFill] : undefined },
+    // A header the rows scroll under has to cover them.
+    pinned: { backgroundColor: look.headerFill ? t.colors[look.headerFill] : t.colors.background },
+    selectCell: { paddingStart: t.spacing.md },
+    // Out to the row's own edges, so the hover tint fills it.
+    pressable: { marginVertical: -t.spacing.xs, paddingVertical: t.spacing.xs },
+    selected: { backgroundColor: t.colors.primaryMuted },
+    footer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.border },
     row: { minHeight: look.rowHeight, paddingVertical: t.spacing.xs },
     hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.border },
     stripe: { backgroundColor: t.colors.surface },

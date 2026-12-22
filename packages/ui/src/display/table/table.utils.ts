@@ -1,6 +1,7 @@
 import type { ViewStyle } from 'react-native';
 
 import { endAlign, startAlign } from '@/core/core.styles';
+import type { CheckedState } from '@/core/core.types';
 import type { FontRole, LayoutDirection } from '@/core/theme/theme.types';
 import { styles } from './table.styles';
 import type { TableAlign, TableColumn, TableSort } from './table.types';
@@ -70,6 +71,9 @@ export const getTextAlign = (align: TableAlign | undefined, dir: LayoutDirection
 export const getRowKey = <T>(row: T, index: number, keyExtractor?: (row: T, index: number) => string) =>
   keyExtractor?.(row, index) ?? String((row as { id?: string | number }).id ?? index);
 
+/** The height the rows scroll within. */
+export const getMaxHeight = (maxHeight: number): ViewStyle => ({ maxHeight });
+
 /** The table's box when it scrolls sideways: at least `minWidth`, growing to fill. */
 export const getTableWidth = (minWidth: number | undefined): ViewStyle | null =>
   minWidth
@@ -78,3 +82,23 @@ export const getTableWidth = (minWidth: number | undefined): ViewStyle | null =>
         flexGrow: 1,
       }
     : null;
+
+/** The selection with `key` added, or taken out. */
+export const toggleKey = (selected: readonly string[], key: string) =>
+  selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key];
+
+/** Whether all, some ('mixed') or none of the rows are selected. */
+export const getAllChecked = (selected: readonly string[], keys: readonly string[]): CheckedState => {
+  const count = keys.filter((key) => selected.includes(key)).length;
+  return count > 0 && (count === keys.length || 'mixed');
+};
+
+/** The selection after the header's checkbox: every row, or none of these; rows of other pages stay as they are. */
+export const toggleAllKeys = (selected: readonly string[], keys: readonly string[]) => {
+  const others = selected.filter((key) => !keys.includes(key));
+  return getAllChecked(selected, keys) === true ? others : [...others, ...keys];
+};
+
+/** What a row's checkbox calls it: its first column's value, or its key. */
+export const getRowName = <T>(row: T, columns: readonly TableColumn<T>[], key: string) =>
+  String((columns[0] && getCellValue(row, columns[0])) ?? key);

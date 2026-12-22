@@ -1,29 +1,35 @@
+import { useAnimatedTo } from '@/core/animation/hooks/useAnimatedTo';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
-import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection, useLabels } from '@/core/theme/ThemeProvider';
+import { AnimatedView, View } from '@/core/primitives/View';
+import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { Skeleton } from '@/feedback/skeleton/Skeleton';
 import { Heading } from '@/foundations/text/Heading';
 import { HeaderTitle } from './components/HeaderTitle';
-import { TABLE_DESIGN } from './table.constants';
+import { SelectCell } from './components/SelectCell';
+import { TableText } from './components/TableText';
+import { useTableSelection } from './hooks/useTableSelection';
+import { SKELETON_ROWS, STALE_OPACITY, STICKY_HEADER } from './table.constants';
 import { styles, themed } from './table.styles';
 import type { TableColumn, TableProps, TableSort } from './table.types';
 import {
   getAriaSort,
-  getCellFont,
   getCellValue,
   getColumnBox,
+  getMaxHeight,
   getRowKey,
+  getRowName,
   getTableWidth,
-  getTextAlign,
   nextSort,
   sortRows,
 } from './table.utils';
 
 /**
  * Rows and columns of data: orders, invoices, users. Columns come as data, cells draw as text or any node, headers sort
- * when `sortable`, and rows can be pressed. Scrolls sideways below `minWidth`. For thousands of rows, use a virtualized list.
+ * when `sortable`, rows can be pressed and selected, and a footer totals them. Scrolls sideways below `minWidth`, and under
+ * its header past `maxHeight`. For thousands of rows, use a virtualized list.
  */
 export const Table = <T,>({
   columns,
@@ -36,6 +42,12 @@ export const Table = <T,>({
   defaultSort = null,
   onSortChange,
   manualSort = false,
+  selectable = false,
+  selectedKeys,
+  defaultSelectedKeys,
+  onSelectedKeysChange,
+  loading = false,
+  maxHeight,
   emptyText: emptyTextProp,
   minWidth,
   theme: themeProp,
@@ -45,13 +57,20 @@ export const Table = <T,>({
   ...rest
 }: TableProps<T>) => {
   const words = useLabels();
-  const dir = useDirection();
   const emptyText = emptyTextProp ?? words.table.empty;
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
   const [sort, setSort] = useControllableState<TableSort | null>(sortProp, defaultSort, onSortChange);
-  const look = TABLE_DESIGN[theme.design];
   const sheet = themed(theme);
   const rows = manualSort ? [...data] : sortRows(data, columns, sort);
+  const keys = rows.map((row, index) => getRowKey(row, index, keyExtractor));
+  const selection = useTableSelection(keys, {
+    selectedKeys,
+    defaultSelectedKeys,
+    onSelectedKeysChange,
+  });
+  const opacity = useAnimatedTo(loading && rows.length > 0 ? STALE_OPACITY : 1, { duration: theme.animation.duration });
+  // An animated value: the old rows dim while new ones load.
+  const stale = { opacity };
   const cellBox = (column: TableColumn<T>) => [getColumnBox(column), styles.cell, sheet.cell, styles[column.align ?? 'start']];
 
   const headerTitle = (column: TableColumn<T>) => (
@@ -64,7 +83,16 @@ export const Table = <T,>({
   );
 
   const header = (
-    <View role="row" style={[styles.row, sheet.header, sheet.hairline, slots?.header]}>
+    <View role="row" style={[styles.row, sheet.header, sheet.hairline, !!maxHeight && sheet.pinned, slots?.header]}>
+      {selectable ? (
+        <SelectCell
+          role="columnheader"
+          checked={selection.all}
+          label={words.table.selectAll}
+          disabled={rows.length === 0}
+          onToggle={selection.toggleAll}
+        />
+      ) : null}
       {columns.map((column) =>
         column.sortable ? (
           <Touchable
@@ -90,28 +118,38 @@ export const Table = <T,>({
       const value = getCellValue(row, column);
       return (
         <View key={column.key} role="cell" accessible={!onRowPress} style={cellBox(column)}>
-          {column.render ? (
-            column.render(row, index)
-          ) : (
-            <Text
-              size={look.cellSize}
-              font={getCellFont(value, column.align)}
-              style={[getTextAlign(column.align, dir), styles.numbers, slots?.cell]}
-            >
-              {value === null || value === undefined ? '' : String(value)}
-            </Text>
-          )}
+          {column.render ? column.render(row, index) : <TableText value={value} align={column.align} style={slots?.cell} />}
         </View>
       );
     });
+    const key = keys[index] as string;
+    const selected = selectable && selection.isSelected(key);
     const rowStyle = [
       styles.row,
       sheet.row,
       index < rows.length - 1 && sheet.hairline,
       striped && index % 2 === 1 && sheet.stripe,
+      selected && sheet.selected,
       slots?.row,
     ];
-    const key = getRowKey(row, index, keyExtractor);
+    if (selectable)
+      return (
+        <View key={key} role="row" aria-selected={selected} style={rowStyle}>
+          <SelectCell
+            role="cell"
+            checked={selected}
+            label={words.table.selectRow.replace('{row}', () => getRowName(row, columns, key))}
+            onToggle={() => selection.toggle(key)}
+          />
+          {onRowPress ? (
+            <Touchable role="button" onPress={() => onRowPress(row, index)} style={[styles.pressable, sheet.pressable]}>
+              {cells}
+            </Touchable>
+          ) : (
+            cells
+          )}
+        </View>
+      );
     return onRowPress ? (
       <Touchable key={key} role="row" onPress={() => onRowPress(row, index)} style={rowStyle}>
         {cells}
@@ -123,21 +161,63 @@ export const Table = <T,>({
     );
   });
 
-  const table = (
-    <View role="table" style={[getTableWidth(minWidth), sheet.box, slots?.table]}>
-      {header}
-      {rows.length > 0 ? (
-        body
-      ) : (
-        <View style={[styles.empty, sheet.empty]}>
-          {typeof emptyText === 'string' ? (
-            <Text size="sm" color="textSecondary">
-              {emptyText}
-            </Text>
-          ) : (
-            emptyText
-          )}
+  const placeholder = SKELETON_ROWS.map((width, index) => (
+    <View key={width} aria-hidden style={[styles.row, sheet.row, index < SKELETON_ROWS.length - 1 && sheet.hairline]}>
+      {selectable ? <View style={styles.selectCell} /> : null}
+      {columns.map((column) => (
+        <View key={column.key} style={cellBox(column)}>
+          <Skeleton width={width} height={12} />
         </View>
+      ))}
+    </View>
+  ));
+
+  const empty = (
+    <View style={[styles.empty, sheet.empty]}>
+      {typeof emptyText === 'string' ? (
+        <Text size="sm" color="textSecondary">
+          {emptyText}
+        </Text>
+      ) : (
+        emptyText
+      )}
+    </View>
+  );
+
+  const footer =
+    rows.length > 0 && columns.some((column) => column.footer !== undefined) ? (
+      <View role="row" style={[styles.row, sheet.row, sheet.footer, slots?.footer]}>
+        {selectable ? <View role="cell" style={styles.selectCell} /> : null}
+        {columns.map((column) => {
+          const total = typeof column.footer === 'function' ? column.footer(rows) : column.footer;
+          return (
+            <View key={column.key} role="cell" accessible={total !== undefined} style={cellBox(column)}>
+              {typeof total === 'string' || typeof total === 'number' ? <TableText value={total} align={column.align} strong /> : total}
+            </View>
+          );
+        })}
+      </View>
+    ) : null;
+
+  const content = (
+    <AnimatedView role="rowgroup" pointerEvents={loading ? 'none' : 'auto'} style={stale}>
+      {rows.length > 0 ? body : loading ? placeholder : empty}
+      {footer}
+    </AnimatedView>
+  );
+
+  const table = (
+    <View role="table" aria-busy={loading} style={[getTableWidth(minWidth), sheet.box, slots?.table]}>
+      {maxHeight ? (
+        <Scroll stickyHeaderIndices={STICKY_HEADER} nestedScrollEnabled style={getMaxHeight(maxHeight)}>
+          {header}
+          {content}
+        </Scroll>
+      ) : (
+        <>
+          {header}
+          {content}
+        </>
       )}
     </View>
   );

@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { SlotStyles, ThemableProps } from '@/core/core.types';
+import type { CheckedState, SlotStyles, ThemableProps } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 
 /** Logical, so a column keeps its side of the reading direction in right-to-left layouts. */
@@ -30,9 +30,11 @@ export interface TableColumn<T> {
   render?: (row: T, index: number) => React.ReactNode;
   /** The header sorts by this column when pressed. Default: false */
   sortable?: boolean;
+  /** Under the column, in a last row: a total, a count, or a function of the rows shown */
+  footer?: React.ReactNode | ((rows: readonly T[]) => React.ReactNode);
 }
 
-export type TableSlot = 'table' | 'header' | 'headerCell' | 'row' | 'cell' | 'caption';
+export type TableSlot = 'table' | 'header' | 'headerCell' | 'row' | 'cell' | 'caption' | 'footer';
 
 export interface TableProps<T> extends Omit<ViewProps, 'children'>, ThemableProps {
   columns: ReadonlyArray<TableColumn<T>>;
@@ -53,6 +55,18 @@ export interface TableProps<T> extends Omit<ViewProps, 'children'>, ThemableProp
   onSortChange?: (sort: TableSort | null) => void;
   /** Leave `data` in the order given, for sorting on a server. Default: false */
   manualSort?: boolean;
+  /** A checkbox on each row, and one in the header for all of them. Rows need an `id` or a `keyExtractor`. Default: false */
+  selectable?: boolean;
+  /** The keys of the selected rows, controlled */
+  selectedKeys?: readonly string[];
+  /** The selected rows when uncontrolled. Default: none */
+  defaultSelectedKeys?: readonly string[];
+  /** Called when the user selects or clears rows. Keys of rows outside `data`, such as another page's, are kept */
+  onSelectedKeysChange?: (keys: string[]) => void;
+  /** Placeholder rows while there's no data yet; with data, it stays in place, dimmed, until the new rows come. Default: false */
+  loading?: boolean;
+  /** Past this height the rows scroll and the header stays */
+  maxHeight?: number;
   /** Shown when there are no rows. Default: 'No results.' */
   emptyText?: React.ReactNode;
   /** Below this width the table scrolls sideways instead of squeezing its columns */
@@ -61,6 +75,15 @@ export interface TableProps<T> extends Omit<ViewProps, 'children'>, ThemableProp
   style?: StyleProp<ViewStyle>;
   /** Per-part style overrides */
   styles?: SlotStyles<TableSlot>;
+}
+
+/** What `useTableSelection` hands the table. Named so the build can emit the hook returning it. */
+export interface TableSelection {
+  isSelected: (key: string) => boolean;
+  /** The header's checkbox: 'mixed' when only some of the rows are selected */
+  all: CheckedState;
+  toggle: (key: string) => void;
+  toggleAll: () => void;
 }
 
 export interface TableDesign {
