@@ -47,7 +47,8 @@ export const Dots = ({ count, position, value, label, theme, onValueChange, styl
           <View style={sheet.dot} />
         </Touchable>
       ))}
-      <AnimatedView pointerEvents="none" style={[styles.activeDot, sheet.activeDot, slide]} />
+      {/* A new view when the direction changes: the old one keeps the transform the native thread gave it. */}
+      <AnimatedView key={toEnd} pointerEvents="none" style={[styles.activeDot, sheet.activeDot, slide]} />
     </View>
   );
 };

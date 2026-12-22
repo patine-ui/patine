@@ -48,6 +48,28 @@ describe('Carousel', () => {
     scrollTo.mockRestore();
   });
 
+  it('keeps the slide, silently, when the direction switches, and scrolls nowhere before it is measured', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    scrollTo.mockClear();
+    const onValueChange = jest.fn();
+    const pager = (dir: 'ltr' | 'rtl') => (
+      <PatineProvider dir={dir}>
+        <Pager testID="pager" defaultValue={2} onValueChange={onValueChange}>
+          {slides}
+        </Pager>
+      </PatineProvider>
+    );
+    await render(pager('ltr'));
+    expect(scrollTo).not.toHaveBeenCalled();
+    await fireEvent(screen.getByTestId('pager-scroll'), 'layout', layout(300));
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 600, animated: false });
+    await screen.rerender(pager('rtl'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 0, animated: false });
+    await screen.rerender(pager('ltr'));
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 600, animated: false });
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('does not call onValueChange when the app changes value', async () => {
     const onValueChange = jest.fn();
     const { rerender } = await render(

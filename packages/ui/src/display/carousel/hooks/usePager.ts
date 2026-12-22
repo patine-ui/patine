@@ -57,7 +57,8 @@ export const usePager = ({
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [size, setSize] = useState(0);
   const item = resolveItemSize(itemWidth, size);
-  const step = item + gap;
+  // None until measured: a step of only the gap would put the first scroll, and the slide it settles on, in the wrong place.
+  const step = size > 0 ? item + gap : 0;
   const center = align === CAROUSEL_ALIGN.center;
   const lead = edgePadding(size, item, center);
   const trail = center ? lead : Math.max(0, size - item);
@@ -120,7 +121,7 @@ export const usePager = ({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const offsetOf = (e: ScrollEvent) => flip(horizontal ? e.nativeEvent.contentOffset.x : e.nativeEvent.contentOffset.y);
-  const { position, onScroll } = useScrollPosition(horizontal, rtl, (e) => {
+  const { position, onScroll } = useScrollPosition(horizontal, rtl, flip(target.current * step), (e) => {
     const offset = offsetOf(e);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => settleRef.current(offset), SETTLE_MS);
@@ -132,8 +133,8 @@ export const usePager = ({
     position.setValue(flip(target.current * step));
     scrollToVirtual(target.current, false);
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the app changed direction, and the same slide has another offset.
-  useEffect(place, [rtl]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the app changed direction, or the slides were measured, and the same slide has another offset.
+  useEffect(place, [rtl, step]);
 
   // `value` changed by the app: scroll there without telling it back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollToVirtual reads the latest step through this render.

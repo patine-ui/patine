@@ -21,7 +21,7 @@ describe('useScrollPosition', () => {
     const first = jest.fn();
     const listener = jest.fn();
     const { result, rerender } = await renderHook(
-      ({ horizontal, onEvent }: { horizontal: boolean; onEvent: jest.Mock }) => useScrollPosition(horizontal, false, onEvent),
+      ({ horizontal, onEvent }: { horizontal: boolean; onEvent: jest.Mock }) => useScrollPosition(horizontal, false, 0, onEvent),
       { initialProps: { horizontal: true, onEvent: first } }
     );
     await rerender({ horizontal: true, onEvent: listener });
@@ -32,5 +32,18 @@ describe('useScrollPosition', () => {
     await rerender({ horizontal: false, onEvent: listener });
     handler(result.current.onScroll)(scrollEvent(10, 300));
     expect(currentValue(result.current.position)).toBe(300);
+  });
+
+  it('starts a new value where the scroll view is when the direction changes, and keeps it otherwise', async () => {
+    const { result, rerender } = await renderHook(
+      ({ rtl, offset }: { rtl: boolean; offset: number }) => useScrollPosition(true, rtl, offset),
+      { initialProps: { rtl: false, offset: 0 } }
+    );
+    const first = result.current.position;
+    await rerender({ rtl: false, offset: 300 });
+    expect(result.current.position).toBe(first);
+    await rerender({ rtl: true, offset: 600 });
+    expect(result.current.position).not.toBe(first);
+    expect(currentValue(result.current.position)).toBe(600);
   });
 });
