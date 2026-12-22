@@ -2,10 +2,12 @@ import { useEffect, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { IS_WEB, PLATFORM } from '@/core/core.constants';
+import type { WebElement } from '@/core/core.types';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import { ToastItem } from './components/ToastItem';
 import { useToastClearance } from './hooks/useToastClearance';
+import { rememberFocus } from './hooks/useToastFocus';
 import { useToasts } from './hooks/useToasts';
 import { TOAST_DESIGN, TOAST_DURATION, TOAST_MAX, TOAST_POSITION } from './toast.constants';
 import { styles, themed } from './toast.styles';
@@ -39,6 +41,7 @@ export const Toaster = ({
   const side = position ?? getDefaultPosition(platform);
   const edge = offset ?? theme.spacing.lg;
   const view = useRef<HostInstance>(null);
+  const before = useRef<WebElement | null>(null);
   const clear = useToastClearance(view, insets, id !== undefined && toasts.length > 0);
   const { top, bottom } = insets;
   useEffect(() => {
@@ -51,6 +54,7 @@ export const Toaster = ({
     <ThemeScope theme={themeOverride}>
       <View
         ref={view}
+        onFocus={IS_WEB ? rememberFocus(before) : undefined}
         aria-live={IS_WEB ? 'polite' : undefined}
         aria-label={IS_WEB ? 'Notifications' : undefined}
         style={[
@@ -67,6 +71,7 @@ export const Toaster = ({
             toast={t}
             look={look}
             position={side}
+            focusBefore={before}
             duration={duration}
             closeButton={closeButton ?? (platform === PLATFORM.web || undefined)}
             closeLabel={closeLabel}

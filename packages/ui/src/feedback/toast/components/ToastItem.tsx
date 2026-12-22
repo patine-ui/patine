@@ -1,9 +1,13 @@
+import type { RefObject } from 'react';
+
 import { Button } from '@/actions/button/Button';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
+import type { WebElement } from '@/core/core.types';
 import { Text } from '@/core/primitives/Text';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
+import { useToastFocus } from '@/feedback/toast/hooks/useToastFocus';
 import { useToastItem } from '@/feedback/toast/hooks/useToastItem';
 import { styles, themed } from '@/feedback/toast/toast.styles';
 import type { ToastData, ToastDesign, ToastPosition } from '@/feedback/toast/toast.types';
@@ -15,12 +19,14 @@ interface ToastItemProps {
   look: ToastDesign;
   position: ToastPosition;
   duration: number;
+  /** What had focus before the Toaster's toasts did */
+  focusBefore: RefObject<WebElement | null>;
   /** The Toaster's `closeButton`, already defaulted for the platform */
   closeButton: boolean | undefined;
   closeLabel: string;
 }
 
-export const ToastItem = ({ toast: t, look, position, duration, closeButton, closeLabel }: ToastItemProps) => {
+export const ToastItem = ({ toast: t, look, position, duration, focusBefore, closeButton, closeLabel }: ToastItemProps) => {
   const theme = useTheme();
   const sheet = themed(theme);
   const item = useToastItem(t, {
@@ -28,11 +34,18 @@ export const ToastItem = ({ toast: t, look, position, duration, closeButton, clo
     animationDuration: theme.animation.duration,
     position,
   });
+  const root = useToastFocus(t.open, focusBefore);
   if (!item.mounted) return null;
   const assertive = isAssertive(t.type);
 
   return (
-    <AnimatedView style={[styles.item, sheet.item, item.style]} {...item.handlers}>
+    <AnimatedView
+      ref={(node) => {
+        root.current = node as unknown as WebElement | null;
+      }}
+      style={[styles.item, sheet.item, item.style]}
+      {...item.handlers}
+    >
       <View
         role={IS_WEB ? (assertive ? 'alert' : 'status') : undefined}
         aria-live={IS_WEB ? (assertive ? 'assertive' : 'polite') : undefined}
