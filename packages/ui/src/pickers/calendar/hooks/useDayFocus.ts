@@ -22,12 +22,22 @@ export const useDayFocus = ({ weeks, minDate, maxDate, onDayPress, onShowDate }:
     if (goal.current && grid.focus(goal.current)) goal.current = undefined;
   });
 
+  // React draws what a press or a key changes before any timer runs. A day not drawn by then isn't coming, since the app kept
+  // its value or month, and the next render, for any reason, would pull focus there.
+  const headFor = useCallback((date: Date) => {
+    const key = toDateKey(date);
+    goal.current = key;
+    setTimeout(() => {
+      if (goal.current === key) goal.current = undefined;
+    }, 0);
+  }, []);
+
   const onSelect = useCallback(
     (date: Date) => {
-      if (IS_WEB) goal.current = toDateKey(date);
+      if (IS_WEB) headFor(date);
       onDayPress(date);
     },
-    [onDayPress]
+    [headFor, onDayPress]
   );
 
   const onKeyDown = (e: KeyDownEvent) => {
@@ -41,7 +51,7 @@ export const useDayFocus = ({ weeks, minDate, maxDate, onDayPress, onShowDate }:
     e.stopPropagation();
     const date = clampDate(to, minDate, maxDate);
     if (grid.focus(toDateKey(date))) return;
-    goal.current = toDateKey(date);
+    headFor(date);
     onShowDate(date);
   };
 
