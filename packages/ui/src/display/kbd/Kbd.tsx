@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
 import { KBD_SIZE } from './kbd.constants';
 import { styles, themed } from './kbd.styles';
 import type { KbdProps } from './kbd.types';
@@ -14,11 +14,12 @@ import { speakKeys } from './kbd.utils';
  */
 export const Kbd = ({ children, keys, separator, size = 'md', theme: themeProp, design, style, styles: slots, ...rest }: KbdProps) => {
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const words = useLabels();
   const box = KBD_SIZE[size];
   const all = keys ?? (children ? [children] : []);
   return (
     <ThemeScope theme={themeOverride}>
-      <View accessible aria-label={speakKeys(all)} style={[styles.row, style]} {...rest}>
+      <View accessible aria-label={speakKeys(all, words.keys)} style={[styles.row, style]} {...rest}>
         {all.map((key, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut can repeat a key.
           <Fragment key={i}>

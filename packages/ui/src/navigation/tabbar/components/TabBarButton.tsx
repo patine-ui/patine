@@ -3,7 +3,7 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { useTheme } from '@/core/theme/ThemeProvider';
+import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TABBAR_DESIGN } from '@/navigation/tabbar/tabbar.constants';
 import { styles, themed } from '@/navigation/tabbar/tabbar.styles';
 import type { TabBarButtonProps } from '@/navigation/tabbar/tabbar.types';
@@ -12,6 +12,7 @@ import { formatBadge, getTabLabel } from '@/navigation/tabbar/tabbar.utils';
 /** One destination: its icon over its label, a badge on the icon, and the design's selected look. A link with `href`. */
 export const TabBarButton = ({ item, selected, tab, roving, onPress, rail }: TabBarButtonProps) => {
   const theme = useTheme();
+  const words = useLabels();
   const look = TABBAR_DESIGN[theme.design];
   const sheet = themed(theme);
   const tone = selected ? sheet.selected : sheet.unselected;
@@ -24,7 +25,7 @@ export const TabBarButton = ({ item, selected, tab, roving, onPress, rail }: Tab
       role={tab ? 'tab' : 'button'}
       aria-selected={tab ? selected : undefined}
       disabled={item.disabled}
-      aria-label={getTabLabel(item.label, item.badge)}
+      aria-label={getTabLabel(item.label, item.badge, words.badge)}
       onPress={onPress}
       href={item.href}
       external={item.external}

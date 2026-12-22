@@ -263,6 +263,10 @@ export interface ActivityLabels {
 
 /** Pro's AppShell: its sidebar, top bar, drawer and pages. AppShell's own `labels` win over these. */
 export interface ShellLabels {
+  /** The signed-in user's menu, with `{name}`. Default: '{name}, account menu' */
+  account: string;
+  /** A destination's tooltip with its shortcut: `{label}` and its `{key}`. Default: '{label}  ·  G then {key}' */
+  goTo: string;
   /** Default: 'More' */
   more: string;
   /** Default: 'Search' */
@@ -324,6 +328,40 @@ export interface CommandLabels {
   open: string;
 }
 
+/** What a screen reader says for the symbols on keys. */
+export interface KeyLabels {
+  /** ⌘. Default: 'Command' */
+  command: string;
+  /** ⇧ */
+  shift: string;
+  /** ⌥ */
+  option: string;
+  /** ⌃ */
+  control: string;
+  /** ↵ */
+  enter: string;
+  /** ⏎ */
+  return: string;
+  /** ⌫ */
+  delete: string;
+  /** ⎋ */
+  escape: string;
+  /** ⇥ */
+  tab: string;
+  /** ↑ */
+  up: string;
+  /** ↓ */
+  down: string;
+  /** ← */
+  left: string;
+  /** → */
+  right: string;
+  /** ⇪. Default: 'Caps Lock' */
+  capsLock: string;
+  /** ␣ */
+  space: string;
+}
+
 /** Every default word in the library, by component. Give PatineProvider a partial copy in your language. */
 export interface Labels {
   /** Closes a sheet, dialog, popover or menu. Default: 'Close' */
@@ -366,6 +404,10 @@ export interface Labels {
   closeNotification: string;
   breadcrumbs: { nav: string; expand: string };
   tabBar: string;
+  /** Read after a destination's name when it has a badge: a dot, and a count with `{count}`. Defaults: 'new', '{count} new' */
+  badge: { dot: string; count: string };
+  /** Kbd's keys, read aloud */
+  keys: KeyLabels;
   rating: string;
   otp: string;
   suggestions: string;

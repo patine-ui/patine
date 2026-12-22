@@ -1,3 +1,4 @@
+import type { KeyLabels } from '@/core/theme/labels.types';
 import type { Design } from '@/core/theme/theme.types';
 import type { KbdDesign } from './kbd.types';
 
@@ -14,23 +15,23 @@ export const KBD_SIZE = {
   md: { height: 24, minWidth: 24, paddingX: 6, text: 'sm' },
 } as const;
 
-/** Spoken names for the symbols on keys, so a screen reader says "Command K", not "place of interest sign K". */
-export const KEY_NAMES: Record<string, string> = {
-  '⌘': 'Command',
-  '⇧': 'Shift',
-  '⌥': 'Option',
-  '⌃': 'Control',
-  '↵': 'Enter',
-  '⏎': 'Return',
-  '⌫': 'Delete',
-  '⎋': 'Escape',
-  '⇥': 'Tab',
-  '↑': 'Up',
-  '↓': 'Down',
-  '←': 'Left',
-  '→': 'Right',
-  '⇪': 'Caps Lock',
-  '␣': 'Space',
+/** Which of `labels.keys` names each symbol, so a screen reader says "Command K", not "place of interest sign K". */
+export const KEY_NAMES: Record<string, keyof KeyLabels> = {
+  '⌘': 'command',
+  '⇧': 'shift',
+  '⌥': 'option',
+  '⌃': 'control',
+  '↵': 'enter',
+  '⏎': 'return',
+  '⌫': 'delete',
+  '⎋': 'escape',
+  '⇥': 'tab',
+  '↑': 'up',
+  '↓': 'down',
+  '←': 'left',
+  '→': 'right',
+  '⇪': 'capsLock',
+  '␣': 'space',
 };
 
 export const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';

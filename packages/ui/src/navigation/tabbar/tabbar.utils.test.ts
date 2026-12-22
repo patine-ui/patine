@@ -1,3 +1,4 @@
+import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { formatBadge, getTabLabel } from './tabbar.utils';
 
 describe('formatBadge', () => {
@@ -13,8 +14,9 @@ describe('formatBadge', () => {
 
 describe('getTabLabel', () => {
   it('reads the badge with the label', () => {
-    expect(getTabLabel('Inbox', 3)).toBe('Inbox, 3 new');
-    expect(getTabLabel('Inbox', true)).toBe('Inbox, new');
-    expect(getTabLabel('Inbox', 0)).toBe('Inbox');
+    expect(getTabLabel('Inbox', 3, DEFAULT_LABELS.badge)).toBe('Inbox, 3 new');
+    expect(getTabLabel('Inbox', true, DEFAULT_LABELS.badge)).toBe('Inbox, new');
+    expect(getTabLabel('דואר', 3, { dot: 'חדש', count: '{count} חדשים' })).toBe('דואר, 3 חדשים');
+    expect(getTabLabel('Inbox', 0, DEFAULT_LABELS.badge)).toBe('Inbox');
   });
 });
