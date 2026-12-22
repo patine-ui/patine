@@ -209,6 +209,8 @@ export interface CalendarExpansion {
 
 export interface ExpandHandleProps {
   expanded: boolean;
+  /** A drag from it opens and folds, so it keeps the touch from a page that scrolls (Android and web) */
+  draggable: boolean;
   onPress: () => void;
   theme: Theme;
   slots?: SlotStyles<CalendarSlot>;

@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
@@ -27,6 +27,8 @@ export const styles = StyleSheet.create({
   presets: { marginBottom: 8 },
   expandClip: { overflow: 'hidden' },
   expandHandle: { alignItems: 'center', justifyContent: 'center', height: 28 },
+  /** On the web, a touch on it doesn't scroll the page */
+  expandDrag: Platform.select({ web: { touchAction: 'none' } as object, default: {} }),
   grabber: { width: 36, height: 5, borderRadius: 3 },
   quickCell: { flex: 1, marginHorizontal: 6, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
 });

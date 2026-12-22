@@ -115,7 +115,7 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
             </AnimatedView>
           </AnimatedView>
         </AnimatedView>
-        <ExpandHandle expanded={expanded} onPress={() => setExpanded(!expanded)} theme={theme} slots={slots} />
+        <ExpandHandle expanded={expanded} draggable={enableSwipe} onPress={() => setExpanded(!expanded)} theme={theme} slots={slots} />
       </View>
     </View>
   );
