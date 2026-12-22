@@ -4,10 +4,9 @@ import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { groupStyles, styles } from './button.styles';
 import { ToggleButton } from './ToggleButton';
-import { BUTTON_GROUP_DESIGN } from './toggle.constants';
 import type { ToggleGroupContextValue, ToggleGroupItemProps, ToggleGroupProps } from './toggle.types';
 import { getJoinedStyle, toggleValue } from './toggle.utils';
 
@@ -57,21 +56,19 @@ export const ToggleGroup = (props: ToggleGroupProps) => {
     orientation = 'horizontal',
     disabled,
     theme: themeProp,
-    design,
     style,
     value: _value,
     defaultValue,
     onValueChange: _onValueChange,
     ...rest
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [value, setValue] = useControllableState<string[]>(
     props.value === undefined ? undefined : toArray(props.value),
     () => toArray(defaultValue),
     (next) => (props.type === 'single' ? props.onValueChange?.(next[0] ?? null) : props.onValueChange?.(next))
   );
   const vertical = orientation === 'vertical';
-  const look = BUTTON_GROUP_DESIGN[theme.design];
   const values = items
     ? items.map((item) => item.value)
     : Children.toArray(children).flatMap((child) =>
@@ -86,16 +83,16 @@ export const ToggleGroup = (props: ToggleGroupProps) => {
     variant,
     size,
     disabled,
-    themeOverride,
-    itemStyle: (v) => (attached ? getJoinedStyle(values.indexOf(v), values.length, vertical, look) : undefined),
+    themeOverride: themeProp,
+    itemStyle: (v) => (attached ? getJoinedStyle(values.indexOf(v), values.length, vertical) : undefined),
   };
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <ToggleGroupContext.Provider value={context}>
         <View
           role={type === 'single' ? 'radiogroup' : 'group'}
           aria-orientation={orientation}
-          style={[vertical ? styles.groupColumn : styles.groupRow, attached ? groupStyles(theme).joined : groupStyles(theme).apart, style]}
+          style={[vertical ? styles.groupColumn : styles.groupRow, !attached && groupStyles(theme).apart, style]}
           {...rest}
         >
           {items

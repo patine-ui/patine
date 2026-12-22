@@ -1,5 +1,5 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { BUTTON_DESIGN } from './button.constants';
+import { BUTTON_LOOK } from './button.constants';
 import { getButtonBox, getButtonColors, isRaisedVariant } from './button.utils';
 
 const { colors } = lightTheme;
@@ -19,16 +19,16 @@ describe('getButtonColors', () => {
 
 describe('getButtonBox', () => {
   it('takes the height and padding of the size', () => {
-    expect(getButtonBox(BUTTON_DESIGN.brand, 'lg')).toEqual({ height: 52, width: undefined, paddingHorizontal: 24 });
+    expect(getButtonBox(BUTTON_LOOK, 'lg')).toEqual({ height: 52, width: undefined, paddingHorizontal: 24 });
   });
 
   it('makes an icon button a square of the default height', () => {
-    expect(getButtonBox(BUTTON_DESIGN.brand, 'icon')).toEqual({ height: 44, width: 44, paddingHorizontal: 0 });
+    expect(getButtonBox(BUTTON_LOOK, 'icon')).toEqual({ height: 44, width: 44, paddingHorizontal: 0 });
   });
 
   it('makes icon-sm and icon-lg squares as tall as sm and lg', () => {
-    expect(getButtonBox(BUTTON_DESIGN.brand, 'icon-sm')).toMatchObject({ height: 36, width: 36 });
-    expect(getButtonBox(BUTTON_DESIGN.brand, 'icon-lg')).toMatchObject({ height: 52, width: 52 });
+    expect(getButtonBox(BUTTON_LOOK, 'icon-sm')).toMatchObject({ height: 36, width: 36 });
+    expect(getButtonBox(BUTTON_LOOK, 'icon-lg')).toMatchObject({ height: 52, width: 52 });
   });
 });
 

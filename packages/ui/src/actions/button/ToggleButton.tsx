@@ -1,13 +1,12 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { Button } from './Button';
 import { toggleStyles } from './button.styles';
 import { TOGGLE_VARIANT } from './toggle.constants';
 import type { ToggleButtonProps } from './toggle.types';
 
 /**
- * A button that stays pressed, like Bold in a toolbar or a favorite star: shadcn's Toggle. Drawn in the design's toggle
- * colors, announced as a pressed or unpressed button.
+ * A button that stays pressed, like Bold in a toolbar or a favorite star: shadcn's Toggle. Announced as a pressed or unpressed button.
  */
 export const ToggleButton = ({
   pressed: pressedProp,
@@ -16,12 +15,11 @@ export const ToggleButton = ({
   variant = TOGGLE_VARIANT.default,
   onPress,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: ToggleButtonProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [pressed, setPressed] = useControllableState(pressedProp, defaultPressed, onPressedChange);
   const key = `${variant}_${pressed ? 'on' : 'off'}`;
   const sheet = toggleStyles(theme);
@@ -29,7 +27,7 @@ export const ToggleButton = ({
     <Button
       variant="ghost"
       aria-pressed={pressed}
-      theme={themeOverride}
+      theme={themeProp}
       onPress={(e) => {
         setPressed(!pressed);
         onPress?.(e);

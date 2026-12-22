@@ -1,6 +1,6 @@
 import type { Theme } from '@/core/theme/theme.types';
 import { BUTTON_STATUS, BUTTON_VARIANT, ICON_BUTTON_SIDE, MARK_STROKE, type MARK_STROKES } from './button.constants';
-import type { ButtonColors, ButtonDesign, ButtonSize, ButtonStatus, ButtonVariant } from './button.types';
+import type { ButtonColors, ButtonLook, ButtonSize, ButtonStatus, ButtonVariant } from './button.types';
 
 type MarkStroke = (typeof MARK_STROKES)[keyof typeof MARK_STROKES][number];
 
@@ -79,17 +79,17 @@ export const strokeStyle = ({ x, y, length }: MarkStroke, color: string) => ({
   transformOrigin: 'left center',
 });
 
-/** Ghost and link buttons sit flat on the surface; the others take the design's lift. */
+/** Ghost and link buttons sit flat on the surface; the others are lifted. */
 export const isRaisedVariant = (variant: ButtonVariant) => variant !== BUTTON_VARIANT.ghost && variant !== BUTTON_VARIANT.link;
 
 /** The text size an icon size matches in height, or null for a text size. */
 export const iconSideOf = (size: ButtonSize) => (size in ICON_BUTTON_SIDE ? ICON_BUTTON_SIDE[size as keyof typeof ICON_BUTTON_SIDE] : null);
 
 /** Height and side padding for a size. An icon button is a square as tall as its text size. */
-export const getButtonBox = (design: ButtonDesign, size: ButtonSize) => {
+export const getButtonBox = (look: ButtonLook, size: ButtonSize) => {
   const square = iconSideOf(size);
   if (square) {
-    const side = design.heights[square];
+    const side = look.heights[square];
     return {
       height: side,
       width: side,
@@ -97,8 +97,8 @@ export const getButtonBox = (design: ButtonDesign, size: ButtonSize) => {
     };
   }
   return {
-    height: design.heights[size as keyof typeof design.heights],
+    height: look.heights[size as keyof typeof look.heights],
     width: undefined,
-    paddingHorizontal: design.paddingX[size as keyof typeof design.paddingX],
+    paddingHorizontal: look.paddingX[size as keyof typeof look.paddingX],
   };
 };

@@ -69,7 +69,7 @@ export interface ButtonColors {
   border: string;
 }
 
-export interface ButtonDesign {
+export interface ButtonLook {
   heights: Record<TextButtonSize, number>;
   paddingX: Record<TextButtonSize, number>;
   radius: keyof Theme['radius'];

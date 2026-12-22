@@ -22,10 +22,8 @@ export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loadin
   onPress?: ButtonProps['onPress'];
 }
 
-/** How a design colors a toggle, as theme color names. */
-export interface ToggleDesign {
-  /** The fill while off; null leaves it clear */
-  offFill: ColorKey | null;
+/** A pressed toggle's colors, as theme color names. */
+export interface ToggleLook {
   onFill: ColorKey;
   onText: ColorKey;
 }
@@ -104,11 +102,4 @@ export interface ButtonGroupProps extends ViewProps, ThemableProps {
   size?: ButtonSize;
   /** Default: 'horizontal' */
   orientation?: 'horizontal' | 'vertical';
-}
-
-/** How a design joins a button group: Material 3 leaves a gap and softens inner corners; the others share an edge. */
-export interface ButtonGroupDesign {
-  gap: number;
-  /** The corners where two buttons meet */
-  innerRadius: number;
 }

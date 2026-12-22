@@ -16,15 +16,10 @@ export interface LinkProps extends Omit<TextProps, 'onPress' | 'role'> {
   onPress?: (event: GestureResponderEvent) => void;
   /** Leaves the app: opens a new tab on the web, and adds ↗ so people know. Default: false */
   external?: boolean;
-  /** 'always', 'hover' (on pointer devices) or 'none'. Default: the design's */
+  /** 'always', 'hover' (on pointer devices) or 'none'. Default: 'hover' */
   underline?: LinkUnderline;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
-}
-
-export interface LinkDesign {
-  underline: LinkUnderline;
-  weight: 'regular' | 'medium';
 }
 
 export type FabSize = keyof typeof FAB_SIZE;
@@ -46,15 +41,6 @@ export interface FabProps extends Omit<PressableProps, 'children' | 'style'>, Th
   style?: StyleProp<ViewStyle>;
   /** Styles for its parts: `label` */
   styles?: SlotStyles<'label'>;
-}
-
-export interface FabDesign {
-  /** A step of the theme's corner radius, or a circle */
-  shape: 'rounded' | 'circle';
-  /** The fill and its content, as theme colors */
-  fill: 'primary' | 'primaryMuted';
-  onFill: 'onPrimary' | 'primary';
-  shadow: 'md' | 'lg';
 }
 
 export interface CopyButtonProps extends Omit<PressableProps, 'children' | 'style' | 'onPress'>, ThemableProps {

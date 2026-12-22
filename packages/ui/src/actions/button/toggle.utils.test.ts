@@ -1,24 +1,22 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { BUTTON_GROUP_DESIGN, TOGGLE_DESIGN } from './toggle.constants';
+import { TOGGLE_LOOK } from './toggle.constants';
 import { getJoinedStyle, getToggleColors, toggleValue } from './toggle.utils';
 
 const c = lightTheme.colors;
 
 describe('getToggleColors', () => {
-  it('fills with the design color when pressed', () => {
-    expect(getToggleColors(c, TOGGLE_DESIGN.material, 'default', true)).toEqual({
-      background: c.primary,
-      text: c.onPrimary,
+  it('fills with a soft primary tint when pressed', () => {
+    expect(getToggleColors(c, TOGGLE_LOOK, 'default', true)).toEqual({
+      background: c.primaryMuted,
+      text: c.primary,
       border: 'transparent',
     });
-    expect(getToggleColors(c, TOGGLE_DESIGN.brand, 'default', true).background).toBe(c.primaryMuted);
   });
 
-  it('is clear or tonal when off, and outlined either way in the outline variant', () => {
-    expect(getToggleColors(c, TOGGLE_DESIGN.brand, 'default', false).background).toBe('transparent');
-    expect(getToggleColors(c, TOGGLE_DESIGN.ios, 'default', false).background).toBe(c.fill);
-    expect(getToggleColors(c, TOGGLE_DESIGN.ios, 'outline', false)).toMatchObject({ background: 'transparent', border: c.border });
-    expect(getToggleColors(c, TOGGLE_DESIGN.web, 'outline', true).border).toBe(c.border);
+  it('is clear when off, and outlined either way in the outline variant', () => {
+    expect(getToggleColors(c, TOGGLE_LOOK, 'default', false)).toMatchObject({ background: 'transparent', border: 'transparent' });
+    expect(getToggleColors(c, TOGGLE_LOOK, 'outline', false)).toMatchObject({ background: 'transparent', border: c.border });
+    expect(getToggleColors(c, TOGGLE_LOOK, 'outline', true).border).toBe(c.border);
   });
 });
 
@@ -35,23 +33,19 @@ describe('toggleValue', () => {
 });
 
 describe('getJoinedStyle', () => {
-  it('squares the inner corners and overlaps borders when the buttons touch', () => {
-    expect(getJoinedStyle(0, 3, false, BUTTON_GROUP_DESIGN.web)).toEqual({ borderTopEndRadius: 0, borderBottomEndRadius: 0 });
-    expect(getJoinedStyle(1, 3, false, BUTTON_GROUP_DESIGN.web)).toEqual({
+  it('squares the inner corners and overlaps borders', () => {
+    expect(getJoinedStyle(0, 3, false)).toEqual({ borderTopEndRadius: 0, borderBottomEndRadius: 0 });
+    expect(getJoinedStyle(1, 3, false)).toEqual({
       borderTopStartRadius: 0,
       borderBottomStartRadius: 0,
       borderTopEndRadius: 0,
       borderBottomEndRadius: 0,
       marginStart: -1,
     });
-    expect(getJoinedStyle(2, 3, true, BUTTON_GROUP_DESIGN.web)).toEqual({ borderTopLeftRadius: 0, borderTopRightRadius: 0, marginTop: -1 });
-  });
-
-  it('softens inner corners without overlapping when the design leaves a gap', () => {
-    expect(getJoinedStyle(1, 2, false, BUTTON_GROUP_DESIGN.material)).toEqual({ borderTopStartRadius: 8, borderBottomStartRadius: 8 });
+    expect(getJoinedStyle(2, 3, true)).toEqual({ borderTopLeftRadius: 0, borderTopRightRadius: 0, marginTop: -1 });
   });
 
   it('leaves a lone button alone', () => {
-    expect(getJoinedStyle(0, 1, false, BUTTON_GROUP_DESIGN.brand)).toEqual({});
+    expect(getJoinedStyle(0, 1, false)).toEqual({});
   });
 });

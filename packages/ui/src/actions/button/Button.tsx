@@ -5,16 +5,16 @@ import { useReducedMotion } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { isTextContent } from '@/core/utils/text.utils';
-import { BUTTON_DESIGN, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
+import { BUTTON_LOOK, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
 import { buttonStyles, styles } from './button.styles';
 import type { ButtonProps } from './button.types';
 import { getButtonBox, getButtonColors, getMarkColors, getShownStatus, iconSideOf, isFilledVariant, isRaisedVariant } from './button.utils';
 import { ButtonStatusContent } from './components/ButtonStatusContent';
 
 /**
- * A button in shadcn/ui's variants and sizes, drawn in the active design, with hover, press feedback, a keyboard focus ring,
+ * A button in shadcn/ui's variants and sizes, with hover, press feedback, a keyboard focus ring,
  * and a 44pt touch area on phones.
  */
 export const Button = ({
@@ -30,13 +30,12 @@ export const Button = ({
   onPress,
   onLongPress,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: ButtonProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = BUTTON_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
+  const look = BUTTON_LOOK;
   const sheet = buttonStyles(theme);
   const box = getButtonBox(look, size);
   const blocked = !!disabled || (loading && !status);
@@ -75,7 +74,7 @@ export const Button = ({
   );
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <Touchable
         pressFeel
         feedbackColor={contentColor}
