@@ -44,7 +44,6 @@ export const ChoiceRow = ({
   return (
     <Touchable
       theme={theme}
-      ripple={false}
       role={role}
       aria-label={typeof label === 'string' ? label : undefined}
       accessibilityHint={typeof description === 'string' ? description : undefined}
