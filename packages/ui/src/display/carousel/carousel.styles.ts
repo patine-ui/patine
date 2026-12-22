@@ -11,6 +11,8 @@ export const styles = StyleSheet.create({
   snapY: Platform.select({ web: { scrollSnapType: 'y mandatory' } as object, default: {} }),
   snapCenter: Platform.select({ web: { scrollSnapAlign: 'center' } as object, default: {} }),
   snapStart: Platform.select({ web: { scrollSnapAlign: 'start' } as object, default: {} }),
+  // Until it's measured, slides sized in percent are all zero wide and piled up.
+  unmeasured: Platform.select({ web: {}, default: { opacity: 0 } }),
   dots: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', height: MIN_TOUCH_TARGET },
   dotSlot: { height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   activeDot: { position: 'absolute' },

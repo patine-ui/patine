@@ -76,7 +76,7 @@ export const Carousel = ({
             decelerationRate="fast"
             disableIntervalMomentum
             {...pager.scrollProps}
-            style={pager.horizontal ? styles.snapX : styles.snapY}
+            style={[pager.horizontal ? styles.snapX : styles.snapY, pager.step <= 0 && styles.unmeasured]}
             contentContainerStyle={getTrackStyle(gapProp ?? theme.spacing.md, pager.horizontal, pager.lead, pager.trail)}
             testID={testID ? `${testID}-scroll` : undefined}
           >
