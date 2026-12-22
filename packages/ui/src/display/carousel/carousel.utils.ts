@@ -1,3 +1,4 @@
+import { flipScrollX } from '@/core/utils/scroll.utils';
 import { clamp } from '@/core/utils/track.utils';
 import type { ItemSize } from './carousel.types';
 
@@ -42,12 +43,13 @@ export const formatSlideLabel = (template: string, page: number, count: number) 
 
 /**
  * Maps the scroll offset to the real page, fractional mid-swipe, for the dots to follow. In a loop the step from the last
- * slide to the next copy's first runs the mark back to the start.
+ * slide to the next copy's first runs the mark back to the start. Right to left the last slide has the lowest offset.
  */
-export const positionRange = (count: number, copies: number, step: number) => {
+export const positionRange = (count: number, copies: number, step: number, rtl = false) => {
   const total = count * copies;
-  const inputRange = Array.from({ length: total }, (_, v) => v * step);
-  const outputRange = inputRange.map((_, v) => toReal(v, count));
+  const inOrder = Array.from({ length: total }, (_, v) => (rtl ? total - 1 - v : v));
+  const inputRange = inOrder.map((v) => (rtl ? flipScrollX(v * step, (total - 1) * step) : v * step));
+  const outputRange = inOrder.map((v) => toReal(v, count));
   return total > 1 && step > 0
     ? {
         inputRange,
@@ -61,8 +63,8 @@ export const getTrackStyle = (gap: number, horizontal: boolean, lead: number, tr
   horizontal
     ? {
         gap,
-        paddingLeft: lead,
-        paddingRight: trail,
+        paddingStart: lead,
+        paddingEnd: trail,
       }
     : {
         gap,
@@ -74,4 +76,4 @@ export const getTrackStyle = (gap: number, horizontal: boolean, lead: number, tr
 export const getArrowPlace = (vertical: boolean, forward: boolean, size: number, edge: number) =>
   vertical
     ? { left: '50%' as const, marginLeft: -size / 2, ...(forward ? { bottom: edge } : { top: edge }) }
-    : { top: '50%' as const, marginTop: -size / 2, ...(forward ? { right: edge } : { left: edge }) };
+    : { top: '50%' as const, marginTop: -size / 2, ...(forward ? { end: edge } : { start: edge }) };

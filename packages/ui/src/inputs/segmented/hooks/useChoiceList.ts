@@ -1,6 +1,8 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
+import { useDirection } from '@/core/theme/ThemeProvider';
 import { SCROLL_ARROW_SIZE } from '@/inputs/segmented/segmented.constants';
 import type { ChoiceArrowSide, ChoiceItem, ItemLayout, ScrollFrame } from '@/inputs/segmented/segmented.types';
 import { getHiddenSides, getPageOffset, getRevealOffset } from '@/inputs/segmented/segmented.utils';
@@ -15,14 +17,20 @@ export const useChoiceList = <T>(onValueChange: ((value: T, item: ChoiceItem<T>)
     contentWidth: 0,
   });
   const [hidden, setHidden] = useState(() => getHiddenSides(frame.current));
+  const scrolled = useRef(false);
+  // Offsets count from the left, and a right-to-left row starts at its right end.
+  // ponytail: native only; browsers count down from 0 there, so the web needs its offsets converted too.
+  const startsAtEnd = useDirection() === 'rtl' && !IS_WEB;
 
   const syncHidden = () => {
+    if (startsAtEnd && !scrolled.current) frame.current.offset = Math.max(0, frame.current.contentWidth - frame.current.width);
     const next = getHiddenSides(frame.current);
     setHidden((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
   };
 
   const scrollTo = (x: number) => {
     scrollRef.current?.scrollTo({ x, animated: true });
+    scrolled.current = true;
     frame.current.offset = x;
     syncHidden();
   };
@@ -42,6 +50,7 @@ export const useChoiceList = <T>(onValueChange: ((value: T, item: ChoiceItem<T>)
   };
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrolled.current = true;
     frame.current.offset = e.nativeEvent.contentOffset.x;
     syncHidden();
   };

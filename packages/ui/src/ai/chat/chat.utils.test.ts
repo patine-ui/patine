@@ -24,8 +24,8 @@ describe('getBubbleColors', () => {
 
 describe('getBubbleCorners', () => {
   it('puts the small corner on the sender’s side', () => {
-    expect(getBubbleCorners(CHAT_DESIGN.brand, 'me')).toMatchObject({ borderBottomRightRadius: 4, borderBottomLeftRadius: 16 });
-    expect(getBubbleCorners(CHAT_DESIGN.brand, 'them')).toMatchObject({ borderBottomLeftRadius: 4, borderBottomRightRadius: 16 });
+    expect(getBubbleCorners(CHAT_DESIGN.brand, 'me')).toMatchObject({ borderBottomEndRadius: 4, borderBottomStartRadius: 16 });
+    expect(getBubbleCorners(CHAT_DESIGN.brand, 'them')).toMatchObject({ borderBottomStartRadius: 4, borderBottomEndRadius: 16 });
   });
 });
 

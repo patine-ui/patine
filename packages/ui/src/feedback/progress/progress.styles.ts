@@ -5,7 +5,7 @@ import { PROGRESS_DESIGN } from './progress.constants';
 
 export const styles = StyleSheet.create({
   track: { width: '100%', overflow: 'hidden', flexDirection: 'row' },
-  fill: { position: 'absolute', top: 0, bottom: 0, left: 0 },
+  fill: { position: 'absolute', top: 0, bottom: 0, start: 0 },
 });
 
 export const themed = createStyles((t) => ({

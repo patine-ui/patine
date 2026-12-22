@@ -7,6 +7,8 @@ import { useReducedMotion, useScrollPosition } from '@/core/animation';
 import type { AnimatedInterpolation } from '@/core/animation/animation.types';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { useDirection } from '@/core/theme/ThemeProvider';
+import { flipScrollX } from '@/core/utils/scroll.utils';
 import { clamp } from '@/core/utils/track.utils';
 import { CAROUSEL_ALIGN, ORIENTATION, SETTLE_MS } from '@/display/carousel/carousel.constants';
 import type { CarouselProps } from '@/display/carousel/carousel.types';
@@ -50,6 +52,7 @@ export const usePager = ({
   const count = slides.length;
   const copies = copiesFor(count, loop);
   const total = count * copies;
+  const rtl = useDirection() === 'rtl' && horizontal;
   const reduced = useReducedMotion();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [size, setSize] = useState(0);
@@ -67,9 +70,12 @@ export const usePager = ({
   // The rendered slide being scrolled to or resting in view.
   const target = useRef(copies === 1 ? index : index + count);
 
+  /** The distance from the first slide as the scroll view's own offset, and back. */
+  const flip = (offset: number) => (rtl ? flipScrollX(offset, (total - 1) * step) : offset);
+
   const scrollToVirtual = (virtual: number, animated: boolean) => {
     target.current = virtual;
-    const offset = virtual * step;
+    const offset = flip(virtual * step);
     scrollRef.current?.scrollTo(horizontal ? { x: offset, animated } : { y: offset, animated });
   };
 
@@ -113,12 +119,21 @@ export const usePager = ({
   settleRef.current = settle;
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const offsetOf = (e: ScrollEvent) => (horizontal ? e.nativeEvent.contentOffset.x : e.nativeEvent.contentOffset.y);
-  const { position, onScroll } = useScrollPosition(horizontal, (e) => {
+  const offsetOf = (e: ScrollEvent) => flip(horizontal ? e.nativeEvent.contentOffset.x : e.nativeEvent.contentOffset.y);
+  const { position, onScroll } = useScrollPosition(horizontal, rtl, (e) => {
     const offset = offsetOf(e);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => settleRef.current(offset), SETTLE_MS);
   });
+
+  /** Puts the current slide in place, and the dots with it: already there means no scroll event, and right to left the first slide isn't at 0. */
+  const place = () => {
+    if (step <= 0) return;
+    position.setValue(flip(target.current * step));
+    scrollToVirtual(target.current, false);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the app changed direction, and the same slide has another offset.
+  useEffect(place, [rtl]);
 
   // `value` changed by the app: scroll there without telling it back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrollToVirtual reads the latest step through this render.
@@ -131,8 +146,8 @@ export const usePager = ({
     loop ? go(1) : goTo(indexRef.current === count - 1 ? 0 : indexRef.current + 1)
   );
 
-  const range = positionRange(count, copies, step);
-  const [prevKey, nextKey] = horizontal ? [KEY.left, KEY.right] : [KEY.up, KEY.down];
+  const range = positionRange(count, copies, step, rtl);
+  const [prevKey, nextKey] = horizontal ? (rtl ? [KEY.right, KEY.left] : [KEY.left, KEY.right]) : [KEY.up, KEY.down];
 
   return {
     slides,
@@ -167,12 +182,11 @@ export const usePager = ({
         clearTimeout(timer.current);
         settle(offsetOf(e));
       },
-      // Re-measured (a rotation, a new item width): put the current slide back in place.
-      onContentSizeChange: () => {
-        if (step > 0) scrollToVirtual(target.current, false);
-      },
+      // Re-measured: a rotation, a new item width.
+      onContentSizeChange: place,
       onLayout: (e: LayoutChangeEvent) => setSize(horizontal ? e.nativeEvent.layout.width : e.nativeEvent.layout.height),
-      contentOffset: horizontal ? { x: target.current * step, y: 0 } : { x: 0, y: target.current * step },
+      // iOS counts this prop from the row's start and Android from the left, so right to left `onContentSizeChange` places it.
+      contentOffset: rtl ? undefined : horizontal ? { x: target.current * step, y: 0 } : { x: 0, y: target.current * step },
     },
   };
 };

@@ -17,9 +17,9 @@ export const useProgress = (value: number | null | undefined, max: number) => {
     fill: { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) as AnimatedInterpolation<string> },
     // Reduced motion holds a still, full-width segment instead of one parked off the end.
     segment: reduced
-      ? { left: '0%' as const, width: '100%' as const, opacity: 0.5 }
+      ? { start: '0%' as const, width: '100%' as const, opacity: 0.5 }
       : {
-          left: sweep.interpolate({
+          start: sweep.interpolate({
             inputRange: [0, 1],
             outputRange: [`${-INDETERMINATE_SHARE * 100}%`, '100%'],
           }) as AnimatedInterpolation<string>,

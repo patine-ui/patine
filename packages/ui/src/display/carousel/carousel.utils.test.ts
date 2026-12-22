@@ -73,5 +73,7 @@ describe('carousel utils', () => {
     expect(positionRange(2, 3, 50)?.outputRange).toEqual([0, 1, 0, 1, 0, 1]);
     expect(positionRange(1, 1, 100)).toBeNull();
     expect(positionRange(3, 1, 0)).toBeNull();
+    // Right to left on native, the first slide is the furthest offset.
+    expect(positionRange(3, 1, 100, true)).toEqual({ inputRange: [0, 100, 200], outputRange: [2, 1, 0] });
   });
 });

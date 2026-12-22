@@ -41,7 +41,7 @@ export const themed = createStyles((t) => {
       opacity: indicator.inactiveOpacity,
     },
     activeDot: {
-      left: (indicator.slot - indicator.activeWidth) / 2,
+      start: (indicator.slot - indicator.activeWidth) / 2,
       width: indicator.activeWidth,
       height: indicator.dot,
       borderRadius: indicator.dot / 2,

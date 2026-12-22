@@ -14,10 +14,10 @@ export const getBubbleColors = (colors: Theme['colors'], look: ChatDesign, from:
 
 /** The bubble's corners, with the small one at the bottom on the sender's side. */
 export const getBubbleCorners = (look: ChatDesign, from: MessageFrom) => ({
-  borderTopLeftRadius: look.radius,
-  borderTopRightRadius: look.radius,
-  borderBottomLeftRadius: from === MESSAGE_FROM.them ? look.tailRadius : look.radius,
-  borderBottomRightRadius: from === MESSAGE_FROM.me ? look.tailRadius : look.radius,
+  borderTopStartRadius: look.radius,
+  borderTopEndRadius: look.radius,
+  borderBottomStartRadius: from === MESSAGE_FROM.them ? look.tailRadius : look.radius,
+  borderBottomEndRadius: from === MESSAGE_FROM.me ? look.tailRadius : look.radius,
 });
 
 /** The text to send: trimmed, or `null` when there's nothing to send or sending is blocked. */

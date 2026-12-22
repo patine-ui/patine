@@ -1,7 +1,8 @@
-import { Platform, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { Carousel } from './Carousel';
 import { PageIndicator } from './components/PageIndicator';
 import { Pager } from './Pager';
@@ -24,6 +25,27 @@ describe('Carousel', () => {
     expect(onValueChange).toHaveBeenCalledWith(1);
     await fireEvent(scroll, 'momentumScrollEnd', scrollEnd(310));
     expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts from the right end in a right-to-left provider, where iOS and Android count from the left', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    const onValueChange = jest.fn();
+    await render(
+      <PatineProvider dir="rtl">
+        <Pager testID="pager" onValueChange={onValueChange}>
+          {slides}
+        </Pager>
+      </PatineProvider>
+    );
+    const scroll = screen.getByTestId('pager-scroll');
+    await fireEvent(scroll, 'layout', layout(300));
+    await fireEvent(scroll, 'contentSizeChange', 900, 200);
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 600, animated: false });
+    await fireEvent(scroll, 'momentumScrollEnd', scrollEnd(300));
+    expect(onValueChange).toHaveBeenLastCalledWith(1);
+    await fireEvent(scroll, 'momentumScrollEnd', scrollEnd(0));
+    expect(onValueChange).toHaveBeenLastCalledWith(2);
+    scrollTo.mockRestore();
   });
 
   it('does not call onValueChange when the app changes value', async () => {

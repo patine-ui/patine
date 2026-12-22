@@ -1,7 +1,7 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { Scroll } from '@/core/primitives/Scroll';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
 import { ListItem } from './components/ListItem';
 import { ScrollArrow } from './components/ScrollArrow';
 import { useChoiceList } from './hooks/useChoiceList';
@@ -40,6 +40,7 @@ export const ChoiceList = <T,>({
   const selection = useChoiceSelection<T>({ items, type, value, defaultValue, onValueChange, isEqual });
   const list = useChoiceList<T>((_, item) => selection.select(item), theme.spacing.lg);
   const thumb = useSegmentThumb(selection.selectedIndex, theme.animation.duration);
+  const rtl = useDirection() === 'rtl';
   const segmented = variant === CHOICE_VARIANT.segmented;
   const { outlined } = LIST_DESIGN[theme.design];
   const overlay = arrowPosition === ARROW_POSITION.overlay;
@@ -121,9 +122,9 @@ export const ChoiceList = <T,>({
         </View>
       ) : (
         <View style={[styles.arrowFrame, sheet.arrowFrame, style]}>
-          {left}
+          {rtl ? right : left}
           {scroller}
-          {right}
+          {rtl ? left : right}
         </View>
       )}
     </ThemeScope>

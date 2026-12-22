@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { ChoiceList } from './ChoiceList';
 import type { ChoiceItem } from './segmented.types';
 
@@ -121,6 +122,20 @@ describe('ChoiceList', () => {
     expect(screen.getByLabelText('Scroll left')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Scroll right'));
     expect(screen.queryByLabelText('Scroll right')).toBeNull();
+    scrollTo.mockRestore();
+  });
+
+  it('starts at the right end in a right-to-left provider, so only the left side hides items', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    await render(
+      <PatineProvider dir="rtl">
+        <ChoiceList items={items} testID="list" showArrows arrowPosition="overlay" />
+      </PatineProvider>
+    );
+    await measure();
+    expect(screen.queryByLabelText('Scroll right')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Scroll left'));
+    expect(screen.getByLabelText('Scroll right')).toBeTruthy();
     scrollTo.mockRestore();
   });
 
