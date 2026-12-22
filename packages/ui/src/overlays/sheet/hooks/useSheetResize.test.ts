@@ -190,6 +190,14 @@ describe('useSheetResize on the web', () => {
     // Let go at 1 px/ms, upwards.
     await act(() => panHandlers?.onResponderRelease?.(touch(-20, 30016, -4)));
     expect(spring).toHaveBeenLastCalledWith(expect.anything(), DRAG_REACH + 360, { velocity: expect.closeTo(1), clamp: true });
+    // The same flick, let go after a rest: no speed is left of it.
+    await act(() => panHandlers?.onResponderGrant?.(start));
+    await act(() => panHandlers?.onResponderMove?.(touch(-4, 30000)));
+    await act(() => panHandlers?.onResponderMove?.(touch(-20, 30016, -4)));
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 500);
+    await act(() => panHandlers?.onResponderRelease?.(touch(-20, 30016, -4)));
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), { velocity: expect.closeTo(0), clamp: true });
+    clock.mockRestore();
     spring.mockRestore();
   });
 

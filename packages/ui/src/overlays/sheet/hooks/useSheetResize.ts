@@ -8,7 +8,7 @@ import { spring } from '@/core/animation/animation.utils';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
-import { SHEET_SNAP } from '@/overlays/sheet/sheet.constants';
+import { SHEET_SNAP, SNAP_HOLD_MS } from '@/overlays/sheet/sheet.constants';
 import type { SheetDragFrame, SheetResize, SheetResizeOptions, SheetSnap } from '@/overlays/sheet/sheet.types';
 import {
   getDragFrame,
@@ -69,6 +69,7 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
   const panHandlers = useMemo((): GestureResponderHandlers | undefined => {
     if (!IS_WEB) return undefined;
     let start = 0;
+    let movedAt = 0;
     let scale = 1;
     let frame = { height: 0, offset: 0 };
     const maxHeight = () => (latest.current.expandable ? latest.current.expandedHeight : latest.current.base);
@@ -88,15 +89,19 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
         frame = frameAt(0);
       },
       onPanResponderMove: (_, g) => {
+        movedAt = Date.now();
         frame = frameAt(g.dy);
         offset.setValue(toOffset(frame));
       },
-      onPanResponderRelease: (_, g) =>
+      onPanResponderRelease: (_, g) => {
+        // PanResponder keeps the last move's speed however long the finger then holds still.
+        const vy = Date.now() - movedAt > SNAP_HOLD_MS ? 0 : g.vy;
         snapTo(
-          getReleaseTarget(frame, g.vy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose),
+          getReleaseTarget(frame, vy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose),
           // How far the sheet itself would go in the next ms: nothing when it's held at a limit.
-          toOffset(frameAt(g.dy + g.vy)) - toOffset(frameAt(g.dy))
-        ),
+          toOffset(frameAt(g.dy + vy)) - toOffset(frameAt(g.dy))
+        );
+      },
       onPanResponderTerminate: () => snapTo(latest.current.expanded ? SHEET_SNAP.expanded : SHEET_SNAP.base),
     }).panHandlers;
   }, [offset, snapTo]);
