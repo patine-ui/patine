@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Animated, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import type { DesignPreference } from 'patine-ui';
-import { SegmentedControl, useTheme } from 'patine-ui';
+import { useTheme } from 'patine-ui';
 
 import { PLAYGROUNDS } from '../catalog/playgrounds';
-import { DESIGN_OPTIONS, MENU_ICON, WIDE_WIDTH } from '../example.constants';
+import { MENU_ICON, WIDE_WIDTH } from '../example.constants';
 import { styles } from '../example.styles';
 import type { Insets, Route } from '../example.types';
 import { routeTitle } from '../example.utils';
@@ -16,12 +15,10 @@ import { PlaygroundCard } from './PlaygroundCard';
 
 interface LayoutProps {
   insets: Insets;
-  design: DesignPreference;
-  onDesignChange: (design: DesignPreference) => void;
 }
 
 /** The drawer beside the page on wide screens, behind a menu button on phones; the page shows the basics or a component's playgrounds. */
-export const Layout = ({ insets, design, onDesignChange }: LayoutProps) => {
+export const Layout = ({ insets }: LayoutProps) => {
   const { colors } = useTheme();
   const wide = useWindowDimensions().width >= WIDE_WIDTH;
   const [route, setRoute] = useState<Route>({ basics: true });
@@ -47,9 +44,6 @@ export const Layout = ({ insets, design, onDesignChange }: LayoutProps) => {
             </Pressable>
           )}
           <Text style={[styles.title, { color: colors.text }]}>{routeTitle(route)}</Text>
-        </View>
-        <View style={styles.design}>
-          <SegmentedControl items={DESIGN_OPTIONS} value={design} onValueChange={onDesignChange} />
         </View>
         {route.page ? (
           <ScrollView key={route.page.doc} contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 16 }]}>

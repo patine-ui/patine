@@ -5,7 +5,7 @@ import { SortableHandle, SortableList, type SortableListProps, Text } from 'pati
 
 import { styles } from '../catalog.styles';
 
-type DemoProps = Pick<SortableListProps<string>, 'activation' | 'disabled' | 'design' | 'theme'>;
+type DemoProps = Pick<SortableListProps<string>, 'activation' | 'disabled' | 'theme'>;
 
 /** The SortableList playground: four rows it keeps in order itself. */
 export const SortableDemo = (props: DemoProps) => {

@@ -15,7 +15,7 @@ export interface PlaygroundControl {
   default?: PlaygroundOption | null;
   /** The option selected at first. Defaults to `default`, then the first option. */
   initial?: PlaygroundOption;
-  /** An option that leaves the prop out, so the component picks (e.g. 'auto': the design's default). Make it the first option. */
+  /** An option that leaves the prop out, so the component picks (e.g. 'auto'). Make it the first option. */
   unset?: string;
   /** Options that stand for something a string can't, like an icon: the live prop and how it reads in the code. */
   values?: Record<string, PlaygroundValue>;

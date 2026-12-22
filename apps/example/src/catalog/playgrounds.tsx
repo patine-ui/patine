@@ -92,8 +92,6 @@ const PRESENTATION = { prop: 'presentation', options: ['auto', 'dropdown', 'bott
 const CLEARABLE = { prop: 'clearable', options: [false, true] } as const;
 const REQUIRED = { prop: 'required', options: [false, true] } as const;
 const ERROR = { prop: 'error', options: ['none', 'This field is required'], unset: 'none' } as const;
-/** The look, over the platform's own: 'native' leaves it to the iOS / Android / Web switch. */
-const DESIGN = { prop: 'design', options: ['native', 'brand', 'ios', 'material', 'web'], unset: 'native' } as const;
 const DISABLED = { prop: 'disabled', options: [false, true] } as const;
 /** An icon for a node-valued prop, shown as `code` in the generated code. */
 const icon = (name: IconName, color?: ThemeColor) => ({
@@ -198,7 +196,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         },
       },
       DISABLED,
-      DESIGN,
     ],
   },
   checkbox: {
@@ -217,7 +214,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'defaultChecked', options: [false, true] },
       { prop: 'controlPosition', options: ['start', 'end'] },
       DISABLED,
-      DESIGN,
     ],
   },
   switch: {
@@ -236,7 +232,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'controlPosition', options: ['end', 'start'] },
       { prop: 'loading', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   radioGroup: {
@@ -259,7 +254,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'error', options: ['none', 'Choose how to get your order'], unset: 'none' },
       { prop: 'required', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   card: {
@@ -287,7 +281,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'interactive', options: ['auto', true, false], unset: 'auto' },
       { prop: 'bloom', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   avatar: {
@@ -307,7 +300,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'size', options: ['md', 'sm', 'lg', 72] },
       { prop: 'shape', options: ['circle', 'square'] },
       { prop: 'status', options: ['none', 'online', 'away', 'busy', 'offline'], unset: 'none' },
-      DESIGN,
     ],
   },
   badge: {
@@ -317,7 +309,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'variant', options: ['default', 'secondary', 'outline', 'success', 'warning', 'destructive'] },
       { prop: 'startIcon', options: ['none', 'check'], unset: 'none', values: { check: icon('check') } },
-      DESIGN,
     ],
   },
   alert: {
@@ -338,7 +329,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         values: { card: icon('card'), info: icon('info') },
       },
       { prop: 'live', options: ['auto', true, false], unset: 'auto' },
-      DESIGN,
     ],
   },
   list: {
@@ -366,7 +356,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         initial: 'Changes apply on every device.',
         default: null,
       },
-      DESIGN,
     ],
   },
   header: {
@@ -394,7 +383,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         },
       },
       { prop: 'size', options: ['default', 'large'] },
-      DESIGN,
     ],
   },
   progress: {
@@ -407,7 +395,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'showValue', options: [false, true], initial: true },
       { prop: 'max', options: [100, 200], default: 100 },
       { prop: 'height', options: ['auto', 4, 8, 12], unset: 'auto' },
-      DESIGN,
     ],
   },
   progressCircle: {
@@ -421,7 +408,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'size', options: [24, 48, 96], default: 48, initial: 96 },
       { prop: 'thickness', options: ['auto', 3, 6, 12], unset: 'auto' },
       { prop: 'color', options: ['primary', 'success', 'warning', 'danger'] },
-      DESIGN,
     ],
   },
   spinner: {
@@ -468,7 +454,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
           },
         },
       },
-      DESIGN,
     ],
   },
   messageBubble: {
@@ -756,7 +741,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ERROR,
       { prop: 'disabled', options: [false, true] },
       { prop: 'loading', options: [false, true] },
-      DESIGN,
     ],
   },
   selectList: {
@@ -974,7 +958,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'minimumIcon', options: ['none', 'speaker'], unset: 'none', values: { speaker: icon('volumeOff') } },
       { prop: 'maximumIcon', options: ['none', 'speaker'], unset: 'none', values: { speaker: icon('volume') } },
       DISABLED,
-      DESIGN,
     ],
   },
   rating: {
@@ -1076,7 +1059,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'closeOnBackdropPress', options: [true, false] },
       { prop: 'showCloseButton', options: [true, false] },
       { prop: 'showHandle', options: [true, false] },
-      DESIGN,
     ],
     children: (
       <View style={styles.sheetActions}>
@@ -1146,7 +1128,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ERROR,
       { prop: 'readOnly', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   textArea: {
@@ -1183,7 +1164,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ERROR,
       { prop: 'readOnly', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   dialog: {
@@ -1196,7 +1176,10 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       actions: [{ label: 'Cancel', variant: 'outline' }, { label: 'Save changes' }],
     },
     code: 'open={open} onOpenChange={setOpen} title="Edit profile" description="Make changes to your profile. Save when you\'re done." actions={actions}',
-    controls: [{ prop: 'dismissible', options: [true, false] }, { prop: 'showCloseButton', options: [true, false] }, DESIGN],
+    controls: [
+      { prop: 'dismissible', options: [true, false] },
+      { prop: 'showCloseButton', options: [true, false] },
+    ],
     children: (
       <Stack gap="sm">
         <TextField label="Name" defaultValue="Ana Ribeiro" />
@@ -1215,7 +1198,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       destructive: true,
     },
     code: 'open={open} onOpenChange={setOpen} title="Delete this note?" description="It\'s removed from all your devices. This can\'t be undone." confirmLabel="Delete" destructive',
-    controls: [{ prop: 'dismissible', options: [true, false] }, DESIGN],
+    controls: [{ prop: 'dismissible', options: [true, false] }],
   },
   popover: {
     name: 'PopoverContent',
@@ -1254,7 +1237,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'max', options: [3, 1, 5] },
       { prop: 'duration', options: [4000, 2000, 8000] },
       { prop: 'closeButton', options: ['auto', true, false], unset: 'auto' },
-      DESIGN,
     ],
   },
   tabs: {
@@ -1294,7 +1276,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'variant', options: ['auto', 'pills', 'underline'], unset: 'auto' },
       { prop: 'orientation', options: ['horizontal', 'vertical'] },
-      DESIGN,
     ],
   },
   collapsible: {
@@ -1355,7 +1336,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ],
     },
     code: 'items={faqs} type="single" collapsible defaultValue="shipping"',
-    controls: [DISABLED, DESIGN],
+    controls: [DISABLED],
   },
   carousel: {
     name: 'Carousel',

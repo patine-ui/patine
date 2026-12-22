@@ -8,7 +8,7 @@ const PHOTOS = [
   { src: 'https://picsum.photos/id/1039/1200/800', alt: 'Waterfall' },
 ];
 
-type DemoProps = Pick<ImageViewerProps, 'swipeToClose' | 'design' | 'theme'>;
+type DemoProps = Pick<ImageViewerProps, 'swipeToClose' | 'theme'>;
 
 /** The ImageViewer playground: a button that opens three photos. */
 export const ImageViewerDemo = (props: DemoProps) => {

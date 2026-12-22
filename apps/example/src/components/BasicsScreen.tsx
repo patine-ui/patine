@@ -26,7 +26,7 @@ import {
   VStack,
 } from 'patine-ui';
 
-/** Every foundation, action, input, display and feedback component, so a design switch shows them all at once. */
+/** Every foundation, action, input, display and feedback component, on one page. */
 export const BasicsScreen = () => {
   const [loading, setLoading] = useState(false);
   const [plan, setPlan] = useState('pro');
@@ -41,7 +41,7 @@ export const BasicsScreen = () => {
     <VStack gap="xl" padding="lg">
       <VStack gap="xs">
         <Heading level={1}>Basics</Heading>
-        <Text color="textSecondary">Switch the design above: Brand is one look everywhere, Native follows the platform.</Text>
+        <Text color="textSecondary">Every basic component, on one page.</Text>
       </VStack>
 
       <VStack gap="md">

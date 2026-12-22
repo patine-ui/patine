@@ -1,10 +1,10 @@
 import { List, ListItem, SwipeableRow, type SwipeableRowProps } from 'patine-ui';
 
-type DemoProps = Pick<SwipeableRowProps, 'fullSwipe' | 'disabled' | 'design' | 'theme'>;
+type DemoProps = Pick<SwipeableRowProps, 'fullSwipe' | 'disabled' | 'theme'>;
 
 /** The SwipeableRow playground: a short inbox in a List. */
 export const SwipeableDemo = (props: DemoProps) => (
-  <List style={{ width: 340 }} design={props.design}>
+  <List style={{ width: 340 }}>
     {['Flight confirmation', 'Your receipt'].map((subject) => (
       <SwipeableRow
         key={subject}

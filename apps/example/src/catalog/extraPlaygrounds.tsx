@@ -45,7 +45,6 @@ const CATEGORIES: { label: string; icon: IconName }[] = [
   { label: 'Music', icon: 'music' },
 ];
 
-const DESIGN = { prop: 'design', options: ['native', 'brand', 'ios', 'material', 'web'], unset: 'native' } as const;
 const DISABLED = { prop: 'disabled', options: [false, true] } as const;
 // Typed on its own: two controls with differently keyed `values` in one array widen to a union TypeScript rejects.
 const ASPECT_RATIO: PlaygroundControl = {
@@ -94,7 +93,7 @@ export const EXTRA_PLAYGROUNDS = {
     children: 'Starred',
     props: { defaultPressed: true },
     code: 'defaultPressed',
-    controls: [{ prop: 'variant', options: ['default', 'outline'] }, { prop: 'size', options: ['default', 'sm', 'lg'] }, DISABLED, DESIGN],
+    controls: [{ prop: 'variant', options: ['default', 'outline'] }, { prop: 'size', options: ['default', 'sm', 'lg'] }, DISABLED],
   },
   toggleGroup: {
     name: 'ToggleGroup',
@@ -116,7 +115,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'attached', options: [false, true] },
       { prop: 'orientation', options: ['horizontal', 'vertical'] },
       DISABLED,
-      DESIGN,
     ],
   },
   buttonGroup: {
@@ -137,7 +135,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'variant', options: ['outline', 'default', 'secondary', 'ghost'], default: null },
       { prop: 'size', options: ['default', 'sm', 'lg'], default: null },
       { prop: 'orientation', options: ['horizontal', 'vertical'] },
-      DESIGN,
     ],
   },
   numberField: {
@@ -152,7 +149,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'step', options: [1, 0.5, 5] },
       { prop: 'hideButtons', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   stepper: {
@@ -161,12 +157,7 @@ export const EXTRA_PLAYGROUNDS = {
     props: { 'aria-label': 'Guests', min: 0, max: 10 },
     value: 2,
     code: 'aria-label="Guests" min={0} max={10} value={guests} onValueChange={setGuests}',
-    controls: [
-      { prop: 'showValue', options: ['auto', true, false], unset: 'auto' },
-      { prop: 'step', options: [1, 2, 5] },
-      DISABLED,
-      DESIGN,
-    ],
+    controls: [{ prop: 'showValue', options: ['auto', true, false], unset: 'auto' }, { prop: 'step', options: [1, 2, 5] }, DISABLED],
   },
   searchField: {
     name: 'SearchField',
@@ -178,7 +169,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'placeholder', options: ['Search', 'Search contacts'] },
       { prop: 'onCancel', options: ['none', 'set'], unset: 'none', values: { set: { live: () => {}, code: 'closeSearch' } } },
       DISABLED,
-      DESIGN,
     ],
   },
   checkboxGroup: {
@@ -200,7 +190,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'orientation', options: ['vertical', 'horizontal'] },
       { prop: 'controlPosition', options: ['start', 'end'] },
       DISABLED,
-      DESIGN,
     ],
   },
   breadcrumbs: {
@@ -216,7 +205,7 @@ export const EXTRA_PLAYGROUNDS = {
       ],
     },
     code: 'items={path}',
-    controls: [{ prop: 'maxItems', options: ['none', 3, 4], unset: 'none', default: null }, DESIGN],
+    controls: [{ prop: 'maxItems', options: ['none', 3, 4], unset: 'none', default: null }],
   },
   pagination: {
     name: 'Pagination',
@@ -241,7 +230,6 @@ export const EXTRA_PLAYGROUNDS = {
         },
       },
       DISABLED,
-      DESIGN,
     ],
   },
   bottomTabBar: {
@@ -258,14 +246,17 @@ export const EXTRA_PLAYGROUNDS = {
     },
     value: 'home',
     code: 'items={tabs} value={tab} onValueChange={setTab}',
-    controls: [{ prop: 'bottomInset', options: [0, 34] }, DESIGN],
+    controls: [{ prop: 'bottomInset', options: [0, 34] }],
   },
   kbd: {
     name: 'Kbd',
     component: Kbd,
     props: { keys: ['⌘', 'K'] },
     code: "keys={['⌘', 'K']}",
-    controls: [{ prop: 'size', options: ['md', 'sm'] }, { prop: 'separator', options: ['none', '+'], unset: 'none' }, DESIGN],
+    controls: [
+      { prop: 'size', options: ['md', 'sm'] },
+      { prop: 'separator', options: ['none', '+'], unset: 'none' },
+    ],
   },
   stat: {
     name: 'Stat',
@@ -275,7 +266,6 @@ export const EXTRA_PLAYGROUNDS = {
     controls: [
       { prop: 'change', options: ['+12.5%', '-3.2%', '0%', 'none'], unset: 'none', default: null },
       { prop: 'invertTrend', options: [false, true] },
-      DESIGN,
     ],
   },
   descriptionList: {
@@ -294,7 +284,6 @@ export const EXTRA_PLAYGROUNDS = {
     controls: [
       { prop: 'orientation', options: ['auto', 'horizontal', 'vertical'], unset: 'auto' },
       { prop: 'dividers', options: [true, false] },
-      DESIGN,
     ],
   },
   table: {
@@ -320,7 +309,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'striped', options: [false, true] },
       { prop: 'loading', options: [false, true] },
       { prop: 'maxHeight', options: ['none', 160], unset: 'none' },
-      DESIGN,
     ],
   },
   avatarGroup: {
@@ -346,7 +334,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'underline', options: ['auto', 'always', 'hover', 'none'], unset: 'auto' },
       { prop: 'external', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   fab: {
@@ -358,7 +345,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'label', options: ['none', 'Compose'], unset: 'none', default: null },
       { prop: 'size', options: ['md', 'sm', 'lg'] },
       DISABLED,
-      DESIGN,
     ],
   },
   copyButton: {
@@ -369,7 +355,6 @@ export const EXTRA_PLAYGROUNDS = {
     controls: [
       { prop: 'label', options: ['none', 'Copy command'], unset: 'none', default: null },
       { prop: 'variant', options: ['ghost', 'outline', 'secondary', 'default'] },
-      DESIGN,
     ],
   },
   image: {
@@ -391,19 +376,18 @@ export const EXTRA_PLAYGROUNDS = {
       ASPECT_RATIO,
       { prop: 'fit', options: ['cover', 'contain'] },
       { prop: 'radius', options: ['auto', 'sm', 'lg', 'full', 0], unset: 'auto' },
-      DESIGN,
     ],
   },
   typingIndicator: {
     name: 'TypingIndicator',
     component: TypingIndicator,
-    controls: [{ prop: 'name', options: ['none', 'Maya'], unset: 'none', default: null }, DESIGN],
+    controls: [{ prop: 'name', options: ['none', 'Maya'], unset: 'none', default: null }],
   },
   suggestionChips: {
     name: 'SuggestionChips',
     component: SuggestionChips,
     props: { suggestions: ['Track my order', 'Change the address', 'Talk to a person'], onPress: () => {}, style: { width: 360 } },
     code: 'suggestions={replies} onPress={send}',
-    controls: [DISABLED, DESIGN],
+    controls: [DISABLED],
   },
 } satisfies Partial<Record<PlaygroundKey, PlaygroundConfig>>;
