@@ -88,32 +88,36 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
       onShow={content.onShow}
       testID={rest.testID ? `${rest.testID}-modal` : undefined}
     >
-      <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill}>
-        {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the card doesn't close it */}
-        <AnimatedView
-          testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
-          style={[styles.fill, sheet.backdrop, content.fade]}
-          onStartShouldSetResponder={() => !!content.onBackdropPress}
-          onResponderRelease={content.onBackdropPress}
-        />
-        <View style={styles.container} pointerEvents="box-none">
-          <AnimatedView
-            role={alert ? 'alertdialog' : 'dialog'}
-            aria-modal
-            aria-labelledby={ctx.titleId}
-            aria-describedby={ctx.descriptionId}
-            accessibilityViewIsModal
-            onAccessibilityEscape={content.onRequestClose}
-            {...rest}
-            style={[styles.card, sheet.card, alert && sheet.alertCard, content.pop, style]}
-          >
-            <Scroll style={styles.scroll} contentContainerStyle={sheet.body} bounces={false}>
-              <DialogCloseRoomContext.Provider value={showClose}>{children}</DialogCloseRoomContext.Provider>
-            </Scroll>
-            {showClose ? <DialogCloseButton label={closeLabel} /> : null}
-          </AnimatedView>
-        </View>
-      </KeyboardAvoidingView>
+      {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the card doesn't close it */}
+      <AnimatedView
+        testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
+        style={[styles.fill, sheet.backdrop, content.fade]}
+        onStartShouldSetResponder={() => !!content.onBackdropPress}
+        onResponderRelease={content.onBackdropPress}
+      />
+      {/* The fade is on a view the keyboard never moves: a card moved by it while fading in would be left at the opacity it
+          started with, so a dialog that opens with a field focused would stay invisible on iOS */}
+      <AnimatedView style={[styles.fill, content.pop]} pointerEvents="box-none">
+        <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill} pointerEvents="box-none">
+          <View style={styles.container} pointerEvents="box-none">
+            <View
+              role={alert ? 'alertdialog' : 'dialog'}
+              aria-modal
+              aria-labelledby={ctx.titleId}
+              aria-describedby={ctx.descriptionId}
+              accessibilityViewIsModal
+              onAccessibilityEscape={content.onRequestClose}
+              {...rest}
+              style={[styles.card, sheet.card, alert && sheet.alertCard, style]}
+            >
+              <Scroll style={styles.scroll} contentContainerStyle={sheet.body} bounces={false}>
+                <DialogCloseRoomContext.Provider value={showClose}>{children}</DialogCloseRoomContext.Provider>
+              </Scroll>
+              {showClose ? <DialogCloseButton label={closeLabel} /> : null}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </AnimatedView>
     </Modal>
   );
 };

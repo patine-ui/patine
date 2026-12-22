@@ -46,30 +46,33 @@ export const ModalPanel = ({
       onShow={content.onShow}
       testID={rest.testID ? `${rest.testID}-modal` : undefined}
     >
-      <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill}>
-        {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the panel doesn't close it */}
-        <AnimatedView
-          testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
-          style={[styles.fill, themed(ctx.theme).backdrop, fade]}
-          onStartShouldSetResponder={() => !!content.onBackdropPress}
-          onResponderRelease={content.onBackdropPress}
-        />
-        <View style={frame.container} pointerEvents="box-none">
-          <AnimatedView
-            role="dialog"
-            aria-modal
-            aria-labelledby={ctx.titleId}
-            aria-describedby={ctx.descriptionId}
-            accessibilityViewIsModal
-            onAccessibilityEscape={content.onRequestClose}
-            {...rest}
-            style={[frame.panel, enter, style]}
-          >
-            <ModalLayoutContext.Provider value={frame.layout}>{children}</ModalLayoutContext.Provider>
-            {showCloseButton ? <ModalCloseButton label={closeLabel} top={top} /> : null}
-          </AnimatedView>
-        </View>
-      </KeyboardAvoidingView>
+      {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the panel doesn't close it */}
+      <AnimatedView
+        testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
+        style={[styles.fill, themed(ctx.theme).backdrop, fade]}
+        onStartShouldSetResponder={() => !!content.onBackdropPress}
+        onResponderRelease={content.onBackdropPress}
+      />
+      {/* On a view the keyboard never moves, as in DialogContent */}
+      <AnimatedView style={[styles.fill, enter]} pointerEvents="box-none">
+        <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill} pointerEvents="box-none">
+          <View style={frame.container} pointerEvents="box-none">
+            <View
+              role="dialog"
+              aria-modal
+              aria-labelledby={ctx.titleId}
+              aria-describedby={ctx.descriptionId}
+              accessibilityViewIsModal
+              onAccessibilityEscape={content.onRequestClose}
+              {...rest}
+              style={[frame.panel, style]}
+            >
+              <ModalLayoutContext.Provider value={frame.layout}>{children}</ModalLayoutContext.Provider>
+              {showCloseButton ? <ModalCloseButton label={closeLabel} top={top} /> : null}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </AnimatedView>
     </Modal>
   );
 };
