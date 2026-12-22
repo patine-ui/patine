@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { timing, useAnimatedValue } from '@/core/animation';
+import { useDirection } from '@/core/theme/ThemeProvider';
+import { fromLeft } from '@/core/utils/style.utils';
 import type { ItemLayout, SegmentThumb } from '@/inputs/segmented/segmented.types';
 
 /** Slides the segmented thumb under the selected item; it jumps into place on first layout and animates on later changes. */
 export const useSegmentThumb = (selectedIndex: number, duration: number): SegmentThumb => {
+  const rtl = useDirection() === 'rtl';
   const left = useAnimatedValue(0);
   const width = useAnimatedValue(0);
   const layouts = useRef<ItemLayout[]>([]);
@@ -35,7 +38,7 @@ export const useSegmentThumb = (selectedIndex: number, duration: number): Segmen
   }, [selectedIndex]);
 
   return {
-    style: { left, width },
+    style: fromLeft({ left, width }, rtl),
     placed,
     onItemLayout,
   };

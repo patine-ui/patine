@@ -1,10 +1,10 @@
 import { type ComponentRef, useRef } from 'react';
 import type { ScrollView } from 'react-native';
 
-import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { Scroll } from '@/core/primitives/Scroll';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
+import { flipScrollX } from '@/core/utils/scroll.utils';
 import { styles, themed } from '@/inputs/tags/tags.styles';
 import type { TagRowProps } from '@/inputs/tags/tags.types';
 
@@ -12,9 +12,9 @@ import type { TagRowProps } from '@/inputs/tags/tags.types';
 export const TagRow = ({ children }: TagRowProps) => {
   const ref = useRef<ComponentRef<typeof ScrollView>>(null);
   const rtl = useDirection() === 'rtl';
-  // The browser counts a right-to-left row's scroll down from 0, which `scrollToEnd` doesn't know.
+  // Right to left, `scrollToEnd` goes back to the start: the row's end is its left edge.
   const toEnd = (width: number) =>
-    IS_WEB && rtl ? ref.current?.scrollTo({ x: -width, animated: false }) : ref.current?.scrollToEnd({ animated: false });
+    rtl ? ref.current?.scrollTo({ x: flipScrollX(width, width), animated: false }) : ref.current?.scrollToEnd({ animated: false });
   return (
     <Scroll
       ref={ref}

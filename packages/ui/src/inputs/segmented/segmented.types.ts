@@ -115,7 +115,7 @@ export interface ItemLayout {
 
 /** The segmented control's sliding thumb: its animated position, whether it has a place yet, and the items' layout callback. */
 export interface SegmentThumb {
-  style: { left: Animated.Value; width: Animated.Value };
+  style: { width: Animated.Value } & ({ left: Animated.Value } | { end: Animated.Value });
   placed: boolean;
   onItemLayout: (index: number, layout: ItemLayout) => void;
 }

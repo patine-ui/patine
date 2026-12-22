@@ -5,7 +5,8 @@ import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { usePresence } from '@/core/animation/hooks/usePresence';
 import { Modal } from '@/core/primitives/Modal';
 import { AnimatedView, Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useComponentTheme, useDirection, useLabels } from '@/core/theme/ThemeProvider';
+import { fromLeft } from '@/core/utils/style.utils';
 import { useAnchor } from './hooks/useAnchor';
 import { DROPDOWN_MAX_HEIGHT } from './sheet.constants';
 import { sheetStyles, styles } from './sheet.styles';
@@ -29,6 +30,7 @@ export const Dropdown = ({
   testID,
 }: DropdownProps) => {
   const words = useLabels();
+  const rtl = useDirection() === 'rtl';
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
   const windowSize = useWindowDimensions();
   const { mounted, progress } = usePresence({ visible, duration: theme.animation.duration, onHidden: onClosed });
@@ -48,10 +50,16 @@ export const Dropdown = ({
         {/* One view around the field and the list, so arrow keys go between them */}
         <View ref={root.ref} onLayout={root.measure} style={styles.fill} pointerEvents="box-none" {...ARROW_FOCUS}>
           <Pressable style={styles.fill} onPress={onClose} disabled={!visible} role="button" aria-label={words.close} />
-          {overlay ? <AnimatedView style={[styles.dropdownOverlay, fade, getRectBox(field)]}>{overlay}</AnimatedView> : null}
+          {overlay ? <AnimatedView style={[styles.dropdownOverlay, fade, fromLeft(getRectBox(field), rtl)]}>{overlay}</AnimatedView> : null}
           <AnimatedView
             pointerEvents={visible ? 'auto' : 'none'}
-            style={[styles.dropdown, shown, getDropdownFrame(field, area, maxHeight, minWidth), sheetStyles(theme).dropdown, style]}
+            style={[
+              styles.dropdown,
+              shown,
+              fromLeft(getDropdownFrame(field, area, maxHeight, minWidth), rtl),
+              sheetStyles(theme).dropdown,
+              style,
+            ]}
           >
             {children}
           </AnimatedView>

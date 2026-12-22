@@ -1,3 +1,4 @@
+import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { useComponentTheme } from '@/core/theme/ThemeProvider';
 import { useQRCode } from './hooks/useQRCode';
@@ -32,7 +33,7 @@ export const QRCode = (props: QRCodeProps) => {
       accessible
       role="img"
       aria-label={accessibilityLabel}
-      style={[styles.frame, getQRFrame(size, backgroundColor, theme.radius[look.radius]), style]}
+      style={[styles.frame, cs.ltr, getQRFrame(size, backgroundColor, theme.radius[look.radius]), style]}
       testID={testID}
     >
       {runs.map((run) => (

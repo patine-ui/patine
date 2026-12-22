@@ -1,5 +1,6 @@
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
@@ -26,7 +27,7 @@ export const DialFace = ({ dial, theme, testID }: ClockPartProps) => {
         [KEY.down]: () => dial.step(-1),
         [KEY.left]: () => dial.step(-1),
       })}
-      style={[styles.dial, themed(theme).dial]}
+      style={[styles.dial, cs.ltr, themed(theme).dial]}
       testID={testID}
     >
       <AnimatedView pointerEvents="none" style={[styles.fillArea, getTurn(dial.rotation)]}>

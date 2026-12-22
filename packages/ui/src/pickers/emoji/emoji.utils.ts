@@ -1,3 +1,4 @@
+import { fromLeft } from '@/core/utils/style.utils';
 import { clamp } from '@/core/utils/track.utils';
 import type { AnchorRect } from '@/overlays/sheet/sheet.types';
 import {
@@ -197,7 +198,11 @@ export const squareOf = (side: number) => ({
 });
 
 /** The skin-tone popover's place over its cell. */
-export const getPopoverPlace = (left: number, top: number) => ({
-  left,
-  top,
-});
+export const getPopoverPlace = (left: number, top: number, rtl: boolean) =>
+  fromLeft(
+    {
+      left,
+      top,
+    },
+    rtl
+  );

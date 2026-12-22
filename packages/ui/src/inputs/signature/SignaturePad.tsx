@@ -61,7 +61,7 @@ export const SignaturePad = ({
             if (e.nativeEvent.actionName === CLEAR_ACTION) pad.clear();
           }}
           role="img"
-          style={[styles.canvas, !disabled && styles.drawable]}
+          style={[styles.canvas, cs.ltr, !disabled && styles.drawable]}
           {...pad.panHandlers}
           testID={testID ? `${testID}-canvas` : undefined}
         >

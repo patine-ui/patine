@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { timing, useAnimatedValue } from '@/core/animation';
+import { useDirection } from '@/core/theme/ThemeProvider';
+import { fromLeft } from '@/core/utils/style.utils';
 import type { TabLayout, TabsIndicator } from '@/navigation/tabs/tabs.types';
 
 /** Slides the indicator to the active tab: it jumps into place on first layout and animates on later changes. */
 export const useTabsIndicator = (selected: string | undefined, vertical: boolean, duration: number): TabsIndicator => {
+  const rtl = useDirection() === 'rtl';
   const offset = useAnimatedValue(0);
   const size = useAnimatedValue(0);
   const layouts = useRef(new Map<string, TabLayout>());
@@ -40,7 +43,7 @@ export const useTabsIndicator = (selected: string | undefined, vertical: boolean
   }, [selected, vertical]);
 
   return {
-    style: vertical ? { top: offset, height: size } : { left: offset, width: size },
+    style: vertical ? { top: offset, height: size } : fromLeft({ left: offset, width: size }, rtl),
     placed,
     onTabLayout,
   };

@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { cs } from '@/core/core.styles';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
+import { fromLeft } from '@/core/utils/style.utils';
 import { POPOVER_ALIGN, POPOVER_SIDE, SIDE_SHIFT } from '@/overlays/popover/popover.constants';
 import { styles } from '@/overlays/popover/popover.styles';
 import type { FloatingPanelProps, Size } from '@/overlays/popover/popover.types';
@@ -44,11 +46,14 @@ export const FloatingPanel = ({
         const { width, height } = e.nativeEvent.layout;
         setSize((prev) => (prev?.width === width && prev.height === height ? prev : { width, height }));
       }}
-      style={[styles.panel, style, getPanelPlace(placement, area.width), motion]}
+      style={[styles.panel, style, fromLeft(getPanelPlace(placement, area.width), rtl), motion]}
     >
       {children}
       {arrowColor && placement && size ? (
-        <View pointerEvents="none" style={[styles.arrowClip, getArrowClip(borderWidth), getArrowFrame(placement, size, borderWidth)]}>
+        <View
+          pointerEvents="none"
+          style={[styles.arrowClip, cs.ltr, getArrowClip(borderWidth), fromLeft(getArrowFrame(placement, size, borderWidth), rtl)]}
+        >
           <View style={[styles.arrow, getArrowSquare(borderWidth), getArrowTint(arrowColor, borderColor, borderWidth, boxShadow)]} />
         </View>
       ) : null}

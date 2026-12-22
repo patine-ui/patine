@@ -32,8 +32,8 @@ export const styles = StyleSheet.create({
   /** Grows and shrinks from its content width: a zero basis (`flex: 1`) collapses it when the frame sizes to its children. */
   arrowFrameList: { flexGrow: 1, flexShrink: 1 },
   arrowSlot: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
-  arrowSlotLeft: { left: 0 },
-  arrowSlotRight: { right: 0 },
+  arrowSlotBack: { start: 0 },
+  arrowSlotForward: { end: 0 },
   arrow: {
     width: SCROLL_ARROW_SIZE,
     height: SCROLL_ARROW_SIZE,

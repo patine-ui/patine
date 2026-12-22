@@ -1,5 +1,6 @@
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { KNOB_SIZE } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
@@ -57,7 +58,7 @@ export const ColorSlider = ({
         })}
         testID={testID}
       >
-        <View pointerEvents="none" style={[styles.rail, getRailBox(trackHeight, INSET)]}>
+        <View pointerEvents="none" style={[styles.rail, cs.ltr, getRailBox(trackHeight, INSET)]}>
           <View style={[styles.track, roundOf(trackHeight / 2)]}>
             {checkered ? <Checkerboard /> : null}
             {toSlices(colors).map(({ key, color }) => (

@@ -1,5 +1,7 @@
 import type { TextStyle, ViewStyle } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
+
 /** A fill in a runtime colour: an app's or a data colour, never a theme one (those go through createStyles). */
 export const fillOf = (color: string): ViewStyle => ({ backgroundColor: color });
 
@@ -23,3 +25,12 @@ export const fontSizeOf = (fontSize: number): TextStyle => ({
 
 /** A runtime opacity. */
 export const opacityOf = (opacity: number): ViewStyle => ({ opacity });
+
+/**
+ * A place measured from the left edge, kept there right to left. Where the device itself runs right to left, React Native
+ * reads `left` as the right edge; `end`, which is the left one there, it leaves alone. Browsers never swap `left`.
+ */
+export const fromLeft = <S extends { left: unknown }>(
+  { left, ...place }: S,
+  rtl: boolean
+): Omit<S, 'left'> & ({ left: S['left'] } | { end: S['left'] }) => (rtl && !IS_WEB ? { ...place, end: left } : { ...place, left });

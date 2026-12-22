@@ -115,7 +115,10 @@ export interface TabEntry {
 }
 
 export interface TabsIndicator {
-  style: { left: Animated.Value; width: Animated.Value } | { top: Animated.Value; height: Animated.Value };
+  style:
+    | { left: Animated.Value; width: Animated.Value }
+    | { end: Animated.Value; width: Animated.Value }
+    | { top: Animated.Value; height: Animated.Value };
   /** Whether the active tab has been laid out, so the indicator has somewhere to be */
   placed: boolean;
   onTabLayout: (value: string, layout: TabLayout) => void;

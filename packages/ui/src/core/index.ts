@@ -111,3 +111,4 @@ export type {
 export { createStyles, createTheme, fontFace, mergeTheme, resolveDesign, stepShadow, textStyle } from './theme/theme.utils';
 export * from './utils/date.utils';
 export { getAnchorProps, openHref } from './utils/href.utils';
+export { fromLeft } from './utils/style.utils';

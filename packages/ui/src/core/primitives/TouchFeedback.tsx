@@ -34,7 +34,7 @@ export const TouchFeedback = ({
       <View style={[cs.fill, fill && primStyles.tintHover]}>
         <AnimatedView style={[cs.fill, sheet.hover, fill, hoverFade]} />
       </View>
-      <View style={[cs.fill, fill && primStyles.tintPress]}>
+      <View style={[cs.fill, cs.ltr, fill && primStyles.tintPress]}>
         <AnimatedView style={[cs.fill, sheet.press, fill, pressFade]} />
         {ripple ? <AnimatedView style={[primStyles.ripple, getRippleBox(ripple), sheet.press, fill, spread]} /> : null}
       </View>

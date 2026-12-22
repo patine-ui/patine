@@ -1,7 +1,7 @@
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { Pressable, View } from '@/core/primitives/View';
-import { useLabels } from '@/core/theme/ThemeProvider';
+import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
 import { fontSizeOf } from '@/core/utils/style.utils';
 import { SKIN_TONES } from '@/pickers/emoji/emoji.constants';
 import { styles, themed } from '@/pickers/emoji/emoji.styles';
@@ -22,10 +22,11 @@ export const SkinTonePopover = ({
   slots,
 }: SkinTonePopoverProps) => {
   const words = useLabels();
+  const rtl = useDirection() === 'rtl';
   return (
     <>
       <Pressable style={styles.fillArea} onPress={onClose} role="button" aria-label={words.close} />
-      <View style={[styles.tonePopover, getPopoverPlace(left, top), styles.popoverPad, themed(theme).popover, slots?.skinTonePopover]}>
+      <View style={[styles.tonePopover, getPopoverPlace(left, top, rtl), styles.popoverPad, themed(theme).popover, slots?.skinTonePopover]}>
         {SKIN_TONES.map((tone) => {
           const char = withSkinTone(emoji, tone);
           return (
