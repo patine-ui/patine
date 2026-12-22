@@ -30,7 +30,8 @@ export const useGlyph = ({
     box: {
       width: px,
       height: px,
-      transform: mirror ? [{ scaleX: -1 }] : undefined,
+      // Empty, not left out: React Native fails on a transform that goes away when the layout turns back.
+      transform: mirror ? [{ scaleX: -1 }] : [],
     },
     a11y: accessibilityLabel ? { accessible: true, role: 'img' as const, 'aria-label': accessibilityLabel } : { 'aria-hidden': true },
   };

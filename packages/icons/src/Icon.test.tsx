@@ -54,7 +54,7 @@ describe('Icon', () => {
     await render(<Glyph icon={iconArrowRight} aria-label="next" />);
     expect(StyleSheet.flatten(screen.getByRole('img').props.style).transform).toEqual([{ scaleX: -1 }]);
     await render(<Glyph icon={iconBell} aria-label="bell" />);
-    expect(StyleSheet.flatten(screen.getByRole('img').props.style).transform).toBeUndefined();
+    expect(StyleSheet.flatten(screen.getByRole('img').props.style).transform).toEqual([]);
     Object.defineProperty(I18nManager, 'isRTL', { value: rtl, configurable: true });
   });
 });
