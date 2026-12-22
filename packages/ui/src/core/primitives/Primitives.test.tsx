@@ -91,6 +91,17 @@ describe('Input', () => {
 });
 
 describe('Scroll', () => {
+  it('centres a capped column inside its content, not as the content iOS would move to the right edge', async () => {
+    const column = { maxWidth: 440, alignSelf: 'center' } as const;
+    await render(
+      <Scroll testID="scroll" contentContainerStyle={column}>
+        <View testID="child" />
+      </Scroll>
+    );
+    expect(screen.getByTestId('scroll').props.contentContainerStyle).not.toMatchObject(column);
+    expect(screen.getByTestId('child').parent?.props.style).toMatchObject(column);
+  });
+
   it('keeps taps while the keyboard is up and hides the track where the platform says', async () => {
     await render(<Scroll testID="scroll" />);
     const scroll = screen.getByTestId('scroll');
