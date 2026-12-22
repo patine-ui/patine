@@ -1,0 +1,24 @@
+import { FeelView, useArriveStyle, useSpringTo } from '@/core/animation';
+import { Text } from '@/core/primitives/Text';
+import { View } from '@/core/primitives/View';
+import { useTheme } from '@/core/theme/ThemeProvider';
+import { DIGITS } from '@/display/odometer/odometer.constants';
+import { styles } from '@/display/odometer/odometer.styles';
+import type { RollingDigitProps } from '@/display/odometer/odometer.types';
+
+/** One place: the ten digits in a column behind a window one line tall, sprung to the one it shows. */
+export const RollingDigit = ({ digit, height, text }: RollingDigitProps) => {
+  // `useArriveStyle` is in place at 1 and moves up a line for each step past it, so 0 rests at 1 and 9 at 10.
+  const at = useSpringTo(digit + 1, useTheme().motion.springs.heavy);
+  const rolled = useArriveStyle(at, { y: height });
+  const box = { height };
+  return (
+    <View style={[styles.window, box]}>
+      <FeelView style={rolled}>
+        <Text font="numeric" {...text}>
+          {DIGITS}
+        </Text>
+      </FeelView>
+    </View>
+  );
+};

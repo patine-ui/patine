@@ -79,6 +79,14 @@
       "types": "./lib/pickers/color/index.d.ts",
       "default": "./lib/pickers/color/index.js"
     },
+    "./combobox": {
+      "types": "./lib/inputs/combobox/index.d.ts",
+      "default": "./lib/inputs/combobox/index.js"
+    },
+    "./completion": {
+      "types": "./lib/feedback/completion/index.d.ts",
+      "default": "./lib/feedback/completion/index.js"
+    },
     "./core": {
       "types": "./lib/core/index.d.ts",
       "default": "./lib/core/index.js"
@@ -123,6 +131,10 @@
       "types": "./lib/navigation/header/index.d.ts",
       "default": "./lib/navigation/header/index.js"
     },
+    "./iconbutton": {
+      "types": "./lib/actions/iconbutton/index.d.ts",
+      "default": "./lib/actions/iconbutton/index.js"
+    },
     "./image": {
       "types": "./lib/display/image/index.d.ts",
       "default": "./lib/display/image/index.js"
@@ -155,6 +167,10 @@
       "types": "./lib/pickers/month/index.d.ts",
       "default": "./lib/pickers/month/index.js"
     },
+    "./odometer": {
+      "types": "./lib/display/odometer/index.d.ts",
+      "default": "./lib/display/odometer/index.js"
+    },
     "./otp": {
       "types": "./lib/inputs/otp/index.d.ts",
       "default": "./lib/inputs/otp/index.js"
@@ -162,6 +178,10 @@
     "./pagination": {
       "types": "./lib/navigation/pagination/index.d.ts",
       "default": "./lib/navigation/pagination/index.js"
+    },
+    "./pill": {
+      "types": "./lib/display/pill/index.d.ts",
+      "default": "./lib/display/pill/index.js"
     },
     "./popover": {
       "types": "./lib/overlays/popover/index.d.ts",

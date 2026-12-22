@@ -1,0 +1,63 @@
+import { comboboxProps } from '@/core/a11y/listbox.utils';
+import { View } from '@/core/primitives/View';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { FieldInput } from '@/inputs/textfield/components/FieldInput';
+import { InlinePanel } from '@/overlays/sheet/components/InlinePanel';
+import type { ComboboxProps } from './combobox.types';
+import { ComboboxList } from './components/ComboboxList';
+import { useCombobox } from './hooks/useCombobox';
+
+/**
+ * A text field that filters a list as you type, and keeps what you pick from it. The list opens under the field; Enter takes
+ * the highlighted row and Escape puts the choice back. For a list without typing, use Select; for free text, TagInput.
+ */
+export const Combobox = <T,>(props: ComboboxProps<T>) => {
+  const {
+    options: _options,
+    value: _value,
+    defaultValue: _defaultValue,
+    onValueChange: _onValueChange,
+    onInputChange: _onInputChange,
+    filterOption: _filterOption,
+    isEqual: _isEqual,
+    emptyText,
+    label,
+    style,
+    styles: slots,
+    theme: themeProp,
+    ...rest
+  } = props;
+  const theme = useTheme(themeProp);
+  const words = useLabels();
+  const { listId, open, shown, active, isSelected, pick, input } = useCombobox(props);
+
+  return (
+    <ThemeScope theme={themeProp}>
+      <View style={style}>
+        <FieldInput
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="off"
+          {...rest}
+          {...comboboxProps(open && shown.length > 0, listId, active)}
+          {...input}
+          label={label}
+          submitBehavior="submit"
+          styles={slots}
+        />
+        <InlinePanel visible={open} theme={theme}>
+          <ComboboxList
+            id={listId}
+            label={rest['aria-label'] ?? (typeof label === 'string' ? label : undefined)}
+            options={shown}
+            active={active}
+            isSelected={isSelected}
+            onPick={pick}
+            emptyText={emptyText ?? words.noResults}
+            slots={slots}
+          />
+        </InlinePanel>
+      </View>
+    </ThemeScope>
+  );
+};

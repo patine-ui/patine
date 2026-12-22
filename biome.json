@@ -70,6 +70,7 @@
                   "Heading",
                   "Button",
                   "Badge",
+                  "Pill",
                   "CardTitle",
                   "CardDescription",
                   "AlertTitle",
