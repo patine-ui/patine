@@ -1,21 +1,7 @@
 import { I18nManager } from 'react-native';
 
 import { darkTheme, lightTheme } from './theme.constants';
-import { createStyles, createTheme, fontFace, getSystemDirection, mergeTheme, resolveDesign, stepShadow, textStyle } from './theme.utils';
-
-describe('resolveDesign', () => {
-  it('matches the platform for native: iOS, the web, and Material everywhere else', () => {
-    expect(resolveDesign('native', 'ios')).toBe('ios');
-    expect(resolveDesign('native', 'web')).toBe('web');
-    expect(resolveDesign('native', 'android')).toBe('material');
-    expect(resolveDesign('native', 'windows')).toBe('material');
-  });
-
-  it('keeps a chosen design on every platform', () => {
-    expect(resolveDesign('material', 'ios')).toBe('material');
-    expect(resolveDesign('ios', 'android')).toBe('ios');
-  });
-});
+import { createStyles, createTheme, fontFace, getSystemDirection, mergeTheme, stepShadow, textStyle } from './theme.utils';
 
 describe('stepShadow', () => {
   it('steps along the elevation scale and stops at its ends', () => {
@@ -84,7 +70,10 @@ describe('fontFace and textStyle', () => {
 
   it("sets the step's line height and tracking, and tabular figures for numbers", () => {
     expect(textStyle(themed, 'md')).toMatchObject({ fontSize: 16, lineHeight: 24, letterSpacing: 0 });
-    expect(textStyle(themed, 'hero', 'semibold', 'numeric')).toMatchObject({ fontSize: 64, fontVariant: ['tabular-nums'] });
+    expect(textStyle(themed, 'hero', 'semibold', 'numeric')).toMatchObject({
+      fontSize: lightTheme.typography.sizes.hero,
+      fontVariant: ['tabular-nums'],
+    });
   });
 });
 

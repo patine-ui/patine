@@ -9,7 +9,6 @@ export const styles = StyleSheet.create({
   inputRtl: Platform.select({ ios: { textAlign: 'right' }, default: {} }),
   /** The default cursor over what can't be pressed. */
   still: Platform.select({ web: { cursor: 'auto' }, default: {} }),
-  ripple: { position: 'absolute' },
   tintHover: { opacity: TINT_HOVER_OPACITY },
   tintPress: { opacity: TINT_PRESS_OPACITY },
 });

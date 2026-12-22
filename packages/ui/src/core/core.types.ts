@@ -1,10 +1,8 @@
 import type React from 'react';
-import type { RefObject } from 'react';
 import type {
   Animated,
   BlurEvent,
   FocusEvent,
-  GestureResponderEvent,
   GestureResponderHandlers,
   HostInstance,
   KeyDownEvent,
@@ -19,8 +17,8 @@ import type {
 
 import type { DIRECTION, GRID_RANK, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import type { LiftOptions } from '@/core/animation/animation.types';
-import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY, PRESS_FEEDBACK } from './core.constants';
-import type { DesignPreference, TextWeight, Theme } from './theme/theme.types';
+import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY } from './core.constants';
+import type { TextWeight, Theme } from './theme/theme.types';
 
 // React Native 0.88's types can't be named from outside the package, so a hook returning them couldn't emit its
 // declaration. These are the same types under names of our own.
@@ -63,20 +61,20 @@ export interface DisclosureIconOptions {
   icon?: React.ReactNode;
   /** Draws the icon from the open state, such as "+" closed and "−" open. Wins over `icon` and isn't turned */
   renderIcon?: (state: { open: boolean }) => React.ReactNode;
-  /** Before the label, after it, or none. Default: the design's */
+  /** Before the label, after it, or none. Default: 'end' */
   iconPosition?: IconPosition;
-  /** The icon's turn closed and open, in degrees; `false` keeps it still. Default: the design's */
+  /** The icon's turn closed and open, in degrees; `false` keeps it still. Default: flips up, 0 to 180 */
   rotation?: DisclosureRotation | false;
 }
 
 export interface DisclosureIconProps extends Omit<DisclosureIconOptions, 'iconPosition'> {
   open: boolean;
   theme: Theme;
-  /** The design's turn, used when `rotation` is left out */
+  /** The turn used when `rotation` is left out */
   defaultRotation: DisclosureRotation;
 }
 
-/** How a design draws a disclosure trigger's icon and label. */
+/** How a disclosure trigger draws its icon and label. */
 export interface DisclosureLook {
   iconPosition: Exclude<IconPosition, 'none'>;
   rotation: DisclosureRotation;
@@ -120,11 +118,6 @@ export interface TriggeredOpenProps {
 export interface ThemableProps {
   /** Component-level theme override, merged on top of the provider theme */
   theme?: DeepPartial<Theme>;
-  /**
-   * Draw this design instead of the provider's: 'brand' (Patine's look), 'ios', 'material', 'web', or 'native' for the
-   * platform's own ('ios' on iOS, 'material' on Android, 'web' in the browser). Default: the provider's, which defaults to 'brand'
-   */
-  design?: DesignPreference;
 }
 
 export interface SearchInputProps {
@@ -143,39 +136,15 @@ export interface SearchInputProps {
   children?: React.ReactNode;
 }
 
-/** Where a ripple starts inside its element, and how big it grows to cover the farthest corner. */
-export interface RippleOrigin {
-  x: number;
-  y: number;
-  radius: number;
-}
-
-export type PressFeedback = ValueOf<typeof PRESS_FEEDBACK>;
-
-/** How a design draws its search field. */
-export interface SearchDesign {
-  height: number;
-  radius: keyof Theme['radius'];
-  /** A border around the field, on the picker's background, instead of a gray fill */
-  outlined: boolean;
-  /** A primary-colored ring while focused. Designs without it rely on the caret, except on the web, where keyboard users need the ring */
-  focusRing: boolean;
-  /** Space before the magnifier */
-  iconInset: keyof Theme['spacing'];
-}
-
 export interface TouchFeedbackProps {
   /** Hovered or pressed at least once: until then there are no layers to draw */
   touched: boolean;
   /** The hover tint's opacity, 0 → 1, eased in and out */
   hover: Animated.Value;
-  /** The press dim's opacity, 0 → 1, in designs that dim what's pressed rather than ripple */
+  /** The press dim's opacity, 0 → 1 */
   press: Animated.Value;
-  ripple: RippleOrigin | null;
-  scale: Animated.Value;
-  opacity: Animated.Value;
   theme: Theme;
-  /** Match the element's corners, so the tint and ripple stay inside its shape. */
+  /** Match the element's corners, so the tint stays inside its shape. */
   borderRadius?: number;
   /** The element's own style, instead of `borderRadius`: the tint takes each of its corners and reaches out under its border */
   shape?: ViewStyle;
@@ -184,13 +153,12 @@ export interface TouchFeedbackProps {
 }
 
 export interface TouchFeedbackState {
-  ref: RefObject<HostInstance | null>;
-  /** Held down right now, whatever the design draws */
+  /** Held down right now */
   pressed: boolean;
   /** The pressable's scale: 1, or a little less while held when `pressScale` is on */
   pressScale: Animated.Value;
   handlers: {
-    onPressIn: (e: GestureResponderEvent) => void;
+    onPressIn: () => void;
     onPressOut: () => void;
     onHoverIn: () => void;
     onHoverOut: () => void;
@@ -208,13 +176,13 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children' | 'role'>
   role: NonNullable<PressableProps['role']>;
   /** The pressable's view, e.g. to `focus()` it */
   ref?: React.Ref<HostInstance>;
-  /** Show press feedback: a ripple from the touch point, or a dim while held, as the design does it. Default: true */
+  /** Show press feedback: a dim while held. Default: true */
   ripple?: boolean;
   /** Tint on pointer hover. Turn it off for media and cards that show hover their own way, or a selected row. Default: true */
   hover?: boolean;
   /** The color of the hover tint and press layer, usually what's drawn on the control (`onPrimary` on a filled button), so they show on dark fills. Default: the theme's neutral tint */
   feedbackColor?: string;
-  /** Shrink a little while held and spring back on release, as buttons do in brand, iOS and the web (not Material). Default: false */
+  /** Shrink a little while held and spring back on release, as buttons do. Default: false */
   pressScale?: boolean;
   /**
    * Rise a little under a mouse and give under a press, on the theme's `snap` spring: how a button feels, or by how much. Wins

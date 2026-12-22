@@ -92,8 +92,6 @@ export type {
 export {
   PatineProvider,
   ThemeScope,
-  useComponentTheme,
-  useDesignOverride,
   useDirection,
   useLabels,
   usePlatform,
@@ -101,9 +99,6 @@ export {
 } from './theme/ThemeProvider';
 export {
   DENSITY,
-  DESIGN,
-  DESIGN_SHADOWS,
-  DESIGN_TOKENS,
   darkTheme,
   FONT_ROLE,
   lightTheme,
@@ -115,8 +110,6 @@ export {
 export type {
   ChartPalette,
   Density,
-  Design,
-  DesignPreference,
   FontFaces,
   FontRole,
   LayoutDirection,
@@ -127,7 +120,7 @@ export type {
   TextWeight,
   Theme,
 } from './theme/theme.types';
-export { createStyles, createTheme, fontFace, mergeTheme, resolveDesign, stepShadow, textStyle } from './theme/theme.utils';
+export { createStyles, createTheme, fontFace, mergeTheme, stepShadow, textStyle } from './theme/theme.utils';
 export { toVisualOrder } from './utils/bidi.utils';
 export * from './utils/date.utils';
 export { getAnchorProps, openHref } from './utils/href.utils';

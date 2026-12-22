@@ -368,10 +368,8 @@ export interface Labels {
   close: string;
   /** Default: 'Cancel' */
   cancel: string;
-  /** Confirms a picker sheet, in every design but Material. Default: 'Done' */
+  /** Confirms a picker sheet. Default: 'Done' */
   done: string;
-  /** Confirms a picker sheet in the Material design. Default: 'OK' */
-  ok: string;
   /** A header's back button. Default: 'Back' */
   back: string;
   /** A bottom sheet's handle when it has `snapPoints`. Default: 'Sheet height' */

@@ -1,26 +1,23 @@
 import { BUTTON_VARIANT } from '@/actions/button/button.constants';
 import { getButtonColors } from '@/actions/button/button.utils';
-import { TOGGLE_DESIGN } from '@/actions/button/toggle.constants';
-import { CHAT_DESIGN } from '@/ai/chat/chat.constants';
-import { SEARCH_DESIGN } from '@/core/core.constants';
+import { TOGGLE_LOOK } from '@/actions/button/toggle.constants';
+import { CHAT_LOOK } from '@/ai/chat/chat.constants';
 import { BADGE_VARIANT } from '@/display/badge/badge.constants';
 import { getBadgeColors } from '@/display/badge/badge.utils';
-import { CARD_DESIGN } from '@/display/card/card.constants';
+import { CARD_LOOK } from '@/display/card/card.constants';
 import { ALERT_VARIANT } from '@/feedback/alert/alert.constants';
 import { getAlertAccent } from '@/feedback/alert/alert.utils';
-import { CHECKBOX_DESIGN } from '@/inputs/checkbox/checkbox.constants';
-import { RADIO_DESIGN, RADIO_INDICATOR } from '@/inputs/radio/radio.constants';
+import { CHECKBOX_LOOK } from '@/inputs/checkbox/checkbox.constants';
+import { RADIO_LOOK } from '@/inputs/radio/radio.constants';
 import { themed as switchStyles } from '@/inputs/switch/switch.styles';
-import { TABBAR_DESIGN } from '@/navigation/tabbar/tabbar.constants';
-import { FIELD_DESIGN } from '@/overlays/sheet/sheet.constants';
-import { TOOLTIP_DESIGN } from '@/overlays/tooltip/tooltip.constants';
+import { TABBAR_LOOK } from '@/navigation/tabbar/tabbar.constants';
+import { TOOLTIP_LOOK } from '@/overlays/tooltip/tooltip.constants';
 import type { DayState } from '@/pickers/calendar/calendar.types';
 import { getDayTextColor } from '@/pickers/calendar/calendar.utils';
 import { DEFAULT_FADE_TO, WHEEL_VARIANT } from '@/pickers/wheel/wheel.constants';
 import { getRowFrames } from '@/pickers/wheel/wheel.utils';
-import { DESIGN_TOKENS, darkTheme, lightTheme } from './theme.constants';
-import type { Design, Theme } from './theme.types';
-import { mergeTheme } from './theme.utils';
+import { darkTheme, lightTheme } from './theme.constants';
+import type { Theme } from './theme.types';
 
 /** WCAG 2.2 AA: 1.4.3 for text, 1.4.11 for what shows where a control is and what state it's in. */
 const TEXT = 4.5;
@@ -58,15 +55,15 @@ const contrast = (color: string, on: string) => {
 
 const DAY = { outside: false, today: false, disabled: false, selected: false } as DayState;
 
-/** The colours a design really draws, from the same maps and functions its components read. */
+/** The colours the look really draws, from the same maps and functions its components read. */
 const pairsOf = (theme: Theme): Pair[] => {
-  const { colors, design } = theme;
+  const { colors } = theme;
   const page = colors.background;
-  const card = colors[CARD_DESIGN[design].fill];
-  const toggle = TOGGLE_DESIGN[design];
-  const chat = CHAT_DESIGN[design];
-  const tooltip = TOOLTIP_DESIGN[design];
-  const tabBar = TABBAR_DESIGN[design];
+  const card = colors[CARD_LOOK.fill];
+  const toggle = TOGGLE_LOOK;
+  const chat = CHAT_LOOK;
+  const tooltip = TOOLTIP_LOOK;
+  const tabBar = TABBAR_LOOK;
   const track = switchStyles(theme).track;
   const nextRow = getRowFrames({
     dataIndex: 0,
@@ -84,18 +81,16 @@ const pairsOf = (theme: Theme): Pair[] => {
       ['primary text', colors.primary, on, TEXT],
       ['error text', colors.danger, on, TEXT],
       ...Object.values(ALERT_VARIANT).map((v): Pair => [`${v} alert title`, getAlertAccent(colors, v), on, TEXT]),
-      ['checkbox', colors[CHECKBOX_DESIGN[design].offColor], on, CONTROL],
-      ['field outline', colors[FIELD_DESIGN[design].outline], on, CONTROL],
-      ['switch, off', String(track.borderWidth ? track.borderColor : track.backgroundColor), on, CONTROL],
+      ['checkbox', colors[CHECKBOX_LOOK.offColor], on, CONTROL],
+      ['field outline', colors.outline, on, CONTROL],
+      ['switch, off', track.backgroundColor, on, CONTROL],
       ['switch, on', colors.primary, on, CONTROL],
       ['sheet handle', colors.handle, on, CONTROL],
       ['rating star', colors.rating, on, CONTROL],
       ['empty rating star', colors.outline, on, CONTROL],
     ]),
-    ...(RADIO_DESIGN[design].indicator === RADIO_INDICATOR.circle
-      ? [['radio', colors[RADIO_DESIGN[design].offColor], page, CONTROL] as Pair]
-      : []),
-    ...(SEARCH_DESIGN[design].outlined ? [['search outline', colors.outline, page, CONTROL] as Pair] : []),
+    ['radio', colors[RADIO_LOOK.offColor], page, CONTROL],
+    ['search outline', colors.outline, page, CONTROL],
     ...Object.values(BUTTON_VARIANT).map((v): Pair => {
       const look = getButtonColors(colors, v);
       return [`${v} button`, look.text, paint(look.background, page), TEXT];
@@ -104,7 +99,6 @@ const pairsOf = (theme: Theme): Pair[] => {
       const look = getBadgeColors(colors, v);
       return [page, card].map((on): Pair => [`${v} badge`, look.text, paint(look.background, on), TEXT]);
     }),
-    ['falling stat pill', colors.danger, paint(colors.danger, card, 0.12), TEXT],
     ['pressed toggle', colors[toggle.onText], paint(colors[toggle.onFill], page), TEXT],
     ['sent message', chat.mine === 'primary' ? colors.onPrimary : colors.text, paint(colors[chat.mine], page), TEXT],
     ['tooltip', colors[tooltip.foreground], colors[tooltip.background], TEXT],
@@ -113,19 +107,16 @@ const pairsOf = (theme: Theme): Pair[] => {
     ['day of the next month', getDayTextColor({ ...DAY, outside: true }, colors), page, TEXT],
     ['today', getDayTextColor({ ...DAY, today: true }, colors), page, TEXT],
     ['chosen day', getDayTextColor({ ...DAY, selected: true }, colors), colors.primary, TEXT],
-    ['tinted day', getDayTextColor({ ...DAY, selected: true }, colors, true), paint(colors.primaryMuted, page), TEXT],
     ['wheel row beside the centre', paint(colors.textSecondary, page, nextOpacity), page, TEXT],
     ['text over media', colors.onMedia, paint(colors.scrim, '#767676'), TEXT],
   ];
 };
 
-const DESIGNS = Object.keys(DESIGN_TOKENS) as Design[];
-const LOOKS = [lightTheme, darkTheme].flatMap((base) =>
-  DESIGNS.map((design) => [design, base.dark ? 'dark' : 'light', mergeTheme(base, DESIGN_TOKENS[design])] as const)
-);
-
 describe('contrast', () => {
-  it.each(LOOKS)('of %s in %s is AA', (_design, _scheme, theme) => {
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+  ])('in %s is AA', (_scheme, theme) => {
     const failing = pairsOf(theme)
       .map(([name, color, on, min]) => ({
         name,

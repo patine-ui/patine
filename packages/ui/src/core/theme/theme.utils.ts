@@ -1,17 +1,17 @@
-import { I18nManager, type ImageStyle, type PlatformOSType, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+import { I18nManager, type ImageStyle, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
-import { FONT_PADDING, IS_WEB, PLATFORM } from '@/core/core.constants';
+import { FONT_PADDING, IS_WEB } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
 import { clamp } from '@/core/utils/track.utils';
-import { DESIGN, darkTheme, lightTheme, SHADOW_LEVELS, TABULAR } from './theme.constants';
-import type { Design, DesignPreference, FontRole, LayoutDirection, ShadowLevel, TextSize, TextWeight, Theme } from './theme.types';
+import { darkTheme, lightTheme, SHADOW_LEVELS, TABULAR } from './theme.constants';
+import type { FontRole, LayoutDirection, ShadowLevel, TextSize, TextWeight, Theme } from './theme.types';
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 };
 
 export const mergeTheme = <T>(base: T, override?: DeepPartial<T>): T => {
-  if (!override) return base;
+  if (!override || !Object.keys(override).length) return base;
   const out: Record<string, unknown> = { ...(base as Record<string, unknown>) };
   for (const key of Object.keys(override)) {
     const o = (override as Record<string, unknown>)[key];
@@ -63,13 +63,6 @@ export const textStyle = (theme: Theme, size: TextSize, weight: TextWeight = 're
     ...(font === 'numeric' && TABULAR),
     color: theme.colors.text,
   };
-};
-
-/** The design to draw: the one chosen, or for 'native' the one that matches the platform. */
-export const resolveDesign = (preference: DesignPreference, platform: PlatformOSType): Design => {
-  if (preference !== DESIGN.native) return preference;
-  if (platform === PLATFORM.ios) return DESIGN.ios;
-  return platform === PLATFORM.web ? DESIGN.web : DESIGN.material;
 };
 
 /** The level `steps` up the elevation scale (down when negative), stopping at its ends: a hovered card's lift. */

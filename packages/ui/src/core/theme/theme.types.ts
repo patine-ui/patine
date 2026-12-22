@@ -4,12 +4,10 @@ import type { PlatformOSType, TextStyle } from 'react-native';
 import type { SpringName, SpringShape } from '@/core/animation/animation.types';
 import type { DeepPartial, ValueOf } from '@/core/core.types';
 import type { Labels } from './labels.types';
-import type { COLOR_SCHEME, DENSITY, DESIGN, FONT_ROLE, SHADOW_LEVEL, TEXT_SIZE, TEXT_WEIGHT } from './theme.constants';
+import type { COLOR_SCHEME, DENSITY, FONT_ROLE, SHADOW_LEVEL, TEXT_SIZE, TEXT_WEIGHT } from './theme.constants';
 
 export interface Theme {
   dark: boolean;
-  /** The look components follow: 'brand', 'ios', 'material' or 'web' */
-  design: Design;
   colors: {
     /** Picker surface background */
     background: string;
@@ -35,7 +33,7 @@ export interface Theme {
     handle: string;
     /** Tint over anything pressable while the pointer is over it (web and pointer devices). 'transparent' turns it off */
     hover: string;
-    /** The ripple that spreads from the touch point on press. 'transparent' turns it off */
+    /** Tint over anything pressable while it's held. 'transparent' turns it off */
     ripple: string;
     /** Destructive actions, such as Delete in an action sheet */
     danger: string;
@@ -93,17 +91,13 @@ export interface Theme {
    */
   motion: { springs: Record<SpringName, SpringShape> };
   /**
-   * Elevation, as CSS `box-shadow` strings that React Native draws on iOS, Android and the web. Each design fills its own:
-   * soft and diffuse on iOS, Material 3's five levels, Tailwind's scale on the web. Every component that casts a shadow reads
-   * one of these, so overriding them restyles cards, dialogs, menus, popovers, toasts and knobs at once. `'none'` turns one off.
+   * Elevation, as CSS `box-shadow` strings that React Native draws on iOS, Android and the web. Every component that casts a
+   * shadow reads one of these, so overriding them restyles cards, dialogs, menus, popovers, toasts and knobs at once. `'none'` turns one off.
    */
   shadows: Record<ShadowLevel, string>;
 }
 
 export type ColorScheme = ValueOf<typeof COLOR_SCHEME>;
-/** A design, or 'native' for the one that matches the platform */
-export type DesignPreference = ValueOf<typeof DESIGN>;
-export type Design = Exclude<DesignPreference, typeof DESIGN.native>;
 /** A step of the type scale, from captions to one hero number per screen. */
 export type TextSize = ValueOf<typeof TEXT_SIZE>;
 export type TextWeight = ValueOf<typeof TEXT_WEIGHT>;
@@ -128,8 +122,6 @@ export interface PatineProviderProps {
   darkTheme?: DeepPartial<Theme>;
   /** Components behave as on this platform: sheets or dropdowns, insets, dragging, keyboard. For previewing iOS or Android in a browser. Default: `Platform.OS` */
   platform?: PlatformOS;
-  /** The look components follow. 'brand' is Patine's own look on every platform; 'native' matches the platform: 'ios' on iOS, 'web' on the web, 'material' elsewhere. Default: 'brand' */
-  design?: DesignPreference;
   /** The words components show and say by default, for translation: `{ close: 'Fermer', pagination: { next: 'Suivant' } }`. A component's own label props still win. Default: English */
   labels?: DeepPartial<Labels>;
   /** Which way text and layout run, on every platform and without a reload. Default: an outer provider's, or the app's own: `I18nManager.isRTL` on iOS and Android, the page's `dir` on the web */

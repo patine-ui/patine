@@ -5,7 +5,6 @@ export const DEFAULT_LABELS: Labels = {
   close: 'Close',
   cancel: 'Cancel',
   done: 'Done',
-  ok: 'OK',
   back: 'Back',
   sheetHeight: 'Sheet height',
   retry: 'Try again',

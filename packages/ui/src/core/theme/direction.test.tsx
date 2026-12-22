@@ -84,7 +84,7 @@ describe("the provider's direction on iOS and Android", () => {
     const inside = (dir: LayoutDirection | undefined, children: ReactNode) => (
       <PatineProvider dir="rtl">
         <PatineProvider dir={dir}>
-          <ThemeScope theme={{ design: 'web' }}>{children}</ThemeScope>
+          <ThemeScope theme={{ radius: { sm: 2 } }}>{children}</ThemeScope>
         </PatineProvider>
       </PatineProvider>
     );

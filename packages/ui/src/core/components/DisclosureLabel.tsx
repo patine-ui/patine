@@ -5,7 +5,7 @@ import { isTextContent } from '@/core/utils/text.utils';
 import { styles } from './components.styles';
 import { DisclosureIcon } from './DisclosureIcon';
 
-/** A disclosure trigger's inside: the label, with its icon before or after it (or none), as the design or the options say. */
+/** A disclosure trigger's inside: the label, with its icon before or after it (or none), as the options say. */
 export const DisclosureLabel = ({ open, theme, look, options, children, labelStyle }: DisclosureLabelProps) => {
   const { iconPosition = look.iconPosition, ...iconOptions } = options;
   const icon =

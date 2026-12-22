@@ -1,5 +1,4 @@
-import { useCallback } from 'react';
-import type { HostInstance, PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
+import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
@@ -19,7 +18,7 @@ import { TouchFeedback } from './TouchFeedback';
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /**
- * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim or ripple, clipped to its own corners; with
+ * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim, clipped to its own corners; with
  * `pressFeel` it rises under a mouse and gives under a press; a focus ring on keyboard focus; the disabled state, announced and dimmed; and on
  * phones a touch area of at least 44pt.
  */
@@ -55,15 +54,6 @@ export const Touchable = ({
   const touch = useTouchFeedback(theme, !!disabled, ripple, pressScale, hover);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
-  // The ripple measures the view through the internal ref; the caller's ref gets the same view.
-  const setRef = useCallback(
-    (node: HostInstance | null) => {
-      touch.ref.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref, touch.ref]
-  );
   const withFocus = (state: PressableStateCallbackType): TouchableState => ({
     ...state,
     focusVisible: focus.focusVisible,
@@ -88,7 +78,7 @@ export const Touchable = ({
 
   return (
     <Host
-      ref={setRef}
+      ref={ref}
       disabled={disabled}
       aria-disabled={!!disabled}
       hitSlop={slop}
@@ -117,7 +107,7 @@ export const Touchable = ({
       }
       onPressIn={(e) => {
         focus.onPressIn();
-        touch.handlers.onPressIn(e);
+        touch.handlers.onPressIn();
         onPressIn?.(e);
       }}
       onPressOut={(e) => {

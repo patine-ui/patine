@@ -2,15 +2,13 @@ import { useState } from 'react';
 
 import { useFocus } from '@/core/a11y/hooks/useFocus';
 import { SEARCH_FIELD_ARROWS } from '@/core/a11y/keyboard.utils';
-import { PLATFORM, SEARCH_DESIGN } from '@/core/core.constants';
 import type { SearchInputProps } from '@/core/core.types';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
-import { usePlatform } from '@/core/theme/ThemeProvider';
 import { styles as shared, themed } from './components.styles';
 import { SearchIcon } from './SearchIcon';
 
-/** A search field drawn as the design's own: the iOS search bar, Material's pill, or an outlined web input. */
+/** An outlined search field with a magnifier, ringed in the primary color while focused. */
 export const SearchInput = ({
   value,
   onChangeText,
@@ -24,9 +22,6 @@ export const SearchInput = ({
 }: SearchInputProps) => {
   const { focused, onFocus, onBlur } = useFocus();
   const [hovered, setHovered] = useState(false);
-  const platform = usePlatform();
-  const design = SEARCH_DESIGN[theme.design];
-  const ring = focused && (design.focusRing || platform === PLATFORM.web);
   const sheet = themed(theme);
   return (
     <View style={[shared.searchContainer, containerStyle]}>
@@ -52,7 +47,7 @@ export const SearchInput = ({
           onBlur();
           inputProps?.onBlur?.(e);
         }}
-        style={[shared.searchInput, sheet.search, ring ? sheet.searchRing : hovered && !focused && sheet.searchHover, style]}
+        style={[shared.searchInput, sheet.search, focused ? sheet.searchRing : hovered && sheet.searchHover, style]}
       />
       <View pointerEvents="none" style={[shared.searchIconBox, sheet.searchIcon]}>
         <SearchIcon color={theme.colors.textSecondary} />

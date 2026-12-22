@@ -1,23 +1,12 @@
 import type { TextStyle } from 'react-native';
 
 import { DURATION, SIGNATURE_SPRINGS } from '@/core/animation/animation.constants';
-import type { DeepPartial } from '@/core/core.types';
-import type { Design, Theme } from './theme.types';
+import type { Theme } from './theme.types';
 
 export const COLOR_SCHEME = {
   auto: 'auto',
   light: 'light',
   dark: 'dark',
-} as const;
-
-export const DESIGN = {
-  /** Patine's own look, the same on every platform. The default */
-  brand: 'brand',
-  /** The look of the platform it runs on: 'ios' on iOS, 'material' on Android, 'web' on the web */
-  native: 'native',
-  ios: 'ios',
-  material: 'material',
-  web: 'web',
 } as const;
 
 /** The type scale's steps, small to large. `display` is a KPI or balance, `hero` the one number a screen is about. */
@@ -69,59 +58,28 @@ export const SHADOW_LEVEL = {
 /** The scale in order, for stepping up or down it. */
 export const SHADOW_LEVELS = Object.values(SHADOW_LEVEL);
 
-/**
- * Each design's elevation. brand (Patine): hairline-soft, low layers tinted with the
- * near-black ink, never a hard drop. ios: wide, diffuse shadows, with UIKit's two-layer knob shadow
- * at `sm`. material: Material 3's elevation levels 1 to 5 (a key and an ambient shadow). web: Tailwind's shadow scale.
- */
-export const DESIGN_SHADOWS: Record<Design, Theme['shadows']> = {
-  brand: {
-    none: 'none',
-    xs: '0px 1px 2px rgba(11,11,12,0.05)',
-    sm: '0px 1px 2px rgba(11,11,12,0.06), 0px 2px 6px -1px rgba(11,11,12,0.06)',
-    md: '0px 2px 4px -1px rgba(11,11,12,0.05), 0px 8px 16px -4px rgba(11,11,12,0.08)',
-    lg: '0px 4px 8px -2px rgba(11,11,12,0.06), 0px 16px 32px -8px rgba(11,11,12,0.14)',
-    xl: '0px 8px 16px -4px rgba(11,11,12,0.08), 0px 28px 56px -12px rgba(11,11,12,0.22)',
-  },
-  ios: {
-    none: 'none',
-    xs: '0px 1px 3px rgba(0,0,0,0.1)',
-    sm: '0px 3px 8px rgba(0,0,0,0.15), 0px 3px 1px rgba(0,0,0,0.06)',
-    md: '0px 6px 18px rgba(0,0,0,0.12)',
-    lg: '0px 8px 28px rgba(0,0,0,0.16)',
-    xl: '0px 16px 48px rgba(0,0,0,0.22)',
-  },
-  material: {
-    none: 'none',
-    xs: '0px 1px 2px rgba(0,0,0,0.3), 0px 1px 3px 1px rgba(0,0,0,0.15)',
-    sm: '0px 1px 2px rgba(0,0,0,0.3), 0px 2px 6px 2px rgba(0,0,0,0.15)',
-    md: '0px 1px 3px rgba(0,0,0,0.3), 0px 4px 8px 3px rgba(0,0,0,0.15)',
-    lg: '0px 2px 3px rgba(0,0,0,0.3), 0px 6px 10px 4px rgba(0,0,0,0.15)',
-    xl: '0px 4px 4px rgba(0,0,0,0.3), 0px 8px 12px 6px rgba(0,0,0,0.15)',
-  },
-  web: {
-    none: 'none',
-    xs: '0px 1px 2px rgba(0,0,0,0.05)',
-    sm: '0px 1px 3px rgba(0,0,0,0.1), 0px 1px 2px -1px rgba(0,0,0,0.1)',
-    md: '0px 4px 6px -1px rgba(0,0,0,0.1), 0px 2px 4px -2px rgba(0,0,0,0.1)',
-    lg: '0px 10px 15px -3px rgba(0,0,0,0.1), 0px 4px 6px -4px rgba(0,0,0,0.1)',
-    xl: '0px 20px 25px -5px rgba(0,0,0,0.1), 0px 8px 10px -6px rgba(0,0,0,0.1)',
-  },
+/** Hairline-soft, low layers tinted with the near-black ink, never a hard drop. */
+const SHADOWS: Theme['shadows'] = {
+  none: 'none',
+  xs: '0px 1px 2px rgba(11,11,12,0.05)',
+  sm: '0px 1px 2px rgba(11,11,12,0.06), 0px 2px 6px -1px rgba(11,11,12,0.06)',
+  md: '0px 2px 4px -1px rgba(11,11,12,0.05), 0px 8px 16px -4px rgba(11,11,12,0.08)',
+  lg: '0px 4px 8px -2px rgba(11,11,12,0.06), 0px 16px 32px -8px rgba(11,11,12,0.14)',
+  xl: '0px 8px 16px -4px rgba(11,11,12,0.08), 0px 28px 56px -12px rgba(11,11,12,0.22)',
 };
 
 const SHARED_TOKENS: Omit<Theme, 'dark' | 'colors' | 'chart'> = {
-  design: DESIGN.ios,
-  radius: { sm: 8, md: 12, lg: 16, full: 999, sheet: 24 },
+  radius: { sm: 12, md: 16, lg: 24, full: 999, sheet: 32 },
   spacing: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 },
   typography: {
-    sizes: { xs: 11, sm: 13, md: 16, lg: 19, xl: 22, '2xl': 26, '3xl': 32, display: 44, hero: 64 },
-    tracking: { display: -1, hero: -1.6 },
+    sizes: { xs: 11, sm: 13, md: 16, lg: 19, xl: 22, '2xl': 26, '3xl': 32, display: 40, hero: 60 },
+    tracking: { md: -0.2, lg: -0.3, xl: -0.4, '2xl': -0.8, '3xl': -1, display: -1.2, hero: -1.8 },
     weights: { regular: '400', medium: '500', semibold: '600', bold: '700' },
   },
   density: DENSITY.comfortable,
   animation: { duration: DURATION.base },
   motion: { springs: SIGNATURE_SPRINGS },
-  shadows: DESIGN_SHADOWS.ios,
+  shadows: SHADOWS,
 };
 
 /** One accent, two ways round: the lime is the mark on ink in light, and the fill under ink in dark, so it reads as text and edges in both. */
@@ -199,20 +157,4 @@ export const darkTheme: Theme = {
   // The same hues, lightened to read on the dark background.
   chart: ['#56B4E9', '#FF8A4C', '#2FD3A0', '#E6A1CA', '#F2B53A', '#9AD4FF', '#F0E442', '#B4BCB8'],
   ...SHARED_TOKENS,
-};
-
-/** What each design changes on top of the light or dark theme. iOS is the base look. */
-export const DESIGN_TOKENS: Record<Design, DeepPartial<Theme>> = {
-  brand: {
-    design: DESIGN.brand,
-    radius: { sm: 12, md: 16, lg: 24, sheet: 32 },
-    typography: {
-      sizes: { display: 40, hero: 60 },
-      tracking: { md: -0.2, lg: -0.3, xl: -0.4, '2xl': -0.8, '3xl': -1, display: -1.2, hero: -1.8 },
-    },
-    shadows: DESIGN_SHADOWS.brand,
-  },
-  ios: { design: DESIGN.ios, shadows: DESIGN_SHADOWS.ios },
-  material: { design: DESIGN.material, radius: { sm: 8, md: 4, lg: 16, sheet: 28 }, shadows: DESIGN_SHADOWS.material },
-  web: { design: DESIGN.web, radius: { sm: 6, md: 8, lg: 12, sheet: 12 }, shadows: DESIGN_SHADOWS.web },
 };

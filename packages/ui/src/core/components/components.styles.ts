@@ -5,7 +5,7 @@ import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 /** The chevron drawn with views: two sides of a turned square. */
 export const CHEVRON_SIZE = 8;
 
-import { CLOSE_MARK, DISCLOSURE_CHEVRON, HOVER_FILL_SPREAD, SEARCH_DESIGN, SEARCH_ICON_SIZE } from '@/core/core.constants';
+import { CLOSE_MARK, DISCLOSURE_CHEVRON, HOVER_FILL_SPREAD, SEARCH_HEIGHT, SEARCH_ICON_SIZE } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 
 export const styles = StyleSheet.create({
@@ -41,8 +41,7 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const search = SEARCH_DESIGN[t.design];
-  const iconStart = t.spacing[search.iconInset];
+  const iconStart = t.spacing.md;
   return {
     // The hover tint gets room around the text, and the negative margin keeps the label in line with the content around it.
     choiceRow: {
@@ -54,10 +53,10 @@ export const themed = createStyles((t) => {
     },
     disclosureChevron: { borderColor: t.colors.textSecondary },
     search: {
-      height: search.height,
-      backgroundColor: search.outlined ? t.colors.background : t.colors.surface,
-      borderColor: search.outlined ? t.colors.outline : 'transparent',
-      borderRadius: t.radius[search.radius],
+      height: SEARCH_HEIGHT,
+      backgroundColor: t.colors.background,
+      borderColor: t.colors.outline,
+      borderRadius: t.radius.md,
       paddingStart: iconStart + SEARCH_ICON_SIZE + t.spacing.sm,
       paddingEnd: t.spacing.md,
     },
