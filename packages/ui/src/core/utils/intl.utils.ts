@@ -30,3 +30,50 @@ export const getCompare = (locale?: Locale) =>
     () => new Intl.Collator(locale).compare,
     (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
   );
+
+const formats = new Map<string, Intl.NumberFormat>();
+const numberFormat = (locale: Locale | undefined, options: Intl.NumberFormatOptions) => {
+  const key = `${locale ?? ''}|${JSON.stringify(options)}`;
+  let format = formats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, options);
+    formats.set(key, format);
+  }
+  return format;
+};
+
+const MINUS = /[-\u2212]/;
+
+const SHORT = ['', 'K', 'M', 'B', 'T'];
+
+/** `value` in thousands, millions… with their letter after the last digit, so a currency's sign stays where the locale puts it. */
+const compactNumber = (value: number, locale: Locale | undefined, options: Intl.NumberFormatOptions) => {
+  // Without a limit Intl keeps two significant digits: 1.2K, 12K.
+  const digits = (scaled: number) => options.maximumFractionDigits ?? (Math.abs(scaled) < 10 ? 1 : 0);
+  const at = (step: number) => value / 1000 ** step;
+  let step = 0;
+  while (step < SHORT.length - 1 && Number(Math.abs(at(step)).toFixed(digits(at(step)))) >= 1000) step++;
+  const text = numberFormat(locale, {
+    ...options,
+    minimumFractionDigits: options.minimumFractionDigits ?? 0,
+    maximumFractionDigits: Math.max(digits(at(step)), options.minimumFractionDigits ?? 0),
+  }).format(at(step));
+  return text.replace(/([\d\u0660-\u0669\u06F0-\u06F9])(?=[^\d\u0660-\u0669\u06F0-\u06F9]*$)/, `$1${SHORT[step]}`);
+};
+
+/**
+ * A number in the locale with Intl's options, its formatter cached. Hermes on iOS ignores `notation: 'compact'` (12400 stays
+ * "12,400") and `signDisplay: 'always' | 'exceptZero'`, so there they're written here.
+ */
+export const formatNumber = (value: number, locale?: Locale, options: Intl.NumberFormatOptions = {}): string => {
+  const { notation, signDisplay, ...plain } = options;
+  const compact = notation === 'compact' && numberFormat('en', { notation }).format(1000) === '1,000';
+  const signed =
+    (signDisplay === 'always' || signDisplay === 'exceptZero') && numberFormat('en', { signDisplay: 'always' }).format(1) === '1';
+  if (!compact && !signed) return numberFormat(locale, options).format(value);
+  const write = (n: number) => (compact ? compactNumber(n, locale, plain) : numberFormat(locale, { ...plain, notation }).format(n));
+  if (!signed || value < 0 || (value === 0 && signDisplay === 'exceptZero')) return write(value);
+  // The minus shows where the locale puts a sign, with the direction mark that holds it there in Hebrew and Arabic.
+  const negative = value > 0 ? write(-value) : '';
+  return MINUS.test(negative) ? negative.replace(MINUS, '+') : `+${write(value)}`;
+};
