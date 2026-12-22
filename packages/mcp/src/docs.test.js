@@ -84,6 +84,14 @@ describe('findPage', () => {
     expect(findPage(pages, 'HStack').name).toBe('Button');
   });
 
+  it("takes a plain word for part of a page's name before a page that only mentions it", () => {
+    const named = parsePages(DOC).map((page) => ({
+      ...page,
+      body: `${page.body}\n\`picker\``,
+    }));
+    expect(findPage([named.find((p) => p.name === 'Button'), ...named], 'picker').name).toBe('DatePicker & Calendar');
+  });
+
   it('returns null when nothing covers it', () => {
     expect(findPage(pages, 'nothing like it')).toBeNull();
     expect(findPage(pages, '  ')).toBeNull();

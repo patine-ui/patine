@@ -54,7 +54,10 @@ const pageMentioning = (pages, query) => {
   return best > 0 ? pages[scores.indexOf(best)] : null;
 };
 
-/** The page for a component or topic: its exact name, half of "Text & Heading", an export it covers, then part of a name. */
+/**
+ * The page for a component or topic: its exact name, half of "Text & Heading", an export it covers, then part of a name. A plain
+ * word (`date`) is more likely part of a name than an export, so there the last two swap.
+ */
 const findPage = (pages, query) => {
   const q = normalize(query);
   if (!q) return null;
@@ -63,9 +66,10 @@ const findPage = (pages, query) => {
     pages.find((p) => names(p).some((n) => squash(n) === squash(q))) ??
     pages.find((p) => normalize(p.title) === `react native ${q}`) ??
     pages.find((p) => names(p).some((n) => n.split(/ & | and /).some((half) => squash(half) === squash(q)))) ??
-    pageMentioning(pages, String(query)) ??
+    (/[A-Z]/.test(query) ? pageMentioning(pages, String(query)) : null) ??
     pages.find((p) => names(p).some((n) => normalize(n).includes(q))) ??
     pages.find((p) => headingsOf(p).some((h) => normalize(h) === q)) ??
+    pageMentioning(pages, String(query)) ??
     null
   );
 };
