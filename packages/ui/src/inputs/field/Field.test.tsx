@@ -11,7 +11,7 @@ describe('Stepper', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     expect(onValueChange).toHaveBeenLastCalledWith(2);
     expect(screen.getByRole('button', { name: 'Increase' })).toBeDisabled();
-    expect(screen.getByText('2', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByLabelText('2', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('answers screen-reader adjust actions', async () => {
@@ -23,9 +23,34 @@ describe('Stepper', () => {
     expect(onValueChange).toHaveBeenCalledWith(4);
   });
 
+  it('carries its number and limits, and is a spin button wherever that can be stepped', async () => {
+    await render(<Stepper defaultValue={3} min={1} max={6} formatValue={(v) => `${v} guests`} aria-label="Guests" />);
+    expect(screen.getByLabelText('Guests').props).toMatchObject({
+      'aria-valuenow': 3,
+      'aria-valuemin': 1,
+      'aria-valuemax': 6,
+      'aria-valuetext': '3 guests',
+    });
+    jest.isolateModules(() => {
+      const { Platform } = require('react-native');
+      jest.spyOn(Platform, 'select').mockImplementation((by) => (by as { default?: unknown }).default);
+      expect(require('./field.constants').STEPPER_ROLE).toBe('spinbutton');
+    });
+  });
+
+  it('goes to its ends with Home and End, and steps with the arrows', async () => {
+    const onValueChange = jest.fn();
+    await render(<Stepper defaultValue={3} min={1} max={6} onValueChange={onValueChange} aria-label="Guests" />);
+    for (const key of ['End', 'ArrowDown', 'Home']) {
+      const event = { nativeEvent: { key }, preventDefault: jest.fn(), stopPropagation: jest.fn() };
+      await fireEvent(screen.getByLabelText('Guests'), 'keyDown', event);
+    }
+    expect(onValueChange.mock.calls).toEqual([[6], [5], [1]]);
+  });
+
   it('hides the value with showValue={false}', async () => {
     await render(<Stepper defaultValue={3} showValue={false} />);
-    expect(screen.queryByText('3', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByLabelText('3', { includeHiddenElements: true })).toBeNull();
   });
 });
 

@@ -303,6 +303,7 @@ export const useSheetSnap = ({
     },
     handle: {
       ...adjustable,
+      role: 'slider',
       'aria-valuemin': 0,
       'aria-valuemax': 100,
       'aria-valuenow': percent,

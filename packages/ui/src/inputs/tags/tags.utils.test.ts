@@ -1,4 +1,4 @@
-import { addTags, countSeparators, matchSuggestions, splitTags, stepActive, tagKeyAction } from './tags.utils';
+import { addTags, countSeparators, matchSuggestions, mergeTags, splitTags, stepActive, tagKeyAction } from './tags.utils';
 
 const labels = { duplicate: '{tag} is already added', max: 'You can add up to {max}' };
 
@@ -26,6 +26,28 @@ describe('addTags', () => {
     expect(addTags([], ['ab', 'AB', 'abcd'], { validate, labels })).toMatchObject({ added: ['ab'], refused: ['AB', 'abcd'] });
     expect(addTags([], ['abcd'], { validate, labels }).message).toBe('Too long');
     expect(addTags(['a'], ['b'], { max: 1, labels }).message).toBe('You can add up to 1');
+  });
+});
+
+describe('mergeTags', () => {
+  const drawn = ['a', 'b', 'c'].map((tag) => ({
+    tag,
+    fresh: false,
+    leaving: false,
+  }));
+  const look = (items: ReturnType<typeof mergeTags>) =>
+    items.map(({ tag, fresh, leaving }) => `${tag}${fresh ? '+' : ''}${leaving ? '-' : ''}`);
+
+  it('marks a new tag fresh, and leaves the removed ones in their places on the way out', () => {
+    expect(look(mergeTags(drawn, ['a', 'b', 'c', 'd']))).toEqual(['a', 'b', 'c', 'd+']);
+    expect(look(mergeTags(drawn, ['a', 'c']))).toEqual(['a', 'b-', 'c']);
+    expect(look(mergeTags(drawn, ['c']))).toEqual(['a-', 'b-', 'c']);
+    expect(look(mergeTags(drawn, []))).toEqual(['a-', 'b-', 'c-']);
+  });
+
+  it('brings back one that was leaving', () => {
+    const leaving = mergeTags(drawn, ['a', 'c']);
+    expect(look(mergeTags(leaving, ['a', 'c', 'b']))).toEqual(['a', 'c', 'b+']);
   });
 });
 

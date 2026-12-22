@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { AddTagsResult, AddTagsRules, TagKeyAction, WebTextInput } from './tags.types';
+import type { AddTagsResult, AddTagsRules, DrawnTag, TagKeyAction, WebTextInput } from './tags.types';
 
 const LINE_ENDS = ['\n', '\r', '\t'];
 
@@ -46,6 +46,20 @@ export const addTags = (tags: string[], incoming: string[], rules: AddTagsRules)
     refused,
     message,
   };
+};
+
+/** The tags to draw after a change: the new ones marked fresh, and the removed ones left where they were, on their way out. */
+export const mergeTags = (drawn: readonly DrawnTag[], tags: readonly string[]): DrawnTag[] => {
+  const next = tags.map((tag): DrawnTag => {
+    const old = drawn.find((item) => item.tag === tag && !item.leaving);
+    return old ?? { tag, fresh: true, leaving: false };
+  });
+  drawn.forEach((item, i) => {
+    if (tags.includes(item.tag)) return;
+    const before = drawn[i - 1]?.tag;
+    next.splice(next.findIndex(({ tag }) => tag === before) + 1, 0, { ...item, leaving: true });
+  });
+  return next;
 };
 
 /** Suggestions that contain the text and aren't added yet, those that start with it first. */

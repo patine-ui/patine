@@ -1,35 +1,39 @@
 import { KEEP_FOCUS } from '@/core/a11y/listbox.utils';
-import { CloseMark } from '@/core/components/CloseMark';
-import { Text } from '@/core/primitives/Text';
-import { Touchable } from '@/core/primitives/Touchable';
-import { View } from '@/core/primitives/View';
+import { FeelView, useItemPresence } from '@/core/animation';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
-import { styles, themed } from '@/inputs/tags/tags.styles';
+import { Pill } from '@/display/pill/Pill';
+import { TAG_GAP } from '@/inputs/tags/tags.constants';
+import { styles } from '@/inputs/tags/tags.styles';
 import type { TagChipProps } from '@/inputs/tags/tags.types';
 
-/** One tag and its ✕. On the web the ✕ is out of the Tab order: arrow keys reach it from the text. */
-export const TagChip = ({ tag, removeLabel, onRemove, onKeyDown, buttonRef, slots }: TagChipProps) => {
-  const theme = useTheme();
+/** One tag, a Pill that pops in and folds away. On the web its ✕ is out of the Tab order: arrow keys reach it from the text. */
+export const TagChip = ({ tag, fresh, leaving, onGone, removeLabel, onRemove, onKeyDown, buttonRef, slots }: TagChipProps) => {
+  const { snap } = useTheme().motion.springs;
   const web = usePlatform() === 'web';
-  const sheet = themed(theme);
+  const presence = useItemPresence({
+    fresh,
+    leaving,
+    gap: TAG_GAP,
+    spring: snap,
+    onGone,
+  });
   return (
-    <View style={[styles.tag, sheet.tag, onRemove && sheet.tagRemovable, slots?.tag]} {...KEEP_FOCUS}>
-      <Text size="sm" weight="medium" numberOfLines={1} style={[styles.tagLabel, slots?.tagLabel]}>
+    <FeelView
+      onLayout={presence.onLayout}
+      aria-hidden={leaving}
+      pointerEvents={leaving ? 'none' : 'auto'}
+      style={[styles.tag, leaving && styles.leaving, presence.style]}
+    >
+      <Pill
+        {...KEEP_FOCUS}
+        onRemove={onRemove}
+        removeLabel={removeLabel}
+        removeProps={{ ref: buttonRef, tabIndex: web ? -1 : 0, onKeyDown }}
+        style={slots?.tag}
+        styles={{ label: slots?.tagLabel }}
+      >
         {tag}
-      </Text>
-      {onRemove ? (
-        <Touchable
-          ref={buttonRef}
-          role="button"
-          aria-label={removeLabel}
-          tabIndex={web ? -1 : 0}
-          onPress={onRemove}
-          onKeyDown={onKeyDown}
-          style={[styles.remove, sheet.remove]}
-        >
-          <CloseMark size="sm" color={theme.colors.textSecondary} />
-        </Touchable>
-      ) : null}
-    </View>
+      </Pill>
+    </FeelView>
   );
 };

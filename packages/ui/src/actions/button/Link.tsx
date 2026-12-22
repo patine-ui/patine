@@ -1,21 +1,24 @@
-import { useState } from 'react';
-
+import { focusRing } from '@/core/a11y/a11y.utils';
+import { DURATION, useHoverTransition } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
-import { styles } from './button.styles';
-import { EXTERNAL_MARK, LINK_UNDERLINE } from './link.constants';
+import { linkStyles, styles } from './button.styles';
+import { useLink } from './hooks/useLink';
+import { EXTERNAL_MARK, LINK_TRANSITION, LINK_UNDERLINE } from './link.constants';
 import type { LinkProps } from './link.types';
 
 /**
  * A text link, inline in a sentence or on its own. With `href` it's a real `<a>` on the web (open in a new tab, copy the
- * address) and opens the browser on iOS and Android. Underlined on hover, always, or not at all.
+ * address) and opens the browser on iOS and Android. In the text's own ink, with a quiet underline that comes up to full
+ * strength under a mouse; `underline` can keep it for hover, or leave it out.
  */
 export const Link = ({
   children,
   href,
   onPress,
   external = false,
-  underline = LINK_UNDERLINE.hover,
+  underline = LINK_UNDERLINE.always,
   disabled = false,
   theme: themeProp,
   style,
@@ -23,17 +26,19 @@ export const Link = ({
   color,
   ...rest
 }: LinkProps) => {
-  const [hovered, setHovered] = useState(false);
+  const theme = useTheme(themeProp);
+  const { hovered, held, focusVisible, handlers } = useLink(disabled);
+  const eased = useHoverTransition(DURATION.fast, LINK_TRANSITION);
+  const sheet = linkStyles(theme);
   const underlined = underline === LINK_UNDERLINE.always || (underline === LINK_UNDERLINE.hover && hovered);
   return (
     <Text
       theme={themeProp}
       role="link"
-      color={disabled ? 'textDisabled' : (color ?? 'primary')}
+      color={disabled ? 'textDisabled' : held ? 'textSecondary' : (color ?? 'text')}
       weight={weight}
       aria-disabled={disabled}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
+      {...handlers}
       onPress={
         disabled
           ? undefined
@@ -42,7 +47,13 @@ export const Link = ({
               openHref(e, href);
             }
       }
-      style={[underlined && styles.underline, style]}
+      style={[
+        eased,
+        underlined && styles.underline,
+        underlined && !hovered && sheet.quiet,
+        focusVisible && [sheet.focused, focusRing(theme.colors.primary)],
+        style,
+      ]}
       {...getAnchorProps(href, external, disabled)}
       {...rest}
     >

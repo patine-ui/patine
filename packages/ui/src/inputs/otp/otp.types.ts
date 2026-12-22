@@ -1,6 +1,8 @@
 import type React from 'react';
 import type { Animated, StyleProp, TextInput, ViewStyle } from 'react-native';
 
+import type { SharedValue } from 'react-native-reanimated';
+
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { ValueOf } from '@/core/core.types';
 import type { FieldStatusProps } from '@/overlays/sheet/sheet.types';
@@ -74,6 +76,8 @@ export interface InputOTPState {
 
 export interface OtpCellProps {
   cell: OtpCellState;
+  /** The mouse over the field, 0 to 1 */
+  hover: SharedValue<number>;
   caretOpacity: Animated.Value;
   invalid: boolean;
   theme: Theme;

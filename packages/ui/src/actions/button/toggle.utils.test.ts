@@ -5,16 +5,20 @@ import { getJoinedStyle, getToggleColors, toggleValue } from './toggle.utils';
 const c = lightTheme.colors;
 
 describe('getToggleColors', () => {
-  it('fills with a soft primary tint when pressed', () => {
+  it('takes the segmented thumb’s fill and full ink when pressed', () => {
     expect(getToggleColors(c, TOGGLE_LOOK, 'default', true)).toEqual({
-      background: c.primaryMuted,
-      text: c.primary,
+      background: c.ripple,
+      text: c.text,
       border: 'transparent',
     });
   });
 
-  it('is clear when off, and outlined either way in the outline variant', () => {
-    expect(getToggleColors(c, TOGGLE_LOOK, 'default', false)).toMatchObject({ background: 'transparent', border: 'transparent' });
+  it('is clear with a quieter label when off, and outlined either way in the outline variant', () => {
+    expect(getToggleColors(c, TOGGLE_LOOK, 'default', false)).toMatchObject({
+      background: 'transparent',
+      text: c.textSecondary,
+      border: 'transparent',
+    });
     expect(getToggleColors(c, TOGGLE_LOOK, 'outline', false)).toMatchObject({ background: 'transparent', border: c.border });
     expect(getToggleColors(c, TOGGLE_LOOK, 'outline', true).border).toBe(c.border);
   });

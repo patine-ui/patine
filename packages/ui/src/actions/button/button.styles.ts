@@ -59,6 +59,12 @@ export const buttonStyles = createStyles((t) => {
   };
 });
 
+/** A link's underline at rest, a step behind its text, and its corners while the focus ring is on. */
+export const linkStyles = createStyles((t) => ({
+  quiet: { textDecorationColor: t.colors.outline },
+  focused: { borderRadius: t.spacing.xs },
+}));
+
 export const fabStyles = createStyles((t) => ({
   root: { gap: t.spacing.sm, backgroundColor: t.colors.primary, boxShadow: t.shadows.lg },
   extended: { paddingHorizontal: t.spacing.lg },

@@ -2,7 +2,7 @@ import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { FIELD_HEIGHT, FOCUS_RING_WIDTH } from '@/overlays/sheet/sheet.constants';
+import { FIELD_HEIGHT } from '@/overlays/sheet/sheet.constants';
 import { CARET_HEIGHT_RATIO, CARET_WIDTH, NO_ZOOM_FONT_SIZE, OTP_CELL_MAX_WIDTH, OTP_CELL_MIN_WIDTH } from './otp.constants';
 
 // Codes read left to right, so the first cell stays on the left in a right-to-left app too. react-native-web has no
@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   input: { ...StyleSheet.absoluteFill, opacity: 0, fontSize: NO_ZOOM_FONT_SIZE },
 });
 
-/** A cell drawn like a text field: resting, focused (with a ring) and invalid. */
+/** A cell drawn like a text field, resting and invalid; `FieldEdge` draws its hover, focus and halo over it. */
 export const themed = createStyles((t) => ({
   row: { gap: t.spacing.sm },
   cell: {
@@ -30,11 +30,6 @@ export const themed = createStyles((t) => ({
     borderWidth: 1,
     borderColor: t.colors.outline,
     borderRadius: t.radius.md,
-  },
-  focused: {
-    borderWidth: 1,
-    borderColor: t.colors.primary,
-    boxShadow: `0px 0px 0px ${FOCUS_RING_WIDTH}px ${t.colors.primaryMuted}`,
   },
   invalid: { borderColor: t.colors.danger },
   caret: { height: t.typography.sizes.xl * CARET_HEIGHT_RATIO, backgroundColor: t.colors.primary },

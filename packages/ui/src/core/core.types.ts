@@ -288,7 +288,13 @@ export type GridCellProps = Omit<TouchableProps, 'ref' | 'focusable' | 'onFocus'
 };
 
 export interface AdjustableOptions {
+  /** Default: 'slider' */
+  role?: 'slider' | 'spinbutton';
   label?: string;
+  /** The value as a number, and its limits, which `aria-valuenow` and the rest carry */
+  now?: number;
+  min?: number;
+  max?: number;
   /** What a screen reader reads as the value */
   valueText: string;
   disabled?: boolean;

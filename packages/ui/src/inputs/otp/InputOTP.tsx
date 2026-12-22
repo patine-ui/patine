@@ -1,3 +1,4 @@
+import { FeelView, usePressFeel, useShake } from '@/core/animation';
 import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
@@ -29,16 +30,19 @@ export const InputOTP = (props: InputOTPProps) => {
   const accessibilityLabel = accessibilityLabelProp ?? words.otp;
   const theme = useTheme(themeProp);
   const otp = useInputOTP(props);
+  const feel = usePressFeel(theme, disabled);
+  const shake = useShake(error, theme.motion.springs.bounce);
 
   return (
     <ThemeScope theme={themeProp}>
-      <View style={[disabled && cs.disabled, style]}>
+      <View onPointerEnter={feel.handlers.onHoverIn} onPointerLeave={feel.handlers.onHoverOut} style={[disabled && cs.disabled, style]}>
         <FieldFrame error={error} helperText={helperText} centered theme={theme} slots={slots}>
-          <View style={[styles.row, themed(theme).row, slots?.container]} aria-hidden>
+          <FeelView style={[styles.row, themed(theme).row, slots?.container, shake]} aria-hidden>
             {otp.cells.map((cell) => (
               <OtpCell
                 key={cell.key}
                 cell={cell}
+                hover={feel.hover}
                 caretOpacity={otp.caretOpacity}
                 invalid={!!error}
                 theme={theme}
@@ -46,7 +50,7 @@ export const InputOTP = (props: InputOTPProps) => {
                 testID={testID ? `${testID}-cell-${cell.key}` : undefined}
               />
             ))}
-          </View>
+          </FeelView>
         </FieldFrame>
         <Input
           ref={otp.inputRef}

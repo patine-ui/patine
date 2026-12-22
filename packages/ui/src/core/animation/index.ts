@@ -16,6 +16,7 @@ export {
 } from './animation.constants';
 export type {
   AnimateToOptions,
+  DragGesture,
   LiftOptions,
   Presence,
   PresenceOptions,
@@ -42,6 +43,7 @@ export { useDragGesture } from './hooks/useDragGesture';
 export { useGlide } from './hooks/useGlide';
 export { useGlowStyle } from './hooks/useGlowStyle';
 export { useHoverTransition } from './hooks/useHoverTransition';
+export { useItemPresence } from './hooks/useItemPresence';
 export { useKeyboardHeight } from './hooks/useKeyboardHeight';
 export { useLiftStyle } from './hooks/useLiftStyle';
 export { usePop } from './hooks/usePop';
@@ -49,10 +51,13 @@ export { usePresence } from './hooks/usePresence';
 export { usePressFeel } from './hooks/usePressFeel';
 export { usePulse } from './hooks/usePulse';
 export { useReducedMotion } from './hooks/useReducedMotion';
+export { useRideStyle } from './hooks/useRideStyle';
 export { useScrollPosition } from './hooks/useScrollPosition';
+export { useShake } from './hooks/useShake';
 export { useSheetMotion } from './hooks/useSheetMotion';
 export { useSlideIn } from './hooks/useSlideIn';
 export { useSlideStyle } from './hooks/useSlideStyle';
+export { useSpanStyle } from './hooks/useSpanStyle';
 export { useSpringPop } from './hooks/useSpringPop';
 export { useSpringPresence } from './hooks/useSpringPresence';
 export { useSpringTo } from './hooks/useSpringTo';

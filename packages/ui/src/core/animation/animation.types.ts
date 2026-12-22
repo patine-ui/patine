@@ -175,13 +175,45 @@ export interface DragGestureOptions {
   enabled: boolean;
   /** How far a finger goes before it's a drag and not a tap */
   slop: number;
-  /** Touch down: stop what is moving */
-  onGrab: () => void;
+  /** Touch down, `at` points from the view's left or top edge: stop what is moving */
+  onGrab: (at: number) => void;
   /** The drag starts */
   onLift?: () => void;
   onMove: (distance: number) => void;
+  /** Let go where it was put down, just before `onRelease`. Not called when a scroll took the finger */
+  onTap?: () => void;
   /** Let go, always after `onGrab`. `moved` is false for a tap */
   onRelease: (distance: number, speed: number, moved: boolean) => void;
   /** The web's: layout points per screen pixel, inside a zoomed region */
   scaleOf?: () => number;
+}
+
+/** For `useRideStyle`. */
+export interface RideOptions {
+  /** How far it goes, in points */
+  span: number;
+  rtl: boolean;
+  hover?: SharedValue<number>;
+  held?: SharedValue<number>;
+  /** How much it grows under a mouse and while held, as a share of its size */
+  grow?: { hover: number; held: number };
+}
+
+/** For `useSpanStyle`. */
+export interface SpanOptions extends Pick<RideOptions, 'span' | 'rtl'> {
+  /** Where it starts. Default: the track's own start */
+  from?: SharedValue<number>;
+  /** How far in from the track's ends 0 and 1 are */
+  inset: number;
+}
+
+/** For `useItemPresence`. */
+export interface ItemPresenceOptions {
+  /** Added after the list was first drawn */
+  fresh: boolean;
+  leaving: boolean;
+  /** The row's gap, which goes with it */
+  gap: number;
+  spring: SpringShape;
+  onGone: () => void;
 }

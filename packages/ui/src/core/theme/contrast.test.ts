@@ -100,6 +100,7 @@ const pairsOf = (theme: Theme): Pair[] => {
       return [page, card].map((on): Pair => [`${v} badge`, look.text, paint(look.background, on), TEXT]);
     }),
     ['pressed toggle', colors[toggle.onText], paint(colors[toggle.onFill], page), TEXT],
+    ['toggle', colors[toggle.offText], page, TEXT],
     ['sent message', chat.mine === 'primary' ? colors.onPrimary : colors.text, paint(colors[chat.mine], page), TEXT],
     ['tooltip', colors[tooltip.foreground], colors[tooltip.background], TEXT],
     ['selected tab', colors[tabBar.selectedColor], colors[tabBar.background], TEXT],

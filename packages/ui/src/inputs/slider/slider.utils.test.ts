@@ -5,10 +5,9 @@ import {
   getMarkBox,
   getMarkLabels,
   getMarks,
-  getSegmentBox,
+  getRailBox,
   getThumbBox,
   getThumbOffset,
-  getTrackSegments,
   getValueLabelPlace,
   moveThumb,
   nearestMark,
@@ -86,28 +85,6 @@ describe('thumbs', () => {
   });
 });
 
-describe('getTrackSegments', () => {
-  it('is active from the start to a single thumb', () => {
-    expect(getTrackSegments(200, [50], false)).toEqual([
-      { key: '0', start: 0, end: 50, active: true, outerStart: true, outerEnd: false },
-      { key: '1', start: 50, end: 200, active: false, outerStart: false, outerEnd: true },
-    ]);
-  });
-
-  it('is active between a range’s thumbs', () => {
-    const segments = getTrackSegments(200, [50, 150], true);
-    expect(segments.map((s) => [s.start, s.end, s.active])).toEqual([
-      [0, 50, false],
-      [50, 150, true],
-      [150, 200, false],
-    ]);
-  });
-
-  it('drops an empty piece', () => {
-    expect(getTrackSegments(200, [0], false).map((s) => s.key)).toEqual(['1']);
-  });
-});
-
 describe('getMarks', () => {
   const base = { min: 0, max: 100, width: 220, inset: 10, range: false, custom: [] };
 
@@ -181,15 +158,8 @@ describe('slider geometry', () => {
     expect(getThumbBox(100, 20, 20)).toEqual({ start: 90, top: 12, width: 20, height: 20, borderRadius: 10 });
   });
 
-  it('rounds a segment fully at the track ends and by the inner radius beside a thumb', () => {
-    expect(getSegmentBox({ start: 0, end: 60, outerStart: true, outerEnd: false }, 4, 1)).toEqual({
-      start: 0,
-      width: 60,
-      borderTopStartRadius: 2,
-      borderBottomStartRadius: 2,
-      borderTopEndRadius: 1,
-      borderBottomEndRadius: 1,
-    });
+  it('rounds the rail and centres it in the touch area', () => {
+    expect(getRailBox(6)).toEqual({ top: 19, height: 6, borderRadius: 3 });
   });
 
   it('centres marks on the track and the value label over its thumb', () => {

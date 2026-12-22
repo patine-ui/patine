@@ -6,14 +6,15 @@ import { InlinePanel } from '@/overlays/sheet/components/InlinePanel';
 import { SuggestionList } from './components/SuggestionList';
 import { TagChip } from './components/TagChip';
 import { TagRow } from './components/TagRow';
+import { useDrawnTags } from './hooks/useDrawnTags';
 import { useTagInput } from './hooks/useTagInput';
-import { styles, themed } from './tags.styles';
+import { styles } from './tags.styles';
 import type { TagInputProps } from './tags.types';
 import { getInputName } from './tags.utils';
 
 /**
  * Short texts typed one after another, each kept as a tag: Enter, a comma, leaving the field or pasting a list adds them, and
- * Backspace or a tag's ✕ removes them. Has TextField's label, helper text, error and states; other `TextInput` props pass through.
+ * Backspace or a tag's ✕ removes them. Each tag is a Pill. Has TextField's label, helper text, error and states; other `TextInput` props pass through.
  */
 export const TagInput = (props: TagInputProps) => {
   const {
@@ -37,17 +38,23 @@ export const TagInput = (props: TagInputProps) => {
   const theme = useTheme(themeProp);
   const field = useTagInput(props);
   const { labels, tags, open, active, editable, listId } = field;
-  const chips = tags.map((tag, i) => (
-    <TagChip
-      key={tag}
-      tag={tag}
-      removeLabel={labels.remove.replace('{tag}', () => tag)}
-      onRemove={editable ? () => field.remove(i) : undefined}
-      onKeyDown={field.onTagKeyDown(i)}
-      buttonRef={field.buttonRef(tag)}
-      slots={slots}
-    />
-  ));
+  const { drawn, drop } = useDrawnTags(tags);
+  const chips = drawn.map((item) => {
+    const { tag } = item;
+    const i = tags.indexOf(tag);
+    return (
+      <TagChip
+        key={tag}
+        {...item}
+        onGone={() => drop(tag)}
+        removeLabel={labels.remove.replace('{tag}', () => tag)}
+        onRemove={editable ? () => field.remove(i) : undefined}
+        onKeyDown={field.onTagKeyDown(i)}
+        buttonRef={field.buttonRef(tag)}
+        slots={slots}
+      />
+    );
+  });
 
   return (
     <ThemeScope theme={themeProp}>
@@ -64,11 +71,11 @@ export const TagInput = (props: TagInputProps) => {
           placeholder={tags.length > 0 ? undefined : placeholder}
           submitBehavior="submit"
           blurOnSubmit={false}
-          startIcon={tags.length === 0 ? undefined : wrap ? chips : <TagRow>{chips}</TagRow>}
+          startIcon={drawn.length === 0 ? undefined : wrap ? chips : <TagRow>{chips}</TagRow>}
           styles={{
             label: slots?.label,
             helperText: slots?.helperText,
-            field: [wrap && styles.wrap, themed(theme).field, slots?.field],
+            field: [wrap && styles.wrap, styles.field, slots?.field],
             input: [editable || tags.length === 0 ? styles.input : styles.inputIdle, slots?.input],
           }}
         />

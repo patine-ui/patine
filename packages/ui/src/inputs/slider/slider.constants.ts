@@ -12,10 +12,14 @@ export const SLIDER_LOOK: SliderLook = {
   thumbWidth: 22,
   thumbHeight: 22,
   trackHeight: 6,
-  innerRadius: 3,
-  inactiveTrack: 'border',
+  inactiveTrack: 'fill',
   markSize: 2,
 };
+
+/** How far a finger goes along the track before it's a drag; up or down past twice that, the page scrolls instead. */
+export const SLIDER_SLOP = 4;
+/** How much a thumb grows under a mouse and while held, as a share of its size. */
+export const THUMB_GROW = { hover: 0.08, held: 0.2 } as const;
 
 export const DEFAULT_SLIDER_MIN = 0;
 export const DEFAULT_SLIDER_MAX = 100;

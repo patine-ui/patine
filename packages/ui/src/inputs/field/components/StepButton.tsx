@@ -1,6 +1,6 @@
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
-import { STEP_GLYPH } from '@/inputs/field/field.constants';
+import { STEP_FEEL, STEP_GLYPH } from '@/inputs/field/field.constants';
 import { styles } from '@/inputs/field/field.styles';
 import type { StepButtonProps } from '@/inputs/field/field.types';
 import { useRepeatPress } from '@/inputs/field/hooks/useRepeatPress';
@@ -16,6 +16,7 @@ export const StepButton = ({ direction, label, disabled, onStep, theme, style, f
       disabled={disabled}
       focusable={focusable}
       hitSlop={hitSlop}
+      pressFeel={STEP_FEEL}
       {...repeat}
       style={[styles.stepButton, style]}
     >

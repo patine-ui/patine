@@ -5,8 +5,8 @@ export const TOGGLE_VARIANT = {
   outline: 'outline',
 } as const;
 
-/** Clear until pressed, then a soft primary tint. */
-export const TOGGLE_LOOK: ToggleLook = { onFill: 'primaryMuted', onText: 'primary' };
+/** Pressed, it's SegmentedControl's selected thumb: a raised neutral fill under full ink. Not pressed, its label steps back. */
+export const TOGGLE_LOOK: ToggleLook = { onFill: 'ripple', onText: 'text', offText: 'textSecondary' };
 
 /** Buttons' border width, which joined buttons overlap so two edges read as one. */
 export const BUTTON_BORDER = 1;

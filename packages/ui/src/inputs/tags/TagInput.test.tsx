@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { TagInput } from './TagInput';
 
@@ -97,6 +97,14 @@ describe('TagInput', () => {
     expect(removeButtons()).toEqual([]);
     await rerender(<TagInput label="Topics" defaultValue={['a']} disabled />);
     expect(removeButtons()).toEqual([]);
+  });
+
+  it('draws a removed tag until it has folded away, hidden from screen readers', async () => {
+    await render(<TagInput label="Topics" defaultValue={['a', 'b']} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove a' }));
+    expect(removeButtons()).toEqual(['Remove b']);
+    await waitFor(() => expect(screen.queryByText('a', { includeHiddenElements: true })).toBeNull());
+    expect(screen.getByText('b')).toBeTruthy();
   });
 
   it('keeps its placeholder as its name once a tag hides it', async () => {

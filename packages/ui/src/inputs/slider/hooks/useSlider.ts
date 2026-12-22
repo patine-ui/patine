@@ -3,8 +3,7 @@ import type { LayoutChangeEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useTrackPan } from '@/core/hooks/useTrackPan';
-import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
+import { useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import {
   DEFAULT_SLIDER_MAX,
   DEFAULT_SLIDER_MIN,
@@ -20,10 +19,8 @@ import {
   getMarkLabels,
   getMarks,
   getThumbOffset,
-  getTrackSegments,
   moveThumb,
   nearestMark,
-  nearestThumb,
   normalizeMarks,
   sameValues,
   snapValue,
@@ -31,6 +28,7 @@ import {
   toThumbValues,
   valueToFraction,
 } from '@/inputs/slider/slider.utils';
+import { useSliderDrag } from './useSliderDrag';
 
 /**
  * The slider's value, held while dragging and committed on release, and where everything sits on the track.
@@ -39,6 +37,7 @@ import {
 export const useSlider = (props: SliderProps) => {
   const rtl = useDirection() === 'rtl';
   const words = useLabels();
+  const theme = useTheme(props.theme);
   const { min = DEFAULT_SLIDER_MIN, max = DEFAULT_SLIDER_MAX, step = DEFAULT_SLIDER_STEP, disabled = false, showSteps = false } = props;
   const look = SLIDER_LOOK;
   const range = !!props.range;
@@ -57,33 +56,30 @@ export const useSlider = (props: SliderProps) => {
   const [drag, setDrag] = useState<number[] | null>(null);
   const [dragging, setDragging] = useState<number | null>(null);
   const [width, setWidth] = useState(0);
-  // The pan reads these between renders, so a fast drag never works from a stale value.
+  // The drag reads these between renders, so a fast one never works from a stale value.
   const live = useRef({ drag: null as number[] | null, thumb: 0 });
   const values = drag ?? committed;
+  const inset = look.thumbWidth / 2;
 
-  // Touches come in screen coordinates; the track runs from its start, which is the right edge in RTL.
-  const fromStart = (fraction: number) => (rtl ? 1 - fraction : fraction);
-  const valueAt = (fraction: number) => snap(min + fromStart(fraction) * (max - min));
-  const moveTo = (fraction: number) => {
-    const from = live.current.drag ?? committed;
-    const next = moveThumb(from, live.current.thumb, valueAt(fraction));
-    if (sameValues(next, from)) return;
-    live.current.drag = next;
-    setDrag(next);
-    (props.onValueChanging as ((value: number | SliderRange) => void) | undefined)?.(report(next));
-  };
-  const pan = useTrackPan({
-    insetX: look.thumbWidth / 2,
-    onStart: (fraction) => {
-      const thumb = nearestThumb(
-        committed.map((v) => valueToFraction(v, min, max)),
-        fromStart(fraction)
-      );
+  const touch = useSliderDrag({
+    fractions: values.map((v) => valueToFraction(v, min, max)),
+    width,
+    inset,
+    rtl,
+    disabled,
+    theme,
+    onGrab: (thumb) => {
       live.current = { drag: null, thumb };
       setDragging(thumb);
-      moveTo(fraction);
     },
-    onMove: moveTo,
+    onDrag: (fraction) => {
+      const from = live.current.drag ?? committed;
+      const next = moveThumb(from, live.current.thumb, snap(min + fraction * (max - min)));
+      if (sameValues(next, from)) return;
+      live.current.drag = next;
+      setDrag(next);
+      (props.onValueChanging as ((value: number | SliderRange) => void) | undefined)?.(report(next));
+    },
     onEnd: () => {
       const next = live.current.drag;
       live.current.drag = null;
@@ -104,18 +100,19 @@ export const useSlider = (props: SliderProps) => {
   const valueLabel = props.valueLabel ?? SLIDER_VALUE_LABEL.never;
   const thumbLabels = props.range ? (props.thumbLabels ?? words.slider.thumbs) : [];
 
-  const inset = look.thumbWidth / 2;
   const offsets = values.map((v) => getThumbOffset(valueToFraction(v, min, max), width, inset));
   const thumbs: SliderThumbState[] = values.map((value, i) => ({
     key: String(i),
-    x: offsets[i] ?? 0,
-    width: look.thumbWidth,
-    dragging: dragging === i,
+    at: i === 1 ? touch.at.second : touch.at.first,
+    held: i === 1 ? touch.held.second : touch.held.first,
     showValueLabel: valueLabel === SLIDER_VALUE_LABEL.always || (valueLabel === SLIDER_VALUE_LABEL.drag && dragging === i),
     valueText: format(value),
     adjustable: adjustableProps({
       label: thumbLabels[i] ?? props['aria-label'],
       valueText: format(value),
+      now: value,
+      min,
+      max,
       disabled,
       onStep: (direction) => setThumb(i, stepFrom(value, direction, keyStep)),
       onPage: (direction) => setThumb(i, stepFrom(value, direction, pageStep)),
@@ -125,9 +122,15 @@ export const useSlider = (props: SliderProps) => {
   }));
 
   return {
-    look,
+    geometry: {
+      look,
+      span: touch.span,
+      inset,
+      rtl,
+    },
     thumbs,
-    segments: getTrackSegments(width, offsets, range),
+    fill: range ? { from: touch.at.first, to: touch.at.second } : { to: touch.at.first },
+    touch,
     marks: getMarks({
       min,
       max,
@@ -141,11 +144,6 @@ export const useSlider = (props: SliderProps) => {
     }),
     markLabels: getMarkLabels(marks, { min, max, width, inset, thumbs: offsets, range }),
     reserveValueLabel: valueLabel === SLIDER_VALUE_LABEL.always,
-    panHandlers: disabled ? undefined : pan.panHandlers,
-
-    onLayout: (e: LayoutChangeEvent) => {
-      pan.onLayout(e);
-      setWidth(e.nativeEvent.layout.width);
-    },
+    onLayout: (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width),
   };
 };

@@ -3,9 +3,9 @@ import type { ScrollView } from 'react-native';
 
 import { cs } from '@/core/core.styles';
 import { Scroll } from '@/core/primitives/Scroll';
-import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
+import { useDirection } from '@/core/theme/ThemeProvider';
 import { flipScrollX } from '@/core/utils/scroll.utils';
-import { styles, themed } from '@/inputs/tags/tags.styles';
+import { styles } from '@/inputs/tags/tags.styles';
 import type { TagRowProps } from '@/inputs/tags/tags.types';
 
 /** The tags in one row that scrolls, kept at its end so the newest tag shows beside the text. */
@@ -22,7 +22,7 @@ export const TagRow = ({ children }: TagRowProps) => {
       showsHorizontalScrollIndicator={false}
       onContentSizeChange={toEnd}
       style={styles.row}
-      contentContainerStyle={[cs.rowCenter, themed(useTheme()).rowContent]}
+      contentContainerStyle={[cs.rowCenter, styles.rowContent]}
     >
       {children}
     </Scroll>

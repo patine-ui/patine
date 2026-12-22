@@ -1,7 +1,8 @@
-import { Linking, Text } from 'react-native';
+import { Linking, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { lightTheme } from '@/core/theme/theme.constants';
 import { CopyButton } from './CopyButton';
 import { Fab } from './Fab';
 import { Link } from './Link';
@@ -25,6 +26,34 @@ describe('Link', () => {
     await fireEvent.press(screen.getByRole('link'), { isDefaultPrevented: () => false });
     expect(onPress).toHaveBeenCalled();
     expect(screen.getByRole('link')).toHaveTextContent('Status ↗');
+  });
+});
+
+describe('Link’s ink', () => {
+  const look = () => StyleSheet.flatten(screen.getByRole('link').props.style);
+
+  it('is the text’s own, with a quiet underline, and takes the accent when asked', async () => {
+    const { rerender } = await render(<Link href="https://patine.dev">Terms</Link>);
+    expect(look()).toMatchObject({
+      color: lightTheme.colors.text,
+      textDecorationLine: 'underline',
+      textDecorationColor: lightTheme.colors.outline,
+    });
+    await rerender(
+      <Link href="https://patine.dev" color="primary" underline="none">
+        Terms
+      </Link>
+    );
+    expect(look().color).toBe(lightTheme.colors.primary);
+    expect(look().textDecorationLine).toBeUndefined();
+  });
+
+  it('steps back while held', async () => {
+    await render(<Link onPress={jest.fn()}>Terms</Link>);
+    await fireEvent(screen.getByRole('link'), 'pressIn');
+    expect(look().color).toBe(lightTheme.colors.textSecondary);
+    await fireEvent(screen.getByRole('link'), 'pressOut');
+    expect(look().color).toBe(lightTheme.colors.text);
   });
 });
 

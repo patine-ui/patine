@@ -3,7 +3,6 @@ import type { HostInstance, KeyDownEvent } from 'react-native';
 
 import type { SlotStyles } from '@/core/core.types';
 import type { TagInputLabels } from '@/core/theme/labels.types';
-import type { Theme } from '@/core/theme/theme.types';
 import type { TextFieldBaseProps } from '@/inputs/textfield/textfield.types';
 
 export type TagInputSlot = 'label' | 'field' | 'input' | 'helperText' | 'tag' | 'tagLabel' | 'suggestions' | 'suggestion';
@@ -36,9 +35,12 @@ export interface TagInputProps
   styles?: SlotStyles<TagInputSlot>;
 }
 
-export interface TagLook {
-  height: number;
-  radius: keyof Theme['radius'];
+/** A tag as drawn: one just removed stays until it has folded away. */
+export interface DrawnTag {
+  tag: string;
+  /** Added since the field was first drawn */
+  fresh: boolean;
+  leaving: boolean;
 }
 
 export interface AddTagsRules {
@@ -62,8 +64,8 @@ export interface TagKeyAction {
   focus: number;
 }
 
-export interface TagChipProps {
-  tag: string;
+export interface TagChipProps extends DrawnTag {
+  onGone: () => void;
   removeLabel: string;
   /** Left out when the tags can't change */
   onRemove?: () => void;

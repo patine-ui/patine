@@ -1,4 +1,5 @@
 import { clamp, stepDecimals } from '@/core/utils/track.utils';
+import { ROLLING_TEXT } from './field.constants';
 import type { NumberRange } from './field.types';
 
 /** Keeps a value within the range, rounded to the step's decimals. */
@@ -15,6 +16,9 @@ export const stepValue = (value: number | null, direction: 1 | -1, range: Number
 /** Whether stepping that way would change the value. */
 export const canStep = (value: number | null, direction: 1 | -1, range: NumberRange) =>
   value === null || stepValue(value, direction, range) !== value;
+
+/** Whether a value's text can roll digit by digit, rather than change at once. */
+export const canRoll = (text: string) => ROLLING_TEXT.test(text) && /\d/.test(text);
 
 /**
  * The number typed in a field: commas as decimal points are fine, spaces and grouping are dropped. Empty text is null;

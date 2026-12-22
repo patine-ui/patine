@@ -9,6 +9,8 @@ import type { FAB_SIZE, LINK_UNDERLINE } from './link.constants';
 export type LinkUnderline = ValueOf<typeof LINK_UNDERLINE>;
 
 export interface LinkProps extends Omit<TextProps, 'onPress' | 'role'> {
+  /** One of the theme's colors: 'primary' for the accent. Default: 'text' */
+  color?: TextProps['color'];
   children?: React.ReactNode;
   /** A URL. Opens in the browser (a real `<a>` on the web), or calls `onPress` instead when you route it yourself */
   href?: string;
@@ -16,7 +18,7 @@ export interface LinkProps extends Omit<TextProps, 'onPress' | 'role'> {
   onPress?: (event: GestureResponderEvent) => void;
   /** Leaves the app: opens a new tab on the web, and adds ↗ so people know. Default: false */
   external?: boolean;
-  /** 'always', 'hover' (on pointer devices) or 'none'. Default: 'hover' */
+  /** 'always' (quiet until a mouse is over it), 'hover' (on pointer devices) or 'none'. Default: 'always' */
   underline?: LinkUnderline;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;

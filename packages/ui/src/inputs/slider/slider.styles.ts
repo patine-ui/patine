@@ -21,7 +21,9 @@ export const styles = StyleSheet.create({
   markLabels: { marginTop: MARK_LABEL_OFFSET, minHeight: 20 },
   markLabelBox: { position: 'absolute', width: MARK_LABEL_BOX_WIDTH, alignItems: 'center' },
   rail: { position: 'absolute', start: 0, end: 0 },
-  segment: { position: 'absolute', top: 0, bottom: 0 },
+  /** Both parts of the track, the filled one over the rest. */
+  segment: { position: 'absolute', start: 0, top: 0, bottom: 0 },
+  whole: { end: 0 },
   mark: { position: 'absolute' },
   thumb: { position: 'absolute' },
   valueLabelBox: { position: 'absolute', width: VALUE_LABEL_BOX_WIDTH, alignItems: 'center' },

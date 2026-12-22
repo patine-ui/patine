@@ -1,4 +1,4 @@
-import { canStep, clampValue, parseNumber, stepValue } from './field.utils';
+import { canRoll, canStep, clampValue, parseNumber, stepValue } from './field.utils';
 
 describe('clampValue', () => {
   it('keeps the value in range and drops float noise', () => {
@@ -27,6 +27,13 @@ describe('canStep', () => {
     expect(canStep(5, 1, { max: 5 })).toBe(false);
     expect(canStep(5, -1, { max: 5 })).toBe(true);
     expect(canStep(null, 1, { max: 5 })).toBe(true);
+  });
+});
+
+describe('canRoll', () => {
+  it('takes numbers with Latin words, signs and currency, and leaves joined or reordered scripts whole', () => {
+    expect(['2', '−4', '2 guests', '€1,200.50'].map(canRoll)).toEqual([true, true, true, true]);
+    expect(['2 אורחים', '٣', 'None'].map(canRoll)).toEqual([false, false, false]);
   });
 });
 

@@ -4,6 +4,9 @@ export const LINK_UNDERLINE = {
   none: 'none',
 } as const;
 
+/** What eases on the web as a link answers a mouse. */
+export const LINK_TRANSITION = 'color, text-decoration-color';
+
 export const EXTERNAL_MARK = ' ↗';
 
 /** The FAB's sizes; the icon grows with it. */

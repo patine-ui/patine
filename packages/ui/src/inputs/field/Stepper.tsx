@@ -1,19 +1,21 @@
-import { hitSlopFor } from '@/core/a11y/a11y.utils';
+import { focusRing, hitSlopFor } from '@/core/a11y/a11y.utils';
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { cs } from '@/core/core.styles';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { Odometer } from '@/display/odometer/Odometer';
 import { StepButton } from './components/StepButton';
-import { STEPPER_LOOK } from './field.constants';
+import { STEPPER_LOOK, STEPPER_ROLE } from './field.constants';
 import { styles, themed } from './field.styles';
 import type { StepperProps } from './field.types';
-import { canStep, clampValue, stepValue } from './field.utils';
+import { canRoll, canStep, clampValue, stepValue } from './field.utils';
 
 /**
  * A − / + control that changes a number by steps: guests, quantity, font size. Tapping steps once, holding keeps going,
- * and the buttons dim at `min` and `max`. An outlined pill.
+ * and the buttons dim at `min` and `max`. An outlined pill whose number rolls to the next.
  */
 export const Stepper = ({
   value,
@@ -38,6 +40,8 @@ export const Stepper = ({
   const words = useLabels();
   const labels = { ...words.stepper, ...labelsProp };
   const sheet = themed(theme);
+  const { focusVisible, onFocus, onBlur } = useFocusVisible();
+  const text = formatValue(current);
   const go = (direction: 1 | -1) => {
     const next = stepValue(current, direction, range);
     if (next !== current) setCurrent(next);
@@ -61,20 +65,39 @@ export const Stepper = ({
       <View
         testID={testID}
         {...adjustableProps({
+          role: STEPPER_ROLE,
           label: accessibilityLabel,
-          valueText: formatValue(current),
+          valueText: text,
+          now: current,
+          min,
+          max,
           disabled,
           onStep: go,
           onMin: jump(min),
           onMax: jump(max),
         })}
-        style={[styles.stepper, sheet.stepper, styles.clip, sheet.outlined, disabled && cs.disabled, style]}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        style={[
+          styles.stepper,
+          sheet.stepper,
+          styles.clip,
+          sheet.outlined,
+          cs.noOutline,
+          focusVisible && focusRing(theme.colors.primary),
+          disabled && cs.disabled,
+          style,
+        ]}
       >
         {button(-1)}
         {showValue ? (
-          <Text weight="medium" style={[styles.value, sheet.value]} aria-hidden>
-            {formatValue(current)}
-          </Text>
+          <View style={[styles.value, sheet.value]} aria-hidden>
+            {canRoll(text) ? (
+              <Odometer value={current} format={formatValue} weight="medium" style={styles.number} />
+            ) : (
+              <Text weight="medium">{text}</Text>
+            )}
+          </View>
         ) : (
           <View style={[styles.divider, sheet.divider]} />
         )}

@@ -5,13 +5,28 @@ import { A11Y_ACTION, ADJUSTABLE_ACTIONS, KEY } from './a11y.constants';
 import { keyboardProps } from './keyboard.utils';
 
 /**
- * Screen-reader adjust actions and keys for a control that moves in steps, a slider's thumb: `onStep(1)` on increment,
+ * Screen-reader adjust actions and keys for a control that moves in steps, a slider's thumb or a stepper: `onStep(1)` on increment,
  * right and up, `onStep(-1)` on decrement, left and down. Home and End go to the ends; Page Up and Down call `onPage`.
  */
-export const adjustableProps = ({ label, valueText, disabled = false, onStep, onPage, onMin, onMax }: AdjustableOptions) => ({
+export const adjustableProps = ({
+  role = 'slider',
+  label,
+  valueText,
+  now,
+  min,
+  max,
+  disabled = false,
+  onStep,
+  onPage,
+  onMin,
+  onMax,
+}: AdjustableOptions) => ({
   accessible: true,
-  role: 'slider' as const,
+  role,
   'aria-label': label,
+  'aria-valuenow': now,
+  'aria-valuemin': min,
+  'aria-valuemax': max,
   'aria-valuetext': valueText,
   'aria-disabled': disabled,
   accessibilityActions: ADJUSTABLE_ACTIONS,

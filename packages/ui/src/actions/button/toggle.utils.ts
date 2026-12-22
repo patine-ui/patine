@@ -18,7 +18,7 @@ export const getToggleColors = (colors: Theme['colors'], look: ToggleLook, varia
   }
   return {
     background: TRANSPARENT,
-    text: colors.text,
+    text: colors[look.offText],
     border: outline ? colors.border : TRANSPARENT,
   };
 };

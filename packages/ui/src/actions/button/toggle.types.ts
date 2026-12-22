@@ -22,10 +22,11 @@ export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loadin
   onPress?: ButtonProps['onPress'];
 }
 
-/** A pressed toggle's colors, as theme color names. */
+/** A toggle's colors, as theme color names. */
 export interface ToggleLook {
   onFill: ColorKey;
   onText: ColorKey;
+  offText: ColorKey;
 }
 
 export interface ToggleGroupItemData<T extends string = string> {

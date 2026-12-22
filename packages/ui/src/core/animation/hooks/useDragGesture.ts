@@ -13,7 +13,17 @@ const SPEED_BLEND = 0.5;
  * A drag along one axis on the UI thread, for a `DragArea`. The speed is measured here: browsers keep reporting the last move's
  * after a finger has come to rest. Keep the callbacks stable (`useMemo`), or the gesture is built again.
  */
-export const useDragGesture = ({ axis, enabled, slop, onGrab, onLift, onMove, onRelease, scaleOf }: DragGestureOptions): DragGesture => {
+export const useDragGesture = ({
+  axis,
+  enabled,
+  slop,
+  onGrab,
+  onLift,
+  onMove,
+  onTap,
+  onRelease,
+  scaleOf,
+}: DragGestureOptions): DragGesture => {
   const from = useSharedValue(0);
   const last = useSharedValue(0);
   const movedAt = useSharedValue(0);
@@ -36,7 +46,7 @@ export const useDragGesture = ({ axis, enabled, slop, onGrab, onLift, onMove, on
         speed.set(0);
         last.set(0);
         scale.set(scaleOf ? scaleOf() : 1);
-        onGrab();
+        onGrab((across ? e.y : e.x) * scale.get());
       })
       .onStart((e) => {
         'worklet';
@@ -58,14 +68,15 @@ export const useDragGesture = ({ axis, enabled, slop, onGrab, onLift, onMove, on
         last.set(next);
         onMove(next);
       })
-      .onFinalize(() => {
+      .onFinalize((e) => {
         'worklet';
         if (keyed.get()) return;
+        if (!moved.get() && Math.max(Math.abs(e.translationX), Math.abs(e.translationY)) <= slop) onTap?.();
         const rested = Date.now() - movedAt.get() > REST_MS;
         onRelease(last.get(), rested ? 0 : speed.get(), moved.get());
       });
     return across
       ? pan.activeOffsetY([-slop, slop]).failOffsetX([-slop * 4, slop * 4])
       : pan.activeOffsetX([-slop, slop]).failOffsetY([-slop * 2, slop * 2]);
-  }, [axis, enabled, slop, onGrab, onLift, onMove, onRelease, scaleOf, from, last, movedAt, speed, scale, moved, keyed]);
+  }, [axis, enabled, slop, onGrab, onLift, onMove, onTap, onRelease, scaleOf, from, last, movedAt, speed, scale, moved, keyed]);
 };

@@ -1,10 +1,10 @@
 import { FeelView } from '@/core/animation';
 import { useTheme } from '@/core/theme/ThemeProvider';
-import type { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { edgeStyles, styles } from '@/overlays/sheet/sheet.styles';
+import type { FieldEdgeFeel } from '@/overlays/sheet/sheet.types';
 
 /** A field's hover edge, focus edge and halo: three still layers that only fade, so nothing is laid out while they move. */
-export const FieldEdge = ({ feel, invalid }: { feel: ReturnType<typeof useFieldFeel>; invalid: boolean }) => {
+export const FieldEdge = ({ feel, invalid }: { feel: FieldEdgeFeel; invalid: boolean }) => {
   const edge = edgeStyles(useTheme());
   return (
     <>

@@ -383,6 +383,13 @@ export type PickerFieldSlot = 'label' | 'trigger' | 'triggerText' | 'placeholder
 export type FieldError = string | boolean;
 
 /** A field's validation state, set from your form: the field shows it, it doesn't check the value. */
+/** The three fading layers `FieldEdge` draws, from `useFieldFeel`. */
+export interface FieldEdgeFeel {
+  hover: ViewStyle;
+  focus: ViewStyle;
+  halo: ViewStyle;
+}
+
 export interface FieldStatusProps {
   /** Shows the field as invalid, with the message under it when it's a string */
   error?: FieldError;

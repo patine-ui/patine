@@ -6,11 +6,11 @@ import { useDragGesture } from './useDragGesture';
 
 type Handlers = Record<
   'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize',
-  (e: { translationX: number; translationY: number; pointerType: PointerType }) => void
+  (e: { x: number; y: number; translationX: number; translationY: number; pointerType: PointerType }) => void
 >;
 
 const setup = async (scaleOf?: () => number) => {
-  const calls = { onGrab: jest.fn(), onLift: jest.fn(), onMove: jest.fn(), onRelease: jest.fn() };
+  const calls = { onGrab: jest.fn(), onLift: jest.fn(), onMove: jest.fn(), onTap: jest.fn(), onRelease: jest.fn() };
   const { result } = await renderHook(() => useDragGesture({ axis: 'y', enabled: true, slop: 4, scaleOf, ...calls }));
   const handlers = result.current.handlers as unknown as Handlers;
   let time = 1000;
@@ -18,7 +18,7 @@ const setup = async (scaleOf?: () => number) => {
   const send = (name: keyof Handlers, translationY: number, passed = 0, pointerType = PointerType.TOUCH) =>
     act(() => {
       time += passed;
-      handlers[name]({ translationX: 0, translationY, pointerType });
+      handlers[name]({ x: 0, y: 30, translationX: 0, translationY, pointerType });
     });
   return {
     ...calls,
@@ -53,9 +53,19 @@ describe('useDragGesture', () => {
   });
 
   it('says when it was only a touch', async () => {
-    const { onRelease, send } = await setup();
+    const { onGrab, onRelease, onTap, send } = await setup();
     await send('onBegin', 0);
     await send('onFinalize', 0);
+    expect(onGrab).toHaveBeenCalledWith(30);
+    expect(onTap).toHaveBeenCalledTimes(1);
+    expect(onRelease).toHaveBeenCalledWith(0, 0, false);
+  });
+
+  it('is not a tap when something else took the finger', async () => {
+    const { onRelease, onTap, send } = await setup();
+    await send('onBegin', 0);
+    await send('onFinalize', 40);
+    expect(onTap).not.toHaveBeenCalled();
     expect(onRelease).toHaveBeenCalledWith(0, 0, false);
   });
 

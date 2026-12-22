@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { MIN_INPUT_WIDTH, TAG_LOOK } from './tags.constants';
+import { MIN_INPUT_WIDTH, TAG_GAP } from './tags.constants';
 
 export const styles = StyleSheet.create({
   wrap: { flexWrap: 'wrap', alignContent: 'center' },
@@ -10,33 +10,21 @@ export const styles = StyleSheet.create({
   inputIdle: { minWidth: 1 },
   /** Shrinks before the text does, and scrolls. */
   row: { flexGrow: 0, flexShrink: 1 },
-  tag: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%', borderWidth: 1 },
-  tagLabel: { flexShrink: 1 },
-  remove: { alignItems: 'center', justifyContent: 'center' },
+  /** Pills are taller than a line of text, so the box gives them its padding: it's as tall with one as without. */
+  field: { gap: TAG_GAP, paddingVertical: 4 },
+  rowContent: { gap: TAG_GAP },
+  tag: { maxWidth: '100%' },
+  leaving: { overflow: 'hidden' },
 });
 
-export const themed = createStyles((t) => {
-  const look = TAG_LOOK;
-  return {
-    field: { gap: 6 },
-    rowContent: { gap: 6 },
-    tag: {
-      minHeight: look.height,
-      borderRadius: t.radius[look.radius],
-      backgroundColor: t.colors.fill,
-      borderColor: 'transparent',
-      paddingHorizontal: t.spacing.sm + 2,
-    },
-    tagRemovable: { paddingEnd: 0 },
-    remove: { width: look.height - 2, height: look.height - 2, borderRadius: t.radius[look.radius] },
-    suggestions: {
-      backgroundColor: t.colors.background,
-      borderWidth: 1,
-      borderColor: t.colors.border,
-      borderRadius: t.radius.md,
-      paddingVertical: t.spacing.xs,
-      overflow: 'hidden',
-    },
-    suggestionActive: { backgroundColor: t.colors.hover },
-  };
-});
+export const themed = createStyles((t) => ({
+  suggestions: {
+    backgroundColor: t.colors.background,
+    borderWidth: 1,
+    borderColor: t.colors.border,
+    borderRadius: t.radius.md,
+    paddingVertical: t.spacing.xs,
+    overflow: 'hidden',
+  },
+  suggestionActive: { backgroundColor: t.colors.hover },
+}));

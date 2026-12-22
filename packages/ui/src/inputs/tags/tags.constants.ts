@@ -1,5 +1,3 @@
-import type { TagLook } from './tags.types';
-
 /** What ends a tag as it's typed. A line break or a tab in pasted text always does. */
 export const DEFAULT_SEPARATORS: readonly string[] = [','];
 
@@ -12,5 +10,5 @@ export const HELD_KEY_MS = 130;
 /** Room the text always keeps beside the tags; with less, it goes to the next line. */
 export const MIN_INPUT_WIDTH = 96;
 
-/** A tag: a soft block. */
-export const TAG_LOOK: TagLook = { height: 30, radius: 'sm' };
+/** Space between tags, in points. */
+export const TAG_GAP = 6;

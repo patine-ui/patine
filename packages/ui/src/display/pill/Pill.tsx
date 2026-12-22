@@ -25,6 +25,7 @@ export const Pill = ({
   selected,
   onRemove,
   removeLabel,
+  removeProps,
   disabled = false,
   'aria-label': name,
   theme: themeProp,
@@ -83,6 +84,7 @@ export const Pill = ({
             )}
             {onRemove ? (
               <PillRemove
+                {...removeProps}
                 label={removeLabel ?? getRemoveLabel(words.tagInput.remove, name, children)}
                 color={getRemoveColor(theme.colors, variant, selected)}
                 disabled={disabled}
