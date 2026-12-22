@@ -2,6 +2,8 @@ import { createContext, useContext, useMemo } from 'react';
 import { Text as RNText } from 'react-native';
 
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
+import { pressWithKeys } from '@/core/a11y/press.utils';
+import { IS_WEB } from '@/core/core.constants';
 import { colorStyles, startAlign } from '@/core/core.styles';
 import { useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
@@ -58,6 +60,7 @@ export const Text = ({
         maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={[startAlign[dir], textStyle(theme, s, w, f), colorStyles(theme)[c], style]}
         {...rest}
+        {...(IS_WEB && rest.onPress ? { onKeyDown: pressWithKeys } : undefined)}
       />
     </TextLookContext.Provider>
   );

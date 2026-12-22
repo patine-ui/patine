@@ -4,6 +4,8 @@ import { Animated, Pressable, StyleSheet } from 'react-native';
 
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
+import { pressWithKeys } from '@/core/a11y/press.utils';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
@@ -43,6 +45,7 @@ export const Touchable = ({
   onHoverOut,
   onFocus,
   onBlur,
+  onKeyDown,
   ...rest
 }: TouchableProps) => {
   const theme = useTheme(themeProp);
@@ -89,6 +92,14 @@ export const Touchable = ({
       // React Native Web's Pressable reads `tabIndex` only, so without it a group of radios would be a Tab stop each.
       tabIndex={focusable === false ? -1 : undefined}
       {...rest}
+      onKeyDown={
+        IS_WEB
+          ? (e) => {
+              pressWithKeys(e);
+              onKeyDown?.(e);
+            }
+          : onKeyDown
+      }
       onPress={
         onPress || href
           ? (e) => {

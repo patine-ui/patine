@@ -39,6 +39,13 @@ export const DIRECTION = {
   right: 'right',
 } as const;
 
+/** Which arrow keys move through a group of choices: the ones along it, or all four. */
+export const ROVING_AXIS = {
+  horizontal: 'horizontal',
+  vertical: 'vertical',
+  both: 'both',
+} as const;
+
 export const ARROW_DIRECTION: Record<string, ValueOf<typeof DIRECTION>> = {
   [KEY.up]: DIRECTION.up,
   [KEY.down]: DIRECTION.down,
@@ -54,6 +61,12 @@ export const SELECTED_TARGET = '[aria-selected="true"][tabindex="0"]';
 
 /** Letters typed within this many ms of each other are one word, as in a native menu. */
 export const TYPEAHEAD_MS = 700;
+
+/** The DOM's `Node.DOCUMENT_POSITION_FOLLOWING`. */
+export const FOLLOWING = 4;
+
+/** Buttons already answer Space in React Native Web, and links never do: there Space scrolls the page. */
+export const NO_SPACE_ROLES = ['button', 'link'];
 
 export const TEXT_FIELD_TAGS = ['INPUT', 'TEXTAREA'];
 

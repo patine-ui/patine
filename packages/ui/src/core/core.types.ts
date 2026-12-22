@@ -5,6 +5,7 @@ import type {
   GestureResponderEvent,
   GestureResponderHandlers,
   HostInstance,
+  KeyDownEvent,
   PanResponderGestureState,
   PressableProps,
   PressableStateCallbackType,
@@ -14,7 +15,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 
-import type { DIRECTION, KEY } from '@/core/a11y/a11y.constants';
+import type { DIRECTION, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY, PRESS_FEEDBACK } from './core.constants';
 import type { DesignPreference, TextWeight, Theme } from './theme/theme.types';
 
@@ -234,6 +235,39 @@ export type Key = ValueOf<typeof KEY>;
 export type Direction = ValueOf<typeof DIRECTION>;
 export type KeyHandlers = Partial<Record<Key, () => void>>;
 
+export type RovingAxis = ValueOf<typeof ROVING_AXIS>;
+
+/** An item of a group with one Tab stop. */
+export interface RovingEntry {
+  value: string;
+  disabled: boolean;
+  ref: React.RefObject<HostInstance | null>;
+}
+
+/** A group with one Tab stop, from `useRovingGroup`. */
+export interface RovingGroup {
+  /** The item Tab stops at */
+  stop: string | undefined;
+  setFocused: (value: string | undefined) => void;
+  /** Adds an item and returns the function that removes it */
+  register: (entry: RovingEntry) => () => void;
+  /** Focuses the enabled item `step` places from `from`, wrapping around */
+  move: (from: string, step: number) => void;
+  /** Focuses the first or last enabled item */
+  moveToEdge: (last: boolean) => void;
+}
+
+/** What `useRovingItem` gives an item. */
+export interface RovingItem {
+  ref: React.RefObject<HostInstance | null>;
+  itemProps: {
+    focusable: boolean;
+    onKeyDown: (e: KeyDownEvent) => void;
+    onFocus: () => void;
+    onBlur: () => void;
+  };
+}
+
 export interface AdjustableOptions {
   label?: string;
   /** What a screen reader reads as the value */
@@ -278,6 +312,7 @@ export interface WebElement {
   tagName: string;
   getAttribute: (name: string) => string | null;
   contains: (node: WebElement) => boolean;
+  compareDocumentPosition: (node: WebElement) => number;
   querySelectorAll: (selectors: string) => ArrayLike<WebElement>;
   parentElement: WebElement | null;
   dispatchEvent: (event: unknown) => boolean;
