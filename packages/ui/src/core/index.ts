@@ -27,6 +27,8 @@ export { Pressable } from '@/core/primitives/View';
 export { VirtualList } from '@/core/primitives/VirtualList';
 export type { VisuallyHiddenProps } from '@/core/primitives/VisuallyHidden';
 export { VisuallyHidden } from '@/core/primitives/VisuallyHidden';
+export { GRID_RANK } from './a11y/a11y.constants';
+export { gridKeys, useFocusGrid, useGridCell } from './a11y/hooks/useFocusGrid';
 export { useFocusVisible } from './a11y/hooks/useFocusVisible';
 export { useRovingGroup, useRovingItem } from './a11y/hooks/useRovingFocus';
 export {
@@ -51,6 +53,8 @@ export {
 export { IS_WEB } from './core.constants';
 export type {
   DeepPartial,
+  FocusGrid,
+  GridCellOptions,
   Locale,
   OpenStateProps,
   RovingAxis,
