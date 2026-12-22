@@ -1,5 +1,7 @@
 import { Fragment, useState } from 'react';
+import type { HostInstance } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
@@ -8,6 +10,11 @@ import { styles, themed } from './breadcrumbs.styles';
 import type { BreadcrumbsProps } from './breadcrumbs.types';
 import { getBreadcrumbEntries } from './breadcrumbs.utils';
 import { Crumb } from './components/Crumb';
+
+/** The '…' that had focus is gone once pressed, so focus goes on to the first level it hid. */
+const focusUnfolded = (crumb: HostInstance | null) => {
+  if (IS_WEB) crumb?.focus();
+};
 
 /**
  * Where the page sits in a hierarchy, each level a link back up: Home / Docs / Components. The last item is the current
@@ -55,6 +62,7 @@ export const Breadcrumbs = ({
                 onPress={() => setExpanded(true)}
                 accessibilityName={expandLabel}
                 labelStyle={slots?.item}
+                role="button"
               />
             ) : entry.index === last ? (
               <View style={[styles.crumb, sheet.crumb]}>
@@ -65,6 +73,7 @@ export const Breadcrumbs = ({
               </View>
             ) : (
               <Crumb
+                ref={expanded && entry.index === 1 ? focusUnfolded : undefined}
                 label={entry.item.label}
                 onPress={entry.item.onPress}
                 href={entry.item.href}

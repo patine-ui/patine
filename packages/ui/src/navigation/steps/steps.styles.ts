@@ -9,6 +9,7 @@ export const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   column: { flexDirection: 'column' },
   item: { flex: 1, alignItems: 'center', minHeight: MIN_TOUCH_TARGET },
+  itemSlot: { flex: 1 },
   itemVertical: { flexDirection: 'row', minHeight: MIN_TOUCH_TARGET },
   rail: { alignItems: 'center' },
   track: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },

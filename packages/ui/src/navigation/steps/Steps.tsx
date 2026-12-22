@@ -46,7 +46,7 @@ export const Steps = ({
 
   return (
     <ThemeScope theme={themeOverride}>
-      <View style={[orientation === 'vertical' ? styles.column : styles.row, style]} testID={testID}>
+      <View role="list" style={[orientation === 'vertical' ? styles.column : styles.row, style]} testID={testID}>
         {steps.map((step, i) => (
           <StepRow
             key={step.title}

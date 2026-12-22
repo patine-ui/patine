@@ -1,4 +1,5 @@
 import { Button } from '@/actions/button/Button';
+import { currentProps } from '@/core/a11y/a11y.utils';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { ChevronMark } from '@/core/components/ChevronMark';
 import { useControllableState } from '@/core/hooks/useControllableState';
@@ -75,9 +76,8 @@ export const Pagination = ({
                 variant={item === page ? look.current : look.other}
                 size="icon"
                 disabled={disabled}
-                aria-current={item === page ? 'page' : undefined}
                 aria-label={labels.page(item)}
-                aria-selected={item === page}
+                {...currentProps(item === page, 'page')}
                 aria-disabled={disabled}
                 onPress={() => go(item)}
                 style={sheet.page}

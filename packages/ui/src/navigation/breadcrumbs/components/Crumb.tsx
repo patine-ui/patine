@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import type { StyleProp, TextStyle } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import type { HostInstance, StyleProp, TextStyle } from 'react-native';
 
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -16,10 +16,13 @@ interface Props {
   accessibilityName?: string;
   icon?: ReactNode;
   labelStyle?: StyleProp<TextStyle>;
+  /** 'button' for the '…', which unfolds the trail where it is. Default: 'link' */
+  role?: 'link' | 'button';
+  ref?: Ref<HostInstance>;
 }
 
 /** One level of the trail: a link back up, or plain text when it has nowhere to go. */
-export const Crumb = ({ label, onPress, href, external, accessibilityName, icon, labelStyle }: Props) => {
+export const Crumb = ({ label, onPress, href, external, accessibilityName, icon, labelStyle, role = 'link', ref }: Props) => {
   const theme = useTheme();
   const look = BREADCRUMBS_DESIGN[theme.design];
   const style = [styles.crumb, themed(theme).crumb];
@@ -40,7 +43,8 @@ export const Crumb = ({ label, onPress, href, external, accessibilityName, icon,
     );
   return (
     <Touchable
-      role="link"
+      ref={ref}
+      role={role}
       aria-label={accessibilityName}
       onPress={onPress}
       href={href}

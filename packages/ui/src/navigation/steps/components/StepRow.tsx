@@ -1,3 +1,4 @@
+import { currentProps } from '@/core/a11y/a11y.utils';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -71,17 +72,16 @@ export const StepRow = ({ step, index, count, current, vertical, labels, theme, 
       {text}
     </>
   );
-  const a11y = {
-    'aria-label': `${formatStep(labels.step, index + 1, count)}: ${step.title}${suffix}`,
-    'aria-selected': status === STEP_STATUS.current,
-    style: vertical ? styles.itemVertical : styles.item,
-  };
+  const name = `${formatStep(labels.step, index + 1, count)}: ${step.title}${suffix}`;
+  const itemStyle = vertical ? styles.itemVertical : styles.item;
   return onValueChange && done && !step.disabled ? (
-    <Touchable theme={theme} role="button" onPress={() => onValueChange(index)} {...a11y}>
-      {content}
-    </Touchable>
+    <View role="listitem" style={!vertical && styles.itemSlot}>
+      <Touchable theme={theme} role="button" onPress={() => onValueChange(index)} aria-label={name} style={itemStyle}>
+        {content}
+      </Touchable>
+    </View>
   ) : (
-    <View accessible {...a11y}>
+    <View accessible role="listitem" aria-label={name} {...currentProps(status === STEP_STATUS.current, 'step')} style={itemStyle}>
       {content}
     </View>
   );
