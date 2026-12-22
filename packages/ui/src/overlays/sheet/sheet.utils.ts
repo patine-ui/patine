@@ -166,13 +166,12 @@ export const getDropdownFrame = (
 };
 
 type FieldPropKey = (typeof FIELD_PROP_KEYS)[number];
-type SharedFieldPropKey = 'theme' | 'design' | 'styles';
+type SharedFieldPropKey = 'theme' | 'styles';
 
-/** Splits a `*PickerField`'s props into the field's and its sheet's; both get `theme`, `design` and `styles`. */
+/** Splits a `*PickerField`'s props into the field's and its sheet's; both get `theme` and `styles`. */
 export const splitFieldProps = <P extends PickerFieldBaseProps<string>>(props: P) => {
   const field: Partial<Record<FieldPropKey | SharedFieldPropKey, unknown>> = {
     theme: props.theme,
-    design: props.design,
     styles: props.styles,
   };
   const sheet: Record<string, unknown> = { ...(props as object) };
@@ -187,15 +186,6 @@ export const splitFieldProps = <P extends PickerFieldBaseProps<string>>(props: P
     sheet: sheet as DistributiveOmit<P, FieldPropKey | (typeof FIELD_VALUE_KEYS)[number]>,
   };
 };
-
-/**
- * Where a raised floating label moves from its resting place, centred in the field: up onto the top border, and left so it
- * still starts at the same edge once scaled down (it scales around its centre).
- */
-export const getFloatingLabelShift = (boxHeight: number, textWidth: number, scale: number, borderWidth: number) => ({
-  x: (-textWidth * (1 - scale)) / 2,
-  y: -(boxHeight + borderWidth) / 2,
-});
 
 /** The line under a field: the `error` message, or the helper text while there's none. */
 export const getFieldMessage = (error?: FieldError, helperText?: string) => (typeof error === 'string' && error ? error : helperText);

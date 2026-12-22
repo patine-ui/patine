@@ -22,7 +22,7 @@ export const getMenuAnchor = (
   };
 };
 
-/** A row at least `height` tall: the design's row height. */
+/** A row at least `height` tall. */
 export const getRowMinHeight = (height: number) => ({ minHeight: height });
 
 /** The actions with each group gathered at its first appearance, as Select groups its options. Ungrouped ones stay put. */

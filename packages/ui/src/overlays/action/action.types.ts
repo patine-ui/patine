@@ -36,7 +36,6 @@ export interface ActionSheetAction {
 }
 
 export type ActionSheetSlot =
-  | 'group'
   | 'header'
   | 'title'
   | 'message'
@@ -60,7 +59,7 @@ export interface ActionSheetProps extends ThemableProps, TriggeredOpenProps {
   message?: string;
   /** Default: 'Cancel' */
   cancelLabel?: string;
-  /** A Cancel button after the actions. Default: true in the brand and iOS designs; Material and web sheets close on a backdrop tap */
+  /** A Cancel button after the actions. Default: true */
   showCancel?: boolean;
   /** Bottom sheet or centered modal. Default: 'auto' (modal on wide web windows) */
   presentation?: SheetPresentation;
@@ -71,19 +70,11 @@ export interface ActionSheetProps extends ThemableProps, TriggeredOpenProps {
   testID?: string;
 }
 
-export interface ActionSheetDesign {
-  /** Rounded cards floating over the backdrop, Cancel in a card of its own (iOS), or rows on a plain sheet */
-  grouped: boolean;
-  showCancel: boolean;
-  rowHeight: number;
-}
-
 export interface ActionSheetHeaderProps {
   title?: string;
   /** A mouse-driven menu: the title is a quiet small caption */
   compact?: boolean;
   message?: string;
-  grouped: boolean;
   theme: Theme;
   slots?: SlotStyles<ActionSheetSlot>;
 }
@@ -99,16 +90,13 @@ export interface ActionGroupHeadingProps {
 export interface ActionSheetRowProps {
   action: ActionSheetAction;
   onPress: (action: ActionSheetAction) => void;
-  grouped: boolean;
-  /** The Cancel button: bold in the iOS design */
+  /** The Cancel button */
   cancel?: boolean;
-  /** A hairline above the row, between grouped actions */
+  /** A hairline above the row */
   separated: boolean;
   rowHeight: number;
   /** A mouse-driven menu: smaller text and tighter padding */
   compact?: boolean;
-  /** After the label, as iOS menus put it */
-  iconAtEnd?: boolean;
   /** In a web menu, the row is a `menuitem` rather than a button */
   menu?: boolean;
   theme: Theme;
@@ -132,12 +120,8 @@ export interface ActionRowsProps {
   /** The title on the first level; a submenu shows its own label */
   header: React.ReactNode;
   hasHeader: boolean;
-  grouped: boolean;
-  /** Hairlines between the rows */
-  separators: boolean;
   rowHeight: number;
   compact?: boolean;
-  iconAtEnd?: boolean;
   /** Set in a menu: names the list for screen readers, and its rows are menu items on the web */
   menuLabel?: string;
   menu?: boolean;
@@ -210,7 +194,7 @@ export interface DropdownMenuProps extends ThemableProps, TriggeredOpenProps {
   title?: string;
   /** Default: 'auto' */
   align?: DropdownMenuAlign;
-  /** Default: 250 in the iOS design, 200 otherwise */
+  /** Default: 220 */
   width?: number;
   /** Default: 'menu' */
   presentation?: DropdownMenuPresentation;
@@ -226,16 +210,6 @@ export interface DropdownMenuProps extends ThemableProps, TriggeredOpenProps {
   styles?: SlotStyles<DropdownMenuSlot>;
   /** On the trigger; the menu gets `${testID}-menu` */
   testID?: string;
-}
-
-export interface DropdownMenuDesign {
-  width: number;
-  rowHeight: number;
-  /** iOS puts icons after the label and a hairline between actions */
-  iconAtEnd: boolean;
-  separators: boolean;
-  /** A small centered title (iOS), or one at the start */
-  centeredTitle: boolean;
 }
 
 /** What `useDropdownMenu` hands the menu. Named so the build can emit the hook returning it. */

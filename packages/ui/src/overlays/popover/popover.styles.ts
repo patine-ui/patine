@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { ARROW_SIDE, POPOVER_DESIGN } from './popover.constants';
+import { ARROW_SIDE, POPOVER_LOOK } from './popover.constants';
 
 export const styles = StyleSheet.create({
   // Placed before the backdrop, so the web's modal focus lands inside it rather than on the backdrop; zIndex lifts it above.
@@ -11,14 +11,14 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const look = POPOVER_DESIGN[t.design];
+  const look = POPOVER_LOOK;
   return {
     panel: {
       width: look.width,
       padding: look.padding,
       backgroundColor: t.colors.sheet,
       borderRadius: t.radius[look.radius],
-      borderWidth: look.border ? 1 : 0,
+      borderWidth: 1,
       borderColor: t.colors.border,
       boxShadow: t.shadows.lg,
     },

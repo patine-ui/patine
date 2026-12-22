@@ -7,7 +7,7 @@ import { ARROW_FOCUS, focusInside } from '@/core/a11y/keyboard.utils';
 import { FeelView, useArriveStyle, useGlowStyle, useSpringPresence } from '@/core/animation';
 import { Modal } from '@/core/primitives/Modal';
 import { Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { fromLeft } from '@/core/utils/style.utils';
 import { useAnchor } from './hooks/useAnchor';
 import { DROPDOWN_DROP, DROPDOWN_MAX_HEIGHT } from './sheet.constants';
@@ -30,12 +30,11 @@ export const Dropdown = ({
   onClosed,
   style,
   theme: themeProp,
-  design,
   testID,
 }: DropdownProps) => {
   const words = useLabels();
   const rtl = useDirection() === 'rtl';
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const windowSize = useWindowDimensions();
   const { mounted, progress } = useSpringPresence({ visible, spring: theme.motion.springs.snap, onHidden: onClosed });
   // In an app the modal covers the window. A page that pins modals over a smaller area, like a phone preview, moves it.
@@ -54,7 +53,7 @@ export const Dropdown = ({
   const field = toLocalRect(anchor, area);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <Modal visible transparent animationType="none" onRequestClose={onClose} testID={testID}>
         {/* One view around the field and the list, so arrow keys go between them */}
         <View ref={root.ref} onLayout={root.measure} style={styles.fill} pointerEvents="box-none" {...ARROW_FOCUS}>

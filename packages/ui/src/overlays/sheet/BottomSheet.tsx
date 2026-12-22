@@ -10,7 +10,7 @@ import { useControllableState } from '@/core/hooks/useControllableState';
 import { Modal } from '@/core/primitives/Modal';
 import { Slot } from '@/core/primitives/Slot';
 import { Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { HandleBar } from './components/HandleBar';
 import { SheetCloseButton } from './components/SheetCloseButton';
 import { SheetHeader } from './components/SheetHeader';
@@ -67,14 +67,13 @@ const SheetPanel = ({
   showCloseButton = true,
   styles: slots,
   theme: themeProp,
-  design,
   onOpened,
   onClosed,
   testID,
 }: Omit<BottomSheetProps, 'trigger' | 'defaultOpen'>) => {
   const words = useLabels();
   const closeLabel = closeLabelProp ?? words.close;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const onClose = () => onOpenChange?.(false);
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // The room the modal really has: the window on native, but on the web it can be a smaller host (a phone mock-up in a page).
@@ -150,7 +149,7 @@ const SheetPanel = ({
     ) : null;
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose} testID={testID}>
         <DragRoot style={styles.fill}>
           <KeyboardAvoidingView

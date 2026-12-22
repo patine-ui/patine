@@ -57,18 +57,20 @@ describe('ActionSheet', () => {
 
   it('closes on Cancel without running an action', async () => {
     const onPress = jest.fn();
-    await render(<Harness design="ios" actions={[{ label: 'Share', onPress }]} />);
+    await render(<Harness actions={[{ label: 'Share', onPress }]} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));
     await finishAnimations();
     expect(onPress).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
-  it('shows Cancel by default in the iOS design only', async () => {
-    const { rerender } = await render(<ActionSheet open onOpenChange={jest.fn()} actions={[]} design="material" />);
-    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
-    await rerender(<ActionSheet open onOpenChange={jest.fn()} actions={[]} design="material" showCancel cancelLabel="Dismiss" />);
+  it('shows Cancel by default, under its own label or not at all', async () => {
+    const { rerender } = await render(<ActionSheet open onOpenChange={jest.fn()} actions={[]} />);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    await rerender(<ActionSheet open onOpenChange={jest.fn()} actions={[]} cancelLabel="Dismiss" />);
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeTruthy();
+    await rerender(<ActionSheet open onOpenChange={jest.fn()} actions={[]} showCancel={false} />);
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
   it('ignores a disabled action', async () => {

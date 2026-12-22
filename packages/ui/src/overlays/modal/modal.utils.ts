@@ -11,11 +11,8 @@ export const resolveModalLayout = (size: ModalSize, fullScreen: boolean | undefi
 export const getDrawerWidth = (size: ModalSize, windowWidth: number) =>
   size === 'full' ? windowWidth : Math.min(MODAL_SIZE[size].drawer, Math.round(windowWidth * DRAWER_MAX_RATIO));
 
-/** The close button's corner: half the padding in, or iOS's circle a little inside the padding; `top` clears the status bar. */
-export const getClosePlace = (top: number, padding: number, filled: boolean) => {
-  const inset = filled ? padding - 4 : padding / 2;
-  return {
-    top: top + inset,
-    end: inset,
-  };
-};
+/** The close button's corner: half the padding in; `top` clears the status bar. */
+export const getClosePlace = (top: number, padding: number) => ({
+  top: top + padding / 2,
+  end: padding / 2,
+});

@@ -5,12 +5,12 @@ import { View } from '@/core/primitives/View';
 import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { DialogClose, DialogDescription, DialogTitle, DialogTrigger, renderDialogActions } from '@/overlays/dialog/Dialog';
 import { DialogContext, useDialogContext } from '@/overlays/dialog/DialogContext';
+import { useDialog } from '@/overlays/dialog/hooks/useDialog';
 import { useDialogContent } from '@/overlays/dialog/hooks/useDialogContent';
 import { ModalPanel } from './components/ModalPanel';
-import { useModal } from './hooks/useModal';
 import { useModalFrame } from './hooks/useModalFrame';
 import { useModalLayout } from './ModalContext';
-import { MODAL_DESIGN, MODAL_LAYOUT } from './modal.constants';
+import { MODAL_LAYOUT } from './modal.constants';
 import { styles, themed } from './modal.styles';
 import type { ModalBodyProps, ModalContentProps, ModalLayoutProps, ModalProps, ModalSectionProps } from './modal.types';
 import { resolveModalLayout } from './modal.utils';
@@ -33,7 +33,7 @@ export const Modal = ({
   showCloseButton,
   ...props
 }: ModalProps) => {
-  const ctx = useModal(props);
+  const ctx = useDialog(props, false);
   return (
     <DialogContext.Provider value={ctx}>
       {hasShorthand(trigger, title, description, footer, actions) ? (
@@ -81,7 +81,6 @@ export const ModalContent = ({ size = 'md', fullScreen, ...rest }: ModalContentP
     layout: resolveModalLayout(size, fullScreen, window.width),
     size,
     theme: ctx.theme,
-    look: MODAL_DESIGN[ctx.theme.design],
   });
   const content = useDialogContent(ctx, frame.from);
   if (!content.mounted) return null;

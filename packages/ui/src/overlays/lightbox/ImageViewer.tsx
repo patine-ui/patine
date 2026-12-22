@@ -11,12 +11,12 @@ import { Modal } from '@/core/primitives/Modal';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { formatSlideLabel } from '@/display/carousel/carousel.utils';
 import { Pager } from '@/display/carousel/Pager';
 import { EXPANDED_TOP_INSET } from '@/overlays/sheet/sheet.constants';
 import { ZoomableImage } from './components/ZoomableImage';
-import { LIGHTBOX_DESIGN, ZOOM } from './lightbox.constants';
+import { ZOOM } from './lightbox.constants';
 import { styles, themed } from './lightbox.styles';
 import type { ImageViewerProps } from './lightbox.types';
 import { dismissOpacity, getBarInset, getCounterPlace } from './lightbox.utils';
@@ -37,12 +37,10 @@ export const ImageViewer = ({
   swipeToClose = true,
   labels: labelsProp,
   theme: themeProp,
-  design,
   testID,
 }: ImageViewerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const platform = usePlatform();
-  const look = LIGHTBOX_DESIGN[theme.design];
   const words = useLabels();
   const labels = { ...words.lightbox, ...labelsProp };
   const [index, setIndex] = useControllableState(value, defaultValue, onValueChange);
@@ -75,7 +73,7 @@ export const ImageViewer = ({
   const backdropFade = { opacity: animatedMultiply(progress, dismissOpacity(drag)) };
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={close} testID={testID}>
         <AnimatedView style={[styles.backdropFill, sheet.backdrop, backdropFade]} />
         <AnimatedView style={[styles.backdropFill, fade]} aria-modal accessibilityViewIsModal {...(IS_WEB ? { onKeyDown } : {})}>
@@ -86,7 +84,7 @@ export const ImageViewer = ({
             showArrows={platform === 'web' && images.length > 1}
             aria-label={counter}
             labels={{ previous: labels.previous, next: labels.next, slide: labels.image }}
-            theme={themeOverride}
+            theme={themeProp}
             style={styles.fill}
             testID={testID ? `${testID}-pager` : undefined}
           >
@@ -105,7 +103,7 @@ export const ImageViewer = ({
               />
             ))}
           </Pager>
-          <View style={[styles.bar, look.closeSide === 'end' && styles.barEnd, sheet.bar, getBarInset(top)]}>
+          <View style={[styles.bar, sheet.bar, getBarInset(top)]}>
             <Touchable
               theme={theme}
               role="button"
@@ -119,13 +117,10 @@ export const ImageViewer = ({
             </Touchable>
             {images.length > 1 ? (
               <Text
-                theme={themeOverride}
+                theme={themeProp}
                 weight="medium"
                 aria-live="polite"
-                style={[
-                  look.counter === 'center' ? [styles.counterCenter, getCounterPlace(top, theme.spacing.md)] : styles.counter,
-                  sheet.counter,
-                ]}
+                style={[styles.counter, getCounterPlace(top, theme.spacing.md), sheet.counter]}
               >
                 {`${index + 1} / ${images.length}`}
               </Text>

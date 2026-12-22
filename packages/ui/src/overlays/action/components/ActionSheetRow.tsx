@@ -11,11 +11,9 @@ import { getRowLabel, getRowMinHeight, getRowRole, getRowState } from '@/overlay
 export const ActionSheetRow = ({
   action,
   onPress,
-  grouped,
   cancel = false,
   separated,
   rowHeight,
-  iconAtEnd = false,
   compact = false,
   menu = false,
   theme,
@@ -23,10 +21,9 @@ export const ActionSheetRow = ({
 }: ActionSheetRowProps) => {
   const sheet = themed(theme);
   // Disabled rows take Touchable's dim, like every other control.
-  const label = action.destructive ? sheet.destructive : grouped ? sheet.groupedLabel : sheet.label;
+  const label = action.destructive ? sheet.destructive : sheet.label;
   // A phone has no keys to press.
   const shortcut = compact ? action.shortcut : undefined;
-  const atEnd = grouped && [styles.groupedCheck, sheet.groupedCheck];
   return (
     <Touchable
       theme={theme}
@@ -38,7 +35,6 @@ export const ActionSheetRow = ({
       testID={action.testID}
       style={[
         styles.row,
-        grouped && styles.groupedRow,
         getRowMinHeight(rowHeight),
         sheet.row,
         compact && sheet.compactRow,
@@ -46,14 +42,9 @@ export const ActionSheetRow = ({
         slots?.[cancel ? 'cancel' : 'action'],
       ]}
     >
-      {iconAtEnd ? null : <ContentColor color={action.destructive ? theme.colors.danger : undefined}>{action.icon}</ContentColor>}
-      <View style={grouped ? styles.groupedText : styles.text}>
-        <Text
-          size={grouped ? 'lg' : compact ? 'sm' : 'md'}
-          weight={cancel && grouped ? 'semibold' : 'regular'}
-          style={[label, slots?.[cancel ? 'cancelLabel' : 'actionLabel']]}
-          numberOfLines={1}
-        >
+      <ContentColor color={action.destructive ? theme.colors.danger : undefined}>{action.icon}</ContentColor>
+      <View style={styles.text}>
+        <Text size={compact ? 'sm' : 'md'} style={[label, slots?.[cancel ? 'cancelLabel' : 'actionLabel']]} numberOfLines={1}>
           {action.label}
         </Text>
         {action.description ? (
@@ -68,16 +59,11 @@ export const ActionSheetRow = ({
         </Text>
       ) : null}
       {action.selected || action.checked ? (
-        <Text weight="semibold" color="primary" style={[atEnd, slots?.check]}>
+        <Text weight="semibold" color="primary" style={slots?.check}>
           {CHECK_MARK}
         </Text>
       ) : null}
-      {iconAtEnd ? <ContentColor color={action.destructive ? theme.colors.danger : undefined}>{action.icon}</ContentColor> : null}
-      {action.actions ? (
-        <View style={atEnd}>
-          <ChevronMark />
-        </View>
-      ) : null}
+      {action.actions ? <ChevronMark /> : null}
     </Touchable>
   );
 };

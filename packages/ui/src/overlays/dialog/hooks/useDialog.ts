@@ -2,17 +2,16 @@ import { useId, useMemo, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
-import { DIALOG_DESIGN } from '@/overlays/dialog/dialog.constants';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import type { DialogContextValue, DialogProps } from '@/overlays/dialog/dialog.types';
 
-/** A dialog's shared state: open or not (controlled or its own), the ids that label it, and its design. */
+/** A dialog's shared state: open or not (controlled or its own), the ids that label it, and its theme. */
 export const useDialog = (
-  { open: openProp, defaultOpen = false, onOpenChange, dismissible = true, theme: themeProp, design }: DialogProps,
+  { open: openProp, defaultOpen = false, onOpenChange, dismissible = true, theme: themeProp }: DialogProps,
   alert: boolean
 ): DialogContextValue => {
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const id = useId();
   const initialFocus = useRef<HostInstance | null>(null);
   return useMemo(
@@ -25,9 +24,8 @@ export const useDialog = (
       descriptionId: `${id}-description`,
       initialFocus,
       theme,
-      themeOverride,
-      look: DIALOG_DESIGN[theme.design],
+      themeOverride: themeProp,
     }),
-    [open, setOpen, dismissible, alert, id, theme, themeOverride]
+    [open, setOpen, dismissible, alert, id, theme, themeProp]
   );
 };

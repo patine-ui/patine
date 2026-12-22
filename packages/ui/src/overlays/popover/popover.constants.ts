@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { PopoverDesign, PopoverSide } from './popover.types';
+import type { PopoverLook, PopoverSide } from './popover.types';
 
 export const POPOVER_SIDE = {
   top: 'top',
@@ -47,10 +46,5 @@ export const SIDE_SHIFT: Record<PopoverSide, { axis: 'translateX' | 'translateY'
   right: { axis: 'translateX', from: -SLIDE_DISTANCE },
 };
 
-/** iPad popovers point at what opened them; Material, web and brand float a bordered or raised card beside it. */
-export const POPOVER_DESIGN: Record<Design, PopoverDesign> = {
-  brand: { width: 288, padding: 16, radius: 'md', border: true, arrow: false, sideOffset: 6 },
-  ios: { width: 320, padding: 16, radius: 'lg', border: false, arrow: true, sideOffset: 4 },
-  material: { width: 280, padding: 16, radius: 'lg', border: false, arrow: false, sideOffset: 4 },
-  web: { width: 288, padding: 12, radius: 'sm', border: true, arrow: false, sideOffset: 4 },
-};
+/** A bordered card that floats beside its trigger. */
+export const POPOVER_LOOK: PopoverLook = { width: 288, padding: 16, radius: 'md', sideOffset: 6 };

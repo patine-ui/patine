@@ -39,13 +39,10 @@ export interface Placement {
   arrow: number;
 }
 
-export interface PopoverDesign {
+export interface PopoverLook {
   width: number;
   padding: number;
   radius: keyof Theme['radius'];
-  border: boolean;
-  /** Draw an arrow pointing at the trigger by default */
-  arrow: boolean;
   sideOffset: number;
 }
 
@@ -58,7 +55,7 @@ export interface PopoverContextValue {
 
 /** The shorthand: give `trigger` and the popover draws its own trigger and content, with `children` as the content. */
 export interface PopoverShorthandProps
-  extends Pick<PopoverContentProps, 'side' | 'align' | 'sideOffset' | 'arrow' | 'presentation' | 'aria-label' | 'theme' | 'design'> {
+  extends Pick<PopoverContentProps, 'side' | 'align' | 'sideOffset' | 'arrow' | 'presentation' | 'aria-label' | 'theme'> {
   /** One pressable element, such as a Button, that opens and closes it */
   trigger?: React.ReactElement;
 }
@@ -98,13 +95,13 @@ export interface PopoverPlacementProps {
   side?: PopoverSide;
   /** Which edge of the trigger it lines up with. `start` and `end` follow the layout direction. Default: 'center' */
   align?: PopoverAlign;
-  /** Space from the trigger. Default: the design's */
+  /** Space from the trigger. Default: 6 */
   sideOffset?: number;
 }
 
 export interface PopoverContentProps extends PopoverPlacementProps, ThemableProps {
   children: React.ReactNode;
-  /** An arrow pointing at the trigger. Default: true in the iOS design, false otherwise */
+  /** An arrow pointing at the trigger. Default: false */
   arrow?: boolean;
   /** By the trigger, or a bottom sheet (as `DropdownMenu` does). Default: 'popover' */
   presentation?: PopoverPresentation;

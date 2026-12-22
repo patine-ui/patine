@@ -4,12 +4,12 @@ import { useFinePointer } from '@/core/hooks/useFinePointer';
 import { Slot } from '@/core/primitives/Slot';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { isPressableElement } from '@/core/utils/slot.utils';
 import { Dropdown } from '@/overlays/sheet/Dropdown';
 import { useDropdownFit } from '@/overlays/sheet/hooks/useDropdownFit';
 import { ActionSheet } from './ActionSheet';
-import { COMPACT_MENU, MENU_ALIGN, MENU_DESIGN, MENU_PRESENTATION } from './action.constants';
+import { COMPACT_ROW_HEIGHT, MENU_ALIGN, MENU_PRESENTATION, MENU_ROW_HEIGHT, MENU_WIDTH } from './action.constants';
 import type { DropdownMenuProps } from './action.types';
 import { getMenuAnchor, getTriggerKeys } from './action.utils';
 import { ActionRows } from './components/ActionRows';
@@ -33,11 +33,9 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = MENU_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const windowSize = useWindowDimensions();
   const menu = useDropdownMenu(props);
   const level = useActionLevel(actions, theme.animation.duration, menu.close);
@@ -57,7 +55,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
   const compact = useFinePointer();
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View ref={menu.anchor.ref} collapsable={false} style={style} {...getTriggerKeys(menu, openOnLongPress)}>
         {typeof children === 'function' ? (
           children({ open: menu.open, visible: menu.visible })
@@ -78,33 +76,26 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
           title={title}
           styles={slots}
           theme={themeProp}
-          design={design}
           testID={testID && `${testID}-menu`}
         />
       ) : (
         <Dropdown
           visible={menu.visible}
-          anchor={rect && getMenuAnchor(rect, width ?? look.width, align, windowSize.width, rtl)}
+          anchor={rect && getMenuAnchor(rect, width ?? MENU_WIDTH, align, windowSize.width, rtl)}
           onClose={menu.close}
           onClosed={level.onClosed}
           maxHeight={fit.height}
           ready={fit.measured}
           style={slots?.menu}
           theme={themeProp}
-          design={design}
           testID={testID && `${testID}-menu`}
         >
           <ActionRows
             level={level}
-            header={
-              <ActionSheetHeader title={title} grouped={look.centeredTitle && !compact} compact={compact} theme={theme} slots={slots} />
-            }
+            header={<ActionSheetHeader title={title} compact={compact} theme={theme} slots={slots} />}
             hasHeader={!!title}
-            grouped={false}
-            separators={look.separators}
-            rowHeight={compact ? COMPACT_MENU.rowHeight : look.rowHeight}
+            rowHeight={compact ? COMPACT_ROW_HEIGHT : MENU_ROW_HEIGHT}
             compact={compact}
-            iconAtEnd={look.iconAtEnd}
             menu
             menuLabel={title ?? accessibilityLabel}
             onContentSizeChange={fit.onContentSizeChange}

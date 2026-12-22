@@ -7,13 +7,11 @@ import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
 import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
-import { FIELD_DESIGN, FIELD_LABEL } from '@/overlays/sheet/sheet.constants';
 import { fieldStyles, sheetStyles, styles } from '@/overlays/sheet/sheet.styles';
 import type { FieldTriggerProps } from '@/overlays/sheet/sheet.types';
 import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
 import { Chevron } from './Chevron';
 import { FieldEdge } from './FieldEdge';
-import { FloatingLabel } from './FloatingLabel';
 
 /** The field that opens a picker: placeholder or value (or custom `children`), clear button and chevron. */
 export const FieldTrigger = ({
@@ -36,29 +34,14 @@ export const FieldTrigger = ({
 }: FieldTriggerProps) => {
   const dir = useDirection();
   const words = useLabels();
-  const look = FIELD_DESIGN[theme.design];
   const box = fieldStyles(theme);
   const sheet = sheetStyles(theme);
-  const floating = look.label === FIELD_LABEL.floating && !!label;
-  const raised = open || !!displayValue || children != null;
   const invalid = !!error;
   const feel = useFieldFeel(theme, !!open, !disabled);
 
   return (
     <View testID={testID} style={[styles.trigger, box.box, invalid && box.invalid, disabled && cs.disabled, slots?.trigger]}>
       <FieldEdge feel={feel} invalid={invalid} />
-      {floating ? (
-        <FloatingLabel
-          label={label}
-          raised={raised}
-          open={open}
-          invalid={invalid}
-          required={required}
-          borderWidth={1}
-          theme={theme}
-          style={[box.floatingStart, slots?.label]}
-        />
-      ) : null}
       {/* Full-size press target behind the content, so chips and clear stay sibling buttons */}
       <Touchable
         theme={theme}
@@ -85,7 +68,7 @@ export const FieldTrigger = ({
             </View>
           ) : (
             <Text color="textSecondary" pointerEvents="none" style={[startAlign[dir], slots?.placeholder]} numberOfLines={1}>
-              {floating && !raised ? '' : placeholder}
+              {placeholder}
             </Text>
           ))}
       </View>

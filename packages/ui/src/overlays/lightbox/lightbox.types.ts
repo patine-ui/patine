@@ -28,11 +28,6 @@ export interface ImageViewerProps extends ThemableProps {
   testID?: string;
 }
 
-export interface LightboxDesign {
-  closeSide: 'start' | 'end';
-  counter: 'start' | 'center';
-}
-
 /** An image's zoom and pan, in points from its centre. */
 export interface ZoomState {
   scale: number;

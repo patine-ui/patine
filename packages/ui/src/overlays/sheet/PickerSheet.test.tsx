@@ -121,37 +121,28 @@ describe('BottomSheet', () => {
 });
 
 describe('PickerSheet', () => {
-  it('puts Cancel and Done beside the title on iOS, and Cancel and OK after the content in Material', async () => {
-    const sheet = (design: 'ios' | 'material') => (
-      <PickerSheet open onOpenChange={jest.fn()} onConfirm={jest.fn()} title="Pick" design={design}>
+  it('puts Cancel and Done after the content', async () => {
+    await render(
+      <PickerSheet open onOpenChange={jest.fn()} onConfirm={jest.fn()} title="Pick">
         <Text>Body</Text>
       </PickerSheet>
     );
-    const { rerender } = await render(sheet('ios'));
-    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
-    const iosText = screen.getAllByText(/Pick|Body|Cancel|Done/).map((node) => node.props.children);
-    expect(iosText).toEqual(['Cancel', 'Pick', 'Done', 'Body']);
-
-    await rerender(sheet('material'));
-    const materialText = screen.getAllByText(/Pick|Body|Cancel|OK/).map((node) => node.props.children);
-    expect(materialText).toEqual(['Pick', 'Body', 'Cancel', 'OK']);
+    const order = screen.getAllByText(/Pick|Body|Cancel|Done/).map((node) => node.props.children);
+    expect(order).toEqual(['Pick', 'Body', 'Cancel', 'Done']);
   });
 
-  it("confirms with the app's translated Done and OK", async () => {
-    const sheet = (design: 'ios' | 'material') => (
-      <PatineProvider labels={{ done: 'Fertig', ok: 'Okay' }}>
-        <PickerSheet open onOpenChange={jest.fn()} onConfirm={jest.fn()} title="Pick" design={design}>
+  it("confirms with the app's translated Done", async () => {
+    await render(
+      <PatineProvider labels={{ done: 'Fertig' }}>
+        <PickerSheet open onOpenChange={jest.fn()} onConfirm={jest.fn()} title="Pick">
           <Text>Body</Text>
         </PickerSheet>
       </PatineProvider>
     );
-    const { rerender } = await render(sheet('ios'));
     expect(screen.getByRole('button', { name: 'Fertig' })).toBeTruthy();
-    await rerender(sheet('material'));
-    expect(screen.getByRole('button', { name: 'Okay' })).toBeTruthy();
   });
 
-  it('cancels and confirms from the header', async () => {
+  it('cancels and confirms from the footer', async () => {
     const onClose = jest.fn();
     const onConfirm = jest.fn();
     await render(

@@ -6,7 +6,7 @@ import { IS_WEB } from '@/core/core.constants';
 import { useMeasure } from '@/core/hooks/useMeasure';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FloatingModal } from '@/overlays/popover/components/FloatingModal';
 import { FloatingPanel } from '@/overlays/popover/components/FloatingPanel';
 import { POPOVER_SIDE } from '@/overlays/popover/popover.constants';
@@ -15,7 +15,7 @@ import { chain, liftToTopLayer, type TopLayerNode } from '@/overlays/popover/pop
 import type { AnchorRect } from '@/overlays/sheet/sheet.types';
 import { toLocalRect } from '@/overlays/sheet/sheet.utils';
 import { useTooltip } from './hooks/useTooltip';
-import { TOOLTIP_DESIGN } from './tooltip.constants';
+import { TOOLTIP_LOOK } from './tooltip.constants';
 import { styles, themed } from './tooltip.styles';
 import type { TooltipChildProps, TooltipProps } from './tooltip.types';
 
@@ -35,11 +35,9 @@ export const Tooltip = ({
   delayDuration,
   style,
   theme: themeProp,
-  design,
   testID,
 }: TooltipProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = TOOLTIP_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const tooltip = useTooltip({ open, defaultOpen, onOpenChange, delayDuration });
   const { mounted, progress } = usePresence({ visible: tooltip.open, duration: theme.animation.duration });
   const windowSize = useWindowDimensions();
@@ -92,14 +90,13 @@ export const Tooltip = ({
       area={area}
       side={side}
       align={align}
-      sideOffset={sideOffset ?? look.sideOffset}
+      sideOffset={sideOffset ?? TOOLTIP_LOOK.sideOffset}
       progress={progress}
       ready={ready}
-      arrowColor={look.arrow ? theme.colors[look.background] : undefined}
-      style={[IS_WEB && styles.webFixed, look.raised && [styles.raised, themed(theme).raised], themed(theme).bubble, style]}
+      style={[IS_WEB && styles.webFixed, themed(theme).bubble, style]}
     >
       {typeof content === 'string' || typeof content === 'number' ? (
-        <Text theme={themeOverride} size={look.textSize} color={look.foreground}>
+        <Text theme={themeProp} size={TOOLTIP_LOOK.textSize} color={TOOLTIP_LOOK.foreground}>
           {content}
         </Text>
       ) : (
@@ -110,7 +107,7 @@ export const Tooltip = ({
 
   const screenArea = { x: 0, y: 0, ...windowSize };
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View ref={wrapper} collapsable={false}>
         {trigger}
       </View>

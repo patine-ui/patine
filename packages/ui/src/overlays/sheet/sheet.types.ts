@@ -17,16 +17,7 @@ import type { SharedValue } from 'react-native-reanimated';
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DragGesture, PressFeel, SpringShape } from '@/core/animation/animation.types';
 import type { DistributiveOmit, OpenStateProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
-import type {
-  FIELD_ARROW,
-  FIELD_LABEL,
-  FIELD_PRESENTATION,
-  SHEET_ACTIONS,
-  SHEET_PRESENTATION,
-  SHEET_SNAP,
-  SNAP_CONTENT,
-  TITLE_ALIGN,
-} from './sheet.constants';
+import type { FIELD_PRESENTATION, SHEET_PRESENTATION, SHEET_SNAP, SNAP_CONTENT } from './sheet.constants';
 
 /** `auto`: a centered modal on web windows wider than the sheet, a bottom sheet everywhere else. */
 export type SheetPresentation = ValueOf<typeof SHEET_PRESENTATION>;
@@ -104,7 +95,7 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
 export interface SheetChromeProps extends ThemableProps, OpenStateProps {
   /** The header title */
   title?: React.ReactNode;
-  /** Default: `labels.ok` ('OK') in the Material design, else `labels.done` ('Done') */
+  /** Default: `labels.done` ('Done') */
   confirmLabel?: string;
   /** Default: 'Cancel' */
   cancelLabel?: string;
@@ -119,7 +110,7 @@ export interface SheetChromeProps extends ThemableProps, OpenStateProps {
 export interface PickerSheetProps extends Omit<SheetChromeProps, 'presentation'> {
   /** Default: the field's presentation, else 'auto' */
   presentation?: FieldPresentation;
-  /** Called when the user presses Done (OK in Material) */
+  /** Called when the user presses Done */
   onConfirm?: () => void;
   /** Dims Done and blocks it, e.g. until a choice is valid. Default: false */
   confirmDisabled?: boolean;
@@ -163,30 +154,6 @@ export interface SheetButtonProps {
 
 /** Where a drag or a wheel gesture leaves the sheet. */
 export type SheetSnap = ValueOf<typeof SHEET_SNAP>;
-
-export interface SheetDesign {
-  /** Where Cancel and Done go: beside the title, or in a row at the bottom */
-  actions: ValueOf<typeof SHEET_ACTIONS>;
-  titleAlign: ValueOf<typeof TITLE_ALIGN>;
-  /** Which label confirms: Material's OK, or Done */
-  confirmLabel: 'done' | 'ok';
-}
-
-export interface FieldDesign {
-  /** Above the field, or inside it until there's a value and then on its top border */
-  label: ValueOf<typeof FIELD_LABEL>;
-  /** The open/close indicator: a chevron, or a filled triangle (Material) */
-  arrow: ValueOf<typeof FIELD_ARROW>;
-  minHeight: number;
-  /** The border color while closed */
-  outline: keyof Theme['colors'];
-  /** The border color under a pointer, while closed */
-  hoverOutline: keyof Theme['colors'];
-  /** The border, in the primary color, while open */
-  openBorderWidth: number;
-  /** A soft ring around the field while open */
-  focusRing: boolean;
-}
 
 export interface SheetDragFrame {
   height: number;
@@ -500,8 +467,6 @@ export interface FieldLabelProps {
   label: string;
   invalid?: boolean;
   required?: boolean;
-  /** `renderTrigger` replaces the field, and the floating label with it, so the label goes above */
-  customTrigger?: boolean;
   theme: Theme;
   style?: StyleProp<TextStyle>;
 }
@@ -525,21 +490,8 @@ export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> 
   testID?: string;
 }
 
-export interface FloatingLabelProps {
-  label: string;
-  /** On the border, small; otherwise resting inside the empty field */
-  raised: boolean;
-  open: boolean;
-  invalid?: boolean;
-  required?: boolean;
-  borderWidth: number;
-  theme: Theme;
-  style?: StyleProp<TextStyle>;
-}
-
 export interface FieldFrameProps extends FieldStatusProps {
   label?: string;
-  customTrigger?: boolean;
   /** The message centered under the box, for content centered in its row */
   centered?: boolean;
   theme: Theme;
@@ -551,7 +503,6 @@ export interface FieldFrameProps extends FieldStatusProps {
 export interface FieldMessageProps extends Omit<FieldStatusProps, 'required'> {
   /** Under content centered in its row, such as a code's boxes, rather than a field's text */
   centered?: boolean;
-  theme: Theme;
   style?: StyleProp<TextStyle>;
 }
 

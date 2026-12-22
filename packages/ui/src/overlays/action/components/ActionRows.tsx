@@ -18,11 +18,8 @@ export const ActionRows = ({
   level,
   header,
   hasHeader,
-  grouped,
-  separators,
   rowHeight,
   compact = false,
-  iconAtEnd,
   menu = false,
   menuLabel,
   onContentSizeChange,
@@ -73,11 +70,9 @@ export const ActionRows = ({
               <ActionSheetRow
                 action={action}
                 onPress={level.press}
-                grouped={grouped}
-                separated={!first && !heading && (separators || !!action.separator)}
+                separated={!first && !heading && !!action.separator}
                 rowHeight={rowHeight}
                 compact={compact}
-                iconAtEnd={iconAtEnd}
                 menu={menu}
                 theme={theme}
                 slots={slots}

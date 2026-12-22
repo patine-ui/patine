@@ -1,16 +1,16 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { BottomSheet } from '@/overlays/sheet/BottomSheet';
-import { ACTION_SHEET_DESIGN } from './action.constants';
-import { styles, themed } from './action.styles';
+import { SHEET_ROW_HEIGHT } from './action.constants';
+import { styles } from './action.styles';
 import type { ActionSheetProps } from './action.types';
 import { ActionRows } from './components/ActionRows';
 import { ActionSheetHeader } from './components/ActionSheetHeader';
 import { ActionSheetRow } from './components/ActionSheetRow';
 import { useActionLevel } from './hooks/useActionLevel';
 
-/** A list of actions in a bottom sheet: iOS cards with a separate Cancel, or Material and web rows with icons. `useActionSheet` shows one from a call. */
+/** A list of actions in a bottom sheet, with Cancel under them. `useActionSheet` shows one from a call. */
 export const ActionSheet = ({
   open,
   defaultOpen = false,
@@ -20,72 +20,51 @@ export const ActionSheet = ({
   title,
   message,
   cancelLabel: cancelLabelProp,
-  showCancel,
+  showCancel = true,
   presentation,
   sheetProps,
   styles: slots,
   theme: themeProp,
-  design,
   testID,
 }: ActionSheetProps) => {
   const words = useLabels();
   const cancelLabel = cancelLabelProp ?? words.cancel;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [visible, setVisible] = useControllableState(open, defaultOpen, onOpenChange);
   const onClose = () => setVisible(false);
-  const look = ACTION_SHEET_DESIGN[theme.design];
-  const { grouped } = look;
   const level = useActionLevel(actions, theme.animation.duration, onClose, sheetProps?.onClosed);
   const hasHeader = !!(title || message);
-  const group = grouped && [styles.group, themed(theme).groupCard, slots?.group];
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <BottomSheet
         expandable={false}
-        showHandle={!grouped}
         presentation={presentation}
         // Its own rows and Cancel close it; a ✕ would only add a header row
         showCloseButton={false}
         {...sheetProps}
-        styles={grouped ? { ...sheetProps?.styles, sheet: [styles.groupedSheet, sheetProps?.styles?.sheet] } : sheetProps?.styles}
         trigger={trigger}
         open={visible}
         onOpenChange={setVisible}
         onClosed={level.onClosed}
         theme={themeProp}
-        design={design}
         testID={testID}
       >
-        <View style={group || styles.group}>
+        <View style={styles.sheet}>
           {/* The title stays put while the actions scroll; a submenu has its own */}
-          {level.parent === undefined ? (
-            <ActionSheetHeader title={title} message={message} grouped={grouped} theme={theme} slots={slots} />
-          ) : null}
-          <ActionRows
-            level={level}
-            header={null}
-            hasHeader={hasHeader}
-            grouped={grouped}
-            separators={grouped}
-            rowHeight={look.rowHeight}
+          {level.parent === undefined ? <ActionSheetHeader title={title} message={message} theme={theme} slots={slots} /> : null}
+          <ActionRows level={level} header={null} hasHeader={hasHeader} rowHeight={SHEET_ROW_HEIGHT} theme={theme} slots={slots} />
+        </View>
+        {showCancel && (
+          <ActionSheetRow
+            action={{ label: cancelLabel, testID: testID ? `${testID}-cancel` : undefined }}
+            onPress={() => onClose()}
+            cancel
+            separated
+            rowHeight={SHEET_ROW_HEIGHT}
             theme={theme}
             slots={slots}
           />
-        </View>
-        {(showCancel ?? look.showCancel) && (
-          <View style={[group, grouped && styles.cancelGroup]}>
-            <ActionSheetRow
-              action={{ label: cancelLabel, testID: testID ? `${testID}-cancel` : undefined }}
-              onPress={() => onClose()}
-              grouped={grouped}
-              cancel
-              separated={!grouped}
-              rowHeight={look.rowHeight}
-              theme={theme}
-              slots={slots}
-            />
-          </View>
         )}
       </BottomSheet>
     </ThemeScope>

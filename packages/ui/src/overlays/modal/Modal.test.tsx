@@ -100,14 +100,6 @@ describe('Modal', () => {
     expect(screen.getByTestId('outer')).toBeTruthy();
     expect(screen.getByTestId('inner')).toBeTruthy();
   });
-
-  it('draws every design', async () => {
-    for (const design of ['brand', 'ios', 'material', 'web'] as const) {
-      await render(<Example open design={design} />);
-      await finishAnimations();
-      expect(screen.getByTestId('modal').props.role).toBe('dialog');
-    }
-  });
 });
 
 describe('Drawer', () => {

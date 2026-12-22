@@ -39,7 +39,6 @@ const Example = ({ onAction, ...props }: AlertDialogProps & { onAction?: () => v
 );
 
 const isOpen = () => screen.queryByTestId('alert') !== null;
-const labelColor = (name: string) => StyleSheet.flatten(screen.getByText(name).props.style).color;
 
 describe('AlertDialog', () => {
   beforeEach(() => {
@@ -90,18 +89,10 @@ describe('AlertDialog', () => {
     expect(isOpen()).toBe(false);
   });
 
-  it('draws a destructive action filled in brand, and as red text in iOS', async () => {
-    const { rerender } = await render(<Example />);
+  it('draws a destructive action filled in the danger color', async () => {
+    await render(<Example />);
     const box = StyleSheet.flatten(screen.getByRole('button', { name: 'Delete' }).props.style);
     expect(box.backgroundColor).toBe(lightTheme.colors.danger);
-    await rerender(<Example design="ios" />);
-    expect(labelColor('Delete')).toBe(lightTheme.colors.danger);
-    expect(labelColor('Cancel')).toBe(lightTheme.colors.primary);
-  });
-
-  it('centers the text in iOS', async () => {
-    await render(<Example design="ios" />);
-    expect(StyleSheet.flatten(screen.getByRole('heading', { name: 'Delete note?' }).props.style).textAlign).toBe('center');
   });
 });
 

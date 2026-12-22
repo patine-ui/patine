@@ -4,7 +4,7 @@ import { useDialogContent } from '@/overlays/dialog/hooks/useDialogContent';
 import { ModalPanel } from './components/ModalPanel';
 import { useModalFrame } from './hooks/useModalFrame';
 import { Modal, ModalBody, ModalClose, ModalDescription, ModalFooter, ModalHeader, ModalLayout, ModalTitle, ModalTrigger } from './Modal';
-import { MODAL_DESIGN, MODAL_LAYOUT } from './modal.constants';
+import { MODAL_LAYOUT } from './modal.constants';
 import type { DrawerContentProps, DrawerProps } from './modal.types';
 
 /**
@@ -49,7 +49,6 @@ export const DrawerContent = ({ side = 'end', size = 'sm', ...rest }: DrawerCont
     size,
     side,
     theme: ctx.theme,
-    look: MODAL_DESIGN[ctx.theme.design],
   });
   const content = useDialogContent(ctx, frame.from);
   if (!content.mounted) return null;

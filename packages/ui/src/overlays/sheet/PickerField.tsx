@@ -1,5 +1,5 @@
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldFrame } from './components/FieldFrame';
 import { FieldTrigger } from './components/FieldTrigger';
 import { FieldSheetContext } from './hooks/useFieldSheet';
@@ -27,27 +27,18 @@ export const PickerField = ({
   style,
   styles: slots,
   theme: themeProp,
-  design,
   testID,
   children,
 }: PickerFieldProps) => {
   const words = useLabels();
   const placeholder = placeholderProp ?? words.select;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const field = usePickerField({ disabled, presentation, open, defaultOpen, onOpenChange });
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={style}>
-        <FieldFrame
-          label={label}
-          error={error}
-          helperText={helperText}
-          required={required}
-          customTrigger={!!renderTrigger}
-          theme={theme}
-          slots={slots}
-        >
+        <FieldFrame label={label} error={error} helperText={helperText} required={required} theme={theme} slots={slots}>
           <View ref={field.anchor.ref} collapsable={false}>
             {renderTrigger ? (
               renderTrigger({ open: field.toggle, displayValue, disabled, error })

@@ -1,4 +1,4 @@
-import { Children, isValidElement, useContext } from 'react';
+import { useContext } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
 
 import { FeelView } from '@/core/animation';
@@ -14,7 +14,7 @@ import { DialogButton } from './components/DialogButton';
 import { DialogCloseButton } from './components/DialogCloseButton';
 import { PressSlot } from './components/PressSlot';
 import { DialogCloseRoomContext, DialogContext, useDialogContext } from './DialogContext';
-import { DIALOG_FOOTER, DIALOG_RISE } from './dialog.constants';
+import { DIALOG_LOOK, DIALOG_RISE } from './dialog.constants';
 import { styles, themed } from './dialog.styles';
 import type {
   DialogAction,
@@ -24,7 +24,6 @@ import type {
   DialogProps,
   DialogSectionProps,
 } from './dialog.types';
-import { getFooterDirection } from './dialog.utils';
 import { useDialog } from './hooks/useDialog';
 import { useDialogContent } from './hooks/useDialogContent';
 
@@ -75,7 +74,7 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
   const ctx = useDialogContext();
   const { theme, alert } = ctx;
   const showClose = showCloseButton ?? !alert;
-  const content = useDialogContent(ctx, { y: DIALOG_RISE, scaleFrom: ctx.look.scaleFrom });
+  const content = useDialogContent(ctx, { y: DIALOG_RISE, scaleFrom: DIALOG_LOOK.scaleFrom });
   const sheet = themed(theme);
   if (!content.mounted) return null;
 
@@ -132,56 +131,18 @@ export const DialogHeader = ({ style, ...rest }: DialogSectionProps) => {
 
 /** The dialog's name: a heading that labels it for screen readers. */
 export const DialogTitle = ({ level = 2, style, ...rest }: HeadingProps) => {
-  const { look, titleId, themeOverride, theme } = useDialogContext();
-  return (
-    <Heading nativeID={titleId} level={level} size={look.titleSize} theme={themeOverride} style={[themed(theme).text, style]} {...rest} />
-  );
+  const { titleId, themeOverride } = useDialogContext();
+  return <Heading nativeID={titleId} level={level} size="lg" theme={themeOverride} style={style} {...rest} />;
 };
 
 /** The detail under the title, read out as the dialog's description. */
 export const DialogDescription = ({ style, ...rest }: TextProps) => {
-  const { look, descriptionId, themeOverride, theme } = useDialogContext();
-  return (
-    <Text
-      nativeID={descriptionId}
-      size={look.descriptionSize}
-      color="textSecondary"
-      theme={themeOverride}
-      style={[themed(theme).text, style]}
-      {...rest}
-    />
-  );
+  const { descriptionId, themeOverride } = useDialogContext();
+  return <Text nativeID={descriptionId} size="sm" color="textSecondary" theme={themeOverride} style={style} {...rest} />;
 };
 
-/** The buttons at the bottom: a row at the end, or iOS's full-width cells split by hairlines. */
-export const DialogFooter = ({ children, style, ...rest }: DialogSectionProps) => {
-  const { look, theme } = useDialogContext();
-  const items = Children.toArray(children);
-  const direction = getFooterDirection(look.footer, items.length);
-  if (look.footer === DIALOG_FOOTER.row)
-    return (
-      <View style={[styles.row, style]} {...rest}>
-        {children}
-      </View>
-    );
-  const sheet = themed(theme);
-
-  return (
-    <View style={[styles.cells, sheet.hairline, direction === 'row' ? styles.rowCells : styles.columnCells, sheet.cells, style]} {...rest}>
-      {items.map((item, i) => (
-        <View
-          key={isValidElement(item) ? item.key : String(item)}
-          style={[
-            direction === 'row' ? styles.cell : styles.stackedCell,
-            i > 0 && [sheet.hairline, direction === 'row' ? styles.cellDivider : styles.cells],
-          ]}
-        >
-          {item}
-        </View>
-      ))}
-    </View>
-  );
-};
+/** The buttons at the bottom, in a row at the end. */
+export const DialogFooter = ({ style, ...rest }: DialogSectionProps) => <View style={[styles.row, style]} {...rest} />;
 
 /** The shorthand's layout, built from the parts above: the trigger, then the content with its header, the body and a footer. */
 export const DialogLayout = ({ trigger, title, description, footer, showCloseButton, children }: DialogLayoutProps) => (
@@ -201,9 +162,8 @@ export const DialogLayout = ({ trigger, title, description, footer, showCloseBut
 );
 
 /**
- * The shorthand's `actions`: a button in the dialog's design for each, that runs its `onPress`, then closes (unless `onPress`
- * calls `event.preventDefault()`). An array, not
- * one element, so DialogFooter can lay each button out in its own iOS cell.
+ * The shorthand's `actions`: a button for each, that runs its `onPress`, then closes (unless `onPress`
+ * calls `event.preventDefault()`).
  */
 export const renderDialogActions = (actions: DialogAction[]) =>
   actions.map(({ label, ...rest }) => (

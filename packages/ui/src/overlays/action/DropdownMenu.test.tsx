@@ -101,7 +101,7 @@ describe('DropdownMenu', () => {
 
   it('opens as an action sheet', async () => {
     await render(
-      <DropdownMenu actions={[{ label: 'Share' }]} presentation="sheet" design="ios" aria-label="More">
+      <DropdownMenu actions={[{ label: 'Share' }]} presentation="sheet" aria-label="More">
         <Text>⋯</Text>
       </DropdownMenu>
     );

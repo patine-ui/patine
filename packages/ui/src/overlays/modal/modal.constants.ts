@@ -1,6 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import { DIALOG_BUTTONS, DIALOG_FOOTER } from '@/overlays/dialog/dialog.constants';
-import type { ModalDesign } from './modal.types';
+import type { ModalLook } from './modal.types';
 
 /** A centered modal's widest, and a drawer's width, by size. 'full' fills the screen. */
 export const MODAL_SIZE = {
@@ -30,81 +28,13 @@ export const DRAWER_MAX_RATIO = 0.85;
 export const FULL_SCREEN_RISE = 48;
 /** Room for the close button beside the header text. */
 export const CLOSE_BUTTON_ROOM = 44;
-/** iOS's round close button: a 30pt gray circle, touched across 44pt. */
-export const CLOSE_FILL_SIZE = 30;
 
-/**
- * brand: Patine's card, grown from 95%. ios: a form sheet: a centered title, a gray round close button, rising as a page.
- * material: Material 3's dialog, 28dp corners and text buttons, and its full-screen dialog on phones; the navigation drawer
- * rounds its open edge. web: shadcn's modal, dividers around a scrolling body.
- */
-export const MODAL_DESIGN: Record<Design, ModalDesign> = {
-  brand: {
-    radius: 'lg',
-    maxWidth: MODAL_SIZE.md.modal,
-    padding: 24,
-    gap: 16,
-    headerGap: 6,
-    textAlign: 'start',
-    titleSize: 'lg',
-    descriptionSize: 'sm',
-    shadow: 'xl',
-    scaleFrom: 0.95,
-    footer: DIALOG_FOOTER.row,
-    buttons: DIALOG_BUTTONS.filled,
-    closeFill: false,
-    dividers: false,
-    drawerRadius: 0,
-  },
-  ios: {
-    radius: 'md',
-    maxWidth: MODAL_SIZE.md.modal,
-    padding: 20,
-    gap: 16,
-    headerGap: 4,
-    textAlign: 'center',
-    titleSize: 'md',
-    descriptionSize: 'sm',
-    shadow: 'lg',
-    scaleFrom: 1,
-    footer: DIALOG_FOOTER.row,
-    buttons: DIALOG_BUTTONS.filled,
-    closeFill: true,
-    dividers: false,
-    drawerRadius: 0,
-  },
-  material: {
-    radius: 28,
-    maxWidth: MODAL_SIZE.md.modal,
-    padding: 24,
-    gap: 16,
-    headerGap: 16,
-    textAlign: 'start',
-    titleSize: 'xl',
-    descriptionSize: 'sm',
-    shadow: 'md',
-    scaleFrom: 0.9,
-    footer: DIALOG_FOOTER.row,
-    buttons: DIALOG_BUTTONS.text,
-    closeFill: false,
-    dividers: false,
-    drawerRadius: 16,
-  },
-  web: {
-    radius: 'md',
-    maxWidth: MODAL_SIZE.md.modal,
-    padding: 24,
-    gap: 16,
-    headerGap: 6,
-    textAlign: 'start',
-    titleSize: 'lg',
-    descriptionSize: 'sm',
-    shadow: 'xl',
-    scaleFrom: 0.98,
-    footer: DIALOG_FOOTER.row,
-    buttons: DIALOG_BUTTONS.filled,
-    closeFill: false,
-    dividers: true,
-    drawerRadius: 0,
-  },
+/** A card grown from 95%. */
+export const MODAL_LOOK: ModalLook = {
+  radius: 'lg',
+  padding: 24,
+  gap: 16,
+  headerGap: 6,
+  shadow: 'xl',
+  scaleFrom: 0.95,
 };
