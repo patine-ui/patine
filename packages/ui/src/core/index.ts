@@ -40,6 +40,7 @@ export {
   useBlink,
   useCollapse,
   useCycle,
+  useKeyboardHeight,
   usePop,
   usePresence,
   usePulse,
@@ -59,6 +60,7 @@ export type {
 } from './core.types';
 export { useControllableState } from './hooks/useControllableState';
 export { hasFinePointer, useFinePointer } from './hooks/useFinePointer';
+export { useMeasure } from './hooks/useMeasure';
 export { Touchable } from './primitives/Touchable';
 export { ContentColor, useContentColor } from './theme/ContentColor';
 export { DEFAULT_LABELS } from './theme/labels.constants';

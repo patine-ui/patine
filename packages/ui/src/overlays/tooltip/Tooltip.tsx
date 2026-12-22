@@ -3,6 +3,7 @@ import { type HostInstance, useWindowDimensions } from 'react-native';
 
 import { usePresence } from '@/core/animation/hooks/usePresence';
 import { IS_WEB } from '@/core/core.constants';
+import { useMeasure } from '@/core/hooks/useMeasure';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
@@ -59,18 +60,11 @@ export const Tooltip = ({
     },
     [own.ref]
   );
+  const measure = useMeasure();
   const [rect, setRect] = useState<AnchorRect | null>(null);
   useEffect(() => {
-    if (tooltip.open)
-      (node.current ?? wrapper.current)?.measureInWindow((x, y, width, height) =>
-        setRect({
-          x,
-          y,
-          width,
-          height,
-        })
-      );
-  }, [tooltip.open]);
+    if (tooltip.open) measure(node.current ?? wrapper.current, setRect);
+  }, [measure, tooltip.open]);
   // On the web the bubble goes to the browser's top layer, so no bar or card it's inside can cover or clip it.
   const lift = useCallback((el: HostInstance | null) => {
     liftToTopLayer(el as unknown as TopLayerNode | null);

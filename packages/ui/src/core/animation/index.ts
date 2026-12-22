@@ -28,6 +28,7 @@ export { useBlink } from './hooks/useBlink';
 export { useCollapse } from './hooks/useCollapse';
 export { useCycle } from './hooks/useCycle';
 export { useHoverTransition } from './hooks/useHoverTransition';
+export { useKeyboardHeight } from './hooks/useKeyboardHeight';
 export { usePop } from './hooks/usePop';
 export { usePresence } from './hooks/usePresence';
 export { usePulse } from './hooks/usePulse';

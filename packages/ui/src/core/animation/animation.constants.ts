@@ -29,6 +29,9 @@ export const SPRING = {
   pop: { stiffness: 400, damping: 28 },
 } as const;
 
+/** The spring iOS moves its own keyboard on, so what rides on it arrives with it. */
+export const KEYBOARD_SPRING = { mass: 3, stiffness: 1000, damping: 500 } as const;
+
 /** A press letting go. */
 export const RELEASE_SPRING = { preset: 'snap' } as const;
 
