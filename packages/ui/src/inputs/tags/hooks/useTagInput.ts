@@ -2,9 +2,10 @@ import { type ComponentRef, useCallback, useId, useRef, useState } from 'react';
 import type { HostInstance, KeyDownEvent, TextInput, TextInputProps } from 'react-native';
 
 import { announce } from '@/core/a11y/a11y.utils';
+import { swallowKeyUp } from '@/core/a11y/keyboard.utils';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
-import { DEFAULT_SEPARATORS, SUGGESTION_LIMIT } from '@/inputs/tags/tags.constants';
+import { DEFAULT_SEPARATORS, HELD_KEY_MS, SUGGESTION_LIMIT } from '@/inputs/tags/tags.constants';
 import type { TagInputProps, WebTextInput } from '@/inputs/tags/tags.types';
 import {
   addTags,
@@ -58,6 +59,7 @@ export const useTagInput = ({
   const composing = useRef(false);
   // How many separators the text had when it was last looked at, so a refused list isn't added again at every key.
   const settled = useRef(0);
+  const backspaceAt = useRef(0);
   const editable = !disabled && !readOnly;
 
   const matches =
@@ -170,14 +172,21 @@ export const useTagInput = ({
         onKeyPress?.(e);
         const { key, repeat, isComposing } = e.nativeEvent as { key: string; repeat?: boolean; isComposing?: boolean };
         if (isComposing || !editable) return;
-        // A held Backspace that just emptied the text stops there.
-        if (key === 'Backspace' && text === '' && !repeat) removeAt(tags.length - 1);
+        if (key === 'Backspace') {
+          // A held Backspace that just emptied the text stops there. Phones don't say it's held, but it comes faster than taps.
+          const held = repeat || Date.now() - backspaceAt.current < HELD_KEY_MS;
+          backspaceAt.current = Date.now();
+          if (text === '' && !held) removeAt(tags.length - 1);
+        }
         if (platform !== 'web') return;
         if (key === backKey(rtl) && tags.length > 0 && isCaretAtStart(e.target as unknown as WebTextInput)) {
           e.preventDefault();
           focusAt(tags.length - 1);
         }
-        if (key === 'Escape') setDismissed(true);
+        if (key === 'Escape' && matches.length > 0) {
+          setDismissed(true);
+          swallowKeyUp();
+        }
         if ((key === 'ArrowDown' || key === 'ArrowUp') && suggestions) {
           e.preventDefault();
           setDismissed(false);

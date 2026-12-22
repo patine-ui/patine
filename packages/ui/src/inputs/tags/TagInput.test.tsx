@@ -47,13 +47,22 @@ describe('TagInput', () => {
 
   it('removes the last with Backspace on empty text only, and any with its button', async () => {
     const onValueChange = jest.fn();
+    const now = jest.spyOn(Date, 'now');
+    const backspaceAt = async (at: number, event = {}) => {
+      now.mockReturnValue(at);
+      await key('Backspace', event);
+    };
     await render(<TagInput label="Topics" defaultValue={['a', 'b', 'c']} onValueChange={onValueChange} />);
     await type('x');
-    await key('Backspace');
+    await backspaceAt(1000);
     await type('');
-    await key('Backspace', { repeat: true });
+    await backspaceAt(1500, { repeat: true });
+    // A phone repeats a held key without saying so.
+    await backspaceAt(1580);
+    await backspaceAt(1660);
     expect(onValueChange).not.toHaveBeenCalled();
-    await key('Backspace');
+    await backspaceAt(1900);
+    now.mockRestore();
     expect(onValueChange).toHaveBeenLastCalledWith(['a', 'b']);
     await fireEvent.press(screen.getByRole('button', { name: 'Remove a' }));
     expect(onValueChange).toHaveBeenLastCalledWith(['b']);

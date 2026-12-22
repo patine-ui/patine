@@ -117,3 +117,15 @@ export const SEARCH_FIELD_ARROWS = IS_WEB ? { onKeyPress: passVerticalArrows } :
 /** What has focus on the web page, or null on native. */
 export const focusedElement = (): { focus: () => void } | null =>
   IS_WEB ? ((globalThis as { document?: { activeElement: WebElement | null } }).document?.activeElement ?? null) : null;
+
+type KeyUpWindow = {
+  addEventListener?: (type: 'keyup', fn: (e: { stopPropagation: () => void }) => void, options: { capture: true; once: true }) => void;
+};
+
+/**
+ * Keeps the release of the key being pressed to itself. react-native-web's Modal closes on Escape's `keyup` at the document,
+ * so a control inside one that answers Escape on the way down has to stop that too.
+ */
+export const swallowKeyUp = () => {
+  if (IS_WEB) (globalThis as KeyUpWindow).addEventListener?.('keyup', (e) => e.stopPropagation(), { capture: true, once: true });
+};
