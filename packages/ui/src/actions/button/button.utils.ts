@@ -60,6 +60,10 @@ export const getMarkColors = (colors: Theme['colors'], variant: ButtonVariant, t
 export const isFinished = (status: ButtonStatus | undefined): status is 'success' | 'error' =>
   status === BUTTON_STATUS.success || status === BUTTON_STATUS.error;
 
+/** What a button with this status draws: a finished one that has been seen is a button again. */
+export const getShownStatus = (status: ButtonStatus | undefined, seen: ButtonStatus | undefined): ButtonStatus =>
+  !status || (isFinished(status) && seen === status) ? BUTTON_STATUS.idle : status;
+
 /** A mark's stroke as a bar that turns and grows about its start. */
 export const strokeStyle = ({ x, y, length }: MarkStroke, color: string) => ({
   position: 'absolute' as const,

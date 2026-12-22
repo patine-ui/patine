@@ -35,6 +35,7 @@ export const useTouchFeedback = (
   const ref = useRef<HostInstance>(null);
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const [touched, setTouched] = useState(false);
   const highlight = PRESS_FEEDBACK_DESIGN[theme.design] === PRESS_FEEDBACK.highlight;
   const shrinkTo = scaleOnPress ? PRESS_SCALE_DESIGN[theme.design] : 1;
   const [ripple, setRipple] = useState<RippleOrigin | null>(null);
@@ -58,6 +59,7 @@ export const useTouchFeedback = (
     (e: GestureResponderEvent) => {
       if (disabled) return;
       setPressed(true);
+      setTouched(true);
       pressing.current = true;
       pressedAt.current = Date.now();
       // A shrink is motion: with reduce motion on, the dim or ripple alone answers the press.
@@ -91,7 +93,10 @@ export const useTouchFeedback = (
     fadeOut();
   }, [duration, fadeOut, press, pressScale]);
 
-  const onHoverIn = useCallback(() => setHovered(true), []);
+  const onHoverIn = useCallback(() => {
+    setHovered(true);
+    setTouched(true);
+  }, []);
   const onHoverOut = useCallback(() => setHovered(false), []);
 
   return {
@@ -105,6 +110,7 @@ export const useTouchFeedback = (
       onHoverOut,
     },
     feedback: {
+      touched,
       hover,
       press,
       ripple,

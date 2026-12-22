@@ -4,6 +4,7 @@ import { ActivityIndicator } from 'react-native';
 import { BUTTON_STATUS } from '@/actions/button/button.constants';
 import { buttonStyles, styles } from '@/actions/button/button.styles';
 import type { ButtonStatusProps } from '@/actions/button/button.types';
+import { useStatusEnd } from '@/actions/button/hooks/useStatusEnd';
 import { DURATION, useAnimatedToggle } from '@/core/animation';
 import { cs } from '@/core/core.styles';
 import { AnimatedView, View } from '@/core/primitives/View';
@@ -24,7 +25,19 @@ const Layer = ({ on, resting, children }: { on: boolean; resting?: boolean; chil
 };
 
 /** The label, spinner, check and cross of a button with a `status`, in one place that's as wide as the widest of them. */
-export const ButtonStatusContent = ({ shown, labels, color, markColors, renderLabel, children }: ButtonStatusProps) => {
+export const ButtonStatusContent = ({
+  status,
+  seen,
+  onSeen,
+  words,
+  shown,
+  labels,
+  color,
+  markColors,
+  renderLabel,
+  children,
+}: ButtonStatusProps) => {
+  useStatusEnd({ status, seen, onSeen, words });
   const row = [styles.statusRow, buttonStyles(useTheme()).content];
   const markOf = {
     pending: (

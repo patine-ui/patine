@@ -44,6 +44,12 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>,
 }
 
 export interface ButtonStatusProps {
+  status: ButtonStatus;
+  /** The last status the button has finished showing */
+  seen: ButtonStatus | undefined;
+  onSeen: (status: ButtonStatus) => void;
+  /** What screen readers hear; `labels` is what's drawn, which icon sizes leave out */
+  words?: ButtonProps['statusLabels'];
   shown: ButtonStatus;
   labels?: ButtonProps['statusLabels'];
   color: string;

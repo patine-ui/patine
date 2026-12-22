@@ -161,6 +161,8 @@ export interface SearchDesign {
 }
 
 export interface TouchFeedbackProps {
+  /** Hovered or pressed at least once: until then there are no layers to draw */
+  touched: boolean;
   /** The hover tint's opacity, 0 → 1, eased in and out */
   hover: Animated.Value;
   /** The press dim's opacity, 0 → 1, in designs that dim what's pressed rather than ripple */

@@ -151,6 +151,18 @@ describe('Button with a status', () => {
     jest.useRealTimers();
   });
 
+  it('shows each success of an app that takes the status away in between', async () => {
+    const labels = { success: 'Saved' };
+    const { rerender } = await render(<Save statusLabels={labels} />);
+    for (let i = 0; i < 2; i++) {
+      await rerender(<Save status="success" statusLabels={labels} />);
+      expect(screen.getByText('Saved')).toBeTruthy();
+      await act(async () => jest.advanceTimersByTime(STATUS_HOLD_MS));
+      expect(screen.queryByText('Saved')).toBeNull();
+      await rerender(<Save statusLabels={labels} />);
+    }
+  });
+
   it('works, says how it ended once, and is a button again after a moment', async () => {
     const say = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockImplementation(() => {});
     const onPress = jest.fn();

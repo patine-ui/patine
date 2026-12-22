@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Linking, StyleSheet, Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -151,5 +152,50 @@ describe('Touchable with href', () => {
     };
     await fireEvent.press(screen.getByRole('link'), event);
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+let mounts = 0;
+const Counter = () => {
+  const [count] = useState(() => ++mounts);
+  return <Text>{`Mounted ${count}`}</Text>;
+};
+
+const Retry = () => {
+  const [failed, setFailed] = useState(true);
+  return failed ? (
+    <Touchable role="button" pressScale onPress={() => setFailed(false)}>
+      <Text>Retry</Text>
+    </Touchable>
+  ) : (
+    <Text>Sent</Text>
+  );
+};
+
+describe('Touchable at its first press', () => {
+  it('draws no feedback layers until then, and keeps what is inside mounted', async () => {
+    mounts = 0;
+    await render(
+      <Touchable role="button" aria-label="Save">
+        <Counter />
+      </Touchable>
+    );
+    const button = screen.getByRole('button');
+    expect(button.children).toHaveLength(1);
+    await fireEvent(button, 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    expect(screen.getByRole('button')).toBe(button);
+    expect(button.children).toHaveLength(2);
+    expect(screen.getByText('Mounted 1')).toBeTruthy();
+    await fireEvent(button, 'pressOut');
+    expect(button.children).toHaveLength(2);
+    expect(mounts).toBe(1);
+  });
+
+  it('can unmount on its own press', async () => {
+    await render(<Retry />);
+    const button = screen.getByRole('button');
+    await fireEvent(button, 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    await fireEvent.press(button);
+    expect(screen.getByText('Sent')).toBeTruthy();
   });
 });

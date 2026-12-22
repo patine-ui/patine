@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react';
+import { Children, type ReactNode, useState } from 'react';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { Text } from '@/core/primitives/Text';
@@ -9,9 +9,8 @@ import { isTextContent } from '@/core/utils/text.utils';
 import { BUTTON_DESIGN, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
 import { buttonStyles, styles } from './button.styles';
 import type { ButtonProps } from './button.types';
-import { getButtonBox, getButtonColors, getMarkColors, iconSideOf, isRaisedVariant } from './button.utils';
+import { getButtonBox, getButtonColors, getMarkColors, getShownStatus, iconSideOf, isRaisedVariant } from './button.utils';
 import { ButtonStatusContent } from './components/ButtonStatusContent';
-import { useButtonStatus } from './hooks/useButtonStatus';
 
 /**
  * A button in shadcn/ui's variants and sizes, drawn in the active design, with hover, press feedback, a keyboard focus ring,
@@ -54,7 +53,12 @@ export const Button = ({
     </Text>
   );
   const label = isTextContent(children) ? renderLabel(children) : children;
-  const shown = useButtonStatus(status && loading ? BUTTON_STATUS.pending : status, statusLabels);
+  const working = status && loading ? BUTTON_STATUS.pending : status;
+  // One it mounts with is old news: neither drawn nor announced.
+  const [seen, setSeen] = useState(working);
+  // Taking the status away starts over, so the next success shows again.
+  if (!working && seen) setSeen(undefined);
+  const shown = getShownStatus(working, seen);
   // Not `disabled`: the button keeps its focus and its full color while it works and says how it went.
   const held = shown === BUTTON_STATUS.pending || shown === BUTTON_STATUS.success;
   const spinning = loading && !status;
@@ -83,8 +87,12 @@ export const Button = ({
         style={[styles.button, box, sheet.root, sheet[variant], isRaisedVariant(variant) && !blocked && sheet.raised, style]}
       >
         <ContentColor color={contentColor}>
-          {status ? (
+          {working ? (
             <ButtonStatusContent
+              status={working}
+              seen={seen}
+              onSeen={setSeen}
+              words={statusLabels}
               shown={shown}
               labels={square ? undefined : statusLabels}
               color={contentColor}
