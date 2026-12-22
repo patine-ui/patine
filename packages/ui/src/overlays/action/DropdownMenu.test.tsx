@@ -152,4 +152,53 @@ describe('DropdownMenu', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'More' }));
     expect(screen.getByRole('heading', { name: 'Edit' })).toBeTruthy();
   });
+
+  it('keeps the menu open while checkboxes are pressed, and calls them at once', async () => {
+    const onCheckedChange = jest.fn();
+    await render(
+      <DropdownMenu actions={[{ label: 'Show grid', checked: true, onCheckedChange }]} aria-label="View">
+        <Text>⋯</Text>
+      </DropdownMenu>
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'View' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Show grid', checked: true }));
+    expect(onCheckedChange).toHaveBeenCalledWith(false);
+    await finishAnimations();
+    expect(screen.getByRole('checkbox', { name: 'Show grid' })).toBeTruthy();
+  });
+
+  it.each(['menu', 'sheet'] as const)('opens a submenu in place, goes back, and runs what is pressed in it (%s)', async (presentation) => {
+    const onPress = jest.fn();
+    const actions = [{ label: 'Rename' }, { label: 'Move to', actions: [{ label: 'Design', onPress }] }];
+    await render(
+      <DropdownMenu actions={actions} presentation={presentation} aria-label="File">
+        <Text>⋯</Text>
+      </DropdownMenu>
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'File' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Move to', expanded: false }));
+    expect(screen.queryByRole('button', { name: 'Rename' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back, Move to' }));
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Move to' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Design' }));
+    await finishAnimations();
+    expect(onPress).toHaveBeenCalledTimes(1);
+    // It starts from the first level the next time.
+    await fireEvent.press(screen.getByRole('button', { name: 'File' }));
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeTruthy();
+  });
+
+  it('runs a keepOpen action without closing', async () => {
+    const onPress = jest.fn();
+    await render(
+      <DropdownMenu actions={[{ label: 'Zoom in', keepOpen: true, onPress }]} aria-label="View">
+        <Text>⋯</Text>
+      </DropdownMenu>
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'View' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Zoom in' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
 });

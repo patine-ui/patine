@@ -2,7 +2,7 @@ import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { SlideStyle, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type { BottomSheetProps, FieldAnchor, SheetPresentation } from '@/overlays/sheet/sheet.types';
 import type { MENU_ALIGN, MENU_PRESENTATION } from './action.constants';
 
@@ -14,8 +14,19 @@ export interface ActionSheetAction {
   description?: string;
   /** Shown before the label, such as a 24px icon */
   icon?: React.ReactNode;
-  /** Marks the current choice with a ✓, as in a Sort by sheet */
+  /** Marks the current choice with a ✓, as in a Sort by sheet. For on and off, use `checked` */
   selected?: boolean;
+  /** Makes it a checkbox: a ✓ while true. A press calls `onCheckedChange` at once and leaves the menu open */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  /** Leaves the menu open after a press, and runs `onPress` at once. Default: true with `checked`, else false */
+  keepOpen?: boolean;
+  /** Its own list: a press opens it in place, under a row that goes back */
+  actions?: ActionSheetAction[];
+  /** The keys that do the same, such as '⌘D', shown where there's a mouse or trackpad. Your app listens for them */
+  shortcut?: string;
+  /** A line above it, to set it apart from the ones before */
+  separator?: boolean;
   /** Drawn in the theme's `danger` colour, for Delete and the like */
   destructive?: boolean;
   disabled?: boolean;
@@ -98,8 +109,52 @@ export interface ActionSheetRowProps {
   compact?: boolean;
   /** After the label, as iOS menus put it */
   iconAtEnd?: boolean;
+  /** In a web menu, the row is a `menuitem` rather than a button */
+  menu?: boolean;
   theme: Theme;
   slots?: SlotStyles<ActionSheetSlot>;
+}
+
+export interface ActionBackRowProps {
+  /** The submenu's name */
+  label: string;
+  onPress: () => void;
+  rowHeight: number;
+  compact: boolean;
+  menu: boolean;
+  theme: Theme;
+  slots?: SlotStyles<ActionSheetSlot>;
+}
+
+/** The rows of one level of a menu or sheet, under its title, or under the way back from a submenu. */
+export interface ActionRowsProps {
+  level: ActionLevel;
+  /** The title on the first level; a submenu shows its own label */
+  header: React.ReactNode;
+  hasHeader: boolean;
+  grouped: boolean;
+  /** Hairlines between the rows */
+  separators: boolean;
+  rowHeight: number;
+  compact?: boolean;
+  iconAtEnd?: boolean;
+  /** Set in a menu: names the list for screen readers, and its rows are menu items on the web */
+  menuLabel?: string;
+  menu?: boolean;
+  onContentSizeChange?: (width: number, height: number) => void;
+  theme: Theme;
+  slots?: SlotStyles<ActionSheetSlot>;
+}
+
+/** What `useActionLevel` hands the rows. Named so the build can emit the hook returning it. */
+export interface ActionLevel extends ActionPress {
+  rows: ActionSheetAction[];
+  /** The submenu it shows; undefined on the first level */
+  parent: string | undefined;
+  /** The submenu it just came back from, which takes focus again */
+  left: string | undefined;
+  back: () => void;
+  slide: SlideStyle;
 }
 
 /** `show()` takes the sheet's props without `open`; `onOpenChange` is optional. */
@@ -184,7 +239,7 @@ export interface DropdownMenuDesign {
 }
 
 /** What `useDropdownMenu` hands the menu. Named so the build can emit the hook returning it. */
-export interface DropdownMenuState extends ActionPress {
+export interface DropdownMenuState {
   anchor: FieldAnchor;
   visible: boolean;
   open: () => void;
