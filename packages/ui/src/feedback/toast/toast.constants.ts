@@ -21,6 +21,8 @@ export const TOAST_DURATION = 4000;
 export const TOAST_MAX = 3;
 /** How far (px) a toast slides in from, toward its edge. */
 export const TOAST_ENTER_OFFSET = 16;
+/** How often (ms) a Toaster inside a scrolling page checks that its toasts are still on screen. */
+export const TOAST_FOLLOW_MS = 250;
 export const TOAST_ICON_SIZE = 20;
 /** A one-line toast: room for a 36pt button, whose touch area grows to 44pt. */
 export const TOAST_MIN_HEIGHT = 52;

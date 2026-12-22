@@ -9,6 +9,7 @@ import type {
   ToastData,
   ToastDesign,
   ToastId,
+  ToastInsets,
   ToastOptions,
   ToastPosition,
   ToastPromiseMessages,
@@ -36,6 +37,15 @@ export const subscribeToasts = (listener: Listener) => {
 };
 
 export const getToasts = () => toasts;
+
+// The safe area the app gave its own Toaster, so the Toasters inside its screens keep clear of the same bars.
+let appInsets: ToastInsets = {};
+
+export const setAppInsets = (insets: ToastInsets) => {
+  appInsets = insets;
+};
+
+export const getAppInsets = () => appInsets;
 
 /** Adds a toast, or updates the one with `options.id` in place (and reopens it). Returns its id. */
 export const addToast = (message: string, options: ToastOptions, type: ToastType): ToastId => {
@@ -154,5 +164,14 @@ export const getToasterPadding = (insets: { top?: number; bottom?: number; left?
     paddingTop: (insets.top ?? 0) + edge,
     paddingBottom: (insets.bottom ?? 0) + edge,
     ...(rtl && !IS_WEB ? { paddingStart: right, paddingEnd: left } : { paddingLeft: left, paddingRight: right }),
+  };
+};
+
+/** How far a toaster's box runs past the window's safe area above and below, at most its own height. */
+export const getClearance = (box: { y: number; height: number }, windowHeight: number, insets: ToastInsets) => {
+  const within = (past: number) => Math.round(Math.min(Math.max(0, past), box.height));
+  return {
+    top: within((insets.top ?? 0) - box.y),
+    bottom: within(box.y + box.height - (windowHeight - (insets.bottom ?? 0))),
   };
 };

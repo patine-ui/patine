@@ -72,7 +72,10 @@ export interface ToasterProps extends ThemableProps {
   closeButton?: boolean;
   /** The close button's label for screen readers. Default: 'Close notification' */
   closeLabel?: string;
-  /** Shows only toasts sent with this `toasterId`, for a second Toaster on the same screen */
+  /**
+   * Shows only toasts sent with this `toasterId`, for a second Toaster, such as one inside a card or a block. On iOS and
+   * Android its toasts stay in the window, clear of the app Toaster's `insets`, when its box is taller than the screen
+   */
   id?: string;
   /** The box the toasts are laid out in, which covers the screen */
   style?: StyleProp<ViewStyle>;
