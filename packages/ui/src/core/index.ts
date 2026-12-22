@@ -121,6 +121,7 @@ export type {
   Theme,
 } from './theme/theme.types';
 export { createStyles, createTheme, fontFace, mergeTheme, resolveDesign, stepShadow, textStyle } from './theme/theme.utils';
+export { toVisualOrder } from './utils/bidi.utils';
 export * from './utils/date.utils';
 export { getAnchorProps, openHref } from './utils/href.utils';
 export { formatNumber } from './utils/intl.utils';
