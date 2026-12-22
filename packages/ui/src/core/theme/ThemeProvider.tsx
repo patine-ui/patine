@@ -9,7 +9,7 @@ import type { Labels } from './labels.types';
 import { COLOR_SCHEME, DESIGN, DESIGN_TOKENS, darkTheme, lightTheme } from './theme.constants';
 import { styles } from './theme.styles';
 import type { Design, DesignPreference, LayoutDirection, PatineProviderProps, PlatformOS, Theme } from './theme.types';
-import { getSystemDirection, mergeTheme, resolveDesign } from './theme.utils';
+import { getSystemDirection, mergeTheme, resolveDesign, withFill } from './theme.utils';
 
 interface ThemeContextValue {
   platform?: PlatformOS;
@@ -31,7 +31,7 @@ const themeCache = (isDark: boolean, provided: DeepPartial<Theme> | undefined) =
   return (design: Design) => {
     let theme = cache.get(design);
     if (!theme) {
-      theme = mergeTheme(mergeTheme(isDark ? darkTheme : lightTheme, DESIGN_TOKENS[design]), provided);
+      theme = mergeTheme(mergeTheme(isDark ? darkTheme : lightTheme, DESIGN_TOKENS[design]), withFill(provided));
       cache.set(design, theme);
     }
     return theme;

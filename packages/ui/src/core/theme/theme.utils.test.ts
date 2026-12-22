@@ -87,3 +87,11 @@ describe('fontFace and textStyle', () => {
     expect(textStyle(themed, 'hero', 'semibold', 'numeric')).toMatchObject({ fontSize: 64, fontVariant: ['tabular-nums'] });
   });
 });
+
+describe('fill', () => {
+  it("follows an app's own surface, unless the app sets it too", () => {
+    expect(createTheme({ colors: { surface: '#111' } }).colors.fill).toBe('#111');
+    expect(createTheme({ colors: { surface: '#111', fill: '#222' } }).colors.fill).toBe('#222');
+    expect(createTheme({ colors: { primary: '#111' } }).colors.fill).toBe(lightTheme.colors.fill);
+  });
+});
