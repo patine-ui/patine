@@ -41,9 +41,9 @@ export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFoc
     pop: { opacity: progress, transform: [{ scale }] },
     onRequestClose,
     onBackdropPress: dismissible && !alert ? close : undefined,
-    // The web's modal moves focus to the first control once shown; a frame later, Cancel takes it if there is one.
+    /** The web's modal gives focus to the first control, or to Cancel if there is one */
     onShow: () => {
-      if (IS_WEB) requestAnimationFrame(() => initialFocus.current?.focus());
+      if (IS_WEB) initialFocus.current?.focus();
     },
   };
 };

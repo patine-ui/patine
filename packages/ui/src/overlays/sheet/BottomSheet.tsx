@@ -139,6 +139,7 @@ const SheetPanel = ({
               style={styles.fill}
               onPress={closeOnBackdropPress ? onClose : undefined}
               accessible={closeOnBackdropPress}
+              tabIndex={-1}
               role={closeOnBackdropPress ? 'button' : undefined}
               aria-label={closeOnBackdropPress ? closeLabel : undefined}
             />
