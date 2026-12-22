@@ -17,6 +17,7 @@ export const PLAYGROUND = {
   list: 'list',
   header: 'header',
   progress: 'progress',
+  progressCircle: 'progressCircle',
   spinner: 'spinner',
   emptyState: 'emptyState',
   messageBubble: 'messageBubble',
@@ -287,7 +288,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     pages: [
       { doc: 'components/alert', label: 'Alert', playgrounds: [PLAYGROUND.alert] },
       { doc: 'components/toast', label: 'Toast', playgrounds: [PLAYGROUND.toast] },
-      { doc: 'components/progress', label: 'Progress', playgrounds: [PLAYGROUND.progress] },
+      { doc: 'components/progress', label: 'Progress', playgrounds: [PLAYGROUND.progress, PLAYGROUND.progressCircle] },
       { doc: 'components/spinner', label: 'Spinner', playgrounds: [PLAYGROUND.spinner] },
       { doc: 'components/skeleton', label: 'Skeleton', playgrounds: [PLAYGROUND.skeleton] },
       { doc: 'components/empty-state', label: 'EmptyState', playgrounds: [PLAYGROUND.emptyState] },

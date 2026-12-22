@@ -2,4 +2,5 @@
 export { Spinner } from '@/feedback/spinner/Spinner';
 export type { SpinnerProps } from '@/feedback/spinner/spinner.types';
 export { Progress } from './Progress';
-export type { ProgressProps } from './progress.types';
+export { ProgressCircle } from './ProgressCircle';
+export type { ProgressCircleProps, ProgressProps } from './progress.types';

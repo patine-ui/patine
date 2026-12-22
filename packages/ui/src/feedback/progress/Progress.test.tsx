@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react-native';
 
+import { Text } from '@/core/primitives/Text';
 import { Progress } from './Progress';
+import { ProgressCircle } from './ProgressCircle';
 
 describe('Progress', () => {
   it('reports its percentage to screen readers', async () => {
@@ -15,5 +17,40 @@ describe('Progress', () => {
     const bar = screen.getByRole('progressbar', { name: 'Syncing' });
     expect(bar.props['aria-busy']).toBe(true);
     expect(bar.props['aria-valuenow']).toBeUndefined();
+  });
+});
+
+describe('Progress with text', () => {
+  it('draws its label and value, and reads them as one', async () => {
+    await render(<Progress label="Uploading photos" value={3} max={5} showValue formatValue={(value, max) => `${value} of ${max}`} />);
+    expect(screen.getByText('3 of 5')).toBeTruthy();
+    const bar = screen.getByRole('progressbar', { name: 'Uploading photos' });
+    expect(bar.props['aria-valuenow']).toBe(60);
+    expect(bar.props['aria-valuetext']).toBe('3 of 5');
+  });
+
+  it('shows the percentage by default, and nothing while unknown', async () => {
+    const { rerender } = await render(<Progress value={42} showValue />);
+    expect(screen.getByText('42%')).toBeTruthy();
+    await rerender(<Progress showValue />);
+    expect(screen.queryByText(/%/)).toBeNull();
+  });
+});
+
+describe('ProgressCircle', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('reports the same as the bar, with the value or children in the middle', async () => {
+    const { rerender } = await render(<ProgressCircle value={1} max={4} showValue aria-label="Storage" />);
+    expect(screen.getByRole('progressbar', { name: 'Storage' }).props['aria-valuenow']).toBe(25);
+    expect(screen.getByText('25%')).toBeTruthy();
+    await rerender(
+      <ProgressCircle showValue aria-label="Storage">
+        <Text>GB</Text>
+      </ProgressCircle>
+    );
+    expect(screen.getByRole('progressbar', { name: 'Storage' }).props['aria-busy']).toBe(true);
+    expect(screen.getByText('GB')).toBeTruthy();
   });
 });
