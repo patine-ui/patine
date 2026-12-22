@@ -43,6 +43,34 @@ describe('date utils', () => {
     expect(uses12HourClock('en-US')).toBe(true);
     expect(uses12HourClock('he-IL')).toBe(false);
     expect(getMonthNames('en-US')[0]).toBe('January');
-    expect([0, 1]).toContain(getFirstDayOfWeek('de-DE') === 1 ? 1 : 0);
+    expect(getFirstDayOfWeek('de-DE')).toBe(1);
+  });
+
+  test('getFirstDayOfWeek agrees with Intl where the engine has no Intl.Locale, as Hermes', () => {
+    const locales = [
+      'en-US',
+      'en-GB',
+      'en',
+      'de',
+      'de-DE',
+      'he',
+      'he-IL',
+      'ar-EG',
+      'ar-SA',
+      'fa',
+      'pt-PT',
+      'zh-Hant-TW',
+      'fr-CA',
+      'en-GB-u-ca-buddhist',
+    ];
+    const expected = [0, 1, 0, 1, 1, 0, 0, 6, 0, 6, 0, 0, 0, 1];
+    expect(locales.map(getFirstDayOfWeek)).toEqual(expected);
+    const { Locale } = Intl;
+    Object.assign(Intl, { Locale: undefined });
+    try {
+      expect(locales.map(getFirstDayOfWeek)).toEqual(expected);
+    } finally {
+      Object.assign(Intl, { Locale });
+    }
   });
 });
