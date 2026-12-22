@@ -19,9 +19,16 @@ export const styles = StyleSheet.create({
   sheet: { width: '100%', overflow: 'hidden' },
   /** Sheet-coloured, under the sheet: what shows below it while it's dragged above its height. */
   filler: { position: 'absolute', top: '100%', left: 0, right: 0 },
+  /** Overlaps by a pixel: a sheet caught between two pixels would show a hairline there. */
+  snapFiller: { marginTop: -1 },
   dragContent: { width: '100%' },
   dialogHeader: { paddingTop: 12 },
   handleArea: { alignItems: 'center', paddingTop: 8, paddingBottom: 6 },
+  /** Over the strip and the top of the header, so its 44pt touch area takes no room of its own. */
+  contents: { display: 'contents' },
+  snapHandleStrip: { height: 25 },
+  snapHandle: { position: 'absolute', top: 0, alignSelf: 'center' },
+  handleButton: { width: 88, height: MIN_TOUCH_TARGET, alignItems: 'center', paddingTop: 10 },
   handle: { width: 40, height: 5, borderRadius: 3 },
   header: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH_TARGET, paddingBottom: 4 },
   headerSide: { flex: 1, flexDirection: 'row', alignItems: 'center' },

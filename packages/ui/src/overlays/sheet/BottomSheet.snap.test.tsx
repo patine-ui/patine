@@ -1,0 +1,258 @@
+import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
+import { PanResponder, StyleSheet, Text } from 'react-native';
+
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+
+import * as animation from '@/core/animation/animation.utils';
+import { BottomSheet } from './BottomSheet';
+import { BottomSheetScrollView } from './BottomSheetScrollView';
+import type { BottomSheetProps } from './sheet.types';
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: () => ({
+    width: 400,
+    height: 1000,
+    scale: 1,
+    fontScale: 1,
+  }),
+}));
+jest.mock('@/core/animation/animation.utils', () => ({
+  __esModule: true,
+  ...jest.requireActual('@/core/animation/animation.utils'),
+}));
+
+const EVENT = { currentTarget: null } as unknown as GestureResponderEvent;
+const gesture = (g: Partial<PanResponderGestureState>) =>
+  ({
+    dx: 0,
+    dy: 0,
+    vx: 0,
+    vy: 0,
+    ...g,
+  }) as PanResponderGestureState;
+
+/** Springs land at once, and what the sheet's handle and its content gave PanResponder. */
+const setup = async (props: Partial<BottomSheetProps> = {}) => {
+  const spring = jest.spyOn(animation, 'spring').mockImplementation(
+    (value, to) =>
+      ({
+        start: (done?: (r: { finished: boolean }) => void) => {
+          value.setValue(to);
+          done?.({ finished: true });
+        },
+      }) as never
+  );
+  const create = jest.spyOn(PanResponder, 'create');
+  const onOpenChange = jest.fn();
+  const onActiveSnapPointChange = jest.fn();
+  const element = (more: Partial<BottomSheetProps> = {}) => (
+    <BottomSheet
+      open
+      onOpenChange={onOpenChange}
+      snapPoints={[0.3, 0.6, 0.9]}
+      onActiveSnapPointChange={onActiveSnapPointChange}
+      title="Places"
+      {...props}
+      {...more}
+    >
+      {props.children ?? <Text>Body</Text>}
+    </BottomSheet>
+  );
+  const view = await render(element());
+  const made = create.mock.calls.map(([config]) => config as PanResponderCallbacks);
+  return {
+    spring,
+    onOpenChange,
+    onActiveSnapPointChange,
+    update: (more: Partial<BottomSheetProps>) => view.rerender(element(more)),
+    // The handle's own: it takes the touch ahead of the button inside.
+    handle: made.find((c) => c.onStartShouldSetPanResponderCapture?.(EVENT, gesture({}))) as PanResponderCallbacks,
+    content: made.find((c) => c.onMoveShouldSetPanResponderCapture) as PanResponderCallbacks,
+  };
+};
+
+const drag = (responder: PanResponderCallbacks, dy: number, vy = 0) =>
+  act(() => {
+    responder.onPanResponderGrant?.(EVENT, gesture({}));
+    responder.onPanResponderMove?.(EVENT, gesture({ dy }));
+    responder.onPanResponderRelease?.(EVENT, gesture({ dy, vy }));
+  });
+
+const height = () => screen.getByRole('slider').props['aria-valuetext'] ?? screen.getByRole('slider').props.accessibilityValue?.text;
+
+describe('BottomSheet with snapPoints', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('opens at the first stop, or at the default one', async () => {
+    await setup();
+    expect(height()).toBe('30%');
+    await screen.unmount();
+    await setup({ defaultActiveSnapPoint: 0.6 });
+    expect(height()).toBe('60%');
+  });
+
+  it('is dragged between stops, reporting each to the app once', async () => {
+    const { handle, onActiveSnapPointChange } = await setup();
+    await drag(handle, -250);
+    expect(height()).toBe('60%');
+    expect(onActiveSnapPointChange.mock.calls).toEqual([[0.6]]);
+    // Short of halfway, but flicked.
+    await drag(handle, -40, -1.5);
+    expect(height()).toBe('90%');
+  });
+
+  it('forgets the speed of a finger that stopped before letting go', async () => {
+    const { handle } = await setup();
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    await act(() => {
+      handle.onPanResponderGrant?.(EVENT, gesture({}));
+      handle.onPanResponderMove?.(EVENT, gesture({ dy: -40, vy: -2 }));
+      now.mockReturnValue(1300);
+      handle.onPanResponderRelease?.(EVENT, gesture({ dy: -40, vy: -2 }));
+    });
+    expect(height()).toBe('30%');
+  });
+
+  it('leaves at the finger’s speed, and closes when dragged off the bottom', async () => {
+    const { handle, spring, onOpenChange, onActiveSnapPointChange } = await setup();
+    await drag(handle, 40, 0.1);
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 600, expect.objectContaining({ velocity: expect.closeTo(0.1) }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await drag(handle, 200);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onActiveSnapPointChange).not.toHaveBeenCalled();
+  });
+
+  it('starts over at the default stop when it opens again', async () => {
+    const { handle, update, onActiveSnapPointChange } = await setup();
+    await drag(handle, -250);
+    onActiveSnapPointChange.mockClear();
+    await update({ open: false });
+    await waitFor(() => expect(screen.queryByRole('slider')).toBeNull());
+    await update({ open: true });
+    expect(height()).toBe('30%');
+    expect(onActiveSnapPointChange).not.toHaveBeenCalled();
+  });
+
+  it('stays open without swipe to close', async () => {
+    const { handle, onOpenChange } = await setup({ enableSwipeToClose: false });
+    await drag(handle, 280, 2);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(height()).toBe('30%');
+  });
+
+  it('goes back when a controlled parent keeps its stop, and follows it when it changes, without reporting that', async () => {
+    const { handle, spring, update, onActiveSnapPointChange } = await setup({ activeSnapPoint: 0.3 });
+    await drag(handle, -250);
+    expect(onActiveSnapPointChange).toHaveBeenCalledWith(0.6);
+    expect(height()).toBe('30%');
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 600, expect.anything());
+    onActiveSnapPointChange.mockClear();
+    await update({ activeSnapPoint: 0.9 });
+    expect(height()).toBe('90%');
+    expect(onActiveSnapPointChange).not.toHaveBeenCalled();
+  });
+
+  it('moves without dragging: screen readers adjust the handle, and a press goes up a stop, then back down', async () => {
+    const { onOpenChange } = await setup();
+    const handle = () => screen.getByRole('slider');
+    const adjust = (actionName: string) => fireEvent(handle(), 'accessibilityAction', { nativeEvent: { actionName } });
+    await adjust('increment');
+    expect(height()).toBe('60%');
+    await adjust('decrement');
+    await adjust('decrement');
+    expect(height()).toBe('30%');
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await fireEvent.press(handle());
+    await fireEvent.press(handle());
+    expect(height()).toBe('90%');
+    await fireEvent.press(handle());
+    expect(height()).toBe('30%');
+  });
+
+  it('takes a tap on the handle as a press, but not one that only stops the sheet', async () => {
+    const { handle, spring } = await setup();
+    await drag(handle, 0);
+    // The browser's click after it.
+    await fireEvent.press(screen.getByRole('slider'), { nativeEvent: { detail: 1 } });
+    expect(height()).toBe('60%');
+    // A spring that never lands: the sheet is still on its way when it's touched.
+    spring.mockImplementation(() => ({ start: jest.fn() }) as never);
+    await drag(handle, -250);
+    expect(height()).toBe('90%');
+    await drag(handle, 0);
+    expect(height()).not.toBe('30%');
+  });
+
+  it('takes a drag on scrolling content only while the content has no use for it', async () => {
+    const { content, handle } = await setup({
+      children: (
+        <BottomSheetScrollView testID="list">
+          <Text>Row</Text>
+        </BottomSheetScrollView>
+      ),
+    });
+    const takes = (dy: number) => content.onMoveShouldSetPanResponderCapture?.(EVENT, gesture({ dy }));
+    const scrollTo = (y: number) => fireEvent(screen.getByTestId('list'), 'scroll', { nativeEvent: { contentOffset: { x: 0, y } } });
+    expect(takes(-20)).toBe(true);
+    expect(screen.getByTestId('list').props.scrollEnabled).toBe(false);
+    await drag(handle, -600);
+    expect(height()).toBe('90%');
+    expect(screen.getByTestId('list').props.scrollEnabled).toBe(true);
+    expect(takes(-20)).toBe(false);
+    expect(takes(20)).toBe(true);
+    await scrollTo(120);
+    content.onStartShouldSetPanResponderCapture?.(EVENT, gesture({}));
+    expect(takes(20)).toBe(false);
+    // Back at its start within the same touch: the list keeps the drag it began, and the next one is the sheet's.
+    await scrollTo(0);
+    expect(takes(20)).toBe(false);
+    content.onStartShouldSetPanResponderCapture?.(EVENT, gesture({}));
+    expect(takes(20)).toBe(true);
+  });
+
+  it('takes a touch nothing in the content wants, before React Native’s Modal does and is then the only one asked about its moves', async () => {
+    await setup();
+    let node = screen.getByText('Body').parent;
+    while (node && !node.props.onStartShouldSetResponder) node = node.parent;
+    expect(node?.props.onStartShouldSetResponder()).toBe(true);
+    // With no native view: iOS doesn't scroll a list inside one that holds the touch.
+    expect(node).toHaveStyle({ display: 'contents' });
+    // Inside the sheet, whose drag hears of the moves only as an ancestor of whoever holds the touch.
+    let sheet = node?.parent;
+    while (sheet && sheet.props.role !== 'dialog') sheet = sheet.parent;
+    expect(sheet?.props.onMoveShouldSetResponderCapture).toBeDefined();
+  });
+
+  it('keeps its own height when the keyboard opens and closes, as new animated styles are lost in the keyboard’s layout animation', async () => {
+    const { spring } = await setup({ defaultActiveSnapPoint: 0.9 });
+    const sheet = () => screen.getByLabelText('Places');
+    let room = sheet().parent;
+    while (room && !room.props.onLayout) room = room.parent;
+    const leaves = (height: number) => act(() => room?.props.onLayout({ nativeEvent: { layout: { height } } }));
+    const own = () => StyleSheet.flatten(sheet().props.style).height;
+    expect(own()).toBe(900);
+    await leaves(500);
+    expect(own()).toBe(900);
+    // Its stop is capped to what the keyboard leaves…
+    expect(spring.mock.lastCall?.[1]).toBeGreaterThanOrEqual(400);
+    await leaves(1000);
+    expect(own()).toBe(900);
+    // …and is back after it.
+    expect(spring.mock.lastCall?.[1]).toBe(0);
+  });
+
+  it('leaves plain content alone on phones, where it cannot tell whether it scrolls', async () => {
+    const { content } = await setup();
+    expect(content.onMoveShouldSetPanResponderCapture?.(EVENT, gesture({ dy: -20 }))).toBe(false);
+  });
+
+  it('is a sheet as before without them, and in a centered modal', async () => {
+    await setup({ snapPoints: undefined });
+    expect(screen.queryByRole('slider')).toBeNull();
+    await screen.unmount();
+    await setup({ presentation: 'modal' });
+    expect(screen.queryByRole('slider')).toBeNull();
+  });
+});

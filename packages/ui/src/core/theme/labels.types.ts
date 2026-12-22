@@ -31,6 +31,30 @@ export interface SearchFieldLabels {
   cancel: string;
 }
 
+/** What a Button's `status` says when it ends, for translation. */
+export interface ButtonStatusLabels {
+  /** Announced when the work is done. Default: 'Done' */
+  success: string;
+  /** Announced when it failed. Default: 'Failed' */
+  error: string;
+}
+
+/** What TagInput says, with `{tag}` and `{max}` filled in, for translation. */
+export interface TagInputLabels {
+  /** Announced after an add. Default: '{tag} added' */
+  added: string;
+  /** Announced after a removal. Default: '{tag} removed' */
+  removed: string;
+  /** A tag's ✕, for screen readers. Default: 'Remove {tag}' */
+  remove: string;
+  /** Under the field for a repeated tag. Default: '{tag} is already added' */
+  duplicate: string;
+  /** Under the field past `max`. Default: 'You can add up to {max}' */
+  max: string;
+  /** The suggestions' name for screen readers. Default: 'Suggestions' */
+  suggestions: string;
+}
+
 export interface SignatureLabels {
   /** Shown on the empty pad. Default: 'Sign here' */
   placeholder: string;
@@ -257,6 +281,8 @@ export interface Labels {
   ok: string;
   /** A header's back button. Default: 'Back' */
   back: string;
+  /** A bottom sheet's handle when it has `snapPoints`. Default: 'Sheet height' */
+  sheetHeight: string;
   /** A retry action after something failed to load or send. Default: 'Try again' */
   retry: string;
   /** Clears a field's value, for screen readers. Default: 'Clear' */
@@ -295,6 +321,8 @@ export interface Labels {
   stepper: StepLabels;
   textField: TextFieldLabels;
   searchField: SearchFieldLabels;
+  buttonStatus: ButtonStatusLabels;
+  tagInput: TagInputLabels;
   signature: SignatureLabels;
   composer: ChatComposerLabels;
   steps: StepsLabels;

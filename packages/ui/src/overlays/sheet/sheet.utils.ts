@@ -228,6 +228,9 @@ export const getSheetBox = (expanded: boolean, expandedPx: number, maxHeight: nu
 /** Room under a sheet's content for the home indicator. */
 export const getBottomInset = (inset: number) => ({ paddingBottom: inset });
 
+/** Keeps the content off the part of the sheet that hangs below the window. */
+export const getSnapCut = (cut: number) => ({ marginBottom: cut });
+
 /** A plain height, from a measured or computed number. */
 export const getHeight = (height: number) => ({ height });
 

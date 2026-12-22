@@ -13,7 +13,7 @@ import type {
 } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DistributiveOmit, OpenStateProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { DistributiveOmit, OpenStateProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type {
   FIELD_ARROW,
   FIELD_LABEL,
@@ -21,6 +21,7 @@ import type {
   SHEET_ACTIONS,
   SHEET_PRESENTATION,
   SHEET_SNAP,
+  SNAP_CONTENT,
   TITLE_ALIGN,
 } from './sheet.constants';
 
@@ -35,6 +36,9 @@ export interface FieldSheetContextValue {
   /** The field, measured when a dropdown opens */
   anchor: AnchorRect | null;
 }
+
+/** A height a sheet rests at: a fraction of the window when <= 1, px above that, or `'content'`, as tall as what's in it. */
+export type SnapPoint = number | typeof SNAP_CONTENT;
 
 export type BottomSheetSlot = 'backdrop' | 'sheet' | 'handle' | 'header' | 'title' | 'content' | 'footer';
 
@@ -58,7 +62,18 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
   expandable?: boolean;
   /** Expanded height (px, or a fraction of the window when <= 1). Default: the window below the status bar */
   expandedHeight?: number;
-  /** The grab bar at the top of a bottom sheet. Default: true */
+  /**
+   * Heights the sheet rests at, dragged or stepped between: fractions of the window (<= 1), px, or `'content'`. Takes the
+   * place of `height`, `expandable`, `expandedHeight` and `maxHeightRatio`; ignored in a centered modal
+   */
+  snapPoints?: readonly SnapPoint[];
+  /** The stop it's at, one of `snapPoints`. Leave it out to let the sheet keep its own */
+  activeSnapPoint?: SnapPoint;
+  /** The stop it opens at. Default: the first of `snapPoints` */
+  defaultActiveSnapPoint?: SnapPoint;
+  /** Called with the stop a person moves the sheet to; not when it closes, or when `activeSnapPoint` changes */
+  onActiveSnapPointChange?: (snapPoint: SnapPoint) => void;
+  /** The grab bar at the top of a bottom sheet. With `snapPoints` it's also the control for keyboards and screen readers. Default: true */
   showHandle?: boolean;
   /** Tap the backdrop to dismiss. Default: true */
   closeOnBackdropPress?: boolean;
@@ -229,6 +244,94 @@ export interface WheelEventLike {
   deltaY: number;
   target: ScrollNode | null;
   preventDefault: () => void;
+}
+
+export interface TouchEventLike {
+  touches: ArrayLike<{ clientX: number; clientY: number }>;
+  target: ScrollNode | null;
+  cancelable: boolean;
+  preventDefault: () => void;
+}
+
+export interface TouchHost extends ScrollNode {
+  addEventListener: (type: string, listener: (e: TouchEventLike) => void, options: { passive: boolean }) => void;
+  removeEventListener: (type: string, listener: (e: TouchEventLike) => void) => void;
+}
+
+/** What `snapPoints` are measured against, in px. */
+export interface SnapRoom {
+  /** The window, which fractions are of */
+  area: number;
+  /** The tallest a sheet can be now: under the status bar and above the keyboard */
+  room: number;
+  content: number;
+}
+
+export interface SnapLimits {
+  lowest: number;
+  highest: number;
+  /** Below the lowest stop is closed, rather than past the end */
+  canClose: boolean;
+}
+
+export interface SheetSnapOptions
+  extends Pick<BottomSheetProps, 'snapPoints' | 'activeSnapPoint' | 'defaultActiveSnapPoint' | 'onActiveSnapPointChange'> {
+  mounted: boolean;
+  visible: boolean;
+  slide: Animated.AnimatedInterpolation<number>;
+  area: number;
+  /** Kept clear above the sheet, for the status bar */
+  topInset: number;
+  /** What the keyboard takes of the area */
+  keyboard: number;
+  /** The tallest a `'content'` stop gets */
+  maxContent: number;
+  canClose: boolean;
+  onClose: () => void;
+  /** The handle's name for screen readers */
+  label: string;
+}
+
+/** What a scroller inside the sheet tells it, and is told, so one drag can pass between them. */
+export interface SheetScrollContextValue {
+  register: () => () => void;
+  scrollEnabled: boolean;
+  onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
+}
+
+export interface SheetSnapState {
+  sheetRef: RefObject<HostInstance | null>;
+  /** The sheet's own height: its tallest stop's. */
+  box: number;
+  /** How much of it hangs below the window at rest, which the content stays out of. */
+  cut: number;
+  fitsContent: boolean;
+  frameStyle: { transform: { translateY: Animated.AnimatedAddition }[] };
+  dimStyle: { opacity: Animated.AnimatedInterpolation<number> };
+  footerStyle: { transform: { translateY: Animated.AnimatedSubtraction }[] };
+  handleHandlers: GestureResponderHandlers;
+  headerHandlers: GestureResponderHandlers;
+  contentHandlers: GestureResponderHandlers;
+  scrollContext: SheetScrollContextValue | null;
+  /**
+   * Takes a touch nothing in the content wants, on phones. Otherwise React Native's Modal does, and moves are then offered only
+   * to what's above it, never to the sheet. It goes on a view with `display: 'contents'`: that one has no native view, and iOS
+   * doesn't scroll a list inside a native view that holds the touch.
+   */
+  holdsTouch: (() => boolean) | undefined;
+  /** On the space left under the content, which says how tall the content is. */
+  onSpaceLayout: (e: LayoutChangeEvent) => void;
+  handle: Omit<TouchableProps, 'role' | 'children'> & { role: 'slider' };
+}
+
+export interface SnapSheetProps extends Pick<BottomSheetProps, 'title' | 'headerLeft' | 'headerRight' | 'footer' | 'children'> {
+  snap: SheetSnapState;
+  showHandle: boolean;
+  draggable: boolean;
+  bottomInset: number;
+  onClose: () => void;
+  theme: Theme;
+  slots?: SlotStyles<BottomSheetSlot>;
 }
 
 export interface WheelHost extends ScrollNode {

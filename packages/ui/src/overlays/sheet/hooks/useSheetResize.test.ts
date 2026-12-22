@@ -3,9 +3,15 @@ import { Animated } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
+import * as utils from '@/core/animation/animation.utils';
 import { DRAG_REACH } from '@/overlays/sheet/sheet.constants';
 import type { SheetResizeOptions } from '@/overlays/sheet/sheet.types';
 import { useSheetResize } from './useSheetResize';
+
+jest.mock('@/core/animation/animation.utils', () => ({
+  __esModule: true,
+  ...jest.requireActual('@/core/animation/animation.utils'),
+}));
 
 let mockWeb = false;
 jest.mock('@/core/core.constants', () => ({
@@ -166,6 +172,25 @@ describe('useSheetResize on the web', () => {
     expect(translateOf(result)).toBe(-190);
     await act(() => panHandlers.onResponderMove?.(touch(-900, 3000, -200)));
     expect(translateOf(result)).toBe(-360);
+  });
+
+  it('caught mid-snap, carries on from where it is', async () => {
+    const spring = jest.spyOn(utils, 'spring').mockImplementation((value) => ({ start: () => value.setValue(DRAG_REACH + 100) }) as never);
+    const { result } = await setup();
+    // Expanding (360 up), and caught 100 up.
+    await dragTo(result.current.panHandlers, -300);
+    expect(translateOf(result)).toBe(-100);
+    const { panHandlers } = result.current;
+    const start = touch(0, 30000);
+    panHandlers?.onStartShouldSetResponder?.(start);
+    await act(() => panHandlers?.onResponderGrant?.(start));
+    await act(() => panHandlers?.onResponderMove?.(touch(-4, 30000)));
+    await act(() => panHandlers?.onResponderMove?.(touch(-20, 30016, -4)));
+    expect(translateOf(result)).toBe(-120);
+    // Let go at 1 px/ms, upwards.
+    await act(() => panHandlers?.onResponderRelease?.(touch(-20, 30016, -4)));
+    expect(spring).toHaveBeenLastCalledWith(expect.anything(), DRAG_REACH + 360, { velocity: expect.closeTo(1), clamp: true });
+    spring.mockRestore();
   });
 
   it('closes when dragged down past the dismiss distance', async () => {

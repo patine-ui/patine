@@ -111,7 +111,6 @@ export const DISMISS_DISTANCE = 140;
 export const DISMISS_HEIGHT_RATIO = 0.3;
 /** A flick faster than this (px/ms) closes the sheet regardless of distance. */
 export const DISMISS_VELOCITY = 0.9;
-export const SNAP_BACK_BOUNCINESS = 4;
 
 /** Room kept above an expanded sheet for the status bar. */
 export const EXPANDED_TOP_INSET: Partial<Record<PlatformOSType, number>> = {
@@ -120,8 +119,6 @@ export const EXPANDED_TOP_INSET: Partial<Record<PlatformOSType, number>> = {
 };
 /** A flick faster than this (px/ms) snaps an expandable sheet up or down regardless of distance. */
 export const EXPAND_FLICK_VELOCITY = 0.5;
-/** Spring speed for the sheet settling back after a drag. */
-export const SNAP_BACK_SPEED = 20;
 
 /**
  * On native, the sheet drags with an invisible scroll view, so the UI thread moves it even while JS is busy. It rests this far
@@ -130,6 +127,17 @@ export const SNAP_BACK_SPEED = 20;
 export const DRAG_REACH = 4000;
 /** A drag area within this many px of a stop has settled on it. */
 export const SNAP_TOLERANCE = 1;
+
+/** The stop that's as tall as the content, in `snapPoints`. */
+export const SNAP_CONTENT = 'content';
+/** A released sheet goes to the stop nearest to where its speed would carry it in this long. */
+export const SNAP_PROJECTION_MS = 250;
+/** A finger that has held still this long lets go with no speed. */
+export const SNAP_HOLD_MS = 100;
+/** How much of the finger's movement a sheet follows as it leaves its last stop, as on iOS; less and less from there. */
+export const SNAP_RESISTANCE = 0.55;
+/** How dark the backdrop is at the lowest stop, against the highest. */
+export const LOWEST_DIM = 0.5;
 
 /** Wheel distance (px) that expands, collapses or closes the sheet. */
 export const WHEEL_THRESHOLD = 40;

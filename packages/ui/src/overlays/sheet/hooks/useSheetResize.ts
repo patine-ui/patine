@@ -8,10 +8,9 @@ import { spring } from '@/core/animation/animation.utils';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
-import { SHEET_SNAP, SNAP_BACK_BOUNCINESS, SNAP_BACK_SPEED, WHEEL_IDLE_MS, WHEEL_THRESHOLD } from '@/overlays/sheet/sheet.constants';
-import type { ScrollNode, SheetResize, SheetResizeOptions, SheetSnap, WheelEventLike, WheelHost } from '@/overlays/sheet/sheet.types';
+import { SHEET_SNAP } from '@/overlays/sheet/sheet.constants';
+import type { SheetDragFrame, SheetResize, SheetResizeOptions, SheetSnap } from '@/overlays/sheet/sheet.types';
 import {
-  canScrollWithin,
   getDragFrame,
   getDragStops,
   getReleaseTarget,
@@ -20,9 +19,7 @@ import {
   getWheelTarget,
   isVerticalDrag,
 } from '@/overlays/sheet/sheet.utils';
-
-const overflowOf = (node: ScrollNode) =>
-  (globalThis as unknown as { getComputedStyle: (node: ScrollNode) => { overflowY: string } }).getComputedStyle(node).overflowY;
+import { useSheetWheel } from './useSheetWheel';
 
 /**
  * Drag the header up to expand the sheet and down to collapse or close it; on the web the wheel does the same over the sheet.
@@ -54,14 +51,15 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
   }, []);
 
   const snapTo = useCallback(
-    (target: SheetSnap) => {
+    (target: SheetSnap, velocity?: number) => {
       if (target === SHEET_SNAP.close) {
         close();
         return;
       }
       // Grown first, so expanding reveals content; shrunk after, so collapsing never leaves a gap.
       if (target === SHEET_SNAP.expanded) setExpanded(true);
-      spring(offset, latest.current.stops[target], { bounciness: SNAP_BACK_BOUNCINESS, speed: SNAP_BACK_SPEED }).start(({ finished }) => {
+      // Clamped: past its stop, the sheet would leave a gap under it.
+      spring(offset, latest.current.stops[target], { velocity, clamp: true }).start(({ finished }) => {
         if (finished && target === SHEET_SNAP.base) setExpanded(false);
       });
     },
@@ -74,6 +72,8 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
     let scale = 1;
     let frame = { height: 0, offset: 0 };
     const maxHeight = () => (latest.current.expandable ? latest.current.expandedHeight : latest.current.base);
+    const frameAt = (dy: number) => getDragFrame(start, dy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose);
+    const toOffset = (f: SheetDragFrame) => latest.current.stops.base + f.height - latest.current.base - f.offset;
     return PanResponder.create({
       // Claimed on touch down: once an ancestor holds the touch, React Native never offers the moves to the header.
       // Buttons in the header sit deeper, so they still win their own taps.
@@ -81,49 +81,30 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
       onMoveShouldSetPanResponder: (_, g) => latest.current.draggable && isVerticalDrag(g.dx, g.dy),
       onPanResponderGrant: (e) => {
         scale = toLayoutScale(e.currentTarget);
-        start = latest.current.expanded ? latest.current.expandedHeight : latest.current.base;
-        frame = { height: start, offset: 0 };
+        // From where the sheet is, which mid-snap is between its stops. The web's driver answers at once.
+        offset.stopAnimation((at) => {
+          start = latest.current.base + at - latest.current.stops.base;
+        });
+        frame = frameAt(0);
       },
       onPanResponderMove: (_, g) => {
-        const { base: current, stops: at, swipeToClose: canClose } = latest.current;
-        frame = getDragFrame(start, g.dy * scale, current, maxHeight(), canClose);
-        offset.setValue(at.base + frame.height - current - frame.offset);
+        frame = frameAt(g.dy);
+        offset.setValue(toOffset(frame));
       },
       onPanResponderRelease: (_, g) =>
-        snapTo(getReleaseTarget(frame, g.vy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose)),
+        snapTo(
+          getReleaseTarget(frame, g.vy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose),
+          // How far the sheet itself would go in the next ms: nothing when it's held at a limit.
+          toOffset(frameAt(g.dy + g.vy)) - toOffset(frameAt(g.dy))
+        ),
       onPanResponderTerminate: () => snapTo(latest.current.expanded ? SHEET_SNAP.expanded : SHEET_SNAP.base),
     }).panHandlers;
   }, [offset, snapTo]);
 
-  useEffect(() => {
-    const node = sheetRef.current as unknown as WheelHost | null;
-    if (!IS_WEB || !active || !node) return;
-    let total = 0;
-    let locked = false;
-    let idle: ReturnType<typeof setTimeout> | undefined;
-    const onWheel = (e: WheelEventLike) => {
-      clearTimeout(idle);
-      idle = setTimeout(() => {
-        locked = false;
-        total = 0;
-      }, WHEEL_IDLE_MS);
-      if (canScrollWithin(e.target, node, e.deltaY, overflowOf)) return;
-      // The sheet owns this wheel: don't let the page behind it scroll too.
-      e.preventDefault();
-      if (locked) return;
-      total = Math.sign(total) === Math.sign(e.deltaY) ? total + e.deltaY : e.deltaY;
-      if (Math.abs(total) < WHEEL_THRESHOLD) return;
-      const target = getWheelTarget(total, latest.current.expanded, latest.current.expandable, latest.current.swipeToClose);
-      // Locked until the wheel goes quiet, so one flick (and its trackpad momentum) moves the sheet one step.
-      locked = true;
-      if (target) snapTo(target);
-    };
-    node.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      clearTimeout(idle);
-      node.removeEventListener('wheel', onWheel);
-    };
-  }, [active, snapTo]);
+  useSheetWheel(sheetRef, active, (deltaY) => {
+    const target = getWheelTarget(deltaY, expanded, expandable, swipeToClose);
+    if (target) snapTo(target);
+  });
 
   const onLayout = useCallback((e: LayoutChangeEvent) => {
     if (!latest.current.expanded) setBase(e.nativeEvent.layout.height);
