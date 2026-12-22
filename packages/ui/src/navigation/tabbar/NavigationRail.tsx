@@ -38,13 +38,19 @@ export const NavigationRail = <T extends string>(props: NavigationRailProps<T>) 
         {...rest}
       >
         {header}
-        <View role={bar.tabs ? 'tablist' : undefined} aria-orientation="vertical" style={sheet.railItems} {...ARROW_FOCUS}>
+        <View
+          role={bar.tabs ? 'tablist' : undefined}
+          aria-orientation="vertical"
+          style={sheet.railItems}
+          {...(bar.tabs ? undefined : ARROW_FOCUS)}
+        >
           {items.map((item) => (
             <TabBarButton
               key={item.value}
               item={item}
               selected={item.value === bar.selected}
               tab={bar.tabs}
+              roving={bar.roving}
               onPress={() => bar.select(item.value)}
               rail
             />

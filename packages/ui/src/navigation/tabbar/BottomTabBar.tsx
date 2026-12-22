@@ -38,13 +38,14 @@ export const BottomTabBar = <T extends string>(props: TabBarProps<T>) => {
         style={[styles.bar, themed(theme).bar, getInsetStyle(bottomInset, 'bottom', look.height), style]}
         {...rest}
       >
-        <View role={bar.tabs ? 'tablist' : undefined} style={styles.items} {...ARROW_FOCUS}>
+        <View role={bar.tabs ? 'tablist' : undefined} style={styles.items} {...(bar.tabs ? undefined : ARROW_FOCUS)}>
           {items.map((item) => (
             <TabBarButton
               key={item.value}
               item={item}
               selected={item.value === bar.selected}
               tab={bar.tabs}
+              roving={bar.roving}
               onPress={() => bar.select(item.value)}
               rail={false}
             />

@@ -8,6 +8,7 @@ import {
   DIRECTION,
   EDGE_TOLERANCE,
   FOCUS_TARGETS,
+  FOLLOWING,
   KEY,
   SELECTED_TARGET,
   TEXT_FIELD_TAGS,
@@ -123,6 +124,14 @@ const passVerticalArrows = (e: TextInputKeyPressEvent) => {
 
 /** Spread on a search field above a list or grid, so arrow keys go from it into the results and back. */
 export const SEARCH_FIELD_ARROWS = IS_WEB ? { onKeyPress: passVerticalArrows } : {};
+
+/** The items as the page reads them. They register as they mount, so one added in the middle later would be last; one not drawn is left out. */
+export const inDocumentOrder = <T extends { ref: { current: unknown } }>(items: readonly T[]): readonly T[] =>
+  IS_WEB
+    ? items
+        .filter((item) => item.ref.current)
+        .sort((a, b) => ((a.ref.current as WebElement).compareDocumentPosition(b.ref.current as WebElement) & FOLLOWING ? -1 : 1))
+    : items;
 
 /** What has focus on the web page, or null on native. */
 export const focusedElement = (): { focus: () => void } | null =>

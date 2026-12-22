@@ -11,6 +11,13 @@ export const focusRing = (color: string): ViewStyle => ({
   outlineOffset: FOCUS_RING.offset,
 });
 
+/**
+ * Marks the current page or step: `aria-current` on the web, where `aria-selected` belongs to tabs and options only, and
+ * the selected state on native, which has no such thing.
+ */
+export const currentProps = (current: boolean, kind: 'page' | 'step') =>
+  IS_WEB ? { 'aria-current': current ? kind : undefined } : { 'aria-selected': current };
+
 /** Extra hit area that grows a control `width` × `height` to the 44pt touch target; undefined when it's big enough. */
 export const hitSlopFor = (width: number | undefined, height: number | undefined): Insets | undefined => {
   const vertical = height === undefined ? 0 : Math.max(0, (MIN_TOUCH_TARGET - height) / 2);

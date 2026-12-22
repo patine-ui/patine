@@ -1,17 +1,7 @@
 import type React from 'react';
-import type {
-  Animated,
-  HostInstance,
-  KeyDownEvent,
-  LayoutChangeEvent,
-  PressableProps,
-  StyleProp,
-  TextStyle,
-  ViewProps,
-  ViewStyle,
-} from 'react-native';
+import type { Animated, LayoutChangeEvent, PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
 
-import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { INDICATOR_FIT, TABS_ORIENTATION, TABS_VARIANT } from './tabs.constants';
 
@@ -108,12 +98,6 @@ export interface TabLayout {
   height: number;
 }
 
-export interface TabEntry {
-  value: string;
-  disabled: boolean;
-  ref: React.RefObject<HostInstance | null>;
-}
-
 export interface TabsIndicator {
   style:
     | { left: Animated.Value; width: Animated.Value }
@@ -125,15 +109,13 @@ export interface TabsIndicator {
 }
 
 /** What `useTabsTrigger` gives a tab. */
-export interface TabsTriggerState {
+export interface TabsTriggerState extends RovingItem {
   tabs: TabsContextValue;
-  ref: React.RefObject<HostInstance | null>;
   look: TabsDesign;
   selected: boolean;
   ids: { tab: string; panel: string };
   onTabLayout: (e: LayoutChangeEvent) => void;
   onContentLayout: (e: LayoutChangeEvent) => void;
-  keys: { focusable: boolean; onKeyDown: (e: KeyDownEvent) => void };
 }
 
 export interface TabsContextValue {
@@ -145,10 +127,6 @@ export interface TabsContextValue {
   /** Prefix of the tab and panel ids that link them for screen readers */
   baseId: string;
   indicator: TabsIndicator;
-  /** Adds a tab in render order and returns the function that removes it */
-  register: (entry: TabEntry) => () => void;
-  /** Selects and focuses the enabled tab `step` places from `from`, wrapping around */
-  move: (from: string, step: number) => void;
-  /** Selects and focuses the first or last enabled tab */
-  moveToEdge: (last: boolean) => void;
+  /** The list's one Tab stop, and the arrow keys that move and select */
+  roving: RovingGroup;
 }

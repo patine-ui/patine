@@ -1,7 +1,7 @@
 import type React from 'react';
-import type { HostInstance, KeyDownEvent, PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { DisclosureIconOptions, DisclosureLook, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { DisclosureIconOptions, DisclosureLook, RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { ACCORDION_TYPE } from './accordion.constants';
 
@@ -78,32 +78,20 @@ export interface AccordionDesign extends DisclosureLook {
   minHeight: number;
 }
 
-export interface TriggerEntry {
-  value: string;
-  disabled: boolean;
-  ref: React.RefObject<HostInstance | null>;
-}
-
 export interface AccordionContextValue {
   open: readonly string[];
   toggle: (value: string) => void;
   theme: Theme;
   disabled: boolean;
   baseId: string;
-  /** Adds a trigger in render order and returns the function that removes it */
-  register: (entry: TriggerEntry) => () => void;
-  /** Focuses the enabled trigger `step` places from `from`, wrapping around */
-  move: (from: string, step: number) => void;
-  /** Focuses the first or last enabled trigger */
-  moveToEdge: (last: boolean) => void;
+  /** Arrow-key focus between the triggers */
+  roving: RovingGroup;
 }
 
 /** What `useAccordionTrigger` gives a trigger. */
-export interface AccordionTriggerState {
+export interface AccordionTriggerState extends RovingItem {
   accordion: AccordionContextValue;
   item: AccordionItemContextValue;
-  ref: React.RefObject<HostInstance | null>;
-  keys: { focusable: boolean; onKeyDown: (e: KeyDownEvent) => void };
 }
 
 export interface AccordionItemContextValue {

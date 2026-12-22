@@ -1,6 +1,6 @@
 import { Children, createContext, isValidElement, useContext, useMemo } from 'react';
 
-import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
@@ -20,9 +20,11 @@ export const ToggleGroupItem = ({ value, disabled, style, ...rest }: ToggleGroup
   const group = useContext(ToggleGroupContext);
   if (!group) throw new Error('ToggleGroupItem must be inside a ToggleGroup');
   const pressed = group.isPressed(value);
+  const { ref, itemProps } = useRovingItem(group.roving, value, !!(group.disabled || disabled));
   const single = group.type === 'single';
   return (
     <ToggleButton
+      ref={ref}
       variant={group.variant}
       size={group.size}
       theme={group.themeOverride}
@@ -32,6 +34,7 @@ export const ToggleGroupItem = ({ value, disabled, style, ...rest }: ToggleGroup
       role={single ? 'radio' : 'button'}
       aria-checked={single ? pressed : undefined}
       aria-pressed={single ? undefined : pressed}
+      {...itemProps}
       style={[group.itemStyle(value), style]}
       {...rest}
     />
@@ -73,9 +76,11 @@ export const ToggleGroup = (props: ToggleGroupProps) => {
     : Children.toArray(children).flatMap((child) =>
         isValidElement<{ value?: string }>(child) && child.props.value ? [child.props.value] : []
       );
+  const roving = useRovingGroup(type === 'single' ? value[0] : undefined);
   const context = useMemo<ToggleGroupContextValue>(
     () => ({
       type,
+      roving,
       isPressed: (v) => value.includes(v),
       toggle: (v) => setValue(toggleValue(type, value, v)),
       variant,
@@ -84,7 +89,7 @@ export const ToggleGroup = (props: ToggleGroupProps) => {
       themeOverride,
       itemStyle: (v) => (attached ? getJoinedStyle(values.indexOf(v), values.length, vertical, look) : undefined),
     }),
-    [type, value, setValue, variant, size, disabled, themeOverride, attached, values, vertical, look]
+    [type, roving, value, setValue, variant, size, disabled, themeOverride, attached, values, vertical, look]
   );
   return (
     <ThemeScope theme={themeOverride}>
@@ -93,7 +98,6 @@ export const ToggleGroup = (props: ToggleGroupProps) => {
           role={type === 'single' ? 'radiogroup' : 'group'}
           aria-orientation={orientation}
           style={[vertical ? styles.groupColumn : styles.groupRow, attached ? groupStyles(theme).joined : groupStyles(theme).apart, style]}
-          {...ARROW_FOCUS}
           {...rest}
         >
           {items

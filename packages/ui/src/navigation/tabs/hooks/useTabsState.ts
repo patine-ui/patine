@@ -1,9 +1,9 @@
-import { useCallback, useId, useRef } from 'react';
+import { useId } from 'react';
 
-import { findNextEnabled } from '@/core/a11y/a11y.utils';
+import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { Theme } from '@/core/theme/theme.types';
-import type { TabEntry, TabsContextValue, TabsVariant } from '@/navigation/tabs/tabs.types';
+import type { TabsContextValue, TabsVariant } from '@/navigation/tabs/tabs.types';
 import { useTabsIndicator } from './useTabsIndicator';
 
 interface Params {
@@ -15,10 +15,9 @@ interface Params {
   vertical: boolean;
 }
 
-/** The active tab, the tabs in render order, arrow-key movement between them, and the sliding indicator. */
+/** The active tab, arrow-key movement between the tabs, and the sliding indicator. */
 export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, theme, variant, vertical }: Params): TabsContextValue => {
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue);
-  const items = useRef<TabEntry[]>([]);
   const baseId = useId();
   const indicator = useTabsIndicator(value, vertical, theme.animation.duration);
 
@@ -28,19 +27,7 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
     onValueChange?.(next);
   };
 
-  // Stable, since each tab registers in a layout effect that depends on it.
-  const register = useCallback((entry: TabEntry) => {
-    items.current.push(entry);
-    return () => {
-      items.current = items.current.filter((item) => item !== entry);
-    };
-  }, []);
-
-  const goTo = (next: TabEntry | undefined) => {
-    if (!next) return;
-    select(next.value);
-    next.ref.current?.focus();
-  };
+  const roving = useRovingGroup(value, select);
 
   return {
     value,
@@ -50,15 +37,6 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
     vertical,
     baseId,
     indicator,
-    register,
-    move: (from, step) =>
-      goTo(
-        findNextEnabled(
-          items.current,
-          items.current.findIndex((item) => item.value === from),
-          step
-        )
-      ),
-    moveToEdge: (last) => goTo(last ? findNextEnabled(items.current, items.current.length, -1) : findNextEnabled(items.current, -1, 1)),
+    roving,
   };
 };

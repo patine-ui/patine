@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -15,7 +17,14 @@ type RangeEndItem = RangeEndsProps['items'][number];
 export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPicker, testID }: RangeEndsProps) => {
   const words = useLabels();
   const layout = RANGE_ENDS_DESIGN[theme.design];
+  const axis = layout === RANGE_ENDS_LAYOUT.rows ? ROVING_AXIS.vertical : ROVING_AXIS.horizontal;
+  const [start, end] = items;
+  const roving = useRovingGroup(active, (next) => onSelect(next === end.end ? end.end : start.end));
+  const startStop = useRovingItem(roving, start.end, false, axis);
+  const endStop = useRovingItem(roving, end.end, false, axis);
   const radio = (item: RangeEndItem) => ({
+    ref: (item === start ? startStop : endStop).ref,
+    ...(item === start ? startStop : endStop).itemProps,
     onPress: () => onSelect(item.end),
     role: 'radio' as const,
     'aria-label': `${item.label} ${item.time}`,

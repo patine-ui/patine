@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { ViewProps } from 'react-native';
 
-import type { ThemableProps, ValueOf } from '@/core/core.types';
+import type { RovingGroup, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { ButtonProps, ButtonSize, ButtonVariant } from './button.types';
 import type { TOGGLE_VARIANT } from './toggle.constants';
@@ -84,6 +84,8 @@ export interface ToggleGroupItemProps extends Omit<ToggleButtonProps, 'pressed' 
 
 export interface ToggleGroupContextValue {
   type: 'single' | 'multiple';
+  /** Its one Tab stop, and the arrow keys that move between the buttons without pressing them */
+  roving: RovingGroup;
   isPressed: (value: string) => boolean;
   toggle: (value: string) => void;
   variant?: ToggleVariant;

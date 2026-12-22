@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { ThemableProps } from '@/core/core.types';
+import type { RovingGroup, ThemableProps } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 
 /** What an item's icon can match: its state and the color its label is drawn in. */
@@ -68,6 +68,7 @@ export interface TabBarButtonProps {
   selected: boolean;
   /** In a tab list (no item has `href`): a tab; otherwise a button or a link */
   tab: boolean;
+  roving: RovingGroup;
   onPress: () => void;
   rail: boolean;
 }

@@ -2,7 +2,7 @@ import type React from 'react';
 import type { Animated, StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { NoInferValue, ValueOf } from '@/core/core.types';
+import type { NoInferValue, RovingGroup, ValueOf } from '@/core/core.types';
 import type { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, SCROLL_ARROW_SIDE } from './segmented.constants';
 
 /** What an item's icon can match: its state and its label's color. */
@@ -138,6 +138,7 @@ export interface ListDesign {
 
 export interface ListItemProps<T> {
   item: ChoiceItem<T>;
+  roving: RovingGroup;
   selected: boolean;
   /** Any number can be selected, so the item is a checkbox, not a radio */
   multiple: boolean;

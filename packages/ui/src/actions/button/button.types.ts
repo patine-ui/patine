@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
+import type { HostInstance, PressableProps, StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { ShadowLevel, TextSize, TextWeight, Theme } from '@/core/theme/theme.types';
@@ -11,6 +11,8 @@ export type ButtonStatus = ValueOf<typeof BUTTON_STATUS>;
 type TextButtonSize = Exclude<ButtonSize, keyof typeof ICON_BUTTON_SIDE>;
 
 export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>, ThemableProps {
+  /** The view, to focus or measure it */
+  ref?: React.Ref<HostInstance>;
   /** The label. A string is drawn in the variant's text color; anything else is drawn as is */
   children?: React.ReactNode;
   /** Where it goes: a real link (`<a href>`) on the web that crawlers follow, opened with `Linking` on iOS and Android. Call `event.preventDefault()` in `onPress` to keep it from opening */

@@ -1,4 +1,4 @@
-import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
 import { Scroll } from '@/core/primitives/Scroll';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme, useDirection } from '@/core/theme/ThemeProvider';
@@ -12,7 +12,8 @@ import { styles, themed } from './segmented.styles';
 import type { ChoiceListAnyProps } from './segmented.types';
 
 /**
- * A row of choices that scrolls sideways, one selected (radios) or with `type: 'multiple'` any number (checkboxes). Pressing
+ * A row of choices that scrolls sideways, one selected (radios) or with `type: 'multiple'` any number (checkboxes). One Tab
+ * stop: arrow keys move inside it, and select when there's one choice. Pressing
  * an item at the edge scrolls the next one into view, so the user sees there's more.
  */
 export const ChoiceList = <T,>({
@@ -39,6 +40,11 @@ export const ChoiceList = <T,>({
   const sheet = themed(theme);
   const selection = useChoiceSelection<T>({ items, type, value, defaultValue, onValueChange, isEqual });
   const list = useChoiceList<T>((_, item) => selection.select(item), theme.spacing.lg);
+  const roving = useRovingGroup(items[selection.selectedIndex]?.label, (label) => {
+    const index = items.findIndex((item) => item.label === label);
+    const item = items[index];
+    if (item && !selection.multiple) list.press(item, index);
+  });
   const thumb = useSegmentThumb(selection.selectedIndex, theme.animation.duration);
   const rtl = useDirection() === 'rtl';
   const segmented = variant === CHOICE_VARIANT.segmented;
@@ -67,7 +73,6 @@ export const ChoiceList = <T,>({
         segmented ? (outlined ? styles.outlinedContent : styles.trackContent) : sheet.chips,
         slots?.content,
       ]}
-      {...ARROW_FOCUS}
       testID={testID}
     >
       {segmented && !outlined && thumb.placed ? <AnimatedView style={[styles.thumb, thumb.style, sheet.thumb, slots?.thumb]} /> : null}
@@ -75,6 +80,7 @@ export const ChoiceList = <T,>({
         <ListItem
           key={item.label}
           item={item}
+          roving={roving}
           selected={selection.isSelected(item, index)}
           multiple={selection.multiple}
           divided={index > 0}

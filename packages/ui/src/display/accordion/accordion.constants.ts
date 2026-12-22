@@ -7,6 +7,9 @@ export const ACCORDION_TYPE = {
   multiple: 'multiple',
 } as const;
 
+/** Each trigger is a heading of this level, as Radix's are, so screen readers can jump between sections. */
+export const HEADING_LEVEL = 3;
+
 /**
  * Brand and Material: a chevron at the end that flips up when open (shadcn, Material expansion panels). iOS and the web:
  * a disclosure arrow before the label that turns down, as in Files and Finder lists and the browser's `<details>`.

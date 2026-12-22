@@ -1,32 +1,18 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { HostInstance } from 'react-native';
-
-import { KEY } from '@/core/a11y/a11y.constants';
-import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { useAccordion, useAccordionItem } from '@/display/accordion/AccordionContext';
-import type { AccordionTriggerState, TriggerEntry } from '@/display/accordion/accordion.types';
+import type { AccordionTriggerState } from '@/display/accordion/accordion.types';
 
-/** A trigger's item, its registration for arrow keys, and the keys that move focus between triggers. */
+/** A trigger's item, its place in the keyboard order, and the keys that move focus between triggers. */
 export const useAccordionTrigger = (): AccordionTriggerState => {
   const accordion = useAccordion();
   const item = useAccordionItem();
-  const ref = useRef<HostInstance>(null);
-
-  // One entry for the trigger's life, kept current, so it keeps its place in the order when it's disabled or renamed.
-  const entry = useRef<TriggerEntry>({ value: item.value, disabled: item.disabled, ref }).current;
-  entry.value = item.value;
-  entry.disabled = item.disabled;
-  useLayoutEffect(() => accordion.register(entry), [accordion.register, entry]);
+  const { ref, itemProps } = useRovingItem(accordion.roving, item.value, item.disabled, ROVING_AXIS.vertical);
 
   return {
     accordion,
     item,
     ref,
-    keys: keyboardProps({
-      [KEY.down]: () => accordion.move(item.value, 1),
-      [KEY.up]: () => accordion.move(item.value, -1),
-      [KEY.home]: () => accordion.moveToEdge(false),
-      [KEY.end]: () => accordion.moveToEdge(true),
-    }),
+    itemProps,
   };
 };

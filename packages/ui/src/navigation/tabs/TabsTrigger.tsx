@@ -10,7 +10,7 @@ import type { TabsTriggerProps } from './tabs.types';
 
 /** One tab. Only the active tab is in the Tab order; arrow keys, Home and End move between tabs and select them. */
 export const TabsTrigger = ({ value, disabled = false, icon, children, style, styles: slots, ...rest }: TabsTriggerProps) => {
-  const { tabs, ref, look, selected, ids, onTabLayout, onContentLayout, keys } = useTabsTrigger(value, disabled);
+  const { tabs, ref, look, selected, ids, onTabLayout, onContentLayout, itemProps } = useTabsTrigger(value, disabled);
   const { theme } = tabs;
   const sheet = themed(theme);
   const pills = tabs.variant === TABS_VARIANT.pills;
@@ -29,9 +29,7 @@ export const TabsTrigger = ({ value, disabled = false, icon, children, style, st
       disabled={disabled}
       onPress={() => tabs.select(value)}
       onLayout={onTabLayout}
-      {...keys}
-      // ponytail: with nothing selected every tab is in the Tab order; the pattern wants only the first.
-      focusable={!disabled && (selected || tabs.value === undefined)}
+      {...itemProps}
       {...rest}
       style={[styles.trigger, pills ? sheet.pillsTab : sheet.underlineTab, !tabs.vertical && look.fullWidth && styles.fill, style]}
     >

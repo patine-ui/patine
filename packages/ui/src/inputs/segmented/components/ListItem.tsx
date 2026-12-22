@@ -1,3 +1,5 @@
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { CHECK_MARK } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -9,6 +11,7 @@ import type { ListItemProps } from '@/inputs/segmented/segmented.types';
 
 export const ListItem = <T,>({
   item,
+  roving,
   selected,
   multiple,
   divided,
@@ -23,6 +26,7 @@ export const ListItem = <T,>({
 }: ListItemProps<T>) => {
   const sheet = themed(theme);
   const disabled = !!item.disabled;
+  const { ref, itemProps } = useRovingItem(roving, item.label, disabled, ROVING_AXIS.horizontal);
   const segmented = variant === CHOICE_VARIANT.segmented;
   const { outlined } = LIST_DESIGN[theme.design];
   const label = segmented ? (selected ? sheet.segmentLabelOn : sheet.segmentLabel) : selected ? sheet.labelOn : sheet.label;
@@ -32,6 +36,7 @@ export const ListItem = <T,>({
   return (
     <View onLayout={(e) => onLayout(e.nativeEvent.layout)} style={segmented && styles.segmentSlot} testID={testID}>
       <Touchable
+        ref={ref}
         theme={theme}
         pressScale={!segmented}
         disabled={disabled}
@@ -39,6 +44,7 @@ export const ListItem = <T,>({
         role={multiple ? 'checkbox' : 'radio'}
         aria-checked={selected}
         aria-label={item.label}
+        {...itemProps}
         style={[
           styles.item,
           styles[iconPosition],

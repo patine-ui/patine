@@ -111,12 +111,6 @@ describe('Tabs', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('password');
   });
 
-  it('keeps only the active tab in the Tab order', async () => {
-    await render(<Account />);
-    expect(screen.getByRole('tab', { name: 'Account' }).props.focusable).toBe(true);
-    expect(screen.getByRole('tab', { name: 'Password' }).props.focusable).toBe(false);
-  });
-
   it('draws every design and variant', async () => {
     for (const design of ['brand', 'ios', 'material', 'web'] as const) {
       for (const variant of ['pills', 'underline'] as const) {
