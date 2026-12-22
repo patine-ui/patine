@@ -51,7 +51,9 @@ export const buildRows = <T>(
   const groups = new Map<string, SelectOption<T>[]>();
   for (const option of query ? options.filter((o) => filter(o, query)) : options) {
     const group = option.group ?? '';
-    groups.set(group, [...(groups.get(group) ?? []), option]);
+    const members = groups.get(group);
+    if (members) members.push(option);
+    else groups.set(group, [option]);
   }
   // Array.from, not spread: Babel's loose mode (e.g. Docusaurus) compiles `[...map]` to `[map]`.
   return Array.from(groups).flatMap(([group, members]) => [

@@ -16,19 +16,26 @@ import type { ListKeysOptions, ListNav } from '@/inputs/select/select.types';
 export const useListKeys = (
   nav: ListNav,
   list: RefObject<FlatList | null>,
-  { count, query, hasField, multiple, label, canPick, isChosen, pick }: ListKeysOptions
+  { count, query, hasField, multiple, label, canPick, isMatch, isChosen, keyOf, isKey, pick }: ListKeysOptions
 ) => {
-  const [moved, setMoved] = useState<{ query: string; index: number } | null>(null);
+  const [moved, setMoved] = useState<{ query: string; index: number; key: unknown } | null>(null);
   const { focusVisible, onFocus, onBlur } = useFocusVisible();
 
   const first = () => stepRow(-1, 1, count, canPick);
   // A new search starts over, and so does clearing it.
   if (moved && moved.query !== query) setMoved(null);
-  const movedTo = moved?.query === query ? moved.index : query ? first() : -1;
+  /** Where the highlighted row is now: options can come and go above it. */
+  const find = ({ index, key }: { index: number; key: unknown }) => {
+    if (isKey(index, key)) return index;
+    for (let i = 0; i < count; i++) if (isKey(i, key)) return i;
+    return -1;
+  };
+  const found = moved?.query === query ? find(moved) : -1;
+  const movedTo = found < 0 && query ? stepRow(-1, 1, count, (i) => canPick(i) && isMatch(i)) : found;
   const active = IS_WEB && movedTo >= 0 && movedTo < count && canPick(movedTo) ? movedTo : -1;
 
   const goTo = (index: number) => {
-    setMoved({ query, index });
+    setMoved({ query, index, key: keyOf(index) });
     // The first option's group header is above it.
     if (index === first()) list.current?.scrollToOffset({ offset: 0, animated: false });
     else optionElement(nav.id, index)?.scrollIntoView({ block: 'nearest' });

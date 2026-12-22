@@ -232,7 +232,12 @@ export interface ListKeysOptions {
   multiple: boolean;
   label: string;
   canPick: (index: number) => boolean;
+  /** Whether typing may highlight the row by itself */
+  isMatch: (index: number) => boolean;
   isChosen: (index: number) => boolean;
+  /** What a row stands for, whatever its index */
+  keyOf: (index: number) => unknown;
+  isKey: (index: number, key: unknown) => boolean;
   pick: (index: number) => void;
 }
 

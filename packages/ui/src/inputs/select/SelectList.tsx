@@ -82,7 +82,20 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
     multiple: !!props.multiple,
     label: accessibilityLabel ?? searchPlaceholder,
     canPick: (index) => rows[index]?.type !== SELECT_ROW_TYPE.header && !rowState(index).disabled,
+    isMatch: (index) => {
+      const row = rows[index];
+      // The app searches: until its answer comes, these are still the last search's results.
+      const stale = !!props.onSearchChange && !props.loadOptions && filterOption === keepAll;
+      return !stale || (row?.type === SELECT_ROW_TYPE.option && defaultFilter(row.option, query));
+    },
     isChosen: (index) => rowState(index).selected,
+    keyOf: (index) => rows[index],
+    isKey: (index, key) => {
+      const row = rows[index];
+      const was = key as SelectRow<T>;
+      if (row?.type !== SELECT_ROW_TYPE.option || was.type !== SELECT_ROW_TYPE.option) return row?.type === was.type;
+      return isEqual(row.option.value, was.option.value);
+    },
     pick: (index) => {
       const row = rows[index];
       if (row?.type === SELECT_ROW_TYPE.option) toggle(row.option);
