@@ -17,19 +17,14 @@ New packages go in `packages/`, new apps in `apps/`. Tooling (Biome, Jest, TypeS
 
 The docs site (patine.dev) and Patine Pro are a separate private repo. On the maintainer's machine it sits in `private/` (gitignored here) and has its own `private/AGENTS.md`; read it when that folder exists. Nothing in this repo may import from `private/`.
 
-## Concept: Patine's look by default, each platform's on request
+## Concept: one look, each platform's behaviour
 
-Patine is one finished design that runs everywhere. **The look follows `design`; the behaviour always follows the platform.**
+Patine is one finished design that runs everywhere. **The look is the same on every platform; the behaviour always follows the platform.**
 
-- **Look.** Every component has a `design`. The default, `'brand'`, is the Patine design: the same on every platform, and the one the docs, screenshots and Pro screens lead with. `'native'` is the option for apps that want each platform's own look: `'ios'` on iOS, `'material'` on Android, `'web'` in the browser. A component's `design` prop wins over `PatineProvider`'s.
-- **Behaviour** (sheet or dropdown, insets, dragging, keyboard and focus on the web) follows the *platform* (`usePlatform`), never the design. That's what lets the Patine design feel native without looking native.
+- **Look.** Refined and calm, with the theme's primary, soft radii, hairline borders, low layered shadows, and every touch target at least 44pt. It must read as its own look, not as a website on a phone. Apps change it through the theme; there is no `design` prop and no iOS, Material or web skin.
+- **Behaviour** (sheet or dropdown, insets, dragging, keyboard and focus on the web) follows the *platform* (`usePlatform`). That's what lets the Patine design feel native without looking native.
 
-The designs:
-
-- `brand`, the Patine design, is the hero: refined and calm, with the theme's primary, soft radii, hairline borders, low layered shadows, and every touch target at least 44pt. It must read as its own look, not as `web` on a phone. Build and polish it first; it's what people see.
-- `ios`, `material`, `web` are the native looks, kept at parity. Before building or restyling, look at how that platform's own apps do it (iOS Calendar and Settings, Material 3 specs and Google apps, the web's native inputs) and give each design that platform's pattern.
-
-Design differences live in `Record<Design, …>` maps in each folder's `*.constants.ts` (`FIELD_DESIGN`, `SELECT_DESIGN`…), never in `if (design === …)` branches in components. TypeScript then lists every map a new design must fill.
+A component's sizes and tokens live in plain constants in its folder's `*.constants.ts` (`BUTTON_LOOK`, `CARD_LOOK`…).
 
 ## Commands
 
@@ -76,7 +71,7 @@ Every component folder has the same layout:
 - `<Component>.tsx` and `components/`: render only, no inline logic
 - `hooks/`: state and event handling
 - `<feature>.utils.ts`: pure logic, with `<feature>.utils.test.ts` next to it
-- `<feature>.types.ts`, `<feature>.constants.ts` (including the design maps), `<feature>.styles.ts`
+- `<feature>.types.ts`, `<feature>.constants.ts` (including the component's look), `<feature>.styles.ts`
 - `index.ts`: the folder's public API
 
 ## Code style
@@ -111,7 +106,7 @@ Every component folder has the same layout:
 | Row, center, fill, gap, hairline | `cs` / `commonStyles(theme)` from `@/core/core.styles` |
 | Colors | Theme tokens only (`theme.colors.*`); fixed data colors live in the allowlisted `*.constants.ts` |
 | Chart series / colors over media | `theme.chart[i % theme.chart.length]` / `theme.colors.media`, `onMedia`, `onMediaMuted`, `scrim`, `mediaTrack` |
-| Design differences | `Record<Design, …>` in `*.constants.ts` |
+| A component's sizes and tokens | a plain `*_LOOK` constant in `*.constants.ts` |
 | A component's parts | `<ThemeScope theme={themeOverride}>`, not a `theme` prop passed down |
 | Accessibility props | `role` + `aria-*`, never `accessibility*` on views |
 | Screen-reader announcement | `announce()` |

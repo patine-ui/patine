@@ -61,8 +61,8 @@ and `CardTitle` take a string as their only child. `{count && <Badge />}` draws 
 **Colours, spacing and radius come from the theme.** Use the props that take tokens (`<Text color="textSecondary">`,
 `<VStack gap="md">`, `<Box background="surface">`), or `const { colors, spacing } = useTheme()`. A hard-coded colour breaks dark mode.
 
-**The look.** By default every platform draws Patine's own design. `<PatineProvider design="native">` draws iOS on iOS, Material on
-Android and a web look in the browser. Don't restyle components one by one to imitate a platform.
+**The look.** Every platform draws the same Patine design, with its own behaviour. There is no `design` prop: change the look with
+`theme` on `PatineProvider`. Don't restyle components one by one to imitate a platform.
 
 **Free and Pro.** Charts, Kanban, Gantt, event calendar and app templates are Patine Pro and need a licence. They're copied into the
 project (`@/components/patine/<item>`), not exported by `patine-ui`; there is no `@patine-ui/pro` package. If the project doesn't

@@ -7,7 +7,7 @@
 
 [![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](LICENSE)
 
-**Looks finished. Feels native.** Refined React Native components and ready screens for iOS, Android and the web from one codebase, in one crafted design that behaves like each platform, or each platform's native look with one prop. No native code of its own, two peers that Expo already ships, and an API that follows shadcn/ui.
+**Looks finished. Feels native.** Refined React Native components and ready screens for iOS, Android and the web from one codebase, in one crafted design that behaves like each platform. No native code of its own, two peers that Expo already ships, and an API that follows shadcn/ui.
 
 <p align="center">
   <a href="https://patine.dev/docs/intro"><b>Documentation</b></a> ·
@@ -37,7 +37,7 @@ export default function BookingCard() {
 - **Little to set up.** Pure JavaScript with two peers, Reanimated and Gesture Handler, which Expo already ships: motion runs on the UI thread and follows your finger. Runs in Expo Go, bare React Native and React Native Web, and ships in OTA updates. No Skia, SVG or Tailwind.
 - **One element for the common case.** Titles, descriptions, icons, actions and triggers are props: `<Alert title="Saved" description="…" />`, `<Card title="Pro plan" footer={…} />`, `<Dialog trigger={…} title="Edit profile" actions={[…]} />`, `<Tabs items={[…]} />`.
 - **Familiar API.** shadcn/ui and Radix names: `variant`, `size`, `checked` + `onCheckedChange`, `value` + `onValueChange`, `open` + `onOpenChange` on every overlay. The shadcn parts (`CardHeader`, `DialogContent`…) are there too, for layouts the props don't cover.
-- **Finished on day one.** The Patine design looks the same, considered and calm, on every platform, while sheets, insets, gestures and focus follow each platform. Want the native look? `design="native"` gives iOS, Material 3 and web styling per platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
+- **Finished on day one.** The Patine design looks the same, considered and calm, on every platform, while sheets, insets, gestures and focus follow each platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
 - **Accessible by default.** Roles, labels and states on every component, 44pt touch targets, a focus ring on the web, and animations that respect reduced motion.
 - **Typed.** Generic value types, and `mode="range"` gives you a typed `{ start, end }`.
 
@@ -61,14 +61,14 @@ Expo Go carries them too, so there's nothing to rebuild there. A bare React Nati
 
 ## Quick start
 
-Wrap your app in `PatineProvider` once. It sets the theme, the color scheme and the design for every component below it.
+Wrap your app in `PatineProvider` once. It sets the theme and the color scheme for every component below it.
 
 ```tsx
 import { PatineProvider, Switch, VStack, Heading } from 'patine-ui';
 
 export default function App() {
   return (
-    <PatineProvider colorScheme="auto" design="brand">
+    <PatineProvider colorScheme="auto">
       <VStack gap="md" padding="lg">
         <Heading level={1}>Settings</Heading>
         <Switch label="Notifications" defaultChecked />
@@ -78,7 +78,7 @@ export default function App() {
 }
 ```
 
-`colorScheme="auto"` and `design="brand"` are the defaults, so `<PatineProvider>` alone works too.
+`colorScheme="auto"` is the default, so `<PatineProvider>` alone works too.
 
 ## Components
 
@@ -126,15 +126,9 @@ icons, solid, duotone and color variants, and 147 brand logos.
 npx expo install @patine-ui/icons react-native-svg
 ```
 
-## Designs and theming
+## Theming
 
-Every component takes a `design`. The default, `brand`, is the Patine design: the same finished look on every platform, with each platform's behaviour. `native` gives each platform its own: iOS on iPhone, Material 3 on Android and the browser's conventions on the web. You can also force one look everywhere with `ios`, `material` or `web`. A component's `design` prop wins over the provider's.
-
-```tsx
-<PatineProvider design="native">{/* app */}</PatineProvider>
-
-<DatePicker design="material" value={date} onValueChange={setDate} />
-```
+Patine is one design: the same finished look on every platform, with each platform's behaviour. The look is yours to change through the theme.
 
 Theme tokens cover colors, radius, spacing and typography. Light and dark themes follow the OS, and you can override any token for the whole app or for one component:
 
@@ -147,7 +141,7 @@ Theme tokens cover colors, radius, spacing and typography. Light and dark themes
 </PatineProvider>
 ```
 
-A component's `design` and `theme` reach everything inside it, its parts and your children alike, the way the provider's do.
+A component's `theme` reaches everything inside it, its parts and your children alike, the way the provider's do.
 
 Fonts plug in through the theme by role (`body`, `heading`, `display`, `numeric`, `mono`), one family name per weight. Patine ships no font files: load them your way (Expo's `useFonts`, `@font-face`) and pass the names. `Heading` draws in `heading`; `Stat`, table numbers and `<Text font="numeric">` draw in `numeric` with tabular figures, so amounts line up. The scale runs `xs` to `3xl`, then `display` and `hero` for big numbers; `lineHeights` and `tracking` set each step:
 
@@ -184,7 +178,7 @@ Every word a component shows or says by default comes from one place. Translate 
 </PatineProvider>
 ```
 
-`DEFAULT_LABELS` lists every key, and `useLabels()` and `useDirection()` read them in your own components. See [Designs](https://patine.dev/docs/guides/designs), [Theming](https://patine.dev/docs/guides/theming) and [Styling](https://patine.dev/docs/guides/styling).
+`DEFAULT_LABELS` lists every key, and `useLabels()` and `useDirection()` read them in your own components. See [Theming](https://patine.dev/docs/guides/theming) and [Styling](https://patine.dev/docs/guides/styling).
 
 ## Accessibility
 
@@ -228,7 +222,7 @@ Subpaths: `action` `alert` `avatar` `badge` `button` `calendar` `card` `chat` `c
 - `Touchable`: anything pressable. It needs a `role`, and brings the hover tint, the press dim or ripple, a keyboard focus ring (`focusRing`), the disabled state, a 44pt touch area on phones (`minTarget`), and `href` (+ `external`) for a real link on the web.
 - `createStyles`: a style sheet built from the theme once per theme, so theme colours and spacing cost nothing per render.
 - The primitives the components draw with, each with the library's defaults built in: `Scroll` and `VirtualList` (taps work while the keyboard is up, no scrollbar track on the web), `Input` (the theme's type and colours, a capped font scale), `Span` (a run of text that takes its look from the text around it, for rich text), `Pressable` for surfaces that aren't controls (a backdrop, a drag area), and `AnimatedView`, `AnimatedText`, `AnimatedImage`, `AnimatedScrollView` with `animatedAdd`, `animatedMultiply`, `animatedSubtract`, `animatedEvent`, `createAnimatedValue` and `createAnimatedComponent` (an SVG shape), so your own components never import `Animated` or a view from `react-native`.
-- `ThemeScope` hands a component's `theme` or `design` down to everything inside it; `useFocusVisible` and `focusRing(color)` draw a ring on keyboard focus only; `useRovingGroup` and `useRovingItem` give your own radios, tabs or toggles one Tab stop and arrow keys on the web; `IS_WEB` tells whether a DOM exists (use `usePlatform()` for behaviour). `Touchable`'s `hover={false}` drops the hover tint, for photos, cards that lift and selected rows.
+- `ThemeScope` hands a component's `theme` down to everything inside it; `useFocusVisible` and `focusRing(color)` draw a ring on keyboard focus only; `useRovingGroup` and `useRovingItem` give your own radios, tabs or toggles one Tab stop and arrow keys on the web; `IS_WEB` tells whether a DOM exists (use `usePlatform()` for behaviour). `Touchable`'s `hover={false}` drops the hover tint, for photos, cards that lift and selected rows.
 
 ```tsx
 import { createStyles, Touchable, useTheme } from 'patine-ui/core';

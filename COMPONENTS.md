@@ -10,7 +10,7 @@ right on three platforms (charts, scheduler, data grid, editors, media) and comp
 
 | Component | Status | Folder |
 |---|---|---|
-| PatineProvider (theme, color scheme, design) | ✅ | core |
+| PatineProvider (theme, color scheme) | ✅ | core |
 | Touchable (press, hover, focus, ripple) | ✅ | core |
 | Text, Heading | ✅ | text |
 | Stack, HStack, VStack | ✅ | stack |
