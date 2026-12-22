@@ -1,3 +1,4 @@
+import { ROW_FEEL } from '@/core/animation';
 import { ChevronMark } from '@/core/components/ChevronMark';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -13,6 +14,8 @@ export const ActionBackRow = ({ label, onPress, rowHeight, compact, menu, theme,
   return (
     <Touchable
       theme={theme}
+      pressFeel={ROW_FEEL}
+      focusRing="inset"
       role={getRowRole({}, menu)}
       onPress={onPress}
       aria-label={`${words.back}, ${label}`}

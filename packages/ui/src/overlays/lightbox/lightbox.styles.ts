@@ -10,9 +10,6 @@ export const styles = StyleSheet.create({
   bar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row-reverse', alignItems: 'center' },
   counter: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },
   close: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
-  cross: { position: 'absolute', width: 20, height: 2, borderRadius: 1 },
-  crossA: { transform: [{ rotate: '45deg' }] },
-  crossB: { transform: [{ rotate: '-45deg' }] },
   backdropFill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
 });
 
@@ -20,6 +17,6 @@ export const styles = StyleSheet.create({
 export const themed = createStyles((t) => ({
   backdrop: { backgroundColor: t.colors.media },
   bar: { backgroundColor: t.colors.scrim, paddingHorizontal: t.spacing.sm },
-  cross: { backgroundColor: t.colors.onMedia },
+  close: { borderRadius: t.radius.full },
   counter: { color: t.colors.onMedia, paddingHorizontal: t.spacing.sm },
 }));

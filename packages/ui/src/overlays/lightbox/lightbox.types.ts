@@ -1,6 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import type { ThemableProps } from '@/core/core.types';
+import type { SharedValue } from 'react-native-reanimated';
+
+import type { SpringShape } from '@/core/animation/animation.types';
+import type { SlotStyles, ThemableProps } from '@/core/core.types';
 import type { LightboxLabels } from '@/core/theme/labels.types';
 
 export interface LightboxImage {
@@ -9,6 +12,8 @@ export interface LightboxImage {
   /** Read by screen readers */
   alt?: string;
 }
+
+export type LightboxSlot = 'backdrop' | 'bar' | 'close' | 'counter';
 
 export interface ImageViewerProps extends ThemableProps {
   images: readonly LightboxImage[];
@@ -25,6 +30,8 @@ export interface ImageViewerProps extends ThemableProps {
   swipeToClose?: boolean;
   /** Its built-in text, for translation */
   labels?: Partial<LightboxLabels>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<LightboxSlot>;
   testID?: string;
 }
 
@@ -41,9 +48,10 @@ export interface ZoomableImageProps {
   /** A zoom asked for by a key: the scale, and a counter so the same scale can be asked again */
   command: { scale: number; id: number } | null;
   swipeToClose: boolean;
-  duration: number;
+  /** How far down a finger has pulled the image, shared with the backdrop behind it */
+  pulled: SharedValue<number>;
+  spring: SpringShape;
   onZoomChange: (zoomed: boolean) => void;
-  onDismissDrag: (dy: number) => void;
   onDismiss: () => void;
 }
 

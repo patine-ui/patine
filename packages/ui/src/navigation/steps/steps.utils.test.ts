@@ -1,10 +1,19 @@
-import { clampStep, formatStep, stepStatus } from './steps.utils';
+import { clampStep, formatStep, getStretch, stepStatus } from './steps.utils';
 
 describe('steps utils', () => {
   it('marks steps before the current one done, and errors over all', () => {
     const step = { title: 'Pay' };
     expect([0, 1, 2].map((i) => stepStatus(step, i, 1))).toEqual(['complete', 'current', 'upcoming']);
     expect(stepStatus({ title: 'Pay', error: true }, 0, 2)).toBe('error');
+  });
+
+  it('covers the whole flow, one connector after the other', () => {
+    expect([getStretch(0, 'after'), getStretch(1, 'before'), getStretch(1, 'after')]).toEqual([
+      [0, 0.5],
+      [0.5, 1],
+      [1, 1.5],
+    ]);
+    expect(getStretch(1, 'down')).toEqual([1, 2]);
   });
 
   it('fills the caption and holds the step to the list', () => {

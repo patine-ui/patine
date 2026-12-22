@@ -35,15 +35,17 @@ export const ARROW_SIDE = ARROW_SIZE * Math.SQRT2;
 export const ARROW_SHADOW_ROOM = 16;
 /** The arrow stays this far from the panel's corners, clear of the rounding. */
 export const ARROW_INSET = 16;
-/** The panel slides this far in from its trigger as it fades in, unless motion is reduced. */
-export const SLIDE_DISTANCE = 4;
+/** How far from its place the panel comes, out of its trigger. */
+const ARRIVE_FROM = 6;
+/** The size it grows from, out of the point facing the trigger. */
+const ARRIVE_SCALE = 0.94;
 
-/** Which way the panel slides in from: away from the trigger, towards where it settles. */
-export const SIDE_SHIFT: Record<PopoverSide, { axis: 'translateX' | 'translateY'; from: number }> = {
-  top: { axis: 'translateY', from: SLIDE_DISTANCE },
-  bottom: { axis: 'translateY', from: -SLIDE_DISTANCE },
-  left: { axis: 'translateX', from: SLIDE_DISTANCE },
-  right: { axis: 'translateX', from: -SLIDE_DISTANCE },
+/** Where the panel arrives from on each side: out of the trigger, towards where it settles. */
+export const PANEL_FROM: Record<PopoverSide, { x?: number; y?: number; scaleFrom: number }> = {
+  top: { y: ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
+  bottom: { y: -ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
+  left: { x: ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
+  right: { x: -ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
 };
 
 /** A bordered card that floats beside its trigger. */

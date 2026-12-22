@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { LayoutChangeEvent, PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
 
-import type { RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { Marker, RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { TABS_ORIENTATION, TABS_VARIANT } from './tabs.constants';
 
@@ -86,22 +86,6 @@ export interface TabsLook {
   activeLabel: keyof Theme['colors'];
 }
 
-export interface TabLayout {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface TabsIndicator {
-  style: ViewStyle;
-  /** Whether the active tab has been laid out, so the indicator has somewhere to be */
-  placed: boolean;
-  onTabLayout: (value: string, layout: TabLayout) => void;
-  /** A mouse came over an enabled tab, or left it */
-  onTabHover: (value: string, over: boolean) => void;
-}
-
 /** What `useTabsTrigger` gives a tab. */
 export interface TabsTriggerState extends RovingItem {
   tabs: TabsContextValue;
@@ -118,7 +102,7 @@ export interface TabsContextValue {
   vertical: boolean;
   /** Prefix of the tab and panel ids that link them for screen readers */
   baseId: string;
-  indicator: TabsIndicator;
+  indicator: Marker;
   /** The list's one Tab stop, and the arrow keys that move and select */
   roving: RovingGroup;
 }

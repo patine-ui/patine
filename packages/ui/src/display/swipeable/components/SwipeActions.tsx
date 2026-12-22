@@ -1,3 +1,4 @@
+import { ROW_FEEL } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -54,6 +55,7 @@ export const SwipeActions = ({ side, actions, visible, armed, look, theme, onRun
         <Touchable
           key={action.label}
           theme={theme}
+          pressFeel={ROW_FEEL}
           role="button"
           aria-label={action.label}
           tabIndex={hidden ? -1 : 0}

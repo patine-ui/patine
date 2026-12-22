@@ -56,7 +56,7 @@ export const Switch = ({
             <FeelView style={[styles.thumb, sheet.thumb, slide]}>
               {/* The thumb takes the accent's ink as it arrives, rather than switching at once */}
               <FeelView style={[styles.fill, sheet.thumbOn, fade]} />
-              {loading ? <ThumbBusy checked={checked} sheet={sheet} /> : null}
+              {loading ? <ThumbBusy checked={checked} /> : null}
             </FeelView>
           </View>
         }

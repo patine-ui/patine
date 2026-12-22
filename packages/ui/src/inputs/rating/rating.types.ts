@@ -88,6 +88,7 @@ export interface RatingItemProps {
   size: number;
   color: string;
   emptyColor: string;
+  interactive: boolean;
   renderIcon?: RatingProps['renderIcon'];
   slots?: SlotStyles<RatingSlot>;
   testID?: string;

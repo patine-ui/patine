@@ -24,6 +24,6 @@ export const themed = createStyles((t) => {
   const look = SORTABLE_LOOK;
   return {
     mark: { backgroundColor: t.colors.textSecondary },
-    raised: { backgroundColor: t.colors[look.fill], boxShadow: t.shadows[look.shadow] },
+    raised: { backgroundColor: t.colors[look.fill], borderRadius: t.radius[look.radius], boxShadow: t.shadows[look.shadow] },
   };
 });

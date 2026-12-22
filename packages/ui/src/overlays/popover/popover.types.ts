@@ -1,5 +1,7 @@
 import type React from 'react';
-import type { Animated, GestureResponderEvent, HostInstance, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { GestureResponderEvent, HostInstance, StyleProp, ViewProps, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
@@ -130,7 +132,7 @@ export interface FloatingPanelProps extends PopoverPlacementProps, Omit<ViewProp
   area: Size;
   sideOffset: number;
   /** 0 hidden, 1 shown */
-  progress: Animated.Value;
+  progress: SharedValue<number>;
   /** The arrow's color, or none */
   arrowColor?: string;
   /** Stay hidden until the area is known. Default: true */

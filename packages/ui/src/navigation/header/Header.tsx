@@ -36,7 +36,7 @@ export const Header = ({
         {title}
       </Heading>
       {subtitle ? (
-        <Text size="xs" color="textSecondary" numberOfLines={1}>
+        <Text size="xs" color="textSecondary" numberOfLines={1} style={slots?.subtitle}>
           {subtitle}
         </Text>
       ) : null}
@@ -55,10 +55,10 @@ export const Header = ({
         style={[sheet.root, style]}
         {...rest}
       >
-        <View style={[styles.bar, sheet.bar]}>
+        <View style={[styles.bar, sheet.bar, slots?.bar]}>
           <View style={styles.side}>{leading ?? back}</View>
           <View style={[styles.title, !(leading || back) && sheet.titleAlone]}>{size === HEADER_SIZE.large ? null : titleText}</View>
-          {actions ? <View style={[styles.side, sheet.actions]}>{actions}</View> : null}
+          {actions ? <View style={[styles.side, sheet.actions, slots?.actions]}>{actions}</View> : null}
         </View>
         {size === HEADER_SIZE.large && title ? (
           <View style={sheet.large}>
@@ -66,7 +66,7 @@ export const Header = ({
               {title}
             </Heading>
             {subtitle ? (
-              <Text size="sm" color="textSecondary">
+              <Text size="sm" color="textSecondary" style={slots?.subtitle}>
                 {subtitle}
               </Text>
             ) : null}

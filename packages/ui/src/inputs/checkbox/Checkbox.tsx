@@ -40,7 +40,7 @@ export const Checkbox = ({
         controlAtEnd={controlPosition === CONTROL_POSITION.end}
         onPress={() => setChecked(nextChecked(checked))}
         control={
-          <FeelView aria-hidden style={[styles.box, sheet.box, lifted]}>
+          <FeelView aria-hidden style={[styles.box, sheet.box, slots?.box, lifted]}>
             <FeelView style={[styles.layer, styles.warm, sheet.warm, warmed]} />
             {/* The fill and mark spring in and out rather than snap. */}
             <FeelView style={[styles.layer, cs.ltr, sheet.fill, popped]}>

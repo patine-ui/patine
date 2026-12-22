@@ -7,6 +7,8 @@ import type { HEADER_SIZE } from './header.constants';
 
 export type HeaderSize = ValueOf<typeof HEADER_SIZE>;
 
+export type HeaderSlot = 'bar' | 'title' | 'subtitle' | 'actions';
+
 export interface HeaderProps extends ViewProps, ThemableProps {
   /** The screen's title, read as a heading */
   title?: string;
@@ -22,8 +24,8 @@ export interface HeaderProps extends ViewProps, ThemableProps {
   actions?: React.ReactNode;
   /** 'large' puts a big title under the bar. Default: 'default' */
   size?: HeaderSize;
-  /** Styles for its parts: `title` */
-  styles?: SlotStyles<'title'>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<HeaderSlot>;
 }
 
 export interface HeaderLook {

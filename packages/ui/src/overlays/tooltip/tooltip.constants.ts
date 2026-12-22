@@ -11,7 +11,7 @@ export const ESCAPE_KEY = 'Escape';
 export const TOOLTIP_LOOK: TooltipLook = {
   background: 'text',
   foreground: 'background',
-  radius: 'full',
+  radius: 'sm',
   paddingX: 10,
   paddingY: 6,
   textSize: 'xs',

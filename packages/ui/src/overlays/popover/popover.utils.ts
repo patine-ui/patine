@@ -106,6 +106,18 @@ export const getPanelPlace = (placement: { x: number; y: number } | null | undef
   top: placement?.y ?? 0,
 });
 
+/** The point of the panel's edge that faces the trigger, which it grows out of. In whole pixels, all React Native reads here. */
+export const getPanelOrigin = ({ side, arrow }: Pick<Placement, 'side' | 'arrow'>, size: Size) => {
+  const at = `${Math.round(arrow)}px`;
+  const transformOrigin = {
+    top: `${at} ${Math.round(size.height)}px`,
+    bottom: `${at} 0px`,
+    left: `${Math.round(size.width)}px ${at}`,
+    right: `0px ${at}`,
+  }[side];
+  return { transformOrigin };
+};
+
 /** The arrow's fill, and the panel's border on its outer sides (top and left before it turns) when the panel has one. */
 export const getArrowTint = (color: string, borderColor?: unknown, borderWidth = 0, boxShadow?: unknown) => ({
   backgroundColor: color,

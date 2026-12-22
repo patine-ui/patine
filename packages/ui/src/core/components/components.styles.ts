@@ -21,6 +21,10 @@ export const styles = StyleSheet.create({
   closeBar_md: { position: 'absolute', width: CLOSE_MARK.md * Math.SQRT2, height: CLOSE_MARK.stroke, borderRadius: 1 },
   closeBarDown: { transform: [{ rotate: '45deg' }] },
   closeBarUp: { transform: [{ rotate: '-45deg' }] },
+  hidden: { opacity: 0 },
+  checkMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  /** The Checkbox's check: two sides of a turned box. */
+  checkArms: { width: 7, height: 12, borderRightWidth: 2.2, borderBottomWidth: 2.2, marginTop: -3, transform: [{ rotate: '42deg' }] },
   searchIcon: { width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE },
   searchLens: { width: 11, height: 11, borderRadius: 6, borderWidth: 1.6 },
   searchHandle: { position: 'absolute', left: 10.4, top: 8.7, width: 1.6, height: 5, borderRadius: 1, transform: [{ rotate: '-45deg' }] },

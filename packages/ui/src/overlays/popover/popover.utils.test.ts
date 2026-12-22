@@ -1,4 +1,4 @@
-import { getArrowClip, getArrowFrame, getArrowSquare, getPlacement, liftToTopLayer } from './popover.utils';
+import { getArrowClip, getArrowFrame, getArrowSquare, getPanelOrigin, getPlacement, liftToTopLayer } from './popover.utils';
 
 const area = { width: 400, height: 800 };
 const size = { width: 200, height: 100 };
@@ -19,6 +19,15 @@ const place = (t: ReturnType<typeof trigger>, options: Partial<Parameters<typeof
     rtl: false,
     ...options,
   });
+
+describe('getPanelOrigin', () => {
+  it('is the point facing the trigger, in whole pixels', () => {
+    expect(getPanelOrigin({ side: 'bottom', arrow: 99.6 }, size)).toEqual({ transformOrigin: '100px 0px' });
+    expect(getPanelOrigin({ side: 'top', arrow: 40 }, size)).toEqual({ transformOrigin: '40px 100px' });
+    expect(getPanelOrigin({ side: 'left', arrow: 40 }, size)).toEqual({ transformOrigin: '200px 40px' });
+    expect(getPanelOrigin({ side: 'right', arrow: 40 }, size)).toEqual({ transformOrigin: '0px 40px' });
+  });
+});
 
 describe('getPlacement', () => {
   it('opens on the asked side, centred on the trigger', () => {

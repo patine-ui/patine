@@ -1,3 +1,4 @@
+import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { RatingItem } from './components/RatingItem';
@@ -31,7 +32,7 @@ export const Rating = (props: RatingProps) => {
           styles.row,
           getRatingGap(rating.gap),
           rating.interactive && styles.pointer,
-          disabled && styles.disabled,
+          disabled && cs.disabled,
           slots?.container,
           style,
         ]}
@@ -47,6 +48,7 @@ export const Rating = (props: RatingProps) => {
             item={item}
             size={size}
             color={color}
+            interactive={rating.interactive}
             emptyColor={emptyColor ?? theme.colors.outline}
             renderIcon={renderIcon}
             slots={slots}

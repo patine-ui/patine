@@ -45,6 +45,24 @@ export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omi
 /** A BCP 47 language tag passed to `Intl`, e.g. `'en-US'` or `'he'`. Default: the device locale. */
 export type Locale = string;
 
+/** Where an item sits in its row or column. */
+export interface MarkerLayout {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** What `useMarker` gives a row or a column of choices. */
+export interface Marker {
+  style: ViewStyle;
+  /** Whether the selected item has been laid out, so the marker has somewhere to be */
+  placed: boolean;
+  onItemLayout: (value: string, layout: MarkerLayout) => void;
+  /** A mouse came over an enabled item, or left it */
+  onItemHover: (value: string, over: boolean) => void;
+}
+
 /** Per-slot style overrides. Every component exposes its own slot names. */
 export type SlotStyles<K extends string> = Partial<Record<K, StyleProp<TextStyle>>>;
 

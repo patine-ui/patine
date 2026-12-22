@@ -1,7 +1,7 @@
 import { Children, cloneElement, type ReactElement, type Ref, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type HostInstance, useWindowDimensions } from 'react-native';
 
-import { usePresence } from '@/core/animation/hooks/usePresence';
+import { useSpringPresence } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useMeasure } from '@/core/hooks/useMeasure';
 import { Text } from '@/core/primitives/Text';
@@ -39,7 +39,7 @@ export const Tooltip = ({
 }: TooltipProps) => {
   const theme = useTheme(themeProp);
   const tooltip = useTooltip({ open, defaultOpen, onOpenChange, delayDuration });
-  const { mounted, progress } = usePresence({ visible: tooltip.open, duration: theme.animation.duration });
+  const { mounted, progress } = useSpringPresence({ visible: tooltip.open, spring: theme.motion.springs.snap });
   const windowSize = useWindowDimensions();
   const id = useId();
   const child = Children.only(children) as ReactElement<TooltipChildProps & { ref?: Ref<HostInstance> }>;

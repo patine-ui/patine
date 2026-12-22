@@ -100,7 +100,6 @@ describe('ActionSheet', () => {
     );
     expect(screen.getByRole('button', { name: 'Newest', selected: true })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Price, Lowest first', selected: false })).toBeTruthy();
-    expect(screen.getByText('✓')).toBeTruthy();
   });
 
   it('still calls sheetProps.onClosed', async () => {

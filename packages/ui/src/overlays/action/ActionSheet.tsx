@@ -32,7 +32,7 @@ export const ActionSheet = ({
   const theme = useTheme(themeProp);
   const [visible, setVisible] = useControllableState(open, defaultOpen, onOpenChange);
   const onClose = () => setVisible(false);
-  const level = useActionLevel(actions, theme.animation.duration, onClose, sheetProps?.onClosed);
+  const level = useActionLevel(actions, theme.motion.springs.snap, onClose, sheetProps?.onClosed);
   const hasHeader = !!(title || message);
 
   return (

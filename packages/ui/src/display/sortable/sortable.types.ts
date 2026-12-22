@@ -54,6 +54,7 @@ export interface SortableLook {
   shadow: ShadowLevel;
   /** How much it grows as it lifts */
   scale: number;
+  radius: keyof Theme['radius'];
   /** Its fill while lifted, so rows under it don't show through */
   fill: keyof Theme['colors'];
 }

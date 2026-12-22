@@ -22,7 +22,7 @@ export interface SwipeableRowProps extends ThemableProps {
   children: React.ReactNode;
   /** Revealed by swiping right (left in RTL), outermost first */
   leadingActions?: readonly SwipeAction[];
-  /** Revealed by swiping left, outermost first: the first sits at the edge */
+  /** Revealed by swiping left (right in RTL), outermost first: the first sits at the edge */
   trailingActions?: readonly SwipeAction[];
   /** A long swipe runs the outermost action on that side, as iOS Mail's delete does. Default: false */
   fullSwipe?: boolean;

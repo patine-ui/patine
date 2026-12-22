@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyDownEvent, LayoutChangeEvent } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
-import { catchValue, EASE_OUT, spring, timing, useAnimatedValue } from '@/core/animation';
+import { catchValue, spring, useAnimatedValue } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
+import { useDirection } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
 import { SWIPE_LOOK, SWIPE_SIDE } from '@/display/swipeable/swipeable.constants';
 import type { SwipeAction, SwipeableRowProps, SwipeSide } from '@/display/swipeable/swipeable.types';
@@ -47,7 +48,9 @@ export const useSwipeable = ({
     full: fullSwipe,
     resistance: look.resistance,
   };
-  const duration = theme.animation.duration;
+  const { snap } = theme.motion.springs;
+  // Everything here counts toward the row's end; a finger and the drawing count toward the right.
+  const toEnd = useDirection() === 'rtl' ? -1 : 1;
 
   const self = useRef<OpenRow>({ close: () => {} }).current;
   const settle = (side: SwipeSide | null, velocity?: number) => {
@@ -55,7 +58,7 @@ export const useSwipeable = ({
     // A spring taking over from another keeps its release velocity, which is long spent.
     x.stopAnimation();
     // Clamped as it closes: past 0 it would show the empty side.
-    spring(x, offset.current, { velocity, clamp: !side }).start(({ finished }) => {
+    spring(x, offset.current, { shape: snap, velocity, clamp: !side }).start(({ finished }) => {
       if (finished && !side) setRevealed(null);
     });
     setArmed(false);
@@ -83,11 +86,11 @@ export const useSwipeable = ({
   };
 
   // The edge action takes the whole row: slide it out, run the action, then come back in case the row stays.
-  const runFull = (side: SwipeSide) => {
+  const runFull = (side: SwipeSide, velocity: number) => {
     const action = (side === SWIPE_SIDE.leading ? leadingActions : trailingActions)[0];
     if (!action) return settle(null);
     offset.current = side === SWIPE_SIDE.leading ? width : -width;
-    timing(x, offset.current, { duration, easing: EASE_OUT }).start(({ finished }) => {
+    spring(x, offset.current, { shape: snap, velocity, clamp: true }).start(({ finished }) => {
       if (!finished) return;
       action.onPress();
       settle(null);
@@ -107,7 +110,7 @@ export const useSwipeable = ({
     },
     onMove: ({ dx }) => {
       if (!offset.held) return;
-      const next = clampOffset(offset.base + dx, bounds);
+      const next = clampOffset(offset.base + dx * toEnd, bounds);
       offset.current = next;
       x.setValue(next);
       const side = next > 0 ? SWIPE_SIDE.leading : next < 0 ? SWIPE_SIDE.trailing : revealed;
@@ -116,12 +119,13 @@ export const useSwipeable = ({
       if (full !== armed) setArmed(full);
     },
     onEnd: ({ dx, vx }) => {
-      const raw = offset.base + dx;
+      const raw = offset.base + dx * toEnd;
+      const speed = vx * toEnd;
       if (offset.held) offset.current = clampOffset(raw, bounds);
-      const release = releaseSwipe(offset.current, vx, bounds);
-      if (release.kind === 'full') runFull(release.side);
+      const release = releaseSwipe(offset.current, speed, bounds);
+      if (release.kind === 'full') runFull(release.side, speed);
       // How far the row itself would go in the next ms: less than the finger past its actions, nothing where it's pinned.
-      else settle(release.kind === 'open' ? release.side : null, clampOffset(raw + vx, bounds) - clampOffset(raw, bounds));
+      else settle(release.kind === 'open' ? release.side : null, clampOffset(raw + speed, bounds) - clampOffset(raw, bounds));
     },
     onCancel: () => settle(open),
   });
@@ -129,11 +133,11 @@ export const useSwipeable = ({
   const onKeyDown = (e: KeyDownEvent) => {
     if (e.target !== e.currentTarget) return;
     const { key } = e.nativeEvent;
-    // ponytail: left and right don't swap in RTL; read the layout direction if RTL web apps need it.
+    const [toLeading, toTrailing] = toEnd === 1 ? [KEY.right, KEY.left] : [KEY.left, KEY.right];
     const side =
-      key === KEY.left && trailingActions.length
+      key === toTrailing && trailingActions.length
         ? SWIPE_SIDE.trailing
-        : key === KEY.right && leadingActions.length
+        : key === toLeading && leadingActions.length
           ? SWIPE_SIDE.leading
           : key === 'Escape' && open
             ? null
@@ -145,6 +149,7 @@ export const useSwipeable = ({
 
   return {
     x,
+    toEnd,
     open,
     revealed,
     armed,

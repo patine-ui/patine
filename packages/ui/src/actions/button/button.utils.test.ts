@@ -11,7 +11,7 @@ describe('getButtonColors', () => {
     ['outline', 'transparent', colors.text, colors.border],
     ['ghost', 'transparent', colors.text, 'transparent'],
     ['destructive', colors.danger, colors.onDanger, 'transparent'],
-    ['link', 'transparent', colors.primary, 'transparent'],
+    ['link', 'transparent', colors.text, 'transparent'],
   ] as const)('%s', (variant, background, text, border) => {
     expect(getButtonColors(colors, variant)).toEqual({ background, text, border });
   });

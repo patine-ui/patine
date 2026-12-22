@@ -23,7 +23,7 @@ export const useTabsTrigger = (value: string, disabled: boolean, own: RovingItem
     ref,
     selected: tabs.value === value,
     ids: tabIds(tabs.baseId, value),
-    onTabLayout: (e: LayoutChangeEvent) => tabs.indicator.onTabLayout(value, e.nativeEvent.layout),
+    onTabLayout: (e: LayoutChangeEvent) => tabs.indicator.onItemLayout(value, e.nativeEvent.layout),
     itemProps,
   };
 };

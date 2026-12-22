@@ -22,6 +22,8 @@ export interface TimingOptions {
 export interface SpringOptions {
   /** Default: 'glide'. See `SPRING` */
   preset?: keyof typeof SPRING;
+  /** One of the theme's `motion.springs`, instead of a preset, so an app's own feel reaches here too */
+  shape?: SpringShape;
   /**
    * How fast the value is already moving, per ms: a gesture's `vx` or `vy` as is when the value is in px, or divided by the
    * px one unit stands for. Default: 0
@@ -56,7 +58,10 @@ export interface Presence {
 }
 
 export interface AnimateToOptions {
-  duration: number;
+  /** How long it takes. Not needed with `spring` */
+  duration?: number;
+  /** Go on one of the theme's springs instead */
+  spring?: SpringShape;
   /** Jump to the target instead of animating, e.g. when a list re-renders in its new order. Default: false */
   instant?: boolean;
   /** Default: `USE_NATIVE_DRIVER`. Pass `false` for layout props such as `height` or `left`. */
@@ -207,6 +212,17 @@ export interface SpanOptions extends Pick<RideOptions, 'span' | 'rtl'> {
   from?: SharedValue<number>;
   /** How far in from the track's ends 0 and 1 are */
   inset: number;
+}
+
+/** For `useZoomStyle`: a picture's zoom and pan, and how far a finger has pulled it from its place, in points. */
+export interface ZoomStyleOptions {
+  scale: SharedValue<number>;
+  x: SharedValue<number>;
+  y: SharedValue<number>;
+  pulled: SharedValue<number>;
+  /** Pulled this far, it's `small` */
+  reach: number;
+  small: number;
 }
 
 /** For `useItemPresence`. */

@@ -38,7 +38,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
   const theme = useTheme(themeProp);
   const windowSize = useWindowDimensions();
   const menu = useDropdownMenu(props);
-  const level = useActionLevel(actions, theme.animation.duration, menu.close);
+  const level = useActionLevel(actions, theme.motion.springs.snap, menu.close);
   const rect = menu.anchor.rect;
   const fit = useDropdownFit();
   const trigger = {

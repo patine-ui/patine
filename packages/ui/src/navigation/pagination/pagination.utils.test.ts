@@ -1,4 +1,4 @@
-import { clampPage, getPageItems } from './pagination.utils';
+import { clampPage, getPageItems, getPagePlace, getPageWidth } from './pagination.utils';
 
 describe('getPageItems', () => {
   it('shows every page when they fit', () => {
@@ -23,5 +23,25 @@ describe('clampPage', () => {
     expect(clampPage(0, 5)).toBe(1);
     expect(clampPage(9, 5)).toBe(5);
     expect(clampPage(3, 0)).toBe(1);
+  });
+});
+
+describe('the marker’s place', () => {
+  const grid = { room: 332, width: 44, height: 44, gap: 4, rtl: false };
+
+  it('follows the pages along the row, and down when they wrap', () => {
+    expect(getPagePlace(3, grid)).toEqual({ left: 144, top: 0 });
+    expect(getPagePlace(6, grid)).toEqual({ left: 288, top: 0 });
+    expect(getPagePlace(4, { ...grid, room: 140 })).toEqual({ left: 48, top: 48 });
+  });
+
+  it('counts from the right in a right-to-left layout', () => {
+    expect(getPagePlace(0, { ...grid, rtl: true })).toEqual({ left: 288, top: 0 });
+  });
+
+  it('is wider for longer numbers and larger text', () => {
+    expect(getPageWidth(12, 1)).toBe(44);
+    expect(getPageWidth(12000, 1)).toBe(58);
+    expect(getPageWidth(999, 3)).toBe(56);
   });
 });

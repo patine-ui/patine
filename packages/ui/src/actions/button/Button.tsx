@@ -1,7 +1,8 @@
 import { Children, type ReactNode, useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { useReducedMotion } from '@/core/animation';
+import { SpinRing } from '@/core/components/SpinRing';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';
@@ -67,7 +68,7 @@ export const Button = ({
   const spinning = loading && !status;
   const content = (
     <>
-      {spinning ? <ActivityIndicator size="small" color={contentColor} /> : startIcon}
+      {spinning ? <SpinRing color={contentColor} /> : startIcon}
       {square && spinning ? null : label}
       {endIcon}
     </>

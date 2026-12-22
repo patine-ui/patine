@@ -1,4 +1,5 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { FeelView } from '@/core/animation';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TabBarButton } from './components/TabBarButton';
@@ -19,6 +20,7 @@ export const BottomTabBar = <T extends string>(props: TabBarProps<T>) => {
     'aria-label': accessibilityLabelProp,
     theme: themeProp,
     style,
+    styles: slots,
     value: _value,
     defaultValue: _defaultValue,
     onValueChange: _onValueChange,
@@ -26,17 +28,21 @@ export const BottomTabBar = <T extends string>(props: TabBarProps<T>) => {
   } = props;
   const words = useLabels();
   const theme = useTheme(themeProp);
-  const bar = useTabBar(props);
+  const bar = useTabBar(props, theme, false);
   const look = TABBAR_LOOK;
+  const sheet = themed(theme);
   return (
     <ThemeScope theme={themeProp}>
       <View
         role="navigation"
         aria-label={accessibilityLabelProp ?? words.tabBar}
-        style={[styles.bar, themed(theme).bar, getInsetStyle(bottomInset, 'bottom', look.height), style]}
+        style={[styles.bar, sheet.bar, getInsetStyle(bottomInset, 'bottom', look.height), style]}
         {...rest}
       >
         <View role={bar.tabs ? 'tablist' : undefined} style={styles.items} {...(bar.tabs ? undefined : ARROW_FOCUS)}>
+          {bar.marker.placed ? (
+            <FeelView style={[styles.marker, sheet.marker, sheet.markerInBar, slots?.marker, bar.marker.style]} />
+          ) : null}
           {items.map((item) => (
             <TabBarButton
               key={item.value}
@@ -44,6 +50,8 @@ export const BottomTabBar = <T extends string>(props: TabBarProps<T>) => {
               selected={item.value === bar.selected}
               tab={bar.tabs}
               roving={bar.roving}
+              marker={bar.marker}
+              slots={slots}
               onPress={() => bar.select(item.value)}
               rail={false}
             />

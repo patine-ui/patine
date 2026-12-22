@@ -29,6 +29,11 @@ describe('Checkbox', () => {
     expect(box).toBeChecked();
   });
 
+  it('takes a style for its box', async () => {
+    await render(<Checkbox label="Red" styles={{ box: { borderColor: 'red' } }} testID="row" />);
+    expect(JSON.stringify(screen.toJSON())).toContain('"borderColor":"red"');
+  });
+
   it('ignores presses while disabled', async () => {
     const onCheckedChange = jest.fn();
     await render(<Checkbox label="Off" disabled onCheckedChange={onCheckedChange} />);

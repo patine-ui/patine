@@ -17,6 +17,12 @@ export const formatStep = (template: string, page: number, count: number) =>
 /** The current step held to the list, for the progress bar and its caption. */
 export const clampStep = (value: number, count: number) => clamp(value, 0, count);
 
+/** The stretch of the flow a step's connector covers, in steps: the halves either side of its circle, or the whole way down to the next. */
+export const getStretch = (index: number, side: 'before' | 'after' | 'down') => {
+  if (side === 'before') return [index - 0.5, index] as const;
+  return [index, index + (side === 'after' ? 0.5 : 1)] as const;
+};
+
 /** A step circle's fill, border and mark colors for its status. */
 export const getStepColors = (colors: Theme['colors'], look: StepsLook, status: StepStatus) => {
   const filled = status === STEP_STATUS.complete || status === STEP_STATUS.error;

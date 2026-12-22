@@ -1,41 +1,38 @@
+import type { SharedValue } from 'react-native-reanimated';
+
 import { currentProps } from '@/core/a11y/a11y.utils';
+import type { SlotStyles } from '@/core/core.types';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import type { Theme } from '@/core/theme/theme.types';
-import { STEP_STATUS } from '@/navigation/steps/steps.constants';
+import { STEP_FEEL, STEP_STATUS } from '@/navigation/steps/steps.constants';
 import { lineStyles, styles } from '@/navigation/steps/steps.styles';
-import type { StepItem, StepsLabels } from '@/navigation/steps/steps.types';
+import type { StepItem, StepsLabels, StepsSlot } from '@/navigation/steps/steps.types';
 import { formatStep, stepStatus } from '@/navigation/steps/steps.utils';
 import { StepCircle } from './StepCircle';
+import { StepLine } from './StepLine';
 
 interface Props {
   step: StepItem;
   index: number;
   count: number;
   current: number;
+  reach: SharedValue<number>;
   vertical: boolean;
   labels: StepsLabels;
   theme: Theme;
   onValueChange?: (index: number) => void;
+  slots?: SlotStyles<StepsSlot>;
 }
 
 /** One step: its circle between connectors (across) or above one (down), and its title and description. */
-export const StepRow = ({ step, index, count, current, vertical, labels, theme, onValueChange }: Props) => {
+export const StepRow = ({ step, index, count, current, reach, vertical, labels, theme, onValueChange, slots }: Props) => {
   const lines = lineStyles(theme);
   const status = stepStatus(step, index, current);
   const done = status === STEP_STATUS.complete;
   const suffix = done ? `, ${labels.completed}` : status === STEP_STATUS.error ? `, ${labels.error}` : '';
-  const line = (on: boolean, hidden = false) => (
-    <View
-      style={[
-        vertical ? [styles.lineVertical, lines.down] : [styles.line, lines.across],
-        on ? lines.on : lines.off,
-        hidden && styles.hidden,
-      ]}
-    />
-  );
-  const circle = <StepCircle index={index} status={status} />;
+  const circle = <StepCircle index={index} status={status} style={slots?.circle} />;
   const text = (
     <View style={vertical ? [styles.textVertical, lines.textDown] : [styles.text, lines.textAcross]}>
       <Text
@@ -43,12 +40,12 @@ export const StepRow = ({ step, index, count, current, vertical, labels, theme, 
         weight={status === STEP_STATUS.current ? 'semibold' : 'medium'}
         color={status === STEP_STATUS.upcoming ? 'textSecondary' : status === STEP_STATUS.error ? 'danger' : 'text'}
         numberOfLines={2}
-        style={!vertical && styles.center}
+        style={[!vertical && styles.center, slots?.title]}
       >
         {step.title}
       </Text>
       {step.description ? (
-        <Text size="xs" color="textSecondary" style={!vertical && styles.center}>
+        <Text size="xs" color="textSecondary" style={[!vertical && styles.center, slots?.description]}>
           {step.description}
         </Text>
       ) : null}
@@ -58,16 +55,16 @@ export const StepRow = ({ step, index, count, current, vertical, labels, theme, 
     <>
       <View style={styles.rail}>
         {circle}
-        {index < count - 1 ? line(index < current) : null}
+        {index < count - 1 ? <StepLine index={index} side="down" reach={reach} style={slots?.connector} /> : null}
       </View>
       {text}
     </>
   ) : (
     <>
       <View style={styles.track}>
-        {line(index <= current, index === 0)}
+        <StepLine index={index} side="before" reach={reach} hidden={index === 0} style={slots?.connector} />
         {circle}
-        {line(index < current, index === count - 1)}
+        <StepLine index={index} side="after" reach={reach} hidden={index === count - 1} style={slots?.connector} />
       </View>
       {text}
     </>
@@ -76,7 +73,14 @@ export const StepRow = ({ step, index, count, current, vertical, labels, theme, 
   const itemStyle = vertical ? styles.itemVertical : styles.item;
   return onValueChange && done && !step.disabled ? (
     <View role="listitem" style={!vertical && styles.itemSlot}>
-      <Touchable theme={theme} role="button" onPress={() => onValueChange(index)} aria-label={name} style={itemStyle}>
+      <Touchable
+        theme={theme}
+        pressFeel={STEP_FEEL}
+        role="button"
+        onPress={() => onValueChange(index)}
+        aria-label={name}
+        style={[itemStyle, lines.pressable]}
+      >
         {content}
       </Touchable>
     </View>

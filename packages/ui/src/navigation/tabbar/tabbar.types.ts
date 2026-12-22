@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { RovingGroup, ThemableProps } from '@/core/core.types';
+import type { Marker, RovingGroup, SlotStyles, ThemableProps } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 
 /** What an item's icon can match: its state and the color its label is drawn in. */
@@ -24,6 +24,8 @@ export interface TabBarItem<T extends string = string> {
   external?: boolean;
 }
 
+export type TabBarSlot = 'item' | 'label' | 'marker' | 'badge' | 'badgeText';
+
 export interface TabBarProps<T extends string = string> extends Omit<ViewProps, 'children'>, ThemableProps {
   items: ReadonlyArray<TabBarItem<T>>;
   /** The selected item, controlled */
@@ -38,6 +40,8 @@ export interface TabBarProps<T extends string = string> extends Omit<ViewProps, 
   'aria-label'?: string;
   /** The outer view, for layout */
   style?: StyleProp<ViewStyle>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<TabBarSlot>;
 }
 
 export interface NavigationRailProps<T extends string = string> extends Omit<TabBarProps<T>, 'bottomInset'> {
@@ -54,6 +58,9 @@ export interface TabBarLook {
   background: keyof Theme['colors'];
   /** The selected icon and label */
   selectedColor: keyof Theme['colors'];
+  /** What slides behind the selected item, and how far it keeps from the bar's edges */
+  marker: keyof Theme['colors'];
+  markerInset: number;
   labelSize: 'xs' | 'sm';
   /** The rail's width */
   railWidth: number;
@@ -65,6 +72,8 @@ export interface TabBarButtonProps {
   /** In a tab list (no item has `href`): a tab; otherwise a button or a link */
   tab: boolean;
   roving: RovingGroup;
+  marker: Marker;
   onPress: () => void;
   rail: boolean;
+  slots?: SlotStyles<TabBarSlot>;
 }

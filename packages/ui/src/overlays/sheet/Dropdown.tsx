@@ -15,7 +15,7 @@ import { sheetStyles, styles } from './sheet.styles';
 import type { DropdownProps } from './sheet.types';
 import { getDropdownFrame, getRectBox, toLocalRect } from './sheet.utils';
 
-const DROPDOWN_FROM = { y: -DROPDOWN_DROP, scaleFrom: 0.98 };
+const DROPDOWN_SCALE = 0.96;
 
 /** A popover anchored to a field; a tap outside closes it. It drops out of the field and fades back, so a row's ripple can finish as it closes. */
 export const Dropdown = ({
@@ -47,10 +47,13 @@ export const Dropdown = ({
     if (open) focusInside(list.current);
   }, [open]);
   const fade = useGlowStyle(progress);
-  const arrive = useArriveStyle(progress, DROPDOWN_FROM);
-  if (!mounted || !anchor) return null;
   const area = root.rect ?? { x: 0, y: 0, ...windowSize };
-  const field = toLocalRect(anchor, area);
+  const field = anchor && toLocalRect(anchor, area);
+  const frame = field && getDropdownFrame(field, area, maxHeight, minWidth);
+  // Over the field when there's no room under it, and then it comes up out of it.
+  const above = frame?.bottom !== undefined;
+  const arrive = useArriveStyle(progress, { y: above ? DROPDOWN_DROP : -DROPDOWN_DROP, scaleFrom: DROPDOWN_SCALE });
+  if (!mounted || !field || !frame) return null;
 
   return (
     <ThemeScope theme={themeProp}>
@@ -65,7 +68,8 @@ export const Dropdown = ({
             pointerEvents={visible ? 'auto' : 'none'}
             style={[
               styles.dropdown,
-              fromLeft(getDropdownFrame(field, area, maxHeight, minWidth), rtl),
+              fromLeft(frame, rtl),
+              above ? styles.fromBottom : styles.fromTop,
               sheetStyles(theme).dropdown,
               style,
               // Once it's placed.

@@ -26,13 +26,13 @@ export const timing = (
 export const spring = (
   value: Animated.Value,
   toValue: number,
-  { preset = 'glide', velocity = 0, clamp, bounciness, speed, delay, native = USE_NATIVE_DRIVER }: SpringOptions = {}
+  { preset = 'glide', shape, velocity = 0, clamp, bounciness, speed, delay, native = USE_NATIVE_DRIVER }: SpringOptions = {}
 ) =>
   isReducedMotion()
     ? timing(value, toValue, { duration: 0, native })
     : Animated.spring(value, {
         toValue,
-        ...(bounciness === undefined && speed === undefined ? SPRING[preset] : { bounciness, speed }),
+        ...(bounciness === undefined && speed === undefined ? (shape ?? SPRING[preset]) : { bounciness, speed }),
         // Gestures measure per ms, Animated per second.
         velocity: velocity * 1000,
         overshootClamping: clamp,

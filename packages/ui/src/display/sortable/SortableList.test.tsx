@@ -9,7 +9,7 @@ import { SortableList } from './SortableList';
 // The drop settles at once.
 jest.mock('@/core/animation', () => ({
   ...jest.requireActual('@/core/animation'),
-  timing: (value: { setValue: (v: number) => void }, to: number) => ({
+  spring: (value: { setValue: (v: number) => void }, to: number) => ({
     start: (done?: (r: { finished: boolean }) => void) => {
       value.setValue(to);
       done?.({ finished: true });
@@ -19,7 +19,15 @@ jest.mock('@/core/animation', () => ({
 
 const ITEMS = ['Milk', 'Eggs', 'Bread'];
 const EVENT = {} as GestureResponderEvent;
-const gesture = (dy: number) => ({ dx: 0, dy, vx: 0, vy: 0, moveX: 0, moveY: 200 + dy }) as PanResponderGestureState;
+const gesture = (dy: number) =>
+  ({
+    dx: 0,
+    dy,
+    vx: 0,
+    vy: 0,
+    moveX: 0,
+    moveY: 200 + dy,
+  }) as PanResponderGestureState;
 
 const renderList = (onReorder = jest.fn(), activation?: 'handle') =>
   render(

@@ -3,6 +3,7 @@ import { PanResponder, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SwipeableRow } from './SwipeableRow';
 
 // Settle at once.
@@ -15,7 +16,6 @@ jest.mock('@/core/animation', () => {
   });
   return {
     ...jest.requireActual('@/core/animation'),
-    timing: settle,
     spring: settle,
   };
 });
@@ -59,6 +59,21 @@ describe('SwipeableRow', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
     expect(onDelete).toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('swaps the sides right to left', async () => {
+    const create = jest.spyOn(PanResponder, 'create');
+    const onOpenChange = jest.fn();
+    await render(
+      <PatineProvider dir="rtl">
+        <SwipeableRow testID="row" trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} onOpenChange={onOpenChange}>
+          <Text>Message</Text>
+        </SwipeableRow>
+      </PatineProvider>
+    );
+    await swipe(create.mock.calls[0]?.[0] as PanResponderCallbacks, 60);
+    expect(onOpenChange).toHaveBeenLastCalledWith('trailing');
+    expect(screen.getByTestId('row-content')).toHaveStyle({ transform: [{ translateX: 80 }] });
   });
 
   it('runs the outermost action on a full swipe', async () => {

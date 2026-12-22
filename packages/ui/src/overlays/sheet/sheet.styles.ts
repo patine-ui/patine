@@ -36,6 +36,8 @@ export const styles = StyleSheet.create({
   unplaced: { opacity: 0 },
   dropdownOverlay: { position: 'absolute' },
   dropdown: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, paddingVertical: DROPDOWN_PADDING, overflow: 'hidden' },
+  fromTop: { transformOrigin: 'center top' },
+  fromBottom: { transformOrigin: 'center bottom' },
   dropdownScroll: { flexGrow: 0, flexShrink: 1 },
   inline: { overflow: 'hidden' },
   inlineContent: { position: 'absolute', top: 0, left: 0, right: 0 },

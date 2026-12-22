@@ -1,10 +1,12 @@
 import type { ReactNode, Ref } from 'react';
 import type { HostInstance, StyleProp, TextStyle } from 'react-native';
 
+import { FeelView, useGlowStyle, usePressFeel } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
+import { CRUMB_FEEL, CRUMB_REST, CRUMB_SLOP } from '@/navigation/breadcrumbs/breadcrumbs.constants';
 import { styles, themed } from '@/navigation/breadcrumbs/breadcrumbs.styles';
 
 interface Props {
@@ -24,36 +26,37 @@ interface Props {
 export const Crumb = ({ label, onPress, href, external, accessibilityName, icon, labelStyle, role = 'link', ref }: Props) => {
   const theme = useTheme();
   const style = [styles.crumb, themed(theme).crumb];
+  // A crumb without onPress is plain text, not a disabled link.
+  const pressable = !!(onPress || href);
+  const feel = usePressFeel(theme);
+  // A colour of the caller's own stays at full strength.
+  const warmed = useGlowStyle(feel.hover, { from: labelStyle ? 1 : CRUMB_REST });
   const content = (
-    <>
+    <FeelView style={[style, warmed]}>
       {icon}
-      <Text size="sm" color="textSecondary" style={labelStyle}>
+      <Text size="sm" style={labelStyle}>
         {label}
       </Text>
-    </>
+    </FeelView>
   );
-  // A crumb without onPress is plain text, not a disabled link.
-  if (!onPress && !href)
-    return (
-      <View aria-label={accessibilityName} style={style}>
-        {content}
-      </View>
-    );
+  if (!pressable) return <View aria-label={accessibilityName}>{content}</View>;
   return (
     <Touchable
       ref={ref}
+      pressFeel={CRUMB_FEEL}
+      // The word comes up to full strength, so a tint would be a second answer.
+      hover={false}
       role={role}
       aria-label={accessibilityName}
       onPress={onPress}
       href={href}
       external={external}
       hitSlop={CRUMB_SLOP}
-      style={style}
+      onHoverIn={feel.handlers.onHoverIn}
+      onHoverOut={feel.handlers.onHoverOut}
+      style={themed(theme).crumb}
     >
       {content}
     </Touchable>
   );
 };
-
-/** Text links are short; this reaches 44pt above and below. */
-const CRUMB_SLOP = { top: 12, bottom: 12 };

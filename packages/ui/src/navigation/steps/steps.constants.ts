@@ -12,4 +12,7 @@ export const STEPS_VARIANT = {
   progress: 'progress',
 } as const;
 
+/** A done step gives under a press; its tint answers the mouse. */
+export const STEP_FEEL = { rise: 0, lift: 0, give: 0.04 } as const;
+
 export const STEPS_LOOK: StepsLook = { size: 28, connector: 2, upcomingFill: 'background' };

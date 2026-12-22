@@ -1,5 +1,4 @@
-import { ActivityIndicator } from 'react-native';
-
+import { SpinRing } from '@/core/components/SpinRing';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
@@ -12,7 +11,7 @@ import { getToastAccent } from '@/feedback/toast/toast.utils';
 export const ToastIcon = ({ type }: { type: ToastType }) => {
   const theme = useTheme();
   const sheet = themed(theme);
-  if (type === TOAST_TYPE.loading) return <ActivityIndicator size="small" color={getToastAccent(theme.colors, type)} />;
+  if (type === TOAST_TYPE.loading) return <SpinRing color={getToastAccent(theme.colors, type)} />;
   const glyph = TOAST_GLYPH[type];
   if (!glyph) return null;
   return (

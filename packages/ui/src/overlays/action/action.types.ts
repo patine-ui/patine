@@ -2,7 +2,7 @@ import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { SlideStyle, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type { BottomSheetProps, FieldAnchor, SheetPresentation } from '@/overlays/sheet/sheet.types';
 import type { MENU_ALIGN, MENU_PRESENTATION } from './action.constants';
 
@@ -138,7 +138,7 @@ export interface ActionLevel extends ActionPress {
   /** The submenu it just came back from, which takes focus again */
   left: string | undefined;
   back: () => void;
-  slide: SlideStyle;
+  slide: ViewStyle;
 }
 
 /** `show()` takes the sheet's props without `open`; `onOpenChange` is optional. */

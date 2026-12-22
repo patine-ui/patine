@@ -1,12 +1,14 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ThemableProps, ValueOf } from '@/core/core.types';
+import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { StepsLabels } from '@/core/theme/labels.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { STEP_STATUS, STEPS_VARIANT } from './steps.constants';
 
 export type StepStatus = ValueOf<typeof STEP_STATUS>;
 export type StepsVariant = ValueOf<typeof STEPS_VARIANT>;
+
+export type StepsSlot = 'circle' | 'connector' | 'title' | 'description';
 
 export interface StepItem {
   title: string;
@@ -31,6 +33,8 @@ export interface StepsProps extends ThemableProps {
   labels?: Partial<StepsLabels>;
   /** The outer view, for layout */
   style?: StyleProp<ViewStyle>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<StepsSlot>;
   testID?: string;
 }
 

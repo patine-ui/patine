@@ -1,14 +1,4 @@
-import {
-  clampPan,
-  clampScale,
-  dismissOpacity,
-  doubleTapZoom,
-  maxPan,
-  shouldDismiss,
-  touchCenter,
-  touchDistance,
-  zoomAround,
-} from './lightbox.utils';
+import { clampPan, clampScale, doubleTapZoom, maxPan, shouldDismiss, touchCenter, touchDistance, zoomAround } from './lightbox.utils';
 
 const size = { width: 400, height: 800 };
 
@@ -42,13 +32,10 @@ describe('lightbox utils', () => {
     expect(touchCenter({ x: 0, y: 0 }, { x: 10, y: 20 })).toEqual({ x: 5, y: 10 });
   });
 
-  it('closes on a long or fast drag down, and fades the backdrop with it', () => {
+  it('closes on a long or fast drag down', () => {
     expect(shouldDismiss(130, 0)).toBe(true);
     expect(shouldDismiss(40, 1.5)).toBe(true);
     expect(shouldDismiss(40, 0.2)).toBe(false);
     expect(shouldDismiss(-200, 2)).toBe(false);
-    expect(dismissOpacity(0)).toBe(1);
-    expect(dismissOpacity(200)).toBe(0.5);
-    expect(dismissOpacity(1000)).toBe(0);
   });
 });

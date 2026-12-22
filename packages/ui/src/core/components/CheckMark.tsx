@@ -1,0 +1,28 @@
+import { type StyleProp, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
+
+import { FeelView, useSpringPop } from '@/core/animation';
+import { cs } from '@/core/core.styles';
+import { View } from '@/core/primitives/View';
+import { useTheme } from '@/core/theme/ThemeProvider';
+import { strokeOf } from '@/core/utils/style.utils';
+import { styles } from './components.styles';
+
+interface CheckMarkProps {
+  on: boolean;
+  /** Default: the theme's primary, or the `color` in `style` */
+  color?: string;
+  style?: StyleProp<TextStyle>;
+}
+
+/** A drawn check that springs in and out: the Checkbox's own, for a chosen row or a finished step, the same in every font. It keeps its place while off. */
+export const CheckMark = ({ on, color, style }: CheckMarkProps) => {
+  const theme = useTheme();
+  const popped = useSpringPop(on, theme.motion.springs.bounce);
+  // Text's own keys, from when the mark was a character: the colour still counts.
+  const { color: own, ...box } = StyleSheet.flatten(style) ?? {};
+  return (
+    <FeelView aria-hidden style={[styles.checkMark, cs.ltr, box as ViewStyle, popped]}>
+      <View style={[styles.checkArms, strokeOf(String(own ?? color ?? theme.colors.primary))]} />
+    </FeelView>
+  );
+};

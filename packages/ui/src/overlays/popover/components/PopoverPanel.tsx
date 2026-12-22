@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { usePresence } from '@/core/animation/hooks/usePresence';
+import { useSpringPresence } from '@/core/animation';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { usePopoverContext } from '@/overlays/popover/hooks/usePopoverContext';
 import { POPOVER_LOOK } from '@/overlays/popover/popover.constants';
@@ -27,7 +27,7 @@ export const PopoverPanel = ({
   const { open, setOpen, anchor } = usePopoverContext();
   const theme = useTheme(themeProp);
   const windowSize = useWindowDimensions();
-  const { mounted, progress } = usePresence({ visible: open, duration: theme.animation.duration });
+  const { mounted, progress } = useSpringPresence({ visible: open, spring: theme.motion.springs.snap });
   useReturnFocus(mounted);
   const { measure, rect: trigger } = anchor;
   // Measured on every open, also when `open` is set from outside, since the trigger may have scrolled.

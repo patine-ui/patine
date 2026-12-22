@@ -42,8 +42,8 @@ export const SortableRow = ({
   const ref = useRef<HostInstance>(null);
   const focus = useFocusVisible();
   // Rows jump back to rest once the new order renders; while dragging they glide out of the way.
-  const offset = useAnimatedTo(shift, { duration: theme.animation.duration, instant: !dragging });
-  const scale = useAnimatedTo(active ? look.scale : 1, { duration: theme.animation.duration });
+  const offset = useAnimatedTo(shift, { spring: theme.motion.springs.snap, instant: !dragging });
+  const scale = useAnimatedTo(active ? look.scale : 1, { spring: theme.motion.springs.snap });
   const raised = active || grabbed;
   // Animated values: the row follows the drag, or slides to its new place, and grows while held.
   const motion = { transform: [{ translateY: active ? drag : offset }, { scale }] };

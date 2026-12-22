@@ -1,5 +1,4 @@
-import { ActivityIndicator } from 'react-native';
-
+import { SpinRing } from '@/core/components/SpinRing';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { styles, themed } from '@/inputs/select/select.styles';
@@ -11,7 +10,7 @@ export const LoadingState = ({ text, renderLoading, theme, slots }: LoadingState
       renderLoading(theme)
     ) : (
       <>
-        <ActivityIndicator color={theme.colors.primary} />
+        <SpinRing color={theme.colors.primary} />
         <Text size="sm" color="textSecondary" style={slots?.loadingText}>
           {text}
         </Text>

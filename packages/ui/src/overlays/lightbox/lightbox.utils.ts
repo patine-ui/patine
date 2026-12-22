@@ -65,9 +65,6 @@ export const touchCenter = (a: Point, b: Point): Point => ({
 /** Whether a released downward drag closes the viewer. */
 export const shouldDismiss = (dy: number, vy: number) => dy > DISMISS.distance || (dy > 0 && vy > DISMISS.velocity);
 
-/** The backdrop's opacity as an image is dragged away. */
-export const dismissOpacity = (dy: number) => Math.max(0, 1 - Math.abs(dy) / DISMISS.fade);
-
 /** The top bar clears the status bar. */
 export const getBarInset = (top: number) => ({ paddingTop: top });
 

@@ -1,5 +1,6 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
+import { animatedMultiply } from '@/core/animation/animated';
 import { AnimatedView, Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { LIST_LOOK } from '@/display/list/list.constants';
@@ -31,7 +32,10 @@ export const SwipeableRow = ({
   const focus = useFocusVisible();
   const fill = backgroundColor ?? theme.colors[LIST_LOOK.fill];
   // The row's fill may be the app's own colour, and it follows the swipe.
-  const front = { backgroundColor: fill, transform: [{ translateX: swipe.x }] };
+  const front = {
+    backgroundColor: fill,
+    transform: [{ translateX: swipe.toEnd === 1 ? swipe.x : animatedMultiply(swipe.x, swipe.toEnd) }],
+  };
   const actions = { armed: swipe.armed, look: swipe.look, theme, onRun: swipe.run };
   return (
     <ThemeScope theme={themeProp}>

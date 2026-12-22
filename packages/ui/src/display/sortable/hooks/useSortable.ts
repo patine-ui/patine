@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
-import { PanResponder } from 'react-native';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { EASE_OUT, timing, useAnimatedValue } from '@/core/animation';
+import { spring, useAnimatedValue } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef, PanHandlers } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
+import { createPanResponder } from '@/core/utils/pan.utils';
 import { clamp } from '@/core/utils/track.utils';
 import { AUTO_SCROLL } from '@/display/sortable/sortable.constants';
 import type { RowLayout, SortableLabels, SortableListProps } from '@/display/sortable/sortable.types';
@@ -99,14 +99,15 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     g.frame = requestAnimationFrame(autoScroll);
   };
 
-  const drop = () => {
+  /** Let go at `speed`, it lands in its place carrying it. */
+  const drop = (speed = 0) => {
     stopScrolling();
     const current = latest.current.active;
     if (!current || g.dropping) return;
     g.dropping = true;
     const { from } = current;
     const to = latest.current.hover < 0 ? from : latest.current.hover;
-    timing(drag, settleOffset(ordered(), from, to), { duration: theme.animation.duration, easing: EASE_OUT }).start(() => {
+    spring(drag, settleOffset(ordered(), from, to), { shape: theme.motion.springs.snap, velocity: speed, clamp: true }).start(() => {
       g.dropping = false;
       if (to !== from) {
         latest.current.onReorder(moveItem(latest.current.data, from, to), { from, to });
@@ -127,7 +128,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
   };
 
   const responder = useRef(
-    PanResponder.create({
+    createPanResponder({
       onMoveShouldSetPanResponderCapture: () => !!latest.current.active && !g.dropping,
       onPanResponderGrant: () => {
         g.granted = true;
@@ -137,7 +138,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
         g.fingerY = gesture.moveY - pageScroll();
         follow();
       },
-      onPanResponderRelease: () => drop(),
+      onPanResponderRelease: (_, gesture) => drop(gesture.vy),
       onPanResponderTerminate: () => drop(),
       onPanResponderTerminationRequest: () => false,
     })

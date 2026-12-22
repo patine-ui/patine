@@ -1,7 +1,6 @@
-import { ActivityIndicator } from 'react-native';
-
 import { StatusMark } from '@/actions/button/components/StatusMark';
 import { FeelView, useSpringPop } from '@/core/animation';
+import { SpinRing } from '@/core/components/SpinRing';
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
@@ -35,7 +34,7 @@ export const Completion = ({ status, statusLabels, size = 'md', onDone, theme: t
       {...rest}
       style={[cs.center, styles[`box_${size}`], style]}
     >
-      {pending ? <ActivityIndicator size={size === 'sm' ? 'small' : 'large'} color={theme.colors.text} /> : null}
+      {pending ? <SpinRing size={size === 'sm' ? 20 : 36} color={theme.colors.text} /> : null}
       <FeelView aria-hidden pointerEvents="none" style={[disc, sheet.success, succeeded]}>
         <View style={styles[`mark_${size}`]}>
           <StatusMark mark="success" on={success} color={theme.colors.onPrimary} />

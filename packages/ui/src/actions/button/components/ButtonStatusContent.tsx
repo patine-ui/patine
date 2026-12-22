@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator } from 'react-native';
 
 import { BUTTON_STATUS } from '@/actions/button/button.constants';
 import { buttonStyles, styles } from '@/actions/button/button.styles';
 import type { ButtonStatusProps } from '@/actions/button/button.types';
 import { useStatusEnd } from '@/actions/button/hooks/useStatusEnd';
 import { DURATION, useAnimatedToggle } from '@/core/animation';
+import { SpinRing } from '@/core/components/SpinRing';
 import { cs } from '@/core/core.styles';
 import { AnimatedView, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
@@ -42,7 +42,7 @@ export const ButtonStatusContent = ({
   const markOf = {
     pending: (
       <View style={styles.mark}>
-        <ActivityIndicator size="small" color={color} animating={shown === BUTTON_STATUS.pending} />
+        <SpinRing color={color} active={shown === BUTTON_STATUS.pending} />
       </View>
     ),
     success: <StatusMark mark="success" on={shown === BUTTON_STATUS.success} color={markColors.success} />,

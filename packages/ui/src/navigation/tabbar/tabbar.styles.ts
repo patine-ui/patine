@@ -7,6 +7,7 @@ export const styles = StyleSheet.create({
   bar: { flexDirection: 'row' },
   items: { flex: 1, flexDirection: 'row' },
   rail: { alignItems: 'center' },
+  marker: { position: 'absolute' },
   item: { alignItems: 'center', justifyContent: 'center' },
   itemInBar: { flex: 1, alignSelf: 'stretch' },
   icon: { alignItems: 'center', justifyContent: 'center', minWidth: 28, minHeight: 28 },
@@ -45,9 +46,12 @@ export const themed = createStyles((t) => {
     railItems: { gap: t.spacing.xs },
     item: { gap: 2, borderRadius: t.radius.md },
     itemInRail: { width: look.railWidth, paddingVertical: t.spacing.sm },
+    marker: { backgroundColor: t.colors[look.marker], borderRadius: t.radius.md },
+    markerInBar: { top: look.markerInset, bottom: look.markerInset },
+    markerInRail: { start: look.markerInset, end: look.markerInset },
     badge: { backgroundColor: t.colors.danger, start: 18 },
     badgeText: { color: t.colors.onDanger },
     selected: { color: t.colors[look.selectedColor] },
-    unselected: { color: t.colors.textSecondary },
+    unselected: { color: t.colors.text },
   };
 });

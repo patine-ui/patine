@@ -40,11 +40,11 @@ export const TabsTrigger = ({ value, disabled = false, icon, children, style, st
       {...withFeel(feel, {
         ...rest,
         onHoverIn: (e: MouseEvent) => {
-          tabs.indicator.onTabHover(value, !disabled);
+          tabs.indicator.onItemHover(value, !disabled);
           rest.onHoverIn?.(e);
         },
         onHoverOut: (e: MouseEvent) => {
-          tabs.indicator.onTabHover(value, false);
+          tabs.indicator.onItemHover(value, false);
           rest.onHoverOut?.(e);
         },
       })}

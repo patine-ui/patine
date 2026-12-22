@@ -1,53 +1,81 @@
+import { useRef } from 'react';
+
+import { currentProps } from '@/core/a11y/a11y.utils';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
+import { FeelView, useGlowStyle, usePressFeel, useSpringPop, useSpringTo } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { TABBAR_LOOK } from '@/navigation/tabbar/tabbar.constants';
+import { ITEM_FEEL, ITEM_REST, TABBAR_LOOK } from '@/navigation/tabbar/tabbar.constants';
 import { styles, themed } from '@/navigation/tabbar/tabbar.styles';
 import type { TabBarButtonProps } from '@/navigation/tabbar/tabbar.types';
 import { formatBadge, getTabLabel } from '@/navigation/tabbar/tabbar.utils';
 
-/** One destination: its icon over its label, a badge on the icon, and its selected color. A link with `href`. */
-export const TabBarButton = ({ item, selected, tab, roving, onPress, rail }: TabBarButtonProps) => {
+/** One destination: its icon over its label, a badge on the icon that springs in and out, and its selected color. A link with `href`. */
+export const TabBarButton = ({ item, selected, tab, roving, marker, onPress, rail, slots }: TabBarButtonProps) => {
   const theme = useTheme();
   const words = useLabels();
   const look = TABBAR_LOOK;
   const sheet = themed(theme);
   const tone = selected ? sheet.selected : sheet.unselected;
+  const { snap, bounce } = theme.motion.springs;
   const { ref, itemProps } = useRovingItem(roving, item.value, !!item.disabled);
+  const feel = usePressFeel(theme, !!item.disabled);
+  const on = useSpringTo(selected ? 1 : 0, snap);
+  const warmed = useGlowStyle(feel.hover, { from: slots?.label ? 1 : ITEM_REST, or: on });
   const badge = formatBadge(item.badge);
+  const popped = useSpringPop(badge !== null, bounce);
+  // A badge on its way out still says what it said.
+  const said = useRef(badge);
+  if (badge !== null) said.current = badge;
   const icon = typeof item.icon === 'function' ? item.icon({ selected, color: String(tone.color) }) : item.icon;
   return (
     <Touchable
       ref={ref}
+      pressFeel={ITEM_FEEL}
+      // The marker leans over and the item comes up, so a tint would be a third answer.
+      hover={false}
+      focusRing="inset"
       role={tab ? 'tab' : 'button'}
-      aria-selected={tab ? selected : undefined}
+      {...(tab ? { 'aria-selected': selected } : currentProps(selected, 'page'))}
       disabled={item.disabled}
       aria-label={getTabLabel(item.label, item.badge, words.badge)}
       onPress={onPress}
       href={item.href}
       external={item.external}
       {...(tab ? itemProps : undefined)}
-      ripple
-      style={[styles.item, sheet.item, rail ? sheet.itemInRail : styles.itemInBar]}
+      onLayout={(e) => marker.onItemLayout(item.value, e.nativeEvent.layout)}
+      onHoverIn={() => {
+        feel.handlers.onHoverIn();
+        marker.onItemHover(item.value, !item.disabled);
+      }}
+      onHoverOut={() => {
+        feel.handlers.onHoverOut();
+        marker.onItemHover(item.value, false);
+      }}
+      style={[styles.item, sheet.item, rail ? sheet.itemInRail : styles.itemInBar, slots?.item]}
     >
       <View style={styles.icon}>
-        <ContentColor color={String(tone.color)}>{icon}</ContentColor>
-        {badge !== null ? (
-          <View aria-hidden style={[badge === '' ? styles.dot : styles.badge, sheet.badge]}>
-            {badge === '' ? null : (
-              <Text size="xs" weight="semibold" font="numeric" style={[styles.badgeText, sheet.badgeText]}>
-                {badge}
+        <FeelView style={warmed}>
+          <ContentColor color={String(tone.color)}>{icon}</ContentColor>
+        </FeelView>
+        {said.current !== null ? (
+          <FeelView aria-hidden style={[said.current === '' ? styles.dot : styles.badge, sheet.badge, slots?.badge, popped]}>
+            {said.current === '' ? null : (
+              <Text size="xs" weight="semibold" font="numeric" style={[styles.badgeText, sheet.badgeText, slots?.badgeText]}>
+                {said.current}
               </Text>
             )}
-          </View>
+          </FeelView>
         ) : null}
       </View>
-      <Text size={look.labelSize} weight="medium" numberOfLines={1} style={tone}>
-        {item.label}
-      </Text>
+      <FeelView style={warmed}>
+        <Text size={look.labelSize} weight="medium" numberOfLines={1} style={[tone, slots?.label]}>
+          {item.label}
+        </Text>
+      </FeelView>
     </Touchable>
   );
 };

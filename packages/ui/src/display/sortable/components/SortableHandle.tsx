@@ -1,6 +1,8 @@
+import { FeelView, useGlowStyle, useLiftStyle, usePressFeel } from '@/core/animation';
 import { Pressable, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { useSortableRow } from '@/display/sortable/SortableContext';
+import { GRIP_FEEL, GRIP_REST } from '@/display/sortable/sortable.constants';
 import { styles, themed } from '@/display/sortable/sortable.styles';
 import type { SortableHandleProps } from '@/display/sortable/sortable.types';
 
@@ -17,6 +19,10 @@ export const SortableHandle = ({
   const row = useSortableRow();
   const own = useTheme(themeProp);
   const theme = themeProp ? own : (row?.theme ?? own);
+  const off = !row || row.disabled;
+  const feel = usePressFeel(theme, off);
+  const lifted = useLiftStyle(feel, GRIP_FEEL);
+  const warmed = useGlowStyle(feel.hover, { from: GRIP_REST, or: feel.held });
   const mark = themed(theme).mark;
   return (
     <Pressable
@@ -24,18 +30,26 @@ export const SortableHandle = ({
       tabIndex={-1}
       aria-hidden
       aria-label={accessibilityLabel}
-      disabled={!row || row.disabled}
-      onPressIn={row?.lift}
-      onPressOut={row?.release}
+      disabled={off}
+      onHoverIn={feel.handlers.onHoverIn}
+      onHoverOut={feel.handlers.onHoverOut}
+      onPressIn={() => {
+        feel.handlers.onPressIn();
+        row?.lift();
+      }}
+      onPressOut={() => {
+        feel.handlers.onPressOut();
+        row?.release();
+      }}
       hitSlop={4}
       style={[styles.handle, style]}
       testID={testID}
     >
-      <View style={styles.dots}>
+      <FeelView style={[styles.dots, lifted, warmed]}>
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <View key={i} style={[styles.dot, mark]} />
         ))}
-      </View>
+      </FeelView>
     </Pressable>
   );
 };

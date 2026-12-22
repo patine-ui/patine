@@ -36,7 +36,7 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
     case BUTTON_VARIANT.link:
       return {
         background: TRANSPARENT,
-        text: colors.primary,
+        text: colors.text,
         border: TRANSPARENT,
       };
     default:

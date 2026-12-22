@@ -32,9 +32,8 @@ export interface SwitchLook {
   trackWidth: number;
   trackHeight: number;
   thumb: number;
-  /** The loading spinner in the thumb: its diameter and stroke, before the thumb's scale */
+  /** The loading spinner in the thumb: its diameter, before the thumb's scale */
   spinner: number;
-  spinnerStroke: number;
   /** The spinner's colour on the off thumb; on the on thumb it takes `primary` */
   spinnerOff: ThemeColor;
 }

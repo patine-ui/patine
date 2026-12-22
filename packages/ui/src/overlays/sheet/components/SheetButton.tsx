@@ -8,6 +8,7 @@ export const SheetButton = ({ label, onPress, primary = false, disabled, theme }
   return (
     <Touchable
       theme={theme}
+      pressFeel
       onPress={onPress}
       disabled={disabled}
       hitSlop={BUTTON_HIT_SLOP}

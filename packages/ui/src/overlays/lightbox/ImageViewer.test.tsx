@@ -5,16 +5,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ImageViewer } from './ImageViewer';
 
-jest.mock('@/core/animation', () => ({
-  ...jest.requireActual('@/core/animation'),
-  timing: (value: { setValue: (v: number) => void }, to: number) => ({
-    start: (done?: (r: { finished: boolean }) => void) => {
-      value.setValue(to);
-      done?.({ finished: true });
-    },
-  }),
-}));
-
 const IMAGES = [
   { src: 'https://example.com/1.jpg', alt: 'Beach' },
   { src: { uri: 'https://example.com/2.jpg' }, alt: 'Forest' },

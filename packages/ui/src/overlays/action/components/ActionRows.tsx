@@ -2,8 +2,8 @@ import { Fragment, useEffect, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { focusInside, menuKeys } from '@/core/a11y/keyboard.utils';
+import { FeelView } from '@/core/animation';
 import { Scroll } from '@/core/primitives/Scroll';
-import { AnimatedView } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { groupHeadingAt } from '@/core/utils/group.utils';
 import { styles } from '@/overlays/action/action.styles';
@@ -42,7 +42,7 @@ export const ActionRows = ({
 
   return (
     <Scroll style={styles.list} bounces={false} onContentSizeChange={onContentSizeChange}>
-      <AnimatedView
+      <FeelView
         ref={list}
         style={level.slide}
         {...getMenuProps(menu, parent ?? menuLabel)}
@@ -80,7 +80,7 @@ export const ActionRows = ({
             </Fragment>
           );
         })}
-      </AnimatedView>
+      </FeelView>
     </Scroll>
   );
 };
