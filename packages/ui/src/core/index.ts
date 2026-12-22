@@ -57,6 +57,7 @@ export type {
   TriggeredOpenProps,
 } from './core.types';
 export { useControllableState } from './hooks/useControllableState';
+export { hasFinePointer, useFinePointer } from './hooks/useFinePointer';
 export { Touchable } from './primitives/Touchable';
 export { ContentColor, useContentColor } from './theme/ContentColor';
 export { DEFAULT_LABELS } from './theme/labels.constants';
