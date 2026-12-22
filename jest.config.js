@@ -1,3 +1,9 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Worklets is Reanimated's own peer, so pnpm keeps it beside Reanimated rather than in our node_modules.
+const reanimated = fs.realpathSync(path.join(__dirname, 'packages/ui/node_modules/react-native-reanimated'));
+
 module.exports = {
   preset: '@react-native/jest-preset',
   roots: ['<rootDir>/packages/ui/src', '<rootDir>/packages/icons/src', '<rootDir>/packages/mcp/src', '<rootDir>/apps/example/src'],
@@ -11,8 +17,13 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/packages/ui/src/$1',
     '^react$': '<rootDir>/node_modules/react',
   },
+  // Picks the files of Reanimated and worklets that need no native module.
+  resolver: path.join(reanimated, 'jest/resolver.js'),
+  setupFiles: ['<rootDir>/packages/ui/jest.setup.js'],
   // pnpm nests packages under node_modules/.pnpm/<id>/node_modules, which the preset's default pattern doesn't expect.
-  transformIgnorePatterns: ['node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native|@react-native(-community)?)/)'],
+  transformIgnorePatterns: [
+    'node_modules/(?!(\\.pnpm/[^/]+/node_modules/)?((jest-)?react-native(-reanimated|-worklets)?|@react-native(-community)?)/)',
+  ],
   // A file's first test also pays for loading React Native, which can pass 5s on a busy CI runner.
   testTimeout: 30000,
 };
