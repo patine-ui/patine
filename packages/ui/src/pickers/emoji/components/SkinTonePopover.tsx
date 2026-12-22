@@ -25,7 +25,7 @@ export const SkinTonePopover = ({
   const rtl = useDirection() === 'rtl';
   return (
     <>
-      <Pressable style={styles.fillArea} onPress={onClose} role="button" aria-label={words.close} />
+      <Pressable style={styles.fillArea} onPress={onClose} tabIndex={-1} role="button" aria-label={words.close} />
       <View style={[styles.tonePopover, getPopoverPlace(left, top, rtl), styles.popoverPad, themed(theme).popover, slots?.skinTonePopover]}>
         {SKIN_TONES.map((tone) => {
           const char = withSkinTone(emoji, tone);

@@ -49,6 +49,12 @@ export const ARROW_DIRECTION: Record<string, ValueOf<typeof DIRECTION>> = {
 /** What arrow-key focus moves to: what Tab stops at, text fields included. */
 export const FOCUS_TARGETS = '[tabindex="0"], input:not([disabled]), textarea:not([disabled])';
 
+/** What focus lands on when a list opens: the current choice, when it has one. */
+export const SELECTED_TARGET = '[aria-selected="true"][tabindex="0"]';
+
+/** Letters typed within this many ms of each other are one word, as in a native menu. */
+export const TYPEAHEAD_MS = 700;
+
 export const TEXT_FIELD_TAGS = ['INPUT', 'TEXTAREA'];
 
 /** How far (px) a box may overlap the one focus leaves and still count as lying that way. */

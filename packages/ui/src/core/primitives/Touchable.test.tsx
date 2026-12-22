@@ -9,6 +9,11 @@ import { lightTheme } from '@/core/theme/theme.constants';
 import { Touchable } from './Touchable';
 
 describe('Touchable', () => {
+  it('leaves the Tab order with focusable={false}, on the web too', async () => {
+    await render(<Touchable role="button" aria-label="Later" focusable={false} testID="touch" />);
+    expect(screen.getByTestId('touch').props).toMatchObject({ focusable: false });
+  });
+
   it('keeps the caller’s press and hover handlers alongside its own', async () => {
     const onPress = jest.fn();
     const onPressIn = jest.fn();

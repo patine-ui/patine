@@ -34,6 +34,7 @@ export const Touchable = ({
   onPress,
   disabled,
   hitSlop,
+  focusable,
   style,
   children,
   onPressIn,
@@ -84,6 +85,9 @@ export const Touchable = ({
       hitSlop={slop}
       role={href ? 'link' : role}
       {...getAnchorProps(href, external, !!disabled)}
+      focusable={focusable}
+      // React Native Web's Pressable reads `tabIndex` only, so without it a group of radios would be a Tab stop each.
+      tabIndex={focusable === false ? -1 : undefined}
       {...rest}
       onPress={
         onPress || href

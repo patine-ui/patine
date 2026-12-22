@@ -15,7 +15,14 @@ export const FloatingModal = ({ visible, onClose, children }: FloatingModalProps
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
       <View ref={root.ref} onLayout={root.measure} style={StyleSheet.absoluteFill} pointerEvents="box-none">
         {children(root.rect)}
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} disabled={!visible} role="button" aria-label={words.close} />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          disabled={!visible}
+          tabIndex={-1}
+          role="button"
+          aria-label={words.close}
+        />
       </View>
     </Modal>
   );

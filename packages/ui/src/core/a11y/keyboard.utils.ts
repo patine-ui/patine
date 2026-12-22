@@ -2,7 +2,17 @@ import type { KeyDownEvent, TextInputKeyPressEvent } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 import type { Direction, Key, KeyHandlers, Rect, WebElement } from '@/core/core.types';
-import { ARROW_DIRECTION, CROSS_WEIGHT, DIRECTION, EDGE_TOLERANCE, FOCUS_TARGETS, KEY, TEXT_FIELD_TAGS } from './a11y.constants';
+import {
+  ARROW_DIRECTION,
+  CROSS_WEIGHT,
+  DIRECTION,
+  EDGE_TOLERANCE,
+  FOCUS_TARGETS,
+  KEY,
+  SELECTED_TARGET,
+  TEXT_FIELD_TAGS,
+  TYPEAHEAD_MS,
+} from './a11y.constants';
 
 /** Lets a control take focus and answer keys. The keys it answers don't scroll the page or reach the grid around it. */
 export const keyboardProps = (handlers: KeyHandlers): { focusable: boolean; onKeyDown: (e: KeyDownEvent) => void } => ({
@@ -117,6 +127,68 @@ export const SEARCH_FIELD_ARROWS = IS_WEB ? { onKeyPress: passVerticalArrows } :
 /** What has focus on the web page, or null on native. */
 export const focusedElement = (): { focus: () => void } | null =>
   IS_WEB ? ((globalThis as { document?: { activeElement: WebElement | null } }).document?.activeElement ?? null) : null;
+
+/**
+ * On the web, moves focus into `node`, a list that just opened: to the item labelled `label`, else the selected one, else
+ * the first. Leaves focus that's already inside, or in a text field over the list.
+ */
+export const focusInside = (node: unknown, label?: string) => {
+  if (!IS_WEB || !node) return;
+  const root = node as WebElement;
+  const active = root.ownerDocument.activeElement;
+  if (active && (root.contains(active) || TEXT_FIELD_TAGS.includes(active.tagName))) return;
+  const targets = Array.from(root.querySelectorAll(FOCUS_TARGETS));
+  const labelled = label === undefined ? undefined : targets.find((target) => target.getAttribute('aria-label') === label);
+  (labelled ?? root.querySelectorAll(SELECTED_TARGET)[0] ?? targets[0])?.focus();
+};
+
+/**
+ * The item typing `typed` moves to: the next one after `current` that starts with it. The same letter again goes on to
+ * the next match; a longer word may stay where it is. -1 when nothing matches.
+ */
+export const typeaheadIndex = (labels: readonly string[], current: number, typed: string) => {
+  const word = typed.toLowerCase();
+  const repeated = Array.from(word).every((letter) => letter === word[0]);
+  const query = repeated ? word.slice(0, 1) : word;
+  const start = repeated ? current + 1 : Math.max(0, current);
+  for (let i = 0; i < labels.length; i++) {
+    const index = (start + i) % labels.length;
+    if (labels[index]?.toLowerCase().startsWith(query)) return index;
+  }
+  return -1;
+};
+
+let typed = { word: '', at: 0 };
+
+/**
+ * Spread on a menu's list: letters move to the item that starts with them, Space presses it, the forward arrow opens a
+ * submenu and the back arrow leaves it (`onBack`). Up, down, Home and End come from `ARROW_FOCUS` around it.
+ */
+export const menuKeys = (rtl: boolean, onBack?: () => void) => {
+  if (!IS_WEB) return {};
+  const onKeyDown = (e: KeyDownEvent) => {
+    const { key, metaKey, ctrlKey, altKey } = e.nativeEvent;
+    const root = e.currentTarget as unknown as WebElement;
+    const active = root.ownerDocument.activeElement;
+    if (!active || !root.contains(active) || metaKey || ctrlKey || altKey) return;
+    const [forward, back] = rtl ? [KEY.left, KEY.right] : [KEY.right, KEY.left];
+    if (key === ' ' || (key === forward && active.getAttribute('aria-haspopup') === 'menu')) active.click();
+    else if (key === back && onBack) onBack();
+    else if (key.length === 1) {
+      const now = Date.now();
+      typed = {
+        word: now - typed.at < TYPEAHEAD_MS ? typed.word + key : key,
+        at: now,
+      };
+      const targets = Array.from(root.querySelectorAll(FOCUS_TARGETS));
+      const labels = targets.map((target) => target.getAttribute('aria-label') ?? '');
+      targets[typeaheadIndex(labels, targets.indexOf(active), typed.word)]?.focus();
+    } else if (key !== forward && key !== back) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  return { onKeyDown };
+};
 
 type KeyUpWindow = {
   addEventListener?: (type: 'keyup', fn: (e: { stopPropagation: () => void }) => void, options: { capture: true; once: true }) => void;

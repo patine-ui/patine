@@ -274,7 +274,9 @@ export interface TrackPanOptions {
 export interface WebElement {
   getBoundingClientRect: () => Rect;
   focus: () => void;
+  click: () => void;
   tagName: string;
+  getAttribute: (name: string) => string | null;
   contains: (node: WebElement) => boolean;
   querySelectorAll: (selectors: string) => ArrayLike<WebElement>;
   parentElement: WebElement | null;

@@ -89,7 +89,7 @@ export const FieldInput = (props: FieldInputProps) => {
         <Pressable
           // Only a wider press target for the input: screen readers and the Tab key reach the input itself.
           accessible={false}
-          focusable={false}
+          tabIndex={-1}
           disabled={!editable}
           onPress={field.focusInput}
           onHoverIn={field.onHoverIn}
