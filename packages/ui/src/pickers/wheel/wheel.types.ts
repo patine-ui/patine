@@ -1,8 +1,9 @@
 import type React from 'react';
+import type { RefObject } from 'react';
 import type { Animated, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { NoInferValue, ValueOf } from '@/core/core.types';
+import type { HostRef, NoInferValue, ValueOf } from '@/core/core.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
 import type { SETTLE_KIND, WHEEL_VARIANT } from './wheel.constants';
 
@@ -156,6 +157,7 @@ export interface WheelIndicatorProps {
 
 export interface WheelTypingInputProps {
   value: string;
+  wheelRef: RefObject<HostRef | null>;
   numeric: boolean;
   itemHeight: number;
   theme: Theme;

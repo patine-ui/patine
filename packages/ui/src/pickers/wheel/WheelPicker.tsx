@@ -1,9 +1,10 @@
 import type React from 'react';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { AccessibilityActionEvent, FlatList } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import type { HostRef } from '@/core/core.types';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { View } from '@/core/primitives/View';
 import { AnimatedVirtualList } from '@/core/primitives/VirtualList';
@@ -52,6 +53,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
   const visibleItems = toOddCount(requestedVisibleItems);
   const padding = ((visibleItems - 1) / 2) * itemHeight;
 
+  const wheelRef = useRef<HostRef>(null);
   const typeToSelect = useTypeToSelect(items, (logicalIndex) => wheel.scrollToLogical(logicalIndex, true));
   const wheel = useWheelScroll({
     items,
@@ -130,6 +132,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
   return (
     <ThemeScope theme={themeOverride}>
       <View
+        ref={wheelRef}
         style={[styles.clip, getItemHeight(itemHeight * visibleItems), style, slots?.container]}
         onLayout={wheel.onLayout}
         accessible
@@ -144,6 +147,9 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
               [KEY.up]: () => move(-1),
               [KEY.down]: () => move(1),
               [KEY.home]: () => scrollToLogical(0, true),
+              [KEY.pageUp]: () => move(-visibleItems),
+              [KEY.pageDown]: () => move(visibleItems),
+              [KEY.enter]: keyboardInput ? toggleTyping : undefined,
               [KEY.end]: () => scrollToLogical(items.length - 1, true),
             }))}
         testID={testID}
@@ -169,6 +175,8 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
             // iOS applies contentOffset without a scroll event, so the list would only render rows from 0.
             initialScrollIndex={Math.max(0, wheel.initialDataIndex - (visibleItems - 1) / 2)}
             showsVerticalScrollIndicator={false}
+            // The wheel is the Tab stop; Chrome stops at a scroller with nothing in it to focus.
+            tabIndex={-1}
             snapToInterval={itemHeight}
             decelerationRate="fast"
             scrollEnabled={!disabled}
@@ -183,6 +191,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
         </OwnScroll>
         {typeToSelect.typing && (
           <WheelTypingInput
+            wheelRef={wheelRef}
             value={typeToSelect.typed ?? ''}
             numeric={typeToSelect.numeric}
             itemHeight={itemHeight}

@@ -56,7 +56,7 @@ const WheelRowImpl = <T,>({
   // ponytail: stays a Pressable, not a Touchable: its hover tint lives inside the animated row so it turns and fades with it;
   // Touchable draws feedback on its own host. The rows are pointer-only (the wheel is the screen reader's control).
   return (
-    <Pressable {...touch.handlers} onPress={pressable ? () => onSelect?.(dataIndex) : undefined} accessible={false}>
+    <Pressable {...touch.handlers} onPress={pressable ? () => onSelect?.(dataIndex) : undefined} accessible={false} tabIndex={-1}>
       {/* Hover only, no ripple: the hover tint lives inside the animated row, so it rotates and fades with it */}
       <AnimatedView ref={touch.ref} style={[styles.row, getItemHeight(itemHeight), themed(theme).row, animatedStyle, slots?.item]}>
         <TouchFeedback {...touch.feedback} borderRadius={theme.radius.md} />

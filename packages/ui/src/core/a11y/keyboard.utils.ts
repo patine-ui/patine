@@ -137,6 +137,18 @@ export const inDocumentOrder = <T extends { ref: { current: unknown } }>(items: 
 export const focusedElement = (): { focus: () => void } | null =>
   IS_WEB ? ((globalThis as { document?: { activeElement: WebElement | null } }).document?.activeElement ?? null) : null;
 
+type CaretWindow = { getSelection?: () => { isCollapsed: boolean; removeAllRanges: () => void } | null };
+
+/**
+ * Drops the caret of a text field that just went away. Chrome scrolls to the caret after each typed character, and one
+ * whose field is gone sits in the text nearby: it would scroll a list there. Text the user selected stays selected.
+ */
+export const dropCaret = () => {
+  if (!IS_WEB) return;
+  const selection = (globalThis as CaretWindow).getSelection?.();
+  if (selection?.isCollapsed) selection.removeAllRanges();
+};
+
 /**
  * On the web, moves focus into `node`, a list that just opened: to the item labelled `label`, else the selected one, else
  * the first. Leaves focus that's already inside, or in a text field over the list.

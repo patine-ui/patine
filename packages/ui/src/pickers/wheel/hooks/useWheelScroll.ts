@@ -4,6 +4,8 @@ import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-na
 import { animatedEvent } from '@/core/animation/animated';
 import { USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
+import { IS_WEB } from '@/core/core.constants';
+import { clamp } from '@/core/utils/track.utils';
 import { SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
 import { alignToLap, firstEnabled, getLoopLayout, getSettleResult, offsetToIndex, wrapIndex } from '@/pickers/wheel/wheel.utils';
@@ -85,6 +87,8 @@ export const useWheelScroll = <T>({
 
   const settle = useCallback(() => {
     if (count === 0 || st.dragging || st.momentum) return;
+    // A busy page can stall the browser's smooth scroll long enough to look settled on a row it was only passing.
+    if (st.heading !== null && st.tick !== st.heading) scrollToData(clamp(st.heading, 0, layout.total - 1), false);
     const result = getSettleResult({ y: st.y, itemHeight: h, items, committed: st.committed, loop, layout });
     if (result.kind === SETTLE_KIND.snap) {
       scrollToData(result.dataIndex, true);
@@ -156,8 +160,9 @@ export const useWheelScroll = <T>({
 
   const move = useCallback(
     (delta: number) => {
-      const target = (st.heading ?? st.tick) + delta;
-      if (!loop && (target < 0 || target >= count)) return;
+      const from = st.heading ?? st.tick;
+      const target = loop ? from + delta : Math.max(0, Math.min(count - 1, from + delta));
+      if (target === from) return;
       scrollToData(target, true);
     },
     [count, loop, scrollToData, st]
@@ -165,9 +170,15 @@ export const useWheelScroll = <T>({
 
   const data = useMemo(() => Array.from({ length: layout.total }, (_, i) => i), [layout.total]);
 
+  const takeOver = useCallback(() => {
+    st.heading = null;
+  }, [st]);
+
   const scrollHandlers = useMemo(
     () => ({
       onScroll,
+      // The web has no drag events: a mouse wheel or a finger takes over from an animated scroll here.
+      ...(IS_WEB && { onWheel: takeOver, onTouchStart: takeOver }),
       onScrollBeginDrag: () => {
         st.dragging = true;
         st.heading = null;
@@ -185,7 +196,7 @@ export const useWheelScroll = <T>({
         scheduleSettle(SETTLE_DELAY.momentumEnd);
       },
     }),
-    [onScroll, scheduleSettle, st]
+    [onScroll, scheduleSettle, st, takeOver]
   );
 
   return {
