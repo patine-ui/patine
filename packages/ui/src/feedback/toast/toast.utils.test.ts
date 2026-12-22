@@ -1,11 +1,9 @@
-import { lightTheme } from '@/core/theme/theme.constants';
-import { TOAST_DESIGN, TOAST_TYPE } from './toast.constants';
+import { TOAST_TYPE } from './toast.constants';
 import type { ToastData } from './toast.types';
 import {
   dismissToast,
   getDefaultPosition,
   getToastAnnouncement,
-  getToastColors,
   getToastDuration,
   getToasterPadding,
   getToasts,
@@ -120,16 +118,6 @@ describe('toast utils', () => {
     expect(getDefaultPosition('ios')).toBe('top');
     expect(getDefaultPosition('android')).toBe('bottom');
     expect(getDefaultPosition('web')).toBe('bottom');
-  });
-
-  it('draws Material on the inverse surface', () => {
-    const material = getToastColors(lightTheme, TOAST_DESIGN.material, TOAST_TYPE.error);
-    expect(material).toMatchObject({
-      background: lightTheme.colors.text,
-      text: lightTheme.colors.background,
-      accent: lightTheme.colors.danger,
-    });
-    expect(getToastColors(lightTheme, TOAST_DESIGN.brand, TOAST_TYPE.default).background).toBe(lightTheme.colors.background);
   });
 });
 

@@ -1,6 +1,6 @@
 import { Text } from '@/core/primitives/Text';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { useProgressCircle } from './hooks/useProgressCircle';
 import { CIRCLE_SIZE } from './progress.constants';
 import { styles, themed } from './progress.styles';
@@ -20,12 +20,11 @@ export const ProgressCircle = ({
   thickness = Math.max(2, Math.round(size / 10)),
   color = 'primary',
   theme: themeProp,
-  design,
   style,
   children,
   ...rest
 }: ProgressCircleProps) => {
-  const { theme } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const reading = getProgressReading({ value, max, formatValue });
   const circle = useProgressCircle(reading.ratio);
   const shape = getArcShape(size, thickness, theme.colors[color]);

@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { TOAST_DESIGN, TOAST_ICON_SIZE, TOAST_MIN_HEIGHT, TOAST_TYPE } from './toast.constants';
-import { getToastColors } from './toast.utils';
+import { TOAST_ICON_SIZE, TOAST_LOOK, TOAST_MIN_HEIGHT, TOAST_TYPE } from './toast.constants';
+import { getToastAccent } from './toast.utils';
 
 export const styles = StyleSheet.create({
   toaster: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
@@ -21,10 +21,9 @@ export const styles = StyleSheet.create({
   glyph: { fontSize: 12, lineHeight: 14, fontWeight: '700' },
 });
 
-/** The toaster and its toasts in the design's look; the type only changes the icon's color. */
+/** The toaster and its toasts; the type only changes the icon's color. */
 export const themed = createStyles((t) => {
-  const look = TOAST_DESIGN[t.design];
-  const colors = getToastColors(t, look, TOAST_TYPE.default);
+  const look = TOAST_LOOK;
   return {
     toaster: { alignItems: look.align, gap: t.spacing.sm },
     item: { maxWidth: look.maxWidth },
@@ -34,21 +33,18 @@ export const themed = createStyles((t) => {
       paddingStart: t.spacing.lg,
       paddingEnd: t.spacing.md,
       borderRadius: t.radius[look.radius],
-      backgroundColor: colors.background,
-      borderWidth: look.border ? 1 : 0,
-      borderColor: colors.border,
+      backgroundColor: t.colors.background,
+      borderWidth: 1,
+      borderColor: t.colors.border,
       boxShadow: t.shadows[look.shadow],
     },
-    text: { color: colors.text },
-    secondary: { color: colors.secondary },
-    action: { color: colors.action },
-    glyph: { color: colors.background },
+    text: { color: t.colors.text },
+    secondary: { color: t.colors.textSecondary },
+    glyph: { color: t.colors.background },
   };
 });
 
 /** Each toast type's icon fill. */
 export const accentStyles = createStyles((t) =>
-  Object.fromEntries(
-    Object.values(TOAST_TYPE).map((type) => [type, { backgroundColor: getToastColors(t, TOAST_DESIGN[t.design], type).accent }])
-  )
+  Object.fromEntries(Object.values(TOAST_TYPE).map((type) => [type, { backgroundColor: getToastAccent(t.colors, type) }]))
 );

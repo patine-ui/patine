@@ -1,6 +1,5 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ButtonVariant } from '@/actions/button/button.types';
 import type { ThemableProps, ValueOf } from '@/core/core.types';
 import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 import type { TOAST_POSITION, TOAST_TYPE } from './toast.constants';
@@ -81,31 +80,12 @@ export interface ToasterProps extends ThemableProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** How a design draws a toast. */
-export interface ToastDesign {
+/** How a toast is drawn. */
+export interface ToastLook {
   radius: keyof Theme['radius'];
-  /** The theme color it's drawn on, or 'inverse': the text color, as Material's snackbar is dark on a light screen */
-  surface: 'background' | 'sheet' | 'inverse';
-  border: boolean;
   /** A step on the theme's elevation scale */
   shadow: ShadowLevel;
-  /** A status icon before the message */
-  icon: boolean;
   /** Where toasts sit across a screen wider than `maxWidth` */
   align: 'flex-start' | 'center' | 'flex-end';
   maxWidth: number;
-  actionVariant: ButtonVariant;
-  /** The action's label in the primary color, as a text button */
-  actionTinted: boolean;
-}
-
-export interface ToastColors {
-  background: string;
-  border: string;
-  text: string;
-  secondary: string;
-  /** The status icon's fill */
-  accent: string;
-  /** A tinted action's label */
-  action: string;
 }

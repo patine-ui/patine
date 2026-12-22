@@ -4,12 +4,12 @@ import type { HostInstance } from 'react-native';
 import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import type { WebElement } from '@/core/core.types';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useDirection, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { ToastItem } from './components/ToastItem';
 import { useToastClearance } from './hooks/useToastClearance';
 import { rememberFocus } from './hooks/useToastFocus';
 import { useToasts } from './hooks/useToasts';
-import { TOAST_DESIGN, TOAST_DURATION, TOAST_MAX, TOAST_POSITION } from './toast.constants';
+import { TOAST_DURATION, TOAST_MAX, TOAST_POSITION } from './toast.constants';
 import { styles, themed } from './toast.styles';
 import type { ToasterProps } from './toast.types';
 import { getDefaultPosition, getToasterPadding, setAppInsets } from './toast.utils';
@@ -28,16 +28,14 @@ export const Toaster = ({
   closeLabel: closeLabelProp,
   id,
   theme: themeProp,
-  design,
   style,
 }: ToasterProps) => {
   const words = useLabels();
   const closeLabel = closeLabelProp ?? words.closeNotification;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const platform = usePlatform();
   const rtl = useDirection() === 'rtl';
   const toasts = useToasts(id, max);
-  const look = TOAST_DESIGN[theme.design];
   const side = position ?? getDefaultPosition(platform);
   const edge = offset ?? theme.spacing.lg;
   const view = useRef<HostInstance>(null);
@@ -51,7 +49,7 @@ export const Toaster = ({
   }, [id, top, bottom]);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         ref={view}
         onFocus={IS_WEB ? rememberFocus(before) : undefined}
@@ -69,7 +67,6 @@ export const Toaster = ({
           <ToastItem
             key={t.id}
             toast={t}
-            look={look}
             position={side}
             focusBefore={before}
             duration={duration}

@@ -19,7 +19,7 @@ interface ProgressValueProps {
 export interface ProgressProps extends ViewProps, ThemableProps, ProgressValueProps {
   /** What's in progress, above the bar. Text names it for screen readers too */
   label?: React.ReactNode;
-  /** The track's height. Default: from the design (4 on iOS and Material, 8 on the web and brand) */
+  /** The track's height. Default: 8 */
   height?: number;
   /** Styles for its parts: `indicator`, `label`, `value` */
   styles?: SlotStyles<'indicator' | 'label' | 'value'>;
@@ -36,7 +36,7 @@ export interface ProgressCircleProps extends ViewProps, ThemableProps, ProgressV
   color?: keyof Theme['colors'];
 }
 
-export interface ProgressDesign {
+export interface ProgressLook {
   height: number;
   track: keyof Theme['colors'];
 }

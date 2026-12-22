@@ -1,5 +1,5 @@
-import type { Design, Theme } from '@/core/theme/theme.types';
-import type { ToastDesign, ToastType } from './toast.types';
+import type { Theme } from '@/core/theme/theme.types';
+import type { ToastLook, ToastType } from './toast.types';
 
 /** sonner's toast types: `toast.success()`, `toast.error()`… `loading` stays until it's updated or closed. */
 export const TOAST_TYPE = {
@@ -50,53 +50,9 @@ export const TOAST_GLYPH: Record<ToastType, string | null> = {
   loading: null,
 };
 
-/**
- * Brand: a bordered card with a soft shadow. iOS: a rounded banner on the sheet surface, like a notification. Material 3: the
- * snackbar, dark on a light screen, with a text button. The web: sonner's card, bottom right on a wide screen.
- */
-export const TOAST_DESIGN: Record<Design, ToastDesign> = {
-  brand: {
-    radius: 'lg',
-    surface: 'background',
-    border: true,
-    shadow: 'lg',
-    icon: true,
-    align: 'center',
-    maxWidth: 420,
-    actionVariant: 'default',
-    actionTinted: false,
-  },
-  ios: {
-    radius: 'lg',
-    surface: 'sheet',
-    border: false,
-    shadow: 'lg',
-    icon: true,
-    align: 'center',
-    maxWidth: 500,
-    actionVariant: 'ghost',
-    actionTinted: true,
-  },
-  material: {
-    radius: 'md',
-    surface: 'inverse',
-    border: false,
-    shadow: 'md',
-    icon: false,
-    align: 'center',
-    maxWidth: 600,
-    actionVariant: 'ghost',
-    actionTinted: true,
-  },
-  web: {
-    radius: 'md',
-    surface: 'background',
-    border: true,
-    shadow: 'lg',
-    icon: true,
-    align: 'flex-end',
-    maxWidth: 356,
-    actionVariant: 'default',
-    actionTinted: false,
-  },
+export const TOAST_LOOK: ToastLook = {
+  radius: 'lg',
+  shadow: 'lg',
+  align: 'center',
+  maxWidth: 420,
 };

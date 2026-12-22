@@ -1,20 +1,9 @@
 import type { PlatformOSType } from 'react-native';
 
 import { IS_WEB, PLATFORM } from '@/core/core.constants';
-import { darkTheme, lightTheme } from '@/core/theme/theme.constants';
 import type { Theme } from '@/core/theme/theme.types';
 import { TOAST_ACCENT, TOAST_POSITION, TOAST_TYPE } from './toast.constants';
-import type {
-  ToastColors,
-  ToastData,
-  ToastDesign,
-  ToastId,
-  ToastInsets,
-  ToastOptions,
-  ToastPosition,
-  ToastPromiseMessages,
-  ToastType,
-} from './toast.types';
+import type { ToastData, ToastId, ToastInsets, ToastOptions, ToastPosition, ToastPromiseMessages, ToastType } from './toast.types';
 
 type Listener = () => void;
 
@@ -129,29 +118,8 @@ export const getToastAnnouncement = (t: Pick<ToastData, 'message' | 'description
 /** Errors interrupt the screen reader; the rest wait their turn. */
 export const isAssertive = (type: ToastType) => type === TOAST_TYPE.error;
 
-export const getToastColors = (theme: Theme, look: ToastDesign, type: ToastType): ToastColors => {
-  const { colors } = theme;
-  const accent = colors[TOAST_ACCENT[type]];
-  if (look.surface !== 'inverse') {
-    return {
-      background: colors[look.surface],
-      border: colors.border,
-      text: colors.text,
-      secondary: colors.textSecondary,
-      accent,
-      action: colors.primary,
-    };
-  }
-  // ponytail: Material's inverse primary is the other scheme's primary; a custom `primary` doesn't carry over to it.
-  return {
-    background: colors.text,
-    border: colors.text,
-    text: colors.background,
-    secondary: colors.background,
-    accent,
-    action: (theme.dark ? lightTheme : darkTheme).colors.primary,
-  };
-};
+/** The status icon's fill, or the spinner's color. */
+export const getToastAccent = (colors: Theme['colors'], type: ToastType) => colors[TOAST_ACCENT[type]];
 
 /**
  * The toaster's padding: the safe-area insets plus `edge` on every side. The insets are the screen's own sides, and where the

@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { PROGRESS_DESIGN } from './progress.constants';
+import { PROGRESS_LOOK } from './progress.constants';
 
 // Clockwise from the top in every language, so left and right mustn't swap inside the ring.
 const leftToRight = IS_WEB ? {} : ({ direction: 'ltr' } as const);
@@ -20,9 +20,9 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => ({
-  track: { backgroundColor: t.colors[PROGRESS_DESIGN[t.design].track] },
+  track: { backgroundColor: t.colors[PROGRESS_LOOK.track] },
   labelled: { gap: t.spacing.sm },
   header: { gap: t.spacing.md },
-  ring: { borderColor: t.colors[PROGRESS_DESIGN[t.design].track] },
+  ring: { borderColor: t.colors[PROGRESS_LOOK.track] },
   indicator: { backgroundColor: t.colors.primary },
 }));

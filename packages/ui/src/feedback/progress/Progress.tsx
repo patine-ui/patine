@@ -1,8 +1,8 @@
 import { Text } from '@/core/primitives/Text';
 import { AnimatedView, View } from '@/core/primitives/View';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { useProgress } from './hooks/useProgress';
-import { PROGRESS_DESIGN } from './progress.constants';
+import { PROGRESS_LOOK } from './progress.constants';
 import { styles, themed } from './progress.styles';
 import type { ProgressProps } from './progress.types';
 import { getBarShape, getProgressReading } from './progress.utils';
@@ -20,15 +20,14 @@ export const Progress = ({
   formatValue,
   height,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   ...rest
 }: ProgressProps) => {
-  const { theme } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const reading = getProgressReading({ value, max, formatValue });
   const progress = useProgress(reading.ratio);
-  const size = height ?? PROGRESS_DESIGN[theme.design].height;
+  const size = height ?? PROGRESS_LOOK.height;
   const sheet = themed(theme);
   const a11y = { ...reading.a11y, 'aria-label': typeof label === 'string' ? label : undefined };
   const track = [styles.track, sheet.track, getBarShape(size)];

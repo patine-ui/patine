@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import type { TextProps } from '@/foundations/text/text.types';
 import { AlertContext, useAlertText, useAlertTitleStyle } from './AlertContext';
 import { ALERT_VARIANT } from './alert.constants';
@@ -25,12 +25,11 @@ export const Alert = ({
   description,
   action,
   theme: themeProp,
-  design,
   style,
   children,
   ...rest
 }: AlertProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const titleStyle = sheet[`${variant}Title`];
   const announce = live ?? variant === ALERT_VARIANT.destructive;
@@ -43,7 +42,7 @@ export const Alert = ({
     [titleStyle, register]
   );
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <AlertContext.Provider value={ctx}>
         <View
           role={announce ? 'alert' : undefined}

@@ -12,13 +12,12 @@ import { useTheme } from '@/core/theme/ThemeProvider';
 import { useToastFocus } from '@/feedback/toast/hooks/useToastFocus';
 import { useToastItem } from '@/feedback/toast/hooks/useToastItem';
 import { styles, themed } from '@/feedback/toast/toast.styles';
-import type { ToastData, ToastDesign, ToastPosition } from '@/feedback/toast/toast.types';
+import type { ToastData, ToastPosition } from '@/feedback/toast/toast.types';
 import { isAssertive, isPersistent } from '@/feedback/toast/toast.utils';
 import { ToastIcon } from './ToastIcon';
 
 interface ToastItemProps {
   toast: ToastData;
-  look: ToastDesign;
   position: ToastPosition;
   duration: number;
   /** What had focus before the Toaster's toasts did */
@@ -28,7 +27,7 @@ interface ToastItemProps {
   closeLabel: string;
 }
 
-export const ToastItem = ({ toast: t, look, position, duration, focusBefore, closeButton, closeLabel }: ToastItemProps) => {
+export const ToastItem = ({ toast: t, position, duration, focusBefore, closeButton, closeLabel }: ToastItemProps) => {
   const theme = useTheme();
   const sheet = themed(theme);
   const item = useToastItem(t, {
@@ -53,7 +52,7 @@ export const ToastItem = ({ toast: t, look, position, duration, focusBefore, clo
         aria-live={IS_WEB ? (assertive ? 'assertive' : 'polite') : undefined}
         style={[styles.card, sheet.card]}
       >
-        {look.icon ? <ToastIcon type={t.type} /> : null}
+        <ToastIcon type={t.type} />
         <View style={styles.body}>
           <Text size="sm" weight="medium" style={sheet.text}>
             {t.message}
@@ -65,12 +64,7 @@ export const ToastItem = ({ toast: t, look, position, duration, focusBefore, clo
           ) : null}
         </View>
         {t.action ? (
-          <Button
-            size="sm"
-            variant={look.actionVariant}
-            onPress={item.onAction}
-            styles={look.actionTinted ? { label: sheet.action } : undefined}
-          >
+          <Button size="sm" onPress={item.onAction}>
             {t.action.label}
           </Button>
         ) : null}
