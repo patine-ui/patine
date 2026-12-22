@@ -52,6 +52,7 @@ export const PatineProvider = ({
   dir,
 }: PatineProviderProps) => {
   const system = useColorScheme();
+  const inherited = useDirection();
   const os = platform ?? Platform.OS;
   const isDark = colorScheme === COLOR_SCHEME.auto ? system === COLOR_SCHEME.dark : colorScheme === COLOR_SCHEME.dark;
   const provided = isDark ? (dark ?? theme) : theme;
@@ -63,9 +64,9 @@ export const PatineProvider = ({
       resolved: baseFor(provided?.design ?? resolveDesign(design, os)),
       baseFor,
       labels: words,
-      dir: dir ?? getSystemDirection(),
+      dir: dir ?? inherited,
     };
-  }, [isDark, provided, platform, os, design, words, dir]);
+  }, [isDark, provided, platform, os, design, words, dir, inherited]);
   return (
     <ThemeContext.Provider value={value}>
       {IS_WEB ? (
@@ -73,6 +74,12 @@ export const PatineProvider = ({
         // view's `dir` hands down, not the page's: without this, a right-to-left page keeps left-to-right spacing. `dir` is
         // a React Native Web prop, missing from React Native's types.
         <View {...({ dir: value.dir } as ViewProps)} style={styles.contents}>
+          {children}
+        </View>
+      ) : dir ? (
+        // Native layout runs the system's way (or the outer provider's) until a view says otherwise. The same view stays
+        // when they agree, with no box and nothing native behind it, so switching languages doesn't remount the app.
+        <View pointerEvents="box-none" style={dir === inherited ? styles.contents : styles[dir]}>
           {children}
         </View>
       ) : (
@@ -85,7 +92,7 @@ export const PatineProvider = ({
 /** The default words components show and say: English, or the provider's `labels` on top. */
 export const useLabels = (): Labels => useContext(ThemeContext)?.labels ?? DEFAULT_LABELS;
 
-/** Which way text runs: the provider's `dir`, or the app's own (see `getSystemDirection`). */
+/** Which way text runs: the nearest provider's `dir`, or the app's own (see `getSystemDirection`). */
 export const useDirection = (): LayoutDirection => useContext(ThemeContext)?.dir ?? getSystemDirection();
 
 /** The platform pickers behave as on: the provider's `platform`, or the one they run on. */

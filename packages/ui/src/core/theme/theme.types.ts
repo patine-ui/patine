@@ -125,7 +125,7 @@ export interface PatineProviderProps {
   design?: DesignPreference;
   /** The words components show and say by default, for translation: `{ close: 'Fermer', pagination: { next: 'Suivant' } }`. A component's own label props still win. Default: English */
   labels?: DeepPartial<Labels>;
-  /** Which way text runs: arrows, swipes, sliders and chevrons follow it. Default: the app's, `I18nManager.isRTL` on iOS and Android and the page's `dir` on the web */
+  /** Which way text and layout run, on every platform and without a reload. Default: an outer provider's, or the app's own: `I18nManager.isRTL` on iOS and Android, the page's `dir` on the web */
   dir?: LayoutDirection;
 }
 

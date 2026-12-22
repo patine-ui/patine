@@ -21,7 +21,7 @@ describe('useScrollPosition', () => {
     const first = jest.fn();
     const listener = jest.fn();
     const { result, rerender } = await renderHook(
-      ({ horizontal, onEvent }: { horizontal: boolean; onEvent: jest.Mock }) => useScrollPosition(horizontal, onEvent),
+      ({ horizontal, onEvent }: { horizontal: boolean; onEvent: jest.Mock }) => useScrollPosition(horizontal, false, onEvent),
       { initialProps: { horizontal: true, onEvent: first } }
     );
     await rerender({ horizontal: true, onEvent: listener });
