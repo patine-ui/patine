@@ -20,7 +20,7 @@ export type {
   SpringOptions,
   TimingOptions,
 } from './animation.types';
-export { blinkLoop, cycleLoop, hoverTransition, pulseLoop, spring, sweepLoop, timing } from './animation.utils';
+export { blinkLoop, catchValue, cycleLoop, hoverTransition, pulseLoop, spring, sweepLoop, timing } from './animation.utils';
 export { useAnimatedTo } from './hooks/useAnimatedTo';
 export { useAnimatedToggle } from './hooks/useAnimatedToggle';
 export { useAnimatedValue } from './hooks/useAnimatedValue';

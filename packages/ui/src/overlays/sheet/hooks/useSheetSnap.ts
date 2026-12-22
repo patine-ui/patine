@@ -7,16 +7,16 @@ import type {
   NativeScrollEvent,
   NativeSyntheticEvent,
 } from 'react-native';
-import { PanResponder } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { animatedAdd, animatedSubtract } from '@/core/animation/animated';
-import { spring } from '@/core/animation/animation.utils';
+import { catchValue, spring } from '@/core/animation/animation.utils';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { createPanResponder } from '@/core/utils/pan.utils';
 import { scaleGesture, toLayoutScale } from '@/core/utils/touch.utils';
-import { LOWEST_DIM, SNAP_CONTENT, SNAP_HOLD_MS } from '@/overlays/sheet/sheet.constants';
+import { LOWEST_DIM, SNAP_CONTENT } from '@/overlays/sheet/sheet.constants';
 import type { SheetSnapOptions, SheetSnapState, SnapPoint } from '@/overlays/sheet/sheet.types';
 import { isVerticalDrag } from '@/overlays/sheet/sheet.utils';
 import { dragsSheet, fromPosition, getSnapTarget, resolveSnapPoints, stepSnap, toPosition } from '@/overlays/sheet/snap.utils';
@@ -143,7 +143,7 @@ export const useSheetSnap = ({
   const drag = {
     onStart: () => {
       caught.current = null;
-      y.stopAnimation((at) => {
+      catchValue(y, (at) => {
         caught.current = fromPosition(box - at, limits);
       });
     },
@@ -177,11 +177,9 @@ export const useSheetSnap = ({
 
   const responders = useMemo(() => {
     let scale = 1;
-    let movedAt = 0;
-    // PanResponder keeps the last move's speed however long the finger then holds still.
     const release = (g: Parameters<typeof scaleGesture>[0]) => {
       const { dy, vy } = scaleGesture(g, scale);
-      return latest.current.drag.onEnd(dy, Date.now() - movedAt > SNAP_HOLD_MS ? 0 : vy);
+      return latest.current.drag.onEnd(dy, vy);
     };
     const shared = {
       onPanResponderGrant: (e: { currentTarget?: unknown }) => {
@@ -189,7 +187,6 @@ export const useSheetSnap = ({
         latest.current.drag.onStart();
       },
       onPanResponderMove: (_: unknown, g: Parameters<typeof scaleGesture>[0]) => {
-        movedAt = Date.now();
         latest.current.drag.onMove(scaleGesture(g, scale).dy);
       },
       onPanResponderRelease: (_: unknown, g: Parameters<typeof scaleGesture>[0]) => {
@@ -207,8 +204,8 @@ export const useSheetSnap = ({
       onMoveShouldSetPanResponder: (_: unknown, g: Parameters<typeof scaleGesture>[0]) => isVerticalDrag(g.dx, g.dy),
     };
     return {
-      header: PanResponder.create(header).panHandlers,
-      handle: PanResponder.create({
+      header: createPanResponder(header).panHandlers,
+      handle: createPanResponder({
         ...header,
         // Always ahead of the button inside: a quick mouse is off the strip by its first move, which would then be nobody's.
         onStartShouldSetPanResponderCapture: () => true,
@@ -216,7 +213,7 @@ export const useSheetSnap = ({
           if (!release(g)) latest.current.press();
         },
       }).panHandlers,
-      content: PanResponder.create({
+      content: createPanResponder({
         ...shared,
         // A list that scrolls keeps its drag to the end, even back at its start: React Native's ScrollView won't give it up.
         onStartShouldSetPanResponderCapture: () => {

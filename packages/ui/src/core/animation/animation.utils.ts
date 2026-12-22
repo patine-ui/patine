@@ -40,6 +40,20 @@ export const spring = (
         useNativeDriver: native,
       });
 
+let flusher: Animated.Value | undefined;
+
+/**
+ * Stops `value` where it is and says where that was, for a finger that catches it. iOS keeps the question in a queue that only
+ * some calls flush, so `stopAnimation` alone answers at the next animation, after the finger is gone; setting a native value is
+ * such a call. On the web it answers at once.
+ */
+export const catchValue = (value: Animated.Value, onCaught: (at: number) => void) => {
+  value.stopAnimation(onCaught);
+  if (!USE_NATIVE_DRIVER) return;
+  flusher ??= new Animated.Value(0, { useNativeDriver: true });
+  flusher.setValue(0);
+};
+
 /** Dims `value` to `min` and back, over and over: a loading placeholder breathing. */
 export const pulseLoop = (value: Animated.Value, min: number, period: number) =>
   Animated.loop(Animated.sequence([timing(value, min, { duration: period / 2 }), timing(value, 1, { duration: period / 2 })]));

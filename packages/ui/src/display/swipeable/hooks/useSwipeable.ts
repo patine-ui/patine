@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KeyDownEvent, LayoutChangeEvent } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
-import { EASE_OUT, spring, timing, useAnimatedValue } from '@/core/animation';
+import { catchValue, EASE_OUT, spring, timing, useAnimatedValue } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import type { Theme } from '@/core/theme/theme.types';
@@ -99,7 +99,7 @@ export const useSwipeable = ({
       // Caught mid-flight, it carries on from where it is. The native driver answers a moment later; until then it holds still.
       offset.base = offset.current;
       offset.held = false;
-      x.stopAnimation((at) => {
+      catchValue(x, (at) => {
         offset.base = rawOffset(at, bounds);
         offset.held = true;
       });

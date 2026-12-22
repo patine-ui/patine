@@ -114,6 +114,9 @@ export const RIPPLE_FADE_RATIO = 1.25;
 /** On a quick tap the ripple still spreads this far through its growth before it starts fading. */
 export const RIPPLE_MIN_VISIBLE_RATIO = 0.6;
 
+/** A finger that has held still this long, in ms, lets go with no speed. */
+export const REST_MS = 100;
+
 export const SWIPE = {
   /** Horizontal travel before a pager claims the gesture */
   activateDistance: 14,

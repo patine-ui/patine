@@ -1,11 +1,27 @@
 import { Animated } from 'react-native';
 
 import { EASE_STANDARD, SPRING, USE_NATIVE_DRIVER } from './animation.constants';
-import { afterPaint, hoverTransition, spring, timing } from './animation.utils';
+import { afterPaint, catchValue, hoverTransition, spring, timing } from './animation.utils';
 import * as motion from './motion.utils';
 
 describe('animation utils', () => {
   afterEach(() => jest.restoreAllMocks());
+
+  it('asks where a caught value is, then makes iOS answer now with a native call', () => {
+    const calls: string[] = [];
+    const value = new Animated.Value(40);
+    jest.spyOn(value, 'stopAnimation').mockImplementation((done) => {
+      calls.push('ask');
+      done?.(40);
+    });
+    jest.spyOn(Animated.Value.prototype, 'setValue').mockImplementation(() => {
+      calls.push('flush');
+    });
+    const onCaught = jest.fn();
+    catchValue(value, onCaught);
+    expect(calls).toEqual(['ask', 'flush']);
+    expect(onCaught).toHaveBeenCalledWith(40);
+  });
 
   it('times with the standard ease and the native driver by default', () => {
     const spy = jest.spyOn(Animated, 'timing');

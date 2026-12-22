@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GestureResponderEvent, LayoutChangeEvent, NativeTouchEvent } from 'react-native';
-import { PanResponder } from 'react-native';
 
 import { EASE_OUT, timing, useAnimatedValue } from '@/core/animation';
 import type { PanHandlers } from '@/core/core.types';
+import { createPanResponder } from '@/core/utils/pan.utils';
 import { isVerticalSwipe } from '@/core/utils/swipe.utils';
 import { DOUBLE_TAP_MS } from '@/overlays/lightbox/lightbox.constants';
 import type { ZoomableImageProps, ZoomState } from '@/overlays/lightbox/lightbox.types';
@@ -71,7 +71,7 @@ export const useZoom = ({ active, command, swipeToClose, duration, onZoomChange,
   };
 
   const responder = useRef(
-    PanResponder.create({
+    createPanResponder({
       onStartShouldSetPanResponder: (e) => e.nativeEvent.touches.length === 2,
       onMoveShouldSetPanResponder: (e, gesture) =>
         e.nativeEvent.touches.length === 2 ||

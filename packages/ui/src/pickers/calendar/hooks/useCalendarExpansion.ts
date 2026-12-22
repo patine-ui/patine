@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { timing } from '@/core/animation/animation.utils';
+import { catchValue, timing } from '@/core/animation/animation.utils';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { useDrag } from '@/core/hooks/useDrag';
 import { buildMonthGrid } from '@/core/utils/date.utils';
@@ -71,7 +71,7 @@ export const useCalendarExpansion = ({
   const panHandlers = useDrag({
     vertical: true,
     onStart: () => {
-      progress.stopAnimation((value) => {
+      catchValue(progress, (value) => {
         dragFrom.current = value;
       });
       if (!expanded) openMonth();

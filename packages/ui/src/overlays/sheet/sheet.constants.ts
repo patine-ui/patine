@@ -132,8 +132,6 @@ export const SNAP_TOLERANCE = 1;
 export const SNAP_CONTENT = 'content';
 /** A released sheet goes to the stop nearest to where its speed would carry it in this long. */
 export const SNAP_PROJECTION_MS = 250;
-/** A finger that has held still this long lets go with no speed. */
-export const SNAP_HOLD_MS = 100;
 /** How much of the finger's movement a sheet follows as it leaves its last stop, as on iOS; less and less from there. */
 export const SNAP_RESISTANCE = 0.55;
 /** How dark the backdrop is at the lowest stop, against the highest. */

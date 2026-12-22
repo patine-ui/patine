@@ -29,6 +29,7 @@ export type { VisuallyHiddenProps } from '@/core/primitives/VisuallyHidden';
 export { VisuallyHidden } from '@/core/primitives/VisuallyHidden';
 export { useFocusVisible } from './a11y/hooks/useFocusVisible';
 export {
+  catchValue,
   DURATION,
   EASE_OUT,
   spring,
@@ -111,4 +112,5 @@ export type {
 export { createStyles, createTheme, fontFace, mergeTheme, resolveDesign, stepShadow, textStyle } from './theme/theme.utils';
 export * from './utils/date.utils';
 export { getAnchorProps, openHref } from './utils/href.utils';
+export { createPanResponder } from './utils/pan.utils';
 export { fromLeft } from './utils/style.utils';

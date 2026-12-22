@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GestureResponderHandlers, HostInstance, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import { PanResponder } from 'react-native';
 
 import { animatedAdd, animatedEvent, animatedSubtract } from '@/core/animation/animated';
 import { USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
-import { spring } from '@/core/animation/animation.utils';
+import { catchValue, spring } from '@/core/animation/animation.utils';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
+import { createPanResponder } from '@/core/utils/pan.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
-import { SHEET_SNAP, SNAP_HOLD_MS } from '@/overlays/sheet/sheet.constants';
+import { SHEET_SNAP } from '@/overlays/sheet/sheet.constants';
 import type { SheetDragFrame, SheetResize, SheetResizeOptions, SheetSnap } from '@/overlays/sheet/sheet.types';
 import {
   getDragFrame,
@@ -69,13 +69,12 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
   const panHandlers = useMemo((): GestureResponderHandlers | undefined => {
     if (!IS_WEB) return undefined;
     let start = 0;
-    let movedAt = 0;
     let scale = 1;
     let frame = { height: 0, offset: 0 };
     const maxHeight = () => (latest.current.expandable ? latest.current.expandedHeight : latest.current.base);
     const frameAt = (dy: number) => getDragFrame(start, dy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose);
     const toOffset = (f: SheetDragFrame) => latest.current.stops.base + f.height - latest.current.base - f.offset;
-    return PanResponder.create({
+    return createPanResponder({
       // Claimed on touch down: once an ancestor holds the touch, React Native never offers the moves to the header.
       // Buttons in the header sit deeper, so they still win their own taps.
       onStartShouldSetPanResponder: () => latest.current.draggable,
@@ -83,23 +82,20 @@ export const useSheetResize = (options: SheetResizeOptions): SheetResize => {
       onPanResponderGrant: (e) => {
         scale = toLayoutScale(e.currentTarget);
         // From where the sheet is, which mid-snap is between its stops. The web's driver answers at once.
-        offset.stopAnimation((at) => {
+        catchValue(offset, (at) => {
           start = latest.current.base + at - latest.current.stops.base;
         });
         frame = frameAt(0);
       },
       onPanResponderMove: (_, g) => {
-        movedAt = Date.now();
         frame = frameAt(g.dy);
         offset.setValue(toOffset(frame));
       },
       onPanResponderRelease: (_, g) => {
-        // PanResponder keeps the last move's speed however long the finger then holds still.
-        const vy = Date.now() - movedAt > SNAP_HOLD_MS ? 0 : g.vy;
         snapTo(
-          getReleaseTarget(frame, vy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose),
+          getReleaseTarget(frame, g.vy * scale, latest.current.base, maxHeight(), latest.current.swipeToClose),
           // How far the sheet itself would go in the next ms: nothing when it's held at a limit.
-          toOffset(frameAt(g.dy + vy)) - toOffset(frameAt(g.dy))
+          toOffset(frameAt(g.dy + g.vy)) - toOffset(frameAt(g.dy))
         );
       },
       onPanResponderTerminate: () => snapTo(latest.current.expanded ? SHEET_SNAP.expanded : SHEET_SNAP.base),

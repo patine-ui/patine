@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { PanResponder } from 'react-native';
 
 import type { DragOptions, PanHandlers } from '@/core/core.types';
+import { createPanResponder } from '@/core/utils/pan.utils';
 import { isHorizontalSwipe, isVerticalSwipe } from '@/core/utils/swipe.utils';
 import { scaleGesture, toLayoutScale } from '@/core/utils/touch.utils';
 
@@ -13,7 +13,7 @@ export const useDrag = (options: DragOptions): PanHandlers => {
   // Inside a zoomed region (a phone mock on the web) the pointer moves in screen pixels; the drag follows in layout pixels.
   const scale = useRef(1);
   return useRef(
-    PanResponder.create({
+    createPanResponder({
       onMoveShouldSetPanResponder: (_, g) => (latest.current.vertical ? isVerticalSwipe(g.dx, g.dy) : isHorizontalSwipe(g.dx, g.dy)),
       onPanResponderGrant: (e) => {
         scale.current = toLayoutScale(e.currentTarget);

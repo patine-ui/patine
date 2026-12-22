@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Animated } from 'react-native';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { spring, timing, useAnimatedValue, usePresence, useReducedMotion } from '@/core/animation';
+import { catchValue, spring, timing, useAnimatedValue, usePresence, useReducedMotion } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
@@ -54,7 +54,7 @@ export const useToastItem = (t: ToastData, { duration, animationDuration, positi
     onStart: () => {
       setPressed(true);
       caughtAt.current = null;
-      drag.stopAnimation((at) => {
+      catchValue(drag, (at) => {
         caughtAt.current = at;
       });
     },
