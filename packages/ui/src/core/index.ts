@@ -75,6 +75,7 @@ export { ContentColor, useContentColor } from './theme/ContentColor';
 export { DEFAULT_LABELS } from './theme/labels.constants';
 export type {
   ActivityLabels,
+  CommandLabels,
   DataTableLabels,
   Labels,
   QueryStateLabels,

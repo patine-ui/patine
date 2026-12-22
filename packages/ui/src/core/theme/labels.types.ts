@@ -288,6 +288,40 @@ export interface ShellLabels {
   switchWorkspace: string;
   /** Under the workspace's name, with `{plan}`. Default: '{plan} plan' */
   plan: string;
+  /** The command palette's group of destinations. Default: 'Navigation' */
+  navigation: string;
+}
+
+/** Pro's CommandPalette and CommandMenu. "Back" is `back` and "Try again" is `retry`. */
+export interface CommandLabels {
+  /** The palette's spoken name. Default: 'Command menu' */
+  menu: string;
+  /** Default: 'Type a command or search…' */
+  placeholder: string;
+  /** The search field's spoken name. Default: 'Search commands' */
+  search: string;
+  /** The field inside a page of commands, with `{page}`. Default: 'Search {page}' */
+  searchIn: string;
+  /** The list's spoken name. Default: 'Results' */
+  results: string;
+  /** The group of commands run last. Default: 'Recent' */
+  recent: string;
+  /** Default: 'Searching…' */
+  searching: string;
+  /** Default: 'Couldn’t search right now.' */
+  error: string;
+  /** No commands at all. Default: 'Nothing here yet' */
+  empty: string;
+  /** Nothing matches, with `{query}`. Default: 'No results for “{query}”' */
+  noResults: string;
+  /** Default: 'Try a shorter word, or check the spelling.' */
+  noResultsHint: string;
+  /** What ↑ ↓ do. Default: 'Navigate' */
+  navigate: string;
+  /** What ↵ does. Default: 'Select' */
+  select: string;
+  /** What ↵ does on a command with a page of its own. Default: 'Open' */
+  open: string;
 }
 
 /** Every default word in the library, by component. Give PatineProvider a partial copy in your language. */
@@ -401,6 +435,7 @@ export interface Labels {
   wizard?: Partial<WizardLabels>;
   activity?: Partial<ActivityLabels>;
   shell?: Partial<ShellLabels>;
+  command?: Partial<CommandLabels>;
 }
 
 export type EmojiCategoryKey =
