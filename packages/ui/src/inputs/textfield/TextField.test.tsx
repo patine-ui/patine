@@ -174,7 +174,6 @@ describe('TextField dir', () => {
         <TextField label="Phone" dir="ltr" />
       </PatineProvider>
     );
-    // Native mirrors 'left' and 'right' in a right-to-left layout, so 'right' is the left edge there.
-    expect(StyleSheet.flatten(input('Phone').props.style)).toMatchObject({ writingDirection: 'ltr', textAlign: 'right' });
+    expect(StyleSheet.flatten(input('Phone').props.style)).toMatchObject({ writingDirection: 'ltr', textAlign: 'left' });
   });
 });

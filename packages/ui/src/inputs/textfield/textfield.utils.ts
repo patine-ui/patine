@@ -3,7 +3,6 @@ import type { TextInputKeyPressEvent, TextStyle } from 'react-native';
 
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import type { Labels } from '@/core/theme/labels.types';
-import type { LayoutDirection } from '@/core/theme/theme.types';
 import { clamp } from '@/core/utils/track.utils';
 import type { FieldError } from '@/overlays/sheet/sheet.types';
 import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
@@ -48,17 +47,16 @@ export const isSubmitKey = (event: TextInputKeyPressEvent) => {
 
 /**
  * The input's writing direction and alignment for a field's own `dir` (a phone number in a right-to-left app), or `null` to
- * keep the layout's. Its text starts at the start of `dir`: native mirrors 'left' and 'right' in a right-to-left layout, the
- * web doesn't; 'auto' lets the web align each value by its own script.
+ * keep the layout's. Its text starts at the start of `dir`: an input's 'left' and 'right' are the same edge in every layout, unlike
+ * `Text`'s on native; 'auto' lets the web align each value by its own script.
  */
-export const getInputDirection = (dir: TextDirection | undefined, layout: LayoutDirection, web: boolean): TextStyle | null => {
+export const getInputDirection = (dir: TextDirection | undefined, web: boolean): TextStyle | null => {
   if (!dir) return null;
   if (dir === 'auto')
     return web ? { writingDirection: 'auto', textAlign: 'start' as TextStyle['textAlign'] } : { writingDirection: 'auto' };
-  const left = web ? dir === 'ltr' : dir === layout;
   return {
     writingDirection: dir,
-    textAlign: left ? 'left' : 'right',
+    textAlign: dir === 'ltr' ? 'left' : 'right',
   };
 };
 

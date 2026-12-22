@@ -160,7 +160,7 @@ export const FieldInput = (props: FieldInputProps) => {
             style={[
               styles.input,
               startAlign[dir],
-              getInputDirection(textDir, dir, IS_WEB),
+              getInputDirection(textDir, IS_WEB),
               multiline && [styles.multilineInput, field.multiline.style],
               slots?.input,
             ]}

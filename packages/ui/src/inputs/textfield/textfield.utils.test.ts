@@ -115,19 +115,17 @@ describe('isSubmitKey', () => {
 
 describe('getInputDirection', () => {
   it("keeps the layout's direction without a dir", () => {
-    expect(getInputDirection(undefined, 'rtl', false)).toBeNull();
+    expect(getInputDirection(undefined, false)).toBeNull();
   });
 
-  it('starts at the left for ltr: mirrored on native in a right-to-left layout, as is on the web', () => {
-    expect(getInputDirection('ltr', 'rtl', false)).toEqual({ writingDirection: 'ltr', textAlign: 'right' });
-    expect(getInputDirection('ltr', 'ltr', false)).toEqual({ writingDirection: 'ltr', textAlign: 'left' });
-    expect(getInputDirection('ltr', 'rtl', true)).toEqual({ writingDirection: 'ltr', textAlign: 'left' });
-    expect(getInputDirection('rtl', 'ltr', true)).toEqual({ writingDirection: 'rtl', textAlign: 'right' });
+  it('starts at the left for ltr and at the right for rtl, whatever the layout', () => {
+    expect(getInputDirection('ltr', false)).toEqual({ writingDirection: 'ltr', textAlign: 'left' });
+    expect(getInputDirection('rtl', true)).toEqual({ writingDirection: 'rtl', textAlign: 'right' });
   });
 
   it('aligns each value by its script on the web with auto', () => {
-    expect(getInputDirection('auto', 'rtl', true)).toEqual({ writingDirection: 'auto', textAlign: 'start' });
-    expect(getInputDirection('auto', 'rtl', false)).toEqual({ writingDirection: 'auto' });
+    expect(getInputDirection('auto', true)).toEqual({ writingDirection: 'auto', textAlign: 'start' });
+    expect(getInputDirection('auto', false)).toEqual({ writingDirection: 'auto' });
   });
 });
 

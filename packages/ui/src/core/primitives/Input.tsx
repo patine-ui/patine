@@ -2,13 +2,16 @@ import { TextInput } from 'react-native';
 
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
 import { cs } from '@/core/core.styles';
-import { useTheme } from '@/core/theme/ThemeProvider';
+import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
+import { styles } from './primitives.styles';
 import type { InputProps } from './primitives.types';
 
 /**
  * A TextInput in the theme's type and colors: secondary placeholder, primary caret and selection, font scaling capped at
  * `MAX_FONT_SCALE`, and no browser outline, since the field around it draws its own focus. `style` goes on top.
+ * One line takes no line height: iOS adds the extra space above the letters, so the text would sit low in its field.
+ * Right to left, it says it starts at the start: iOS aligns by the app's own language, so an app that switches would start left.
  */
 export const Input = ({
   ref,
@@ -22,6 +25,7 @@ export const Input = ({
   ...rest
 }: InputProps) => {
   const theme = useTheme(themeProp);
+  const rtl = useDirection() === 'rtl';
   return (
     <TextInput
       ref={ref}
@@ -30,7 +34,7 @@ export const Input = ({
       cursorColor={cursorColor ?? theme.colors.primary}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       {...rest}
-      style={[textStyle(theme, size), cs.noOutline, style]}
+      style={[textStyle(theme, size), !rest.multiline && styles.oneLine, rtl && styles.inputRtl, cs.noOutline, style]}
     />
   );
 };
