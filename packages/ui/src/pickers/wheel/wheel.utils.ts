@@ -43,6 +43,17 @@ export const nearestEnabled = (items: ReadonlyArray<Disableable>, from: number) 
 export const firstEnabled = (items: ReadonlyArray<Disableable>, from: number) =>
   items[from]?.disabled ? nearestEnabled(items, from) : from;
 
+/** The row `delta` away from `from`, or when that's disabled the next one past it, else the last before it; `from` when there is none that way. */
+export const stepEnabled = (items: ReadonlyArray<Disableable>, from: number, delta: number, loop: boolean) => {
+  const count = items.length;
+  const direction = Math.sign(delta);
+  const target = loop ? from + delta : clamp(from + delta, 0, count - 1);
+  for (let i = target; Math.abs(i - target) < count && (loop || (i >= 0 && i < count)); i += direction)
+    if (!items[wrapIndex(i, count)]?.disabled) return i;
+  for (let i = target; i !== from; i -= direction) if (!items[wrapIndex(i, count)]?.disabled) return i;
+  return from;
+};
+
 export const getLoopLayout = (count: number, loop: boolean): WheelLayout => {
   const copies = loop && count > 0 ? Math.max(LOOP_MIN_COPIES, 2 * Math.ceil(LOOP_MIN_ROWS / count) + 1) : 1;
   return {

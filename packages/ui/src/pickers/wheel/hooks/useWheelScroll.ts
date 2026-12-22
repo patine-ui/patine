@@ -8,7 +8,15 @@ import { IS_WEB } from '@/core/core.constants';
 import { clamp } from '@/core/utils/track.utils';
 import { SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
-import { alignToLap, firstEnabled, getLoopLayout, getSettleResult, offsetToIndex, wrapIndex } from '@/pickers/wheel/wheel.utils';
+import {
+  alignToLap,
+  firstEnabled,
+  getLoopLayout,
+  getSettleResult,
+  offsetToIndex,
+  stepEnabled,
+  wrapIndex,
+} from '@/pickers/wheel/wheel.utils';
 
 interface UseWheelScrollParams<T> {
   items: WheelItem<T>[];
@@ -161,11 +169,11 @@ export const useWheelScroll = <T>({
   const move = useCallback(
     (delta: number) => {
       const from = st.heading ?? st.tick;
-      const target = loop ? from + delta : Math.max(0, Math.min(count - 1, from + delta));
+      const target = stepEnabled(items, from, delta, loop);
       if (target === from) return;
       scrollToData(target, true);
     },
-    [count, loop, scrollToData, st]
+    [items, loop, scrollToData, st]
   );
 
   const data = useMemo(() => Array.from({ length: layout.total }, (_, i) => i), [layout.total]);
