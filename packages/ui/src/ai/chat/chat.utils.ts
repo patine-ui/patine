@@ -1,19 +1,18 @@
 import type { Theme } from '@/core/theme/theme.types';
 import { MESSAGE_FROM } from './chat.constants';
-import type { ChatDesign, MessageFrom } from './chat.types';
+import type { ChatLook, MessageFrom } from './chat.types';
 
 /** A bubble's fill and text color: sent bubbles on a primary fill read in `onPrimary`, everything else in `text`. */
-export const getBubbleColors = (colors: Theme['colors'], look: ChatDesign, from: MessageFrom) => {
+export const getBubbleColors = (colors: Theme['colors'], look: ChatLook, from: MessageFrom) => {
   const fill = from === MESSAGE_FROM.me ? look.mine : look.theirs;
   return {
     background: colors[fill],
     text: fill === 'primary' ? colors.onPrimary : colors.text,
-    border: from === MESSAGE_FROM.them && look.theirsBorder ? colors.border : 'transparent',
   };
 };
 
 /** The bubble's corners, with the small one at the bottom on the sender's side. */
-export const getBubbleCorners = (look: ChatDesign, from: MessageFrom) => ({
+export const getBubbleCorners = (look: ChatLook, from: MessageFrom) => ({
   borderTopStartRadius: look.radius,
   borderTopEndRadius: look.radius,
   borderBottomStartRadius: from === MESSAGE_FROM.them ? look.tailRadius : look.radius,

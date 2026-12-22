@@ -1,31 +1,26 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { CHAT_DESIGN } from './chat.constants';
+import { CHAT_LOOK } from './chat.constants';
 import { getBubbleColors, getBubbleCorners, getSendableText } from './chat.utils';
 
 const { colors } = lightTheme;
 
 describe('getBubbleColors', () => {
   it('fills my bubbles with the primary color and reads them in onPrimary', () => {
-    expect(getBubbleColors(colors, CHAT_DESIGN.ios, 'me')).toEqual({
+    expect(getBubbleColors(colors, CHAT_LOOK, 'me')).toEqual({
       background: colors.primary,
       text: colors.onPrimary,
-      border: 'transparent',
     });
   });
 
-  it('tints sent bubbles in Material, so they read in the text color', () => {
-    expect(getBubbleColors(colors, CHAT_DESIGN.material, 'me')).toMatchObject({ background: colors.primaryMuted, text: colors.text });
-  });
-
-  it('outlines received bubbles on the web', () => {
-    expect(getBubbleColors(colors, CHAT_DESIGN.web, 'them')).toMatchObject({ background: colors.background, border: colors.border });
+  it('fills received bubbles quietly and reads them in the text color', () => {
+    expect(getBubbleColors(colors, CHAT_LOOK, 'them')).toEqual({ background: colors.surface, text: colors.text });
   });
 });
 
 describe('getBubbleCorners', () => {
   it('puts the small corner on the sender’s side', () => {
-    expect(getBubbleCorners(CHAT_DESIGN.brand, 'me')).toMatchObject({ borderBottomEndRadius: 4, borderBottomStartRadius: 16 });
-    expect(getBubbleCorners(CHAT_DESIGN.brand, 'them')).toMatchObject({ borderBottomStartRadius: 4, borderBottomEndRadius: 16 });
+    expect(getBubbleCorners(CHAT_LOOK, 'me')).toMatchObject({ borderBottomEndRadius: 4, borderBottomStartRadius: 16 });
+    expect(getBubbleCorners(CHAT_LOOK, 'them')).toMatchObject({ borderBottomStartRadius: 4, borderBottomEndRadius: 16 });
   });
 });
 

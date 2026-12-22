@@ -1,8 +1,7 @@
 import { Button } from '@/actions/button/Button';
 import { themed } from '@/ai/chat/chat.styles';
 import { Scroll } from '@/core/primitives/Scroll';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
-import { SUGGESTIONS_DESIGN } from './suggestions.constants';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { chipStyles } from './suggestions.styles';
 import type { SuggestionChipsProps } from './suggestions.types';
 
@@ -13,16 +12,14 @@ export const SuggestionChips = ({
   disabled,
   'aria-label': accessibilityLabelProp,
   theme: themeProp,
-  design,
   style,
 }: SuggestionChipsProps) => {
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.suggestions;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = SUGGESTIONS_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <Scroll
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -34,7 +31,7 @@ export const SuggestionChips = ({
         {suggestions.map((suggestion) => (
           <Button
             key={suggestion}
-            variant={look.variant}
+            variant="outline"
             size="sm"
             disabled={disabled}
             onPress={() => onPress(suggestion)}

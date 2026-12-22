@@ -1,13 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ButtonVariant } from '@/actions/button/button.types';
 import type { ThemableProps } from '@/core/core.types';
-import type { Theme } from '@/core/theme/theme.types';
-
-export interface SuggestionsDesign {
-  variant: ButtonVariant;
-  radius: keyof Theme['radius'];
-}
 
 export interface SuggestionChipsProps extends ThemableProps {
   /** The replies or prompts, shown in order. Each is its own label and the value `onPress` gets */

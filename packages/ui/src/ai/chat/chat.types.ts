@@ -47,13 +47,12 @@ export interface ChatComposerProps extends ThemableProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export interface ChatDesign {
+export interface ChatLook {
   radius: number;
   /** The corner on the sender's side, nearest the next bubble */
   tailRadius: number;
   mine: keyof Theme['colors'];
   theirs: keyof Theme['colors'];
-  theirsBorder: boolean;
 }
 
 export type { ChatComposerLabels } from '@/core/theme/labels.types';

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { BUBBLE_MAX_WIDTH, CHAT_DESIGN, MESSAGE_FROM } from './chat.constants';
+import { BUBBLE_MAX_WIDTH, CHAT_LOOK, MESSAGE_FROM } from './chat.constants';
 import { getBubbleColors, getBubbleCorners } from './chat.utils';
 
 export const styles = StyleSheet.create({
@@ -15,16 +15,16 @@ export const styles = StyleSheet.create({
   stopGlyph: { width: 12, height: 12, borderRadius: 2 },
 });
 
-/** Each side's bubble (`me`, `them`) and its text (`meText`, `themText`) in the design's shape and colors. */
+/** Each side's bubble (`me`, `them`) and its text (`meText`, `themText`). */
 export const themed = createStyles((t) => {
-  const look = CHAT_DESIGN[t.design];
+  const look = CHAT_LOOK;
   const bubble = (from: (typeof MESSAGE_FROM)[keyof typeof MESSAGE_FROM]) => {
     const colors = getBubbleColors(t.colors, look, from);
     return {
       ...getBubbleCorners(look, from),
       maxWidth: BUBBLE_MAX_WIDTH,
       backgroundColor: colors.background,
-      borderColor: colors.border,
+      borderColor: 'transparent',
       paddingHorizontal: t.spacing.md,
       paddingVertical: t.spacing.sm,
     };
@@ -43,8 +43,6 @@ export const themed = createStyles((t) => {
       borderRadius: look.radius,
       borderBottomStartRadius: look.tailRadius,
       backgroundColor: t.colors[look.theirs],
-      borderWidth: look.theirsBorder ? StyleSheet.hairlineWidth : 0,
-      borderColor: t.colors.border,
     },
     dot: { backgroundColor: t.colors.textSecondary },
     chips: { gap: t.spacing.sm, paddingHorizontal: t.spacing.sm },

@@ -1,7 +1,7 @@
 import { Button } from '@/actions/button/Button';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TextArea } from '@/inputs/textfield/TextArea';
 import { styles, themed } from './chat.styles';
 import type { ChatComposerProps } from './chat.types';
@@ -24,10 +24,9 @@ export const ChatComposer = ({
   maxRows = 5,
   labels: labelsProp,
   theme: themeProp,
-  design,
   style,
 }: ChatComposerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const labels = { ...words.composer, ...labelsProp };
   const stoppable = sending && onStop !== undefined;
@@ -41,7 +40,7 @@ export const ChatComposer = ({
   });
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.composer, sheet.composer, style]}>
         {leading}
         <TextArea

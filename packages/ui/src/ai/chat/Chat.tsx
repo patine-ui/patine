@@ -1,6 +1,6 @@
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { isTextContent } from '@/core/utils/text.utils';
 import { MESSAGE_FROM } from './chat.constants';
 import { styles, themed } from './chat.styles';
@@ -12,16 +12,15 @@ export const MessageBubble = ({
   name,
   meta,
   theme: themeProp,
-  design,
   style,
   styles: slots,
   children,
   ...rest
 }: MessageBubbleProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.message, from === MESSAGE_FROM.me ? styles.mine : styles.theirs, style]} {...rest}>
         {name ? (
           <Text size="xs" weight="medium" color="textSecondary" style={sheet.caption}>
