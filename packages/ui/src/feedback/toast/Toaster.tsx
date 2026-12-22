@@ -1,6 +1,6 @@
 import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useComponentTheme, useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import { ToastItem } from './components/ToastItem';
 import { useToasts } from './hooks/useToasts';
 import { TOAST_DESIGN, TOAST_DURATION, TOAST_MAX, TOAST_POSITION } from './toast.constants';
@@ -29,6 +29,7 @@ export const Toaster = ({
   const closeLabel = closeLabelProp ?? words.closeNotification;
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
   const platform = usePlatform();
+  const rtl = useDirection() === 'rtl';
   const toasts = useToasts(id, max);
   const look = TOAST_DESIGN[theme.design];
   const side = position ?? getDefaultPosition(platform);
@@ -43,7 +44,7 @@ export const Toaster = ({
           styles.toaster,
           side === TOAST_POSITION.top ? styles.fromTop : styles.fromBottom,
           themed(theme).toaster,
-          getToasterPadding(insets, edge),
+          getToasterPadding(insets, edge, rtl),
           style,
         ]}
       >

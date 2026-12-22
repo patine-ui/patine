@@ -1,6 +1,6 @@
 import type { PlatformOSType } from 'react-native';
 
-import { PLATFORM } from '@/core/core.constants';
+import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import { darkTheme, lightTheme } from '@/core/theme/theme.constants';
 import type { Theme } from '@/core/theme/theme.types';
 import { TOAST_ACCENT, TOAST_POSITION, TOAST_TYPE } from './toast.constants';
@@ -143,10 +143,16 @@ export const getToastColors = (theme: Theme, look: ToastDesign, type: ToastType)
   };
 };
 
-/** The toaster's padding: the safe-area insets plus `edge` on every side. */
-export const getToasterPadding = (insets: { top?: number; bottom?: number; left?: number; right?: number }, edge: number) => ({
-  paddingTop: (insets.top ?? 0) + edge,
-  paddingBottom: (insets.bottom ?? 0) + edge,
-  paddingLeft: (insets.left ?? 0) + edge,
-  paddingRight: (insets.right ?? 0) + edge,
-});
+/**
+ * The toaster's padding: the safe-area insets plus `edge` on every side. The insets are the screen's own sides, and where the
+ * device runs right to left React Native swaps `paddingLeft` and `paddingRight`; `paddingEnd`, the left one there, stays.
+ */
+export const getToasterPadding = (insets: { top?: number; bottom?: number; left?: number; right?: number }, edge: number, rtl: boolean) => {
+  const left = (insets.left ?? 0) + edge;
+  const right = (insets.right ?? 0) + edge;
+  return {
+    paddingTop: (insets.top ?? 0) + edge,
+    paddingBottom: (insets.bottom ?? 0) + edge,
+    ...(rtl && !IS_WEB ? { paddingStart: right, paddingEnd: left } : { paddingLeft: left, paddingRight: right }),
+  };
+};
