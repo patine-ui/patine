@@ -23,12 +23,13 @@ describe('handle', () => {
     expect(handle(pages, '1.0.0', { jsonrpc: '2.0', method: 'notifications/initialized' })).toBeNull();
   });
 
-  it('lists the four tools', () => {
+  it('lists the tools', () => {
     expect(call('tools/list').result.tools.map((t) => t.name)).toEqual([
       'list_components',
       'get_component_docs',
       'search_docs',
       'search_icons',
+      'check',
     ]);
   });
 
@@ -56,6 +57,13 @@ describe('handle', () => {
     expect(docs).toContain('https://patine.dev/pricing');
     const icons = call('tools/call', { name: 'search_icons', arguments: { query: 'github' } }).result.content[0].text;
     expect(icons).toContain('[Pro brand logo] github');
+  });
+
+  it('checks nothing without a path, and says when a path is wrong', () => {
+    expect(call('tools/call', { name: 'check', arguments: {} }).result.isError).toBe(true);
+    const missing = call('tools/call', { name: 'check', arguments: { paths: ['no/such/file.tsx'] } }).result;
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0].text).toContain('No such file or folder');
   });
 
   it('reports a missing page and unknown methods', () => {

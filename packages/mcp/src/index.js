@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Patine UI's MCP server over stdio. Reads the docs from the patine-ui installed in the current project (so they match its
+// Patine UI's MCP server over stdio, and `check`, which runs once and exits: `npx @patine-ui/mcp check src`. The server reads the docs from the patine-ui installed in the current project (so they match its
 // version), from PATINE_DOCS if set, or from the docs site as a last resort.
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 
+const { runCheck } = require('./check');
 const { parsePages } = require('./docs');
 const { handle } = require('./server');
 
@@ -30,6 +31,12 @@ const loadDocs = async () => {
 };
 
 const main = async () => {
+  if (process.argv[2] === 'check') {
+    const { code, output } = runCheck(process.argv.slice(3), process.cwd());
+    process.exitCode = code;
+    (code === 2 ? process.stderr : process.stdout).write(`${output}\n`);
+    return;
+  }
   const pages = parsePages(await loadDocs());
   const input = readline.createInterface({ input: process.stdin });
   input.on('line', (line) => {
