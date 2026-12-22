@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { startAlign } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -8,7 +10,7 @@ import { styles, themed } from '@/inputs/select/select.styles';
 import type { OptionRowProps } from '@/inputs/select/select.types';
 import { Check } from './Check';
 
-export const OptionRow = <T,>({
+const OptionRowImpl = <T,>({
   option,
   selected,
   disabled,
@@ -75,3 +77,5 @@ export const OptionRow = <T,>({
     </Touchable>
   );
 };
+
+export const OptionRow = memo(OptionRowImpl) as typeof OptionRowImpl;

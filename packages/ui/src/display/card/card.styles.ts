@@ -14,6 +14,8 @@ const circle = (radius: number): ViewStyle => ({
   pointerEvents: 'none',
 });
 
+const bloomArc: ViewStyle = { ...circle(BLOOM_ARC), borderWidth: 1, opacity: 0.4 };
+
 export const styles = StyleSheet.create({
   card: { overflow: 'hidden' },
   footer: { flexDirection: 'row', alignItems: 'center' },
@@ -21,7 +23,7 @@ export const styles = StyleSheet.create({
   headerText: { flex: 1 },
   action: { flexShrink: 0 },
   bloomDisc: circle(BLOOM_DISC),
-  bloomArc: { ...circle(BLOOM_ARC), borderWidth: 1, opacity: 0.4 },
+  bloomArc,
 });
 
 /** The design's card surface, its sections' padding, and each shadow level . */
