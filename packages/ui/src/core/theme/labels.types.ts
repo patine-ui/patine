@@ -99,6 +99,27 @@ export interface PaginationLabels {
   status: (page: number, count: number) => string;
 }
 
+export interface TableLabels {
+  /** No rows. Default: 'No results.' */
+  empty: string;
+  /** The header's checkbox, for screen readers. Default: 'Select all rows' */
+  selectAll: string;
+  /** A row's checkbox, with `{row}`, its first column. Default: 'Select {row}' */
+  selectRow: string;
+}
+
+export interface AvatarLabels {
+  /** The status read after the name. Defaults: 'online', 'away', 'busy', 'offline' */
+  online: string;
+  away: string;
+  busy: string;
+  offline: string;
+  /** A whole group, with `{names}` and `{last}`. Default: '{names} and {last}' */
+  pair: string;
+  /** A group with a "+N". Default: 'Maya, Daniel and 3 others' */
+  others: (names: string, count: number) => string;
+}
+
 export interface SortableLabels {
   /** The screen-reader action. Default: 'Move up' */
   moveUp: string;
@@ -314,8 +335,9 @@ export interface Labels {
   rating: string;
   otp: string;
   suggestions: string;
+  avatar: AvatarLabels;
   alertDialog: { confirm: string; cancel: string };
-  table: { empty: string };
+  table: TableLabels;
   slider: { thumbs: [string, string] };
   emoji: { search: string; empty: string; skinTone: string; categories: Record<EmojiCategoryKey, string> };
   stepper: StepLabels;

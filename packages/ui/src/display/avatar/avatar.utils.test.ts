@@ -1,3 +1,4 @@
+import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { describeGroup, getInitials, splitAvatars, toAvatarSize, toImageSource } from './avatar.utils';
 
 describe('getInitials', () => {
@@ -35,8 +36,16 @@ describe('splitAvatars', () => {
 
 describe('describeGroup', () => {
   it('lists the names and counts the rest', () => {
-    expect(describeGroup(['Maya', 'Daniel'], 0)).toBe('Maya and Daniel');
-    expect(describeGroup(['Maya', 'Daniel'], 3)).toBe('Maya, Daniel and 3 others');
-    expect(describeGroup(['Maya'], 1)).toBe('Maya and 1 other');
+    const words = DEFAULT_LABELS.avatar;
+    expect(describeGroup(['Maya', 'Daniel'], 0, words)).toBe('Maya and Daniel');
+    expect(describeGroup(['Maya'], 0, words)).toBe('Maya');
+    expect(describeGroup(['Maya', 'Daniel'], 3, words)).toBe('Maya, Daniel and 3 others');
+    expect(describeGroup(['Maya'], 1, words)).toBe('Maya and 1 other');
+  });
+
+  it('speaks the provider’s language', () => {
+    const words = { pair: '{names} y {last}', others: (names: string, count: number) => `${names} y ${count} más` };
+    expect(describeGroup(['Maya', 'Daniel'], 0, words)).toBe('Maya y Daniel');
+    expect(describeGroup(['Maya'], 2, words)).toBe('Maya y 2 más');
   });
 });

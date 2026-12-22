@@ -26,8 +26,16 @@ export const DEFAULT_LABELS: Labels = {
   rating: 'Rating',
   otp: 'Verification code',
   suggestions: 'Suggestions',
+  avatar: {
+    online: 'online',
+    away: 'away',
+    busy: 'busy',
+    offline: 'offline',
+    pair: '{names} and {last}',
+    others: (names, count) => `${names} and ${count} ${count === 1 ? 'other' : 'others'}`,
+  },
   alertDialog: { confirm: 'Continue', cancel: 'Cancel' },
-  table: { empty: 'No results.' },
+  table: { empty: 'No results.', selectAll: 'Select all rows', selectRow: 'Select {row}' },
   slider: { thumbs: ['Minimum', 'Maximum'] },
   emoji: {
     search: 'Search emoji',

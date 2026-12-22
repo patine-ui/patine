@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { ImageSourcePropType, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import type { ThemableProps } from '@/core/core.types';
@@ -5,6 +6,7 @@ import type { AVATAR_SIZE } from './avatar.constants';
 
 export type AvatarSize = keyof typeof AVATAR_SIZE | number;
 export type AvatarShape = 'circle' | 'square';
+export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline';
 
 export interface AvatarProps extends Omit<ViewProps, 'children'>, ThemableProps {
   /** The picture: a URL or an image source. Falls back to the initials when missing or when it fails to load */
@@ -15,7 +17,11 @@ export interface AvatarProps extends Omit<ViewProps, 'children'>, ThemableProps 
   size?: AvatarSize;
   /** Default: 'circle' */
   shape?: AvatarShape;
-  /** The outer view, for layout */
+  /** A dot in the corner, a shape of its own for each status, read after the name */
+  status?: AvatarStatus;
+  /** Drawn instead of the initials, such as an icon for a team or a guest. An `Icon` without a color takes the initials' */
+  fallback?: React.ReactNode;
+  /** The avatar's box */
   style?: StyleProp<ViewStyle>;
 }
 

@@ -44,6 +44,7 @@ export const Image = ({
   return (
     <View
       testID={testID}
+      accessible={!!alt}
       role={alt ? 'img' : undefined}
       aria-label={alt}
       aria-hidden={!alt}

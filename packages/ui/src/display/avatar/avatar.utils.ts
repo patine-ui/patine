@@ -1,6 +1,7 @@
 import type { ImageSourcePropType, TextStyle, ViewStyle } from 'react-native';
 
-import { AVATAR_SIZE } from './avatar.constants';
+import type { AvatarLabels } from '@/core/theme/labels.types';
+import { AVATAR_SIZE, STATUS_DOT } from './avatar.constants';
 import type { AvatarSize } from './avatar.types';
 
 /** Up to two initials: first and last word ("Ada Lovelace" → "AL"), or the first letter of a single word. */
@@ -32,11 +33,14 @@ export const splitAvatars = <T>(avatars: readonly T[], max?: number) => {
   };
 };
 
-/** What a screen reader says for a group: "Maya, Daniel and 3 others". */
-export const describeGroup = (names: readonly (string | undefined)[], rest: number) => {
+/** What a screen reader says for a group: "Maya, Daniel and 3 others", in the provider's words. */
+export const describeGroup = (names: readonly (string | undefined)[], rest: number, words: Pick<AvatarLabels, 'pair' | 'others'>) => {
   const named = names.filter(Boolean) as string[];
-  if (rest === 0) return named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : (named[0] ?? '');
-  return `${named.join(', ')} and ${rest} ${rest === 1 ? 'other' : 'others'}`;
+  if (rest > 0) return words.others(named.join(', '), rest);
+  const last = named[named.length - 1] ?? '';
+  if (named.length < 2) return last;
+  // A function, so a name with a `$` in it goes in as written.
+  return words.pair.replace('{names}', () => named.slice(0, -1).join(', ')).replace('{last}', () => last);
 };
 
 /** An avatar's box: a circle, or a square with the theme's `md` corners. */
@@ -52,3 +56,13 @@ export const getInitialsSize = (side: number, scale: number): TextStyle => ({ fo
 /** How far each avatar after the first tucks under the one before. */
 export const getTuck = (index: number, side: number, overlap: number): ViewStyle | undefined =>
   index > 0 ? { marginStart: -side * overlap } : undefined;
+
+/** The status dot's box, with the gap around it. */
+export const getStatusBox = (side: number): ViewStyle => {
+  const size = Math.max(STATUS_DOT.min, Math.round(side * STATUS_DOT.scale)) + STATUS_DOT.ring * 2;
+  return {
+    width: size,
+    height: size,
+    borderRadius: size / 2,
+  };
+};
