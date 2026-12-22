@@ -1,14 +1,19 @@
+import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
+import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
+import { getFieldMessage } from '@/overlays/sheet/sheet.utils';
 import { useRadioGroupState } from './hooks/useRadioGroupState';
 import { RadioGroupContext } from './RadioGroupContext';
 import { RadioGroupItem } from './RadioGroupItem';
+import { RADIO_VARIANT } from './radio.constants';
 import { styles, themed } from './radio.styles';
 import type { RadioGroupProps } from './radio.types';
 
 /**
  * A set of options where one can be chosen. Give it `options` ({ value, label }), or put `RadioGroupItem`s inside; arrow keys
- * move and select on the web.
+ * move and select on the web. `label`, `error` and `helperText` work as in TextField; `variant="card"` boxes each option.
  */
 export const RadioGroup = ({
   value,
@@ -16,6 +21,11 @@ export const RadioGroup = ({
   onValueChange,
   disabled = false,
   orientation = 'vertical',
+  variant = RADIO_VARIANT.default,
+  label,
+  error,
+  helperText,
+  required = false,
   theme: themeProp,
   design,
   style,
@@ -24,23 +34,43 @@ export const RadioGroup = ({
   ...rest
 }: RadioGroupProps) => {
   const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const horizontal = orientation === 'horizontal';
+  const sheet = themed(theme);
   const ctx = useRadioGroupState({
     value,
     defaultValue,
     onValueChange,
     disabled,
     theme,
+    invalid: !!error,
+    variant,
+    horizontal,
   });
+  const message = getFieldMessage(error, helperText);
+  const items = options ? options.map((option) => <RadioGroupItem key={option.value} {...option} />) : children;
+  const layout = [horizontal && styles.row, sheet.row, variant === RADIO_VARIANT.card && sheet.cards];
+  // With no text around the options, `style` lays them out: a gap, a wrap.
+  const bare = !label && !message;
   return (
     <ThemeScope theme={themeOverride}>
       <RadioGroupContext.Provider value={ctx}>
         <View
           role="radiogroup"
+          aria-label={label}
           aria-disabled={disabled}
-          style={[orientation === 'horizontal' && styles.row, themed(theme).row, style]}
+          {...(IS_WEB && { 'aria-invalid': !!error, 'aria-required': required })}
+          style={[bare && layout, style]}
           {...rest}
         >
-          {options ? options.map((option) => <RadioGroupItem key={option.value} {...option} />) : children}
+          {bare ? (
+            items
+          ) : (
+            <>
+              {label ? <FieldLabel label={label} invalid={!!error} required={required} customTrigger theme={theme} /> : null}
+              <View style={layout}>{items}</View>
+              <FieldMessage error={error} helperText={helperText} theme={theme} style={styles.message} />
+            </>
+          )}
         </View>
       </RadioGroupContext.Provider>
     </ThemeScope>

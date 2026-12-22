@@ -1,6 +1,12 @@
 import type { Design } from '@/core/theme/theme.types';
 import type { RadioDesign } from './radio.types';
 
+/** 'card': each option in a bordered box, the chosen one tinted, for choices with a price or a description. */
+export const RADIO_VARIANT = {
+  default: 'default',
+  card: 'card',
+} as const;
+
 export const RADIO_INDICATOR = {
   circle: 'circle',
   check: 'check',

@@ -1,11 +1,18 @@
 import type React from 'react';
-import type { HostInstance, PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { RovingGroup, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
-import type { RADIO_INDICATOR } from './radio.constants';
+import type { FieldStatusProps } from '@/overlays/sheet/sheet.types';
+import type { RADIO_INDICATOR, RADIO_VARIANT } from './radio.constants';
 
-export interface RadioGroupProps extends ViewProps, ThemableProps {
+export type RadioVariant = ValueOf<typeof RADIO_VARIANT>;
+
+export interface RadioGroupProps extends ViewProps, ThemableProps, FieldStatusProps {
+  /** The question, above the options. Names the group for screen readers too */
+  label?: string;
+  /** 'card': each option in a bordered box, the chosen one tinted. Default: 'default' */
+  variant?: RadioVariant;
   /** The selected item's value, controlled */
   value?: string;
   /** The selected item's value when uncontrolled */
@@ -51,19 +58,15 @@ export interface RadioDesign {
   offColor: keyof Theme['colors'];
 }
 
-export interface RadioItemEntry {
-  value: string;
-  disabled: boolean;
-  ref: React.RefObject<HostInstance | null>;
-}
-
 export interface RadioGroupContextValue {
   value: string | undefined;
   select: (value: string) => void;
   theme: Theme;
   disabled: boolean;
-  /** Adds an item in render order and returns the function that removes it */
-  register: (entry: RadioItemEntry) => () => void;
-  /** Selects and focuses the enabled item `step` places from `from`, wrapping around */
-  move: (from: string, step: number) => void;
+  invalid: boolean;
+  variant: RadioVariant;
+  /** In a row, where cards share the width */
+  horizontal: boolean;
+  /** Its one Tab stop, and the arrow keys that move and select */
+  roving: RovingGroup;
 }

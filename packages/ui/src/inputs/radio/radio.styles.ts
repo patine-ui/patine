@@ -4,6 +4,8 @@ import { createStyles } from '@/core/theme/theme.utils';
 import { RADIO_DESIGN } from './radio.constants';
 
 export const styles = StyleSheet.create({
+  message: { paddingStart: 0 },
+  share: { flexGrow: 1, flexBasis: 0 },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   circle: { alignItems: 'center', justifyContent: 'center' },
   check: { fontSize: 17, fontWeight: '600', textAlign: 'center' },
@@ -18,6 +20,18 @@ export const themed = createStyles((t) => {
     on: { borderColor: t.colors.primary },
     off: { borderColor: t.colors[look.offColor] },
     dot: { width: look.dot, height: look.dot, borderRadius: look.dot / 2, backgroundColor: t.colors.primary },
+    invalid: { borderColor: t.colors.danger },
+    cards: { gap: t.spacing.sm },
+    card: {
+      marginHorizontal: 0,
+      paddingHorizontal: t.spacing.md,
+      paddingVertical: t.spacing.md,
+      borderWidth: 1,
+      borderColor: t.colors.border,
+      borderRadius: t.radius.lg,
+      backgroundColor: t.colors.background,
+    },
+    cardOn: { borderColor: t.colors.primary, backgroundColor: t.colors.primaryMuted },
     row: { columnGap: t.spacing.lg },
   };
 });
