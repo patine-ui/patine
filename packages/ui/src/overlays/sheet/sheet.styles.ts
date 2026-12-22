@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
@@ -23,6 +23,8 @@ export const styles = StyleSheet.create({
   snapFiller: { marginTop: -1 },
   dragContent: { width: '100%' },
   dialogHeader: { paddingTop: 12 },
+  /** A mouse that drags the sheet by its header would select the text it passes. */
+  dragArea: Platform.select({ web: { userSelect: 'none' } as object, default: {} }),
   handleArea: { alignItems: 'center', paddingTop: 8, paddingBottom: 6 },
   /** Over the strip and the top of the header, so its 44pt touch area takes no room of its own. */
   contents: { display: 'contents' },

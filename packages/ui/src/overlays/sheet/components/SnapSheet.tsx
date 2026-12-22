@@ -43,9 +43,9 @@ export const SnapSheet = ({
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}
       >
-        {showHandle ? <View {...snap.headerHandlers} collapsable={false} style={styles.snapHandleStrip} /> : null}
+        {showHandle ? <View {...snap.headerHandlers} collapsable={false} style={[styles.snapHandleStrip, styles.dragArea]} /> : null}
         {title || headerLeft || headerRight ? (
-          <View {...(draggable ? snap.headerHandlers : null)} collapsable={false}>
+          <View {...(draggable ? snap.headerHandlers : null)} collapsable={false} style={draggable && styles.dragArea}>
             <SheetHeader title={title} headerLeft={headerLeft} headerRight={headerRight} theme={theme} slots={slots} />
           </View>
         ) : null}
@@ -61,7 +61,7 @@ export const SnapSheet = ({
           </AnimatedView>
         ) : null}
         {showHandle ? (
-          <View {...snap.handleHandlers} collapsable={false} style={styles.snapHandle}>
+          <View {...snap.handleHandlers} collapsable={false} style={[styles.snapHandle, styles.dragArea]}>
             <Touchable
               {...snap.handle}
               theme={theme}
