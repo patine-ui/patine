@@ -199,7 +199,7 @@ export const getDayTextColor = (state: DayState, colors: Theme['colors'], tinted
   if (state.selected) return tinted ? colors.primary : colors.onPrimary;
   if (state.disabled) return colors.textDisabled;
   if (state.marking?.textColor !== undefined) return state.marking.textColor;
-  if (state.outside) return colors.textDisabled;
+  if (state.outside) return colors.textSecondary;
   return state.today ? colors.primary : colors.text;
 };
 

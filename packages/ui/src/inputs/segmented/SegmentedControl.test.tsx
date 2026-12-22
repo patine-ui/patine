@@ -50,7 +50,7 @@ describe('SegmentedControl and ChipGroup', () => {
     await render(<SegmentedControl items={items} value="day" />);
     expect(StyleSheet.flatten(screen.getByText('Day').props.style).color).toBe(lightTheme.colors.text);
     const dark = themed({ ...darkTheme, design: 'brand' });
-    expect(dark.thumb.backgroundColor).toBe(darkTheme.colors.handle);
+    expect(dark.thumb.backgroundColor).toBe(darkTheme.colors.ripple);
     expect(dark.track).toMatchObject({ backgroundColor: darkTheme.colors.surface });
   });
 });

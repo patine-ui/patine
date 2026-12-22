@@ -23,7 +23,7 @@ export const themed = createStyles((t) => {
       width: look.trackWidth,
       height: look.trackHeight,
       borderRadius: look.trackHeight / 2,
-      backgroundColor: look.outlinedOff ? t.colors.surface : t.colors.border,
+      backgroundColor: look.outlinedOff ? t.colors.surface : t.colors.outline,
       borderWidth: border,
       borderColor: t.colors.textSecondary,
     },

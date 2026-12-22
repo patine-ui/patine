@@ -47,7 +47,7 @@ export const SELECT_DESIGN: Record<Design, SelectDesign> = {
     insetRows: true,
     tintSelected: true,
     rowHeight: 48,
-    checkbox: { size: 22, radius: 6, offColor: 'border' },
+    checkbox: { size: 22, radius: 6, offColor: 'outline' },
   },
   material: {
     singleIndicator: SINGLE_INDICATOR.radio,

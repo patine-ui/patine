@@ -20,7 +20,7 @@ describe('SearchInput', () => {
     await render(<SearchInput value="" onChangeText={jest.fn()} placeholder="Search" theme={themed('material')} />);
     expect(inputStyle()).toMatchObject({ height: 48, borderRadius: lightTheme.radius.full });
     await render(<SearchInput value="" onChangeText={jest.fn()} placeholder="Search" theme={themed('web')} />);
-    expect(inputStyle()).toMatchObject({ backgroundColor: lightTheme.colors.background, borderColor: lightTheme.colors.border });
+    expect(inputStyle()).toMatchObject({ backgroundColor: lightTheme.colors.background, borderColor: lightTheme.colors.outline });
   });
 
   it('rings focus in primary on the web design, and only relies on the caret on iOS', async () => {
@@ -28,7 +28,7 @@ describe('SearchInput', () => {
     await fireEvent(screen.getByLabelText('Search'), 'focus');
     expect(inputStyle().borderColor).toBe(lightTheme.colors.primary);
     await fireEvent(screen.getByLabelText('Search'), 'blur');
-    expect(inputStyle().borderColor).toBe(lightTheme.colors.border);
+    expect(inputStyle().borderColor).toBe(lightTheme.colors.outline);
     await render(<SearchInput value="" onChangeText={jest.fn()} placeholder="Search" theme={themed('ios')} />);
     await fireEvent(screen.getByLabelText('Search'), 'focus');
     expect(inputStyle().borderColor).toBe('transparent');

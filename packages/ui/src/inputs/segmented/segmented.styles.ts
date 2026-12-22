@@ -63,7 +63,7 @@ export const themed = createStyles((t) => {
     track: outlined ? { borderColor: t.colors.textSecondary, borderRadius: t.radius.full } : { ...quiet, borderRadius: t.radius.md },
     chips: { gap: t.spacing.sm },
     /** Dark surfaces rise by getting lighter, and `background` can be the darkest colour there. */
-    thumb: { backgroundColor: t.dark ? t.colors.handle : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
+    thumb: { backgroundColor: t.dark ? t.colors.ripple : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
     item: { gap: t.spacing.xs, paddingHorizontal: t.spacing.md },
     stacked: { paddingVertical: t.spacing.xs },
     segment: { borderRadius: t.radius.sm, backgroundColor: 'transparent' },

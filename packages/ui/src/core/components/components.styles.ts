@@ -56,7 +56,7 @@ export const themed = createStyles((t) => {
     search: {
       height: search.height,
       backgroundColor: search.outlined ? t.colors.background : t.colors.surface,
-      borderColor: search.outlined ? t.colors.border : 'transparent',
+      borderColor: search.outlined ? t.colors.outline : 'transparent',
       borderRadius: t.radius[search.radius],
       paddingStart: iconStart + SEARCH_ICON_SIZE + t.spacing.sm,
       paddingEnd: t.spacing.md,

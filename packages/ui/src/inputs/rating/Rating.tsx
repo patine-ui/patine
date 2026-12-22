@@ -48,7 +48,7 @@ export const Rating = (props: RatingProps) => {
             item={item}
             size={size}
             color={color}
-            emptyColor={emptyColor ?? theme.colors.border}
+            emptyColor={emptyColor ?? theme.colors.outline}
             renderIcon={renderIcon}
             slots={slots}
             testID={testID ? `${testID}-star-${item.index}` : undefined}

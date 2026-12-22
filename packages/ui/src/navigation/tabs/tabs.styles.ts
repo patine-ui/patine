@@ -37,7 +37,7 @@ export const themed = createStyles((t) => {
     lineAcross: { borderColor: t.colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
     lineDown: { borderColor: t.colors.border, borderStartWidth: StyleSheet.hairlineWidth },
     /** Dark surfaces rise by getting lighter, and `background` can be the darkest colour there. */
-    pill: { backgroundColor: t.dark ? t.colors.handle : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
+    pill: { backgroundColor: t.dark ? t.colors.ripple : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
     underlineAcross: { height: look.indicatorSize, borderTopLeftRadius: look.indicatorSize, borderTopRightRadius: look.indicatorSize },
     underlineDown: { width: look.indicatorSize },
     underline: { backgroundColor: t.colors.primary },

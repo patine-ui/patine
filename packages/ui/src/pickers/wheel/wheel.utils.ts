@@ -118,7 +118,8 @@ export const getRowFrames = (params: {
   const ks: number[] = [];
   for (let k = range; k >= -range; k--) ks.push(k); // y ascending ⇒ k descending
   const inputRange = ks.map((k) => center - k * h);
-  const opacity = ks.map((k) => 1 - (1 - fadeTo) * Math.min(1, Math.abs(k) / range));
+  // The rows beside the centre stay readable, as the ones to reach for next; the fade starts after them.
+  const opacity = ks.map((k) => 1 - ((1 - fadeTo) * Math.max(0, Math.abs(k) - 1)) / (range - 1 || 1));
 
   if (variant === WHEEL_VARIANT.flat) {
     return {

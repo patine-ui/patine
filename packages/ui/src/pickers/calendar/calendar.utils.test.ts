@@ -278,7 +278,7 @@ describe('showsRangeBand / getDayTextColor', () => {
     expect(getDayTextColor(state({ selected: true, disabled: true }), c)).toBe(c.onPrimary);
     expect(getDayTextColor(state({ disabled: true, marking: { textColor: 'red' } }), c)).toBe(c.textDisabled);
     expect(getDayTextColor(state({ outside: true, marking: { textColor: 'red' } }), c)).toBe('red');
-    expect(getDayTextColor(state({ outside: true }), c)).toBe(c.textDisabled);
+    expect(getDayTextColor(state({ outside: true }), c)).toBe(c.textSecondary);
     expect(getDayTextColor(state({ today: true }), c)).toBe(c.primary);
     expect(getDayTextColor(state({}), c)).toBe(c.text);
     expect(getDayTextColor(state({ selected: true }), c, true)).toBe(c.primary);

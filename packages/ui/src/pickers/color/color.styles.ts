@@ -85,7 +85,7 @@ export const themed = createStyles((t) => ({
   shadow: { boxShadow: t.shadows.sm },
   border: { borderColor: t.colors.border },
   swatchGap: { gap: t.spacing.sm },
-  hexInput: { borderRadius: t.radius.sm, borderColor: t.colors.border, backgroundColor: t.colors.background, paddingStart: t.spacing.md },
+  hexInput: { borderRadius: t.radius.sm, borderColor: t.colors.outline, backgroundColor: t.colors.background, paddingStart: t.spacing.md },
   hexPad: { paddingEnd: t.spacing.md },
   hexPadCopy: { paddingEnd: 40 },
   emptySwatch: { backgroundColor: t.colors.surface },
