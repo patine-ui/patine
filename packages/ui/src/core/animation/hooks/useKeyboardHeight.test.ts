@@ -31,6 +31,18 @@ describe('useKeyboardHeight', () => {
     expect(onChange).toHaveBeenLastCalledWith(0);
   });
 
+  it('stays above the bar of shortcuts an iPad leaves up for a real keyboard, but not a small floating one', async () => {
+    const onChange = jest.fn();
+    await renderHook(() => useKeyboardHeight({ view, onChange }));
+    await act(async () => on.keyboardWillShow?.(open));
+    await act(async () => on.keyboardWillHide?.({ endCoordinates: { screenX: 0, screenY: 731, width: 390, height: 69 } }));
+    expect(onChange).toHaveBeenLastCalledWith(19);
+    await act(async () => on.keyboardWillHide?.({ endCoordinates: { screenX: 40, screenY: 400, width: 320, height: 250 } }));
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    await act(async () => on.keyboardWillHide?.({ endCoordinates: { screenX: 0, screenY: 800, width: 390, height: 300 } }));
+    expect(onChange).toHaveBeenLastCalledWith(0);
+  });
+
   it('follows the app’s own value, once the keyboard is past what sits under the view', async () => {
     const height = new Animated.Value(0);
     const { result } = await renderHook(() => useKeyboardHeight({ view, onChange: () => {}, height }));

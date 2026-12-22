@@ -46,10 +46,20 @@ export const useKeyboardHeight = ({ view, onChange, height }: KeyboardHeightOpti
         setUnder(Math.max(0, keyboard.height - covered));
         move(covered);
       });
+    // An iPad hides its keyboard when a real one is used, and says so with the bar of shortcuts that stays on screen.
+    const hide = (event?: Pick<KeyboardEvent, 'endCoordinates'>) => {
+      const bar = event?.endCoordinates;
+      if (!view.current || !bar?.screenY || !bar.height) return move(0);
+      view.current.measureInWindow((_x, y, width, tall) => {
+        const covered = bar.width >= width ? y + tall - bar.screenY : 0;
+        if (covered > 0) show({ endCoordinates: bar });
+        else move(0);
+      });
+    };
     const ios = Platform.OS === PLATFORM.ios;
     const subscriptions = [
       Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', show),
-      Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => move(0)),
+      Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', hide),
     ];
     const open = Keyboard.metrics();
     if (open) show({ endCoordinates: open });
