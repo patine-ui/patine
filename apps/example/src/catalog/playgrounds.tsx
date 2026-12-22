@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { ThemeColor } from 'patine-ui';
 import {
@@ -298,6 +298,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       },
       { prop: 'size', options: ['md', 'sm', 'lg', 72] },
       { prop: 'shape', options: ['circle', 'square'] },
+      { prop: 'status', options: ['none', 'online', 'away', 'busy', 'offline'], unset: 'none' },
       DESIGN,
     ],
   },
@@ -1057,9 +1058,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     children: (
       <View style={styles.sheetActions}>
         {['Copy link', 'Send via message', 'Share to…'].map((action) => (
-          <Text key={action} style={styles.sheetAction}>
-            {action}
-          </Text>
+          <UIText key={action}>{action}</UIText>
         ))}
       </View>
     ),
@@ -1086,10 +1085,11 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       style: { alignSelf: 'center' },
       styles: { trigger: styles.pill },
       actions: [
-        { label: 'Edit', icon: <Icon name="edit" size="sm" /> },
-        { label: 'Duplicate', icon: <Icon name="copy" size="sm" /> },
+        { label: 'Edit', icon: <Icon name="edit" size="sm" />, shortcut: '⌘E' },
+        { label: 'Duplicate', icon: <Icon name="copy" size="sm" />, shortcut: '⌘D' },
+        { label: 'Move to', icon: <Icon name="folder" size="sm" />, actions: [{ label: 'Personal' }, { label: 'Work', selected: true }] },
         { label: 'Pin to top', icon: <Icon name="pin" size="sm" />, selected: true },
-        { label: 'Delete', icon: <Icon name="trash" size="sm" />, destructive: true },
+        { label: 'Delete', icon: <Icon name="trash" size="sm" />, destructive: true, separator: true },
       ],
     },
     code: 'actions={actions} aria-label="Note options"',

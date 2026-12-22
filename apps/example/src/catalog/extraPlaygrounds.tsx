@@ -1,5 +1,3 @@
-import { Text } from 'react-native';
-
 import {
   AvatarGroup,
   Badge,
@@ -23,6 +21,7 @@ import {
   Stepper,
   SuggestionChips,
   Table,
+  Text,
   ToggleButton,
   ToggleGroup,
   TypingIndicator,
@@ -316,7 +315,13 @@ export const EXTRA_PLAYGROUNDS = {
       ],
     },
     code: 'columns={columns} data={people}',
-    controls: [{ prop: 'striped', options: [false, true] }, DESIGN],
+    controls: [
+      { prop: 'selectable', options: [false, true] },
+      { prop: 'striped', options: [false, true] },
+      { prop: 'loading', options: [false, true] },
+      { prop: 'maxHeight', options: ['none', 160], unset: 'none' },
+      DESIGN,
+    ],
   },
   avatarGroup: {
     name: 'AvatarGroup',
