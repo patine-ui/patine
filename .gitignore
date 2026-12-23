@@ -3,6 +3,7 @@ lib/
 llms-full.txt
 # Copied from the root at release, for npm
 packages/ui/README.md
+packages/ui/skills/
 *.log
 .DS_Store
 

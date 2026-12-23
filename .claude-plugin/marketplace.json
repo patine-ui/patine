@@ -1,0 +1,12 @@
+{
+  "name": "patine-ui",
+  "description": "Patine UI for coding agents: the skill and the MCP server.",
+  "owner": { "name": "Patine UI", "email": "support@patine.dev" },
+  "plugins": [
+    {
+      "name": "patine",
+      "source": "./",
+      "description": "Build React Native, Expo and web screens with Patine UI: every component's props, a docs and icon search, and a check for the code you write."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "name": "@patine-ui/mcp",
   "version": "0.0.0",
+  "mcpName": "io.github.patine-ui/patine",
   "description": "MCP server that lets Claude Code, Cursor and other coding agents search the patine-ui docs and icons for the version in your project.",
   "license": "MIT",
   "author": "Patine UI <support@patine.dev>",
@@ -28,7 +29,8 @@
   },
   "main": "src/docs.js",
   "scripts": {
-    "pro": "node scripts/pro.js"
+    "pro": "node scripts/pro.js && node scripts/skill.js",
+    "skill": "node scripts/skill.js"
   },
   "files": [
     "src",

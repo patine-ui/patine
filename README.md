@@ -178,14 +178,19 @@ Details per component are in the [accessibility guide](https://patine.dev/docs/g
 
 ## For AI agents
 
-The full documentation is available as Markdown for coding assistants:
+Patine is made to be written by coding agents. Give yours one of these:
 
-- [`llms.txt`](https://patine.dev/llms.txt): an index of every page.
-- [`llms-full.txt`](https://patine.dev/llms-full.txt): every page in one file. It's over 1 MB: search it, or use the MCP server, rather than reading it whole.
-- `node_modules/patine-ui/llms-full.txt`: the same file inside the package, matching the installed version.
-- [`@patine-ui/mcp`](packages/mcp): an MCP server for Claude Code, Cursor and other agents: `claude mcp add patine -- npx -y @patine-ui/mcp`. See [MCP server and agent setup](https://patine.dev/docs/resources/mcp). Its `search_icons` tool finds icon names, so agents don't guess.
+```sh
+npx skills add patine-ui/patine                          # the skill: every prop, the rules (Claude Code, Codex, Cursor, Copilot…)
+claude mcp add patine -- npx -y @patine-ui/mcp           # the MCP server: docs, icon search, a check
+npx -y @patine-ui/mcp agents                             # writes the rules and a component index into your AGENTS.md
+```
 
-Because the API uses shadcn/ui names, agents that know shadcn already know most of the prop names. A short cheat sheet is on the [For AI assistants](https://patine.dev/docs/resources/ai) page.
+- In Claude Code, one plugin has both: `claude plugin marketplace add patine-ui/patine`, then `claude plugin install patine@patine-ui`.
+- `npx -y @patine-ui/mcp check src` finds props, values and imports that don't exist in the version you have, and says how to fix each.
+- `node_modules/patine-ui/llms-full.txt` has the whole documentation for your version. It's over 1 MB: search it, never read it whole. Online: [`llms.txt`](https://patine.dev/llms.txt), and every page has a Markdown copy at its address plus `.md`.
+
+[Setup for each client, and what the check catches](https://patine.dev/docs/resources/mcp).
 
 ## Subpath imports
 

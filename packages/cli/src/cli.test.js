@@ -216,7 +216,7 @@ describe('login', () => {
 
   it('never asks where no one can answer', async () => {
     expect(await cli('login', { env: {} })).toBe(2);
-    expect(output()).toContain('--key');
+    expect(output()).toContain('PATINE_KEY');
   });
 });
 

@@ -130,6 +130,7 @@ When a change affects what users see or call (a new component, prop, default, be
 
 - `apps/example/src/catalog/`: a new component page and its prop playground. The docs sidebar, each docs page's playground and the example app's drawer are built from it.
 - `README.md`.
+- `skills/patine-react-native-ui/`: run `pnpm --filter @patine-ui/mcp skill` after a component or a prop is added, renamed or removed. It writes the references from the types; a test fails until you do. The rules in `SKILL.md` are written by hand.
 - SEO: `description` and `keywords` in `package.json`, and `context7.json`.
 - The docs site, in the private repo: its `AGENTS.md` lists the pages to update. Contributors without access: describe the change in the PR and the maintainer updates the docs.
 

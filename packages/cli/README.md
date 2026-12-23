@@ -30,6 +30,12 @@ npx patine add receipt swipe-deck
 
 Exit codes: 0 done, 1 failed, 2 used wrongly.
 
+## With a coding agent
+
+Run `npx patine login` yourself, once, in your own terminal: an agent never needs your key, so don't paste it into a chat. After
+that the agent runs `npx patine add receipt --dry-run` to see what it would write, then `npx patine add receipt --yes`. Without a
+terminal, in CI, or started by an agent, the command asks nothing: it stops with exit code 2 and says which flag to pass.
+
 ## Where files go
 
 In the folder `aliases.components` of your `components.json` names, if you have one. Otherwise it asks once and remembers the

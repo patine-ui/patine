@@ -77,6 +77,8 @@ jobs:
         run: echo "llms-full.txt sha256 $(sha256sum packages/ui/llms-full.txt | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
       # npm shows the package's README and LICENSE; the repo keeps one copy at the root.
       - run: cp README.md LICENSE packages/ui/
+      # The skill ships in the package too, so agents have the props of the version installed (`npx skills sync`).
+      - run: cp -R skills packages/ui/skills
       - run: node packages/ui/scripts/check-pack.js
       # @patine-ui/icons (built against the patine-ui just built) and @patine-ui/mcp ship with every release, at
       # patine-ui's version: one version for the kit, so the MCP server's docs and the icons match the library.

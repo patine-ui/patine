@@ -1,0 +1,103 @@
+---
+name: patine-react-native-ui
+description: Build React Native, Expo and React Native Web screens with Patine UI (patine-ui). Use when a project has patine-ui or @patine-ui/icons installed, when adding or changing a screen, form, picker, sheet, dialog, table or navigation in an Expo or React Native app, or when someone asks for a component library that runs on iOS, Android and the web in Expo Go. Has every component's props, the rules, and a check to run on the result.
+license: MIT
+metadata:
+  homepage: https://patine.dev
+---
+
+# Build React Native UI with Patine
+
+`patine-ui` is a React Native component library for iOS, Android and the web. Props follow shadcn/ui and Radix names. It isn't Tailwind and it isn't the DOM.
+
+## The loop
+
+1. **Find.** [references/index.md](references/index.md) lists every component by import path. With the `patine` MCP server, `search_docs` finds them from a task ("date range with a minimum stay").
+2. **Read the props** of every component you'll use, before you write: `references/<path>.md` ([references/date.md](references/date.md) for `DatePickerField`), or `get_component_docs`, which adds examples and rules. For a page in full, `grep -n "^## Date Picker$" node_modules/patine-ui/llms-full.txt` and read on from that line. Never read that file whole: it's over 1 MB.
+3. **Write the screen.**
+4. **Check it:** the MCP tool `check`, or `npx -y @patine-ui/mcp check src/screens/Home.tsx`. Fix each error by its `Fix:` line and run it again until it's clean. Then `npx tsc --noEmit`.
+5. **Look at it**, in light and dark, on the platforms the project ships to. A clean check can't see the layout.
+
+If the installed version differs from these references, the project wins: `node_modules/patine-ui/lib/**/*.d.ts` has every prop with a comment.
+
+## Set up
+
+It needs React 19 and React Native 0.86 to 0.88 (Expo SDK 58).
+
+```sh
+npx expo install patine-ui react-native-reanimated react-native-gesture-handler react-native-worklets
+npx expo install @patine-ui/icons react-native-svg   # only for the icons
+```
+
+```tsx
+import { PatineProvider, Toaster } from 'patine-ui';
+
+export default function RootLayout() {
+  return (
+    <PatineProvider>
+      <App />
+      <Toaster />
+    </PatineProvider>
+  );
+}
+```
+
+One provider, around the whole app. `<Toaster />` once, last, if anything calls `toast()`.
+
+## Rules
+
+Everything is a named export of `patine-ui`. In a native app, the component's own path (`patine-ui/date`) keeps the bundle small. Pick one style per project and match what's there.
+
+**Text goes in `<Text>`.** A bare string in a layout crashes iOS and Android. `Button`, `Badge` and `CardTitle` take a string as their only child.
+
+```tsx
+// Wrong
+<VStack>Total {count && <Badge>{count}</Badge>}</VStack>
+// Right
+<VStack><Text>Total</Text>{count > 0 && <Badge>{count}</Badge>}</VStack>
+```
+
+**An icon beside a label is a prop, and an icon alone needs a name.** Look icon names up (`search_icons`): a guessed one fails the type check.
+
+```tsx
+// Wrong
+<Button onClick={add} className="mt-4"><Icon name="plus" /> Add</Button>
+<Button size="icon"><Icon name="bell" /></Button>
+// Right
+<Button onPress={add} startIcon={<Icon name="plus" />}>Add</Button>
+<Button size="icon" aria-label="Alerts"><Icon name="bell" /></Button>
+```
+
+**Fixed slots are props on the root.** Use `CardHeader` or `DialogContent` only for a layout the props can't draw.
+
+```tsx
+// Wrong
+<Card><CardHeader><CardTitle>Plan</CardTitle></CardHeader><CardContent><Text>Pro</Text></CardContent></Card>
+// Right
+<Card title="Plan" footer={<Button>Change</Button>}><Text>Pro</Text></Card>
+<Dialog trigger={<Button>Edit</Button>} title="Edit profile" actions={[{ label: 'Save', onPress: save }]}>{form}</Dialog>
+```
+
+**State.** `value` + `onValueChange`; `checked` + `onCheckedChange` for a checkbox or switch; `open` + `onOpenChange` for anything that opens. Or leave them out and pass `defaultValue`, `defaultChecked`, `defaultOpen`. In a form use the `…Field` components (`DatePickerField`, `TimePickerField`): they open and close themselves, and take `label` and `error`.
+
+**Colours, spacing and radius come from the theme.** A hard-coded colour breaks dark mode.
+
+```tsx
+// Wrong
+<View style={{ backgroundColor: '#fff', padding: 16 }}><Text style={{ color: '#666' }}>Due today</Text></View>
+// Right
+<Box background="surface" padding="md" radius="lg"><Text color="textSecondary">Due today</Text></Box>
+```
+
+In your own styles, `const { colors, spacing } = useTheme()`. Change the look once, with `theme` on `PatineProvider`: there's no `design` prop, and restyling components one by one drifts. Every component also takes `style` (the root), `styles` (its named parts) and `theme`.
+
+**Safe areas are the app's.** Patine doesn't add them around a screen: use `useSafeAreaInsets()` from `react-native-safe-area-context`. Its own sheets, bars and overlays handle theirs.
+
+## Patine Pro
+
+Signature pieces, blocks, whole screens and more icons are Pro: [references/pro.md](references/pro.md) lists them. They aren't in `patine-ui`, and there's no `@patine-ui/pro` package.
+
+- If `components/patine/<item>.tsx` is in the project, import from `@/components/patine/<item>`.
+- If it isn't, say it needs a license. The user runs `npx patine login` once, in their own terminal: never ask for the key in the chat, and never write it to a file. Then `npx patine add <item> --yes` writes the source and installs its packages.
+- Without a license, build with the closest free component and say so.
+- A piece that needs `@shopify/react-native-skia` also needs `npx setup-skia-web public` once, on the web.

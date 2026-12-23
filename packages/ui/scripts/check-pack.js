@@ -12,6 +12,7 @@ const ALLOWED = [
   /^README\.md$/,
   /^LICENSE$/,
   /^llms-full\.txt$/,
+  /^skills\/[a-z-]+\/(SKILL|references\/[a-z-]+)\.md$/,
   /^lib\/.+\.(js|d\.ts)(\.map)?$/,
   /^src\/.+\.(tsx?|js|json)$/,
 ];
@@ -51,8 +52,8 @@ const reachOf = (entry) => {
 const overBudget = (what, size, max) => (size > max ? [`${what} is ${Math.round(size)} kB, over its ${max} kB budget`] : []);
 
 const checkBudgets = () => {
-  // The docs file is written at release and grows with the docs, not the code.
-  const unpacked = pack.files.filter((f) => f.path !== 'llms-full.txt').reduce((sum, f) => sum + f.size, 0) / 1024;
+  // The docs and the skill are written at release and grow with the docs, not the code.
+  const unpacked = pack.files.filter((f) => !/^(llms-full\.txt$|skills\/)/.test(f.path)).reduce((sum, f) => sum + f.size, 0) / 1024;
   return [
     ...overBudget('the unpacked package', unpacked, MAX_UNPACKED_KB),
     ...Object.entries(MAX_REACH_KB).flatMap(([subpath, max]) => overBudget(subpath, reachOf(pkgExports[subpath].default), max)),

@@ -28,12 +28,17 @@ const ask = (question, { hidden = false } = {}) =>
     });
   });
 
+/** What coding agents set for the commands they run. Some give a real terminal, and a question there would wait for ever. */
+const AGENT_ENV = ['CLAUDECODE', 'CURSOR_AGENT', 'CODEX_SANDBOX', 'CODEX_THREAD_ID', 'GEMINI_CLI', 'COPILOT_CLI', 'AI_AGENT'];
+
+const isInteractive = ({ stdin, stderr, env }) => Boolean(stdin.isTTY && stderr.isTTY && !env.CI && !AGENT_ENV.some((name) => env[name]));
+
 const createIo = () => ({
   cwd: process.cwd(),
   env: process.env,
   home: os.homedir(),
   platform: process.platform,
-  interactive: Boolean(process.stdin.isTTY && process.stderr.isTTY && !process.env.CI),
+  interactive: isInteractive(process),
   fetch: globalThis.fetch,
   spawn: spawnSync,
   ask,
@@ -41,4 +46,4 @@ const createIo = () => ({
   error: (line) => process.stderr.write(`${line}\n`),
 });
 
-module.exports = { createIo };
+module.exports = { createIo, isInteractive };

@@ -329,7 +329,8 @@
     "!src/__tests__",
     "README.md",
     "LICENSE",
-    "llms-full.txt"
+    "llms-full.txt",
+    "skills"
   ],
   "sideEffects": false,
   "keywords": [

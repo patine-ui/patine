@@ -12,7 +12,7 @@ Claude Code:
 claude mcp add patine -- npx -y @patine-ui/mcp
 ```
 
-Cursor, Windsurf, VS Code and others (`mcp.json`):
+Cursor, VS Code, Devin Desktop, Claude Desktop and others, in their MCP file:
 
 ```json
 {
@@ -22,20 +22,33 @@ Cursor, Windsurf, VS Code and others (`mcp.json`):
 }
 ```
 
+[Where that file is in each client](https://patine.dev/docs/resources/mcp).
+
 ## Tools
+
+All of them only read.
 
 | Tool | Does |
 |---|---|
-| `list_components` | Every docs page with a one-line summary |
-| `get_component_docs` | One page as Markdown, e.g. `{ "name": "DatePicker" }` |
-| `search_docs` | The best pages for a query, with a snippet; then matching Patine Pro signature pieces and screens |
+| `list_components` | Everything there is, one line each; `kind` takes `components`, `pro` or `guides` |
+| `get_component_docs` | How to write one component, e.g. `{ "name": "DatePicker" }`: an example, the rules, the props. `view` takes `props`, `examples` or `full` |
+| `search_docs` | What to build with, from a task in plain words: free results, then Patine Pro's |
 | `search_icons` | Icons in the free set ([`@patine-ui/icons`](../icons)) by name or meaning, e.g. `{ "query": "notification" }`; then matching Pro icons |
 | `check` | What's wrong with the code in `{ "paths": ["src/screens/Home.tsx"] }`, each with its line, reason and fix |
 
 Set `PATINE_DOCS=/path/to/llms-full.txt` to read another copy. Without `patine-ui` installed it fetches the docs site's copy.
 
-Free results always come first. Anything only in [Patine Pro](https://patine.dev/pricing) comes after them under
-"Patine Pro", each tagged `[Pro]` with a one-line description, its docs link and how to get it.
+Free results always come first. Anything only in [Patine Pro](https://patine.dev/pricing) is tagged, with the command that adds it
+and its import.
+
+## Write your AGENTS.md
+
+```sh
+npx -y @patine-ui/mcp agents
+```
+
+Puts Patine's rules and an index of every component, about 5 kB, into the project's `AGENTS.md`, between two comments. Run it
+again after an update; `--check` exits with 1 when it's out of date.
 
 ## Check your code
 
@@ -62,3 +75,8 @@ TypeScript and a render. Without `--agent` it's a dry run on stub answers. The h
 
 `src/pro.json`, the list of what only Pro has, is generated: run `pnpm --filter @patine-ui/mcp pro` on a machine with the
 private repo after Pro's pieces, screens or icons change. Don't edit it by hand.
+
+The skill's references (`skills/patine-react-native-ui/references/`) are generated too, from the library's types: run
+`pnpm --filter @patine-ui/mcp skill` after a component or a prop changes. A test fails until you do. `pro` runs it as well.
+
+`node packages/mcp/scripts/server-json.js <version>` prints the `server.json` for the MCP Registry.

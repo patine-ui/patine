@@ -5,7 +5,7 @@
 //   node packages/mcp/bench/run.js --docs llms-full.txt --repeat 5 --agent '<command>'
 //
 // The command runs once per answer in a new folder outside the repo, gets the task on stdin, and must write Screen.tsx there.
-// PATINE_BENCH_ARM is `docs` or `tools`; for `tools` the folder also has mcp.json (Patine's server) and skills/patine/SKILL.md,
+// PATINE_BENCH_ARM is `docs` or `tools`; for `tools` the folder also has mcp.json (Patine's server) and skills/patine-react-native-ui/SKILL.md,
 // which the command has to give the agent. For `docs` the command must give it neither.
 const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -19,12 +19,12 @@ const BRIEFS = require('./briefs.json');
 
 const ARMS = ['docs', 'tools'];
 const AGENT_MINUTES = 15;
-const SKILL = path.join(REPO, 'skills/patine/SKILL.md');
+const SKILL = 'skills/patine-react-native-ui';
 
 const HELP = {
   docs: 'The library docs are in docs/llms-full.txt (2 MB: search it, never read it whole).',
   tools:
-    'The library docs are in docs/llms-full.txt (2 MB: search it, never read it whole). You also have the patine MCP server, with a `check` tool, and the skill in skills/patine/SKILL.md: read it first.',
+    'The library docs are in docs/llms-full.txt (2 MB: search it, never read it whole). You also have the patine MCP server, with a `check` tool, and the skill in skills/patine-react-native-ui/SKILL.md: read it first.',
 };
 
 const promptFor = (arm, { brief }) => `Build one React Native screen with patine-ui and @patine-ui/icons, for iOS, Android and the web.
@@ -50,8 +50,7 @@ const makeWorkspace = (arm, docs) => {
     fs.copyFileSync(docs, path.join(folder, 'docs/llms-full.txt'));
   }
   if (arm === 'tools') {
-    fs.mkdirSync(path.join(folder, 'skills/patine'), { recursive: true });
-    fs.copyFileSync(SKILL, path.join(folder, 'skills/patine/SKILL.md'));
+    fs.cpSync(path.join(REPO, SKILL), path.join(folder, SKILL), { recursive: true });
     writeJson(path.join(folder, 'mcp.json'), {
       mcpServers: {
         patine: {

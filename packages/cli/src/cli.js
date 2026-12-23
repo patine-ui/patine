@@ -44,6 +44,9 @@ const OPTIONS = {
   version: { type: 'boolean', short: 'v' },
 };
 
+/** For a script or an agent, which can't be asked for the key and shouldn't be given it. */
+const OWN_TERMINAL = `Run \`${BIN} login\` in your own terminal, or set PATINE_KEY there. Never paste the key into a chat.`;
+
 const parse = (argv) => {
   try {
     return parseArgs({ args: argv, options: OPTIONS, allowPositionals: true });
@@ -68,7 +71,7 @@ const readProject = ({ cwd = '.' }, io) => {
 
 const login = async ({ flags, address, project, io }) => {
   const given = flags.key ?? (io.env.PATINE_KEY || io.env.PATINE_LICENSE);
-  if (!given && !io.interactive) throw new UsageError('No license key. Set PATINE_KEY, or pass --key.');
+  if (!given && !io.interactive) throw new UsageError(`No license key. ${OWN_TERMINAL}`);
   const key = parseKey(given ?? (await io.ask('License key (it stays hidden): ', { hidden: true })));
   const { names, ended } = await createRegistry({ address, key, io }).index();
   const { manager } = project;
@@ -96,7 +99,7 @@ const login = async ({ flags, address, project, io }) => {
 /** A registry with the saved key, or how to save one. */
 const openRegistry = ({ flags, address, project, io }) => {
   const key = findKey({ flag: flags.key, registry: address, roots: project.roots, io });
-  if (!key) throw new Failure(`No license key yet. Run \`${BIN} login\`, or set PATINE_KEY.`);
+  if (!key) throw new Failure(`No license key yet. ${io.interactive ? `Run \`${BIN} login\`, or set PATINE_KEY.` : OWN_TERMINAL}`);
   return createRegistry({ address, key, io });
 };
 
