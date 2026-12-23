@@ -17,6 +17,7 @@ export const usePageMarker = (index: number, pageCount: number, theme: Theme) =>
   const { left, top } = getPagePlace(index, { room, width, height: PAGINATION_LOOK.side, gap, rtl });
   const glide = useGlide({
     spring: theme.motion.springs.snap,
+    trail: theme.motion.springs.heavy,
     keys: { place: leftKey(rtl), length: 'width' },
     reach: MARKER_REACH,
   });

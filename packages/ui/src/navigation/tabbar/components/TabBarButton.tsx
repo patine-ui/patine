@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { currentProps } from '@/core/a11y/a11y.utils';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { FeelView, useGlowStyle, usePressFeel, useSpringPop, useSpringTo } from '@/core/animation';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -19,24 +20,29 @@ export const TabBarButton = ({ item, selected, tab, roving, marker, onPress, rai
   const words = useLabels();
   const look = TABBAR_LOOK;
   const sheet = themed(theme);
-  const tone = selected ? sheet.selected : sheet.unselected;
+  // Drawn as the open one while the marker is slid over it, too.
+  const lit = marker.near === undefined ? selected : marker.near === item.value;
+  const grab = selected && marker.draggable;
+  const tone = lit ? sheet.selected : sheet.unselected;
   const { snap, bounce } = theme.motion.springs;
   const { ref, itemProps } = useRovingItem(roving, item.value, !!item.disabled);
   const feel = usePressFeel(theme, !!item.disabled);
-  const on = useSpringTo(selected ? 1 : 0, snap);
+  const on = useSpringTo(lit ? 1 : 0, snap);
   const warmed = useGlowStyle(feel.hover, { from: slots?.label ? 1 : ITEM_REST, or: on });
   const badge = formatBadge(item.badge);
   const popped = useSpringPop(badge !== null, bounce);
   // A badge on its way out still says what it said.
   const said = useRef(badge);
   if (badge !== null) said.current = badge;
-  const icon = typeof item.icon === 'function' ? item.icon({ selected, color: String(tone.color) }) : item.icon;
+  const icon = typeof item.icon === 'function' ? item.icon({ selected: lit, color: String(tone.color) }) : item.icon;
   return (
     <Touchable
       ref={ref}
       pressFeel={ITEM_FEEL}
       // The marker leans over and the item comes up, so a tint would be a third answer.
       hover={false}
+      // Picked up, the marker goes and its tint would stay behind.
+      ripple={!grab}
       focusRing="inset"
       role={tab ? 'tab' : 'button'}
       {...(tab ? { 'aria-selected': selected } : currentProps(selected, 'page'))}
@@ -55,7 +61,7 @@ export const TabBarButton = ({ item, selected, tab, roving, marker, onPress, rai
         feel.handlers.onHoverOut();
         marker.onItemHover(item.value, false);
       }}
-      style={[styles.item, sheet.item, rail ? sheet.itemInRail : styles.itemInBar, slots?.item]}
+      style={[styles.item, sheet.item, rail ? sheet.itemInRail : styles.itemInBar, grab && cs.grab, slots?.item]}
     >
       <View style={styles.icon}>
         <FeelView style={warmed}>

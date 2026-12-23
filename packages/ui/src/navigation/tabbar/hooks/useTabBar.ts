@@ -1,4 +1,5 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useMarker } from '@/core/hooks/useMarker';
 import type { Theme } from '@/core/theme/theme.types';
@@ -13,12 +14,21 @@ export const useTabBar = <T extends string>(
   const [selected, setSelected] = useControllableState<T | undefined>(value, defaultValue ?? items[0]?.value, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });
+  const tabs = !items.some((item) => item.href);
   return {
     /** Items that go to an address are links, so the bar isn't a tab list */
-    tabs: !items.some((item) => item.href),
+    tabs,
     selected,
-    /** Slides behind the selected item */
-    marker: useMarker(selected, vertical, theme),
+    /** Slides behind the selected item, and by hand along a bar */
+    marker: useMarker(selected, vertical, theme, {
+      onPick: tabs
+        ? (next) => {
+            giveFeedback('press');
+            setSelected(next as T);
+          }
+        : undefined,
+      isDisabled: (tab) => !!items.find((item) => item.value === tab)?.disabled,
+    }),
     /** The tab list's one Tab stop. Arrow keys move without opening, since a destination is a whole screen */
     roving: useRovingGroup(selected),
     select: (next: T) => setSelected(next),

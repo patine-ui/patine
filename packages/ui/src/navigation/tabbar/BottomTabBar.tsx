@@ -1,5 +1,5 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { DragArea, DragRoot, FeelView } from '@/core/animation';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TabBarButton } from './components/TabBarButton';
@@ -39,24 +39,33 @@ export const BottomTabBar = <T extends string>(props: TabBarProps<T>) => {
         style={[styles.bar, sheet.bar, getInsetStyle(bottomInset, 'bottom', look.height), style]}
         {...rest}
       >
-        <View role={bar.tabs ? 'tablist' : undefined} style={styles.items} {...(bar.tabs ? undefined : ARROW_FOCUS)}>
-          {bar.marker.placed ? (
-            <FeelView style={[styles.marker, sheet.marker, sheet.markerInBar, slots?.marker, bar.marker.style]} />
-          ) : null}
-          {items.map((item) => (
-            <TabBarButton
-              key={item.value}
-              item={item}
-              selected={item.value === bar.selected}
-              tab={bar.tabs}
-              roving={bar.roving}
-              marker={bar.marker}
-              slots={slots}
-              onPress={() => bar.select(item.value)}
-              rail={false}
-            />
-          ))}
-        </View>
+        <DragRoot style={styles.items}>
+          <DragArea gesture={bar.marker.drag.gesture} touchAction={bar.marker.draggable ? 'pan-y' : 'auto'}>
+            <View
+              ref={bar.marker.drag.node}
+              role={bar.tabs ? 'tablist' : undefined}
+              style={styles.items}
+              {...(bar.tabs ? undefined : ARROW_FOCUS)}
+            >
+              {bar.marker.placed ? (
+                <FeelView style={[styles.marker, sheet.marker, sheet.markerInBar, slots?.marker, bar.marker.style]} />
+              ) : null}
+              {items.map((item) => (
+                <TabBarButton
+                  key={item.value}
+                  item={item}
+                  selected={item.value === bar.selected}
+                  tab={bar.tabs}
+                  roving={bar.roving}
+                  marker={bar.marker}
+                  slots={slots}
+                  onPress={() => bar.select(item.value)}
+                  rail={false}
+                />
+              ))}
+            </View>
+          </DragArea>
+        </DragRoot>
       </View>
     </ThemeScope>
   );
