@@ -5,6 +5,7 @@ import type { Animated, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { HostRef, NoInferValue, ValueOf } from '@/core/core.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
+import type { ActiveRow } from './activeRow';
 import type { SETTLE_KIND, WHEEL_VARIANT } from './wheel.constants';
 
 export interface WheelItem<T> {
@@ -113,7 +114,7 @@ export interface WheelRowProps<T> {
   dataIndex: number;
   logicalIndex: number;
   item: WheelItem<T>;
-  selected: boolean;
+  activeRow: ActiveRow;
   itemHeight: number;
   visibleItems: number;
   scrollY: Animated.Value;

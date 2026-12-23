@@ -22,6 +22,8 @@ import { getItemHeight, getListPadding, normalizeItem, toOddCount } from './whee
 
 const A11Y_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
 
+const rowKey = (dataIndex: number) => String(dataIndex);
+
 export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
   const {
     items: rawItems,
@@ -69,15 +71,15 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
     onTick: band.tick,
     scrollEnabled: !disabled,
   });
-  const { active, move, scrollToData, scrollToLogical, toLogical, scrollY } = wheel;
+  const { activeRow, listRef, move, scrollToData, scrollToLogical, toLogical, scrollY, data, initialDataIndex, scrollHandlers } = wheel;
   const { toggleTyping } = typeToSelect;
 
   const onRowPress = useCallback(
     (dataIndex: number) => {
-      if (keyboardInput && dataIndex === active) toggleTyping();
+      if (keyboardInput && dataIndex === activeRow.get()) toggleTyping();
       else scrollToData(dataIndex, true);
     },
-    [active, keyboardInput, scrollToData, toggleTyping]
+    [activeRow, keyboardInput, scrollToData, toggleTyping]
   );
 
   const onAccessibilityAction = useCallback(
@@ -98,7 +100,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
           dataIndex={dataIndex}
           logicalIndex={logicalIndex}
           item={item}
-          selected={dataIndex === active}
+          activeRow={activeRow}
           itemHeight={itemHeight}
           visibleItems={visibleItems}
           scrollY={scrollY}
@@ -114,7 +116,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
       );
     },
     [
-      active,
+      activeRow,
       disabled,
       fadeTo,
       itemHeight,
@@ -130,6 +132,42 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
       variant,
       visibleItems,
     ]
+  );
+
+  // Kept, so a tick leaves the list alone: it draws again for other items or another look.
+  const list = useMemo(
+    () => (
+      <AnimatedVirtualList
+        ref={listRef as React.Ref<FlatList<number>>}
+        data={data}
+        testID={testID ? `${testID}-list` : undefined}
+        keyExtractor={rowKey}
+        renderItem={renderRow}
+        getItemLayout={(_: unknown, index: number) => ({
+          length: itemHeight,
+          offset: padding + itemHeight * index,
+          index,
+        })}
+        contentContainerStyle={getListPadding(padding)}
+        contentOffset={{ x: 0, y: initialDataIndex * itemHeight }}
+        // iOS applies contentOffset without a scroll event, so the list would only render rows from 0.
+        initialScrollIndex={Math.max(0, initialDataIndex - (visibleItems - 1) / 2)}
+        showsVerticalScrollIndicator={false}
+        // The wheel is the Tab stop; Chrome stops at a scroller with nothing in it to focus.
+        tabIndex={-1}
+        snapToInterval={itemHeight}
+        decelerationRate="fast"
+        scrollEnabled={!disabled}
+        scrollEventThrottle={16}
+        {...scrollHandlers}
+        initialNumToRender={visibleItems + 4}
+        windowSize={5}
+        maxToRenderPerBatch={visibleItems * 2}
+        removeClippedSubviews={false}
+        nestedScrollEnabled
+      />
+    ),
+    [data, disabled, initialDataIndex, itemHeight, listRef, padding, renderRow, scrollHandlers, testID, visibleItems]
   );
 
   return (
@@ -166,38 +204,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
             renderIndicator={renderIndicator}
           />
         )}
-        <OwnScroll>
-          <AnimatedVirtualList
-            ref={wheel.listRef as React.Ref<FlatList<number>>}
-            data={wheel.data}
-            testID={testID ? `${testID}-list` : undefined}
-            keyExtractor={(dataIndex: number) => String(dataIndex)}
-            renderItem={renderRow}
-            extraData={active}
-            getItemLayout={(_: unknown, index: number) => ({
-              length: itemHeight,
-              offset: padding + itemHeight * index,
-              index,
-            })}
-            contentContainerStyle={getListPadding(padding)}
-            contentOffset={{ x: 0, y: wheel.initialDataIndex * itemHeight }}
-            // iOS applies contentOffset without a scroll event, so the list would only render rows from 0.
-            initialScrollIndex={Math.max(0, wheel.initialDataIndex - (visibleItems - 1) / 2)}
-            showsVerticalScrollIndicator={false}
-            // The wheel is the Tab stop; Chrome stops at a scroller with nothing in it to focus.
-            tabIndex={-1}
-            snapToInterval={itemHeight}
-            decelerationRate="fast"
-            scrollEnabled={!disabled}
-            scrollEventThrottle={16}
-            {...wheel.scrollHandlers}
-            initialNumToRender={visibleItems + 4}
-            windowSize={5}
-            maxToRenderPerBatch={visibleItems * 2}
-            removeClippedSubviews={false}
-            nestedScrollEnabled
-          />
-        </OwnScroll>
+        <OwnScroll>{list}</OwnScroll>
         {typeToSelect.typing && (
           <WheelTypingInput
             wheelRef={wheelRef}

@@ -1,5 +1,6 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useSyncExternalStore } from 'react';
 
+import { cs } from '@/core/core.styles';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
@@ -13,7 +14,7 @@ const WheelRowImpl = <T,>({
   dataIndex,
   logicalIndex,
   item,
-  selected,
+  activeRow,
   itemHeight,
   visibleItems,
   scrollY,
@@ -26,6 +27,8 @@ const WheelRowImpl = <T,>({
   renderItem,
   onSelect,
 }: WheelRowProps<T>) => {
+  const isActive = () => activeRow.get() === dataIndex;
+  const selected = useSyncExternalStore(activeRow.subscribe, isActive, isActive);
   const animatedStyle = useMemo(() => {
     const frames = getRowFrames({ dataIndex, itemHeight, visibleItems, variant, rotation, fadeTo });
     const interpolate = <V extends number | string>(outputRange: V[]) =>
@@ -56,7 +59,13 @@ const WheelRowImpl = <T,>({
   // ponytail: stays a Pressable, not a Touchable: its hover tint lives inside the animated row so it turns and fades with it;
   // Touchable draws feedback on its own host. The rows are pointer-only (the wheel is the screen reader's control).
   return (
-    <Pressable {...touch.handlers} onPress={pressable ? () => onSelect?.(dataIndex) : undefined} accessible={false} tabIndex={-1}>
+    <Pressable
+      {...touch.handlers}
+      onPress={pressable ? () => onSelect?.(dataIndex) : undefined}
+      accessible={false}
+      tabIndex={-1}
+      style={pressable && cs.grab}
+    >
       {/* Hover only, no dim: the hover tint lives inside the animated row, so it rotates and fades with it */}
       <AnimatedView style={[styles.row, getItemHeight(itemHeight), themed(theme).row, animatedStyle, slots?.item]}>
         <TouchFeedback {...touch.feedback} borderRadius={theme.radius.md} />

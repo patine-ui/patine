@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { useReducedMotion, useScrollDrag } from '@/core/animation';
@@ -9,6 +9,7 @@ import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import { clamp } from '@/core/utils/track.utils';
+import { createActiveRow } from '@/pickers/wheel/activeRow';
 import { FLING_MS, SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
 import {
@@ -38,7 +39,7 @@ interface UseWheelScrollParams<T> {
 
 /**
  * Drives a snapping wheel list. The scroll position lives in a ref so scroll events never re-render;
- * only the row under the band (`active`) is state. A loop wheel renders several copies and silently
+ * only the row under the band is, and the rows listen to `activeRow` themselves, so a tick doesn't draw the list again. A loop wheel renders several copies and silently
  * jumps back to the middle copy once it settles near an edge.
  */
 export const useWheelScroll = <T>({
@@ -67,7 +68,9 @@ export const useWheelScroll = <T>({
 
   const listRef = useRef<FlatList<number>>(null);
   const scrollY = useAnimatedValue(initialDataIndex * h);
-  const [active, setActive] = useState(initialDataIndex);
+  const [activeRow] = useState(() => createActiveRow(initialDataIndex));
+  const active = useSyncExternalStore(activeRow.subscribe, activeRow.get, activeRow.get);
+  const setActive = activeRow.set;
   const st = useRef({
     tick: initialDataIndex,
     committed: initialDataIndex % Math.max(count, 1),
@@ -118,7 +121,7 @@ export const useWheelScroll = <T>({
         setActive(dataIndex);
       }
     },
-    [drag, h, reduced, st]
+    [drag, h, reduced, setActive, st]
   );
 
   const scrollToLogical = useCallback(
@@ -173,15 +176,16 @@ export const useWheelScroll = <T>({
             st.tick = dataIndex;
             setActive(dataIndex);
             callbacks.current.onTick?.();
-            if (!st.byCode || drag.isHeld()) giveTick();
             const logicalIndex = wrapIndex(dataIndex, count);
+            // Higher the further along, as a dial; a wheel that goes round has no end to climb to.
+            if (!st.byCode || drag.isHeld()) giveTick(loop ? undefined : logicalIndex / Math.max(1, count - 1));
             const item = items[logicalIndex];
             if (item && !item.disabled) callbacks.current.onValueChanging?.(item.value, logicalIndex);
           }
           scheduleSettle(USE_NATIVE_DRIVER ? SETTLE_DELAY.scrollNative : SETTLE_DELAY.scrollWeb);
         },
       }),
-    [count, drag, h, items, layout.total, scheduleSettle, scrollY, st]
+    [count, drag, h, items, layout.total, loop, scheduleSettle, scrollY, setActive, st]
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new value or new items should move the wheel, not a re-render mid-drag.
@@ -213,6 +217,8 @@ export const useWheelScroll = <T>({
     },
     [items, loop, scrollToData, st]
   );
+
+  const toLogical = useCallback((dataIndex: number) => wrapIndex(dataIndex, count), [count]);
 
   const data = useMemo(() => Array.from({ length: layout.total }, (_, i) => i), [layout.total]);
 
@@ -253,7 +259,8 @@ export const useWheelScroll = <T>({
     active,
     activeItem: items[wrapIndex(active, Math.max(count, 1))],
     initialDataIndex,
-    toLogical: (dataIndex: number) => wrapIndex(dataIndex, count),
+    activeRow,
+    toLogical,
     scrollToData,
     scrollToLogical,
     move,
