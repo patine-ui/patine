@@ -11,7 +11,8 @@ import type { InputProps } from './primitives.types';
  * A TextInput in the theme's type and colors: secondary placeholder, primary caret and selection, font scaling capped at
  * `MAX_FONT_SCALE`, and no browser outline, since the field around it draws its own focus. `style` goes on top.
  * One line takes no line height: iOS adds the extra space above the letters, so the text would sit low in its field.
- * Right to left, it says it starts at the start: iOS aligns by the app's own language, so an app that switches would start left.
+ * Right to left, it says it starts at the start: iOS aligns by the app's own language, so an app that switches
+ * would start left, and a browser starts an empty field's placeholder left whatever the page's direction.
  */
 export const Input = ({
   ref,

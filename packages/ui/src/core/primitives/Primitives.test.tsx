@@ -134,6 +134,17 @@ describe('Scroll', () => {
   });
 });
 
+it('starts an empty field at the right in right to left, on iOS and the web', () => {
+  for (const os of ['ios', 'web'] as const)
+    jest.isolateModules(() => {
+      const { Platform } = require('react-native');
+      jest
+        .spyOn(Platform, 'select')
+        .mockImplementation((by) => (by as Record<string, unknown>)[os] ?? (by as { default?: unknown }).default);
+      expect(require('./primitives.styles').styles.inputRtl).toEqual({ textAlign: 'right' });
+    });
+});
+
 describe('VirtualList', () => {
   it('renders its rows with the same defaults as Scroll', async () => {
     await render(
