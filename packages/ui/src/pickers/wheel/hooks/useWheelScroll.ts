@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
+import { useReducedMotion, useScrollDrag } from '@/core/animation';
 import { animatedEvent } from '@/core/animation/animated';
 import { USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
+import type { ScrollElement } from '@/core/animation/animation.types';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
 import { clamp } from '@/core/utils/track.utils';
-import { SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
+import { FLING_MS, SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
 import {
   alignToLap,
@@ -28,6 +30,9 @@ interface UseWheelScrollParams<T> {
   onValueChange?: (value: T, index: number) => void;
   onValueChanging?: (value: T, index: number) => void;
   onDragStart?: () => void;
+  /** Each row that passes under the band */
+  onTick?: () => void;
+  scrollEnabled: boolean;
 }
 
 /**
@@ -45,6 +50,8 @@ export const useWheelScroll = <T>({
   onValueChange,
   onValueChanging,
   onDragStart,
+  onTick,
+  scrollEnabled,
 }: UseWheelScrollParams<T>) => {
   const count = items.length;
   const layout = getLoopLayout(count, loop);
@@ -72,12 +79,33 @@ export const useWheelScroll = <T>({
     heading: null as number | null,
   }).current;
 
-  const callbacks = useRef({ onValueChange, onValueChanging, onDragStart });
-  callbacks.current = { onValueChange, onValueChanging, onDragStart };
+  const callbacks = useRef({ onValueChange, onValueChanging, onDragStart, onTick });
+  callbacks.current = { onValueChange, onValueChanging, onDragStart, onTick };
+
+  const reduced = useReducedMotion();
+
+  // On the web the mouse drags it and lets go at speed, as a finger does, and every step there springs.
+  const drag = useScrollDrag({
+    enabled: IS_WEB,
+    draggable: scrollEnabled && count > 1,
+    horizontal: false,
+    getElement: () => listRef.current?.getScrollableNode() as ScrollElement | null | undefined,
+    onRelease: (offset, speed) => {
+      const target = firstEnabled(items, wrapIndex(offsetToIndex(offset + speed * FLING_MS, h, layout.total), Math.max(count, 1)));
+      const dataIndex = alignToLap(offsetToIndex(offset + speed * FLING_MS, h, layout.total), target, count, loop);
+      st.heading = dataIndex;
+      return dataIndex * h;
+    },
+  });
 
   const scrollToData = useCallback(
     (dataIndex: number, animated: boolean) => {
-      listRef.current?.scrollToOffset({ offset: dataIndex * h, animated });
+      if (IS_WEB && animated && !reduced) drag.glideTo(dataIndex * h);
+      else {
+        // A glide still landing would pull the jump back.
+        drag.stop();
+        listRef.current?.scrollToOffset({ offset: dataIndex * h, animated: animated && !reduced });
+      }
       st.heading = animated ? dataIndex : null;
       if (!animated) {
         st.y = dataIndex * h;
@@ -85,7 +113,7 @@ export const useWheelScroll = <T>({
         setActive(dataIndex);
       }
     },
-    [h, st]
+    [drag, h, reduced, st]
   );
 
   const scrollToLogical = useCallback(
@@ -94,7 +122,7 @@ export const useWheelScroll = <T>({
   );
 
   const settle = useCallback(() => {
-    if (count === 0 || st.dragging || st.momentum) return;
+    if (count === 0 || st.dragging || st.momentum || drag.isHeld()) return;
     // A busy page can stall the browser's smooth scroll long enough to look settled on a row it was only passing.
     if (st.heading !== null && st.tick !== st.heading) scrollToData(clamp(st.heading, 0, layout.total - 1), false);
     const result = getSettleResult({ y: st.y, itemHeight: h, items, committed: st.committed, loop, layout });
@@ -109,7 +137,7 @@ export const useWheelScroll = <T>({
       if (item) callbacks.current.onValueChange?.(item.value, result.logicalIndex);
     }
     if (result.recenterTo !== null) scrollToData(result.recenterTo, false);
-  }, [count, h, items, layout, loop, scrollToData, st]);
+  }, [count, drag, h, items, layout, loop, scrollToData, st]);
 
   const scheduleSettle = useCallback(
     (delay: number) => {
@@ -137,6 +165,7 @@ export const useWheelScroll = <T>({
           if (dataIndex !== st.tick) {
             st.tick = dataIndex;
             setActive(dataIndex);
+            callbacks.current.onTick?.();
             const logicalIndex = wrapIndex(dataIndex, count);
             const item = items[logicalIndex];
             if (item && !item.disabled) callbacks.current.onValueChanging?.(item.value, logicalIndex);

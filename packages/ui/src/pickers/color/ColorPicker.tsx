@@ -2,28 +2,22 @@ import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { useHydrated } from '@/core/hooks/useHydrated';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { COLOR_DISPLAY, DEFAULT_COLOR_DISPLAY, DEFAULT_COLORS } from './color.constants';
+import { DEFAULT_COLORS } from './color.constants';
 import { styles } from './color.styles';
 import type { ColorPickerProps } from './color.types';
 import { getDefaultCopy, resolveColorLabels } from './color.utils';
-import { IosColorLayout } from './components/layouts/IosColorLayout';
-import { MaterialColorLayout } from './components/layouts/MaterialColorLayout';
-import { SwatchesOnly } from './components/layouts/SwatchesOnly';
-import { WebColorLayout } from './components/layouts/WebColorLayout';
+import { ColorLayout } from './components/ColorLayout';
+import { SwatchesOnly } from './components/SwatchesOnly';
 import { useColorPicker } from './hooks/useColorPicker';
 
-const LAYOUTS = {
-  [COLOR_DISPLAY.tabs]: IosColorLayout,
-  [COLOR_DISPLAY.swatches]: MaterialColorLayout,
-  [COLOR_DISPLAY.spectrum]: WebColorLayout,
-};
-
-/** A colour, laid out by `display`: iOS's tabs, Google's circles, or the browser's spectrum. */
+/**
+ * A colour: a square of saturation and brightness, hue and opacity sliders, the hex code to type or copy, and your swatches;
+ * with `showCustom={false}`, only the swatches.
+ */
 export const ColorPicker = ({
   value,
   defaultValue,
   onValueChange,
-  display,
   colors = DEFAULT_COLORS,
   showCustom = true,
   showAlpha = false,
@@ -38,14 +32,13 @@ export const ColorPicker = ({
   const hydrated = useHydrated();
   const theme = useTheme(themeProp);
   const picker = useColorPicker({ value, defaultValue, onValueChange, showAlpha });
-  const Layout = showCustom ? LAYOUTS[display ?? DEFAULT_COLOR_DISPLAY] : SwatchesOnly;
+  const Layout = showCustom ? ColorLayout : SwatchesOnly;
   return (
     <ThemeScope theme={themeProp}>
       <View style={[styles.column, style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
         <Layout
           picker={picker}
           colors={colors}
-          showCustom={showCustom}
           showAlpha={showAlpha}
           copy={onCopy ?? (hydrated ? getDefaultCopy() : null)}
           labels={resolveColorLabels(labels, words.color)}

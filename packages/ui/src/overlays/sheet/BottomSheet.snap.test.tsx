@@ -193,6 +193,14 @@ describe('BottomSheet with snapPoints', () => {
   });
 
   it('takes a tap on the handle as a press, but not one that only stops the sheet', async () => {
+    // Run by hand: on a busy machine the real wait can end between two lines here.
+    const waits: (() => void)[] = [];
+    const later = setTimeout;
+    jest.spyOn(globalThis, 'setTimeout').mockImplementation(((run: () => void, ms?: number) => {
+      if (ms !== ANSWERED_MS) return later(run, ms);
+      waits.push(run);
+      return 0;
+    }) as typeof setTimeout);
     const { handle, spring } = await setup();
     await drag(handle, 0);
     await fireEvent.press(screen.getByRole('slider'));
@@ -202,7 +210,9 @@ describe('BottomSheet with snapPoints', () => {
     expect(height()).toBe('90%');
     await fireEvent.press(screen.getByRole('slider'));
     expect(height()).toBe('90%');
-    await act(() => new Promise((resolve) => setTimeout(() => resolve(undefined), 2 * ANSWERED_MS)));
+    await act(() => {
+      for (const run of waits.splice(0)) run();
+    });
     // A spring that never lands: the sheet is still on its way when it's touched.
     spring.mockImplementation(() => {});
     await fireEvent.press(screen.getByRole('slider'));

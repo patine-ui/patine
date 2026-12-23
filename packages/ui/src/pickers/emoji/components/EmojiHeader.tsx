@@ -36,6 +36,7 @@ export const EmojiHeader = ({
       {showSkinTones && (
         <Touchable
           theme={theme}
+          pressFeel
           onPress={onToneButtonPress}
           role="button"
           aria-label={words.emoji.skinTone}

@@ -63,9 +63,14 @@ export const TONE_SWATCHES = ['✋', '✋🏻', '✋🏼', '✋🏽', '✋🏾',
 
 export const SKIN_TONES: SkinTone[] = [0, 1, 2, 3, 4, 5];
 
+/** An emoji pops toward a mouse and gives under a press. */
+export const EMOJI_FEEL = { rise: 0, lift: 0.15, give: 0.12 } as const;
+
 /** Padding inside the long-press popover of an emoji's skin tones, and its gap from the pressed emoji. */
 export const TONE_POPOVER_PADDING = 4;
 export const TONE_POPOVER_GAP = 4;
+/** How far below its place it starts, over the emoji it came from. */
+export const TONE_POPOVER_RISE = 8;
 
 export const DEFAULT_COLUMNS = 8;
 export const DEFAULT_HEIGHT = 380;
@@ -73,7 +78,7 @@ export const DEFAULT_SHEET_HEIGHT = 420;
 export const DEFAULT_MAX_RECENT = 24;
 export const SECTION_HEADER_HEIGHT = 32;
 /** Cell size before the grid has been measured. */
-export const FALLBACK_CELL_SIZE = 40;
+export const FALLBACK_CELL_SIZE = 44;
 export const EMOJI_TO_CELL_RATIO = 0.62;
 /** Extra rows rendered beyond the first screen. */
 export const INITIAL_ROW_BUFFER = 2;
@@ -84,3 +89,4 @@ export const JUMP_LOCK_MS = 450;
 export const SCROLL_PROBE_OFFSET = 4;
 
 export const INACTIVE_TAB_OPACITY = 0.45;
+export const TAB_INDICATOR_WIDTH = 20;

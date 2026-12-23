@@ -1,7 +1,7 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { animatedMultiply } from '@/core/animation/animated';
-import { AnimatedView, Pressable, View } from '@/core/primitives/View';
+import { FeelView, useRideStyle } from '@/core/animation';
+import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { LIST_LOOK } from '@/display/list/list.constants';
 import { SwipeActions } from './components/SwipeActions';
@@ -30,12 +30,9 @@ export const SwipeableRow = ({
   const theme = useTheme(themeProp);
   const swipe = useSwipeable({ leadingActions, trailingActions, fullSwipe, disabled, onOpenChange, theme });
   const focus = useFocusVisible();
-  const fill = backgroundColor ?? theme.colors[LIST_LOOK.fill];
-  // The row's fill may be the app's own colour, and it follows the swipe.
-  const front = {
-    backgroundColor: fill,
-    transform: [{ translateX: swipe.toEnd === 1 ? swipe.x : animatedMultiply(swipe.x, swipe.toEnd) }],
-  };
+  const follow = useRideStyle(swipe.x, { span: 1, rtl: swipe.toEnd === -1 });
+  // The row's fill may be the app's own colour.
+  const front = { backgroundColor: backgroundColor ?? theme.colors[LIST_LOOK.fill] };
   const actions = { armed: swipe.armed, look: swipe.look, theme, onRun: swipe.run };
   return (
     <ThemeScope theme={themeProp}>
@@ -52,8 +49,8 @@ export const SwipeableRow = ({
           visible={swipe.revealed === SWIPE_SIDE.trailing}
           {...actions}
         />
-        <AnimatedView
-          style={[styles.front, front]}
+        <FeelView
+          style={[styles.front, front, follow]}
           {...swipe.panHandlers}
           {...swipe.keys}
           onFocus={focus.onFocus}
@@ -70,7 +67,7 @@ export const SwipeableRow = ({
               testID={testID ? `${testID}-close` : undefined}
             />
           ) : null}
-        </AnimatedView>
+        </FeelView>
       </View>
     </ThemeScope>
   );

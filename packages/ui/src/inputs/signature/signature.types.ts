@@ -17,7 +17,7 @@ export interface SignaturePadProps extends ThemableProps {
   value?: readonly SignatureStroke[];
   /** The value at first, when it keeps its own state */
   defaultValue?: readonly SignatureStroke[];
-  /** A stroke is finished, or the pad is cleared. Not called when you change `value` */
+  /** A stroke is finished, taken back, or the pad is cleared. Not called when you change `value` */
   onValueChange?: (strokes: SignatureStroke[]) => void;
   /** The pen touches down: e.g. stop a ScrollView around it from scrolling */
   onBegin?: () => void;
@@ -25,12 +25,14 @@ export interface SignaturePadProps extends ThemableProps {
   onEnd?: () => void;
   /** Default: the theme's text colour */
   strokeColor?: string;
-  /** Default: 3 */
+  /** The line at an easy pace, in points: it's thicker where the pen is slow and thinner where it's fast. Default: 3 */
   strokeWidth?: number;
   /** Default: 200 */
   height?: number;
   /** A Clear button in the corner once something's drawn. Default: true */
   showClear?: boolean;
+  /** An Undo button beside it, which takes back the last stroke. Default: true */
+  showUndo?: boolean;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
   /** Its built-in text, for translation */
@@ -44,6 +46,13 @@ export interface SignatureLook {
   fill: keyof Theme['colors'];
   borderColor: keyof Theme['colors'];
   radius: keyof Theme['radius'];
+}
+
+/** A short piece of ink: a line with round ends, as thick as the pen was slow. */
+export interface InkLine {
+  from: SignaturePoint;
+  to: SignaturePoint;
+  width: number;
 }
 
 /** A drawn segment: a rounded bar from one point to the next. */

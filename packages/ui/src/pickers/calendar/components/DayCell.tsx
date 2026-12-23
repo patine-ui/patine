@@ -5,17 +5,17 @@ import { GRID_ROLE } from '@/core/a11y/grid.utils';
 import { useGridCell } from '@/core/a11y/hooks/useFocusGrid';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { pressWithKeys } from '@/core/a11y/press.utils';
+import { FeelView, useLiftStyle, usePressFeel, withFeel } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
 import { Pressable, View } from '@/core/primitives/View';
 import { formatDate, toDateKey } from '@/core/utils/date.utils';
-import { MAX_MARKING_DOTS } from '@/pickers/calendar/calendar.constants';
+import { DAY_FEEL, MAX_MARKING_DOTS } from '@/pickers/calendar/calendar.constants';
 import { styles, themed } from '@/pickers/calendar/calendar.styles';
 import type { DayCellProps } from '@/pickers/calendar/calendar.types';
 import {
-  getBandBox,
   getCellHeight,
   getDayBox,
   getDayLook,
@@ -23,18 +23,19 @@ import {
   getDaySize,
   getDayTextStyle,
   getDotColor,
-  showsRangeBand,
 } from '@/pickers/calendar/calendar.utils';
 
 const ACCESSIBLE_DATE: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 
-export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
+export const DayCell = memo(({ grid, state, hidden, marked, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
   const touch = useTouchFeedback(theme, state.disabled);
+  const feel = usePressFeel(theme, state.disabled);
+  const lifted = useLiftStyle(feel, DAY_FEEL);
   // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's square.
   const focus = useFocusVisible();
   const cell = useGridCell(grid, { value: toDateKey(state.date), rank: getDayRank(state) });
   if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
-  const { date, selected, disabled, outside, today, rangeStart, rangeEnd, marking } = state;
+  const { date, selected, disabled, outside, today, marking } = state;
   const c = theme.colors;
   const sheet = themed(theme);
   const size = getDaySize(height);
@@ -44,7 +45,7 @@ export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale,
   return (
     <Pressable
       ref={cell.ref}
-      {...touch.handlers}
+      {...withFeel(feel, touch.handlers)}
       onPress={disabled ? undefined : () => onSelect(date)}
       onKeyDown={IS_WEB ? pressWithKeys : undefined}
       onFocus={() => {
@@ -63,29 +64,19 @@ export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale,
       {() => (
         <>
           {renderDay ? <TouchFeedback {...touch.feedback} /> : null}
-          {showsRangeBand(state, hasRangeEnd) && (
-            <View
-              style={[
-                styles.band,
-                getBandBox(height, size),
-                sheet.band,
-                rangeStart ? styles.bandFromCenter : rangeEnd ? styles.bandToCenter : null,
-                slots?.rangeBand,
-              ]}
-            />
-          )}
           {renderDay ? (
             renderDay(state, theme)
           ) : (
-            <View
+            <FeelView
               style={[
                 styles.dayInner,
                 getDayBox(size, radius),
-                look.filled && sheet.filled,
+                look.filled && !marked && sheet.filled,
                 look.todaySurface && sheet.todaySurface,
                 slots?.dayInner,
                 today && slots?.todayDay,
-                selected && slots?.selectedDay,
+                selected && !marked && slots?.selectedDay,
+                lifted,
               ]}
             >
               <TouchFeedback {...touch.feedback} borderRadius={radius} />
@@ -116,7 +107,7 @@ export const DayCell = memo(({ grid, state, hidden, hasRangeEnd, height, locale,
                   ))}
                 </View>
               ) : null}
-            </View>
+            </FeelView>
           )}
         </>
       )}

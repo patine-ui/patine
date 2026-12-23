@@ -1,5 +1,5 @@
-import { DEFAULT_SVG_INK, MIN_POINT_DISTANCE } from './signature.constants';
-import type { SegmentBox, SignaturePoint, SignatureStroke, SvgOptions } from './signature.types';
+import { CURVE, DEFAULT_SVG_INK, INK, MIN_POINT_DISTANCE } from './signature.constants';
+import type { InkLine, SegmentBox, SignaturePoint, SignatureStroke, SvgOptions } from './signature.types';
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
@@ -10,29 +10,56 @@ export const addPoint = (stroke: SignatureStroke, point: SignaturePoint): Signat
   return [...stroke, { x: round(point.x), y: round(point.y) }];
 };
 
-/** The box of a bar `width` thick from `a` to `b`, rotated about its centre; a dot when they're the same point. */
-export const segmentBox = (a: SignaturePoint, b: SignaturePoint, width: number): SegmentBox => {
-  const length = Math.hypot(b.x - a.x, b.y - a.y) + width;
+/** The box of a bar `width` thick from one point to another, rotated about its centre; a dot when they're the same point. */
+export const segmentBox = (x1: number, y1: number, x2: number, y2: number, width: number): SegmentBox => {
+  const length = Math.hypot(x2 - x1, y2 - y1) + width;
   return {
-    left: (a.x + b.x) / 2 - length / 2,
-    top: (a.y + b.y) / 2 - width / 2,
+    left: (x1 + x2) / 2 - length / 2,
+    top: (y1 + y2) / 2 - width / 2,
     width: length,
     height: width,
-    angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+    angle: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI,
   };
 };
 
-/** Every segment of a stroke, or one dot for a tap. */
-export const strokeSegments = (stroke: SignatureStroke, width: number): SegmentBox[] => {
+/** A point `t` of the way from `b` to `c`, on a smooth curve through `a`, `b`, `c` and `d` (Catmull-Rom). */
+const onCurve = (a: number, b: number, c: number, d: number, t: number) =>
+  0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+
+/**
+ * A stroke as ink: a smooth curve through its points, thinner where they're far apart. Touches come at a steady beat, so the
+ * gap between two is the pen's speed, and a saved signature redraws as it was signed. A tap is one dot.
+ */
+export const inkLines = (stroke: SignatureStroke, width: number): InkLine[] => {
   const [first] = stroke;
   if (!first) return [];
-  if (stroke.length === 1) return [segmentBox(first, first, width)];
-  return stroke.slice(1).map((point, i) => segmentBox(stroke[i] as SignaturePoint, point, width));
+  if (stroke.length === 1) return [{ from: first, to: first, width }];
+  const lines: InkLine[] = [];
+  let share = 1;
+  let from = first;
+  for (let i = 1; i < stroke.length; i++) {
+    const b = stroke[i - 1] as SignaturePoint;
+    const c = stroke[i] as SignaturePoint;
+    const a = stroke[i - 2] ?? b;
+    const d = stroke[i + 1] ?? c;
+    const gap = Math.hypot(c.x - b.x, c.y - b.y);
+    const target = INK.slow - (INK.slow - INK.fast) * Math.min(1, gap / INK.fastAt);
+    const before = share;
+    share += (target - share) * INK.blend;
+    const pieces = Math.min(CURVE.most, Math.max(1, Math.ceil(gap / CURVE.piece)));
+    for (let k = 1; k <= pieces; k++) {
+      const t = k / pieces;
+      const to = { x: round(onCurve(a.x, b.x, c.x, d.x, t)), y: round(onCurve(a.y, b.y, c.y, d.y, t)) };
+      lines.push({ from, to, width: Math.round((before + (share - before) * t) * width * 100) / 100 });
+      from = to;
+    }
+  }
+  return lines;
 };
 
 export const isSignatureEmpty = (strokes: readonly SignatureStroke[]) => strokes.every((stroke) => stroke.length === 0);
 
-/** An SVG path `d` for the strokes, to draw with react-native-svg or in a browser. A tap becomes a zero-length line. */
+/** An SVG path `d` for the strokes at one width, to draw with react-native-svg or in a browser. A tap becomes a zero-length line. */
 export const signatureToPath = (strokes: readonly SignatureStroke[]) =>
   strokes
     .filter((stroke) => stroke.length > 0)
@@ -45,30 +72,28 @@ export const signatureToPath = (strokes: readonly SignatureStroke[]) =>
 
 const escapeAttribute = (value: string) => value.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** A standalone SVG document of the signature, to save, upload or show in an <img>. */
+/** A standalone SVG document of the signature as it was drawn, thick and thin, to save, upload or show in an <img>. */
 export const signatureToSvg = (
   strokes: readonly SignatureStroke[],
   { width, height, color = DEFAULT_SVG_INK, strokeWidth = 3, backgroundColor }: SvgOptions
 ) => {
   const background = backgroundColor ? `<rect width="100%" height="100%" fill="${escapeAttribute(backgroundColor)}"/>` : '';
-  const path = signatureToPath(strokes);
-  const line = path
-    ? `<path d="${path}" fill="none" stroke="${escapeAttribute(color)}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`
+  const lines = strokes.flatMap((stroke) => inkLines(stroke, strokeWidth));
+  const line = lines.length
+    ? `<g fill="none" stroke="${escapeAttribute(color)}" stroke-linecap="round">${lines
+        .map(({ from, to, width: thick }) => `<path d="M${from.x} ${from.y}L${to.x} ${to.y}" stroke-width="${thick}"/>`)
+        .join('')}</g>`
     : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${background}${line}</svg>`;
 };
 
 /** One segment of a stroke as a rounded bar, turned to its angle, in the stroke's colour. */
-export const getSegmentStyle = (
-  s: { left: number; top: number; width: number; height: number; angle: number },
-  width: number,
-  color: string
-) => ({
+export const getSegmentStyle = (s: { left: number; top: number; width: number; height: number; angle: number }, color: string) => ({
   left: s.left,
   top: s.top,
   width: s.width,
   height: s.height,
-  borderRadius: width / 2,
+  borderRadius: s.height / 2,
   backgroundColor: color,
   transform: [{ rotate: `${s.angle}deg` }],
 });

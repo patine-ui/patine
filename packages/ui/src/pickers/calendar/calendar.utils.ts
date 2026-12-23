@@ -31,6 +31,7 @@ import {
   YEARS_PER_PAGE,
 } from './calendar.constants';
 import type {
+  BandSpan,
   CalendarSelection,
   CalendarView,
   DateRange,
@@ -191,6 +192,25 @@ export const getWeekStates = (grid: Date[][], params: Omit<Parameters<typeof get
 /** A completed range paints a band behind its days; a one-day range has nothing to connect. */
 export const showsRangeBand = (state: DayState, hasRangeEnd: boolean) =>
   state.inRange || (hasRangeEnd && (state.rangeStart || state.rangeEnd) && !(state.rangeStart && state.rangeEnd));
+
+/** The bands through one week: one for each run of days a range covers, from the middle of its first day to the middle of its last. */
+export const getWeekBands = (week: DayState[], hasRangeEnd: boolean, showOutsideDays: boolean): BandSpan[] => {
+  const bands: BandSpan[] = [];
+  let open: BandSpan | undefined;
+  week.forEach((day, column) => {
+    if (!showsRangeBand(day, hasRangeEnd) || (day.outside && !showOutsideDays)) {
+      open = undefined;
+      return;
+    }
+    if (!open || day.rangeStart) {
+      open = { start: (column + (day.rangeStart ? 0.5 : 0)) / week.length, end: 0 };
+      bands.push(open);
+    }
+    open.end = (column + (day.rangeEnd ? 0.5 : 1)) / week.length;
+    if (day.rangeEnd) open = undefined;
+  });
+  return bands;
+};
 
 export const getDayTextColor = (state: DayState, colors: Theme['colors']) => {
   if (state.selected) return colors.onPrimary;

@@ -152,6 +152,8 @@ export interface WheelIndicatorProps {
   itemHeight: number;
   theme: Theme;
   style?: StyleProp<TextStyle>;
+  /** From `useTick`: the band's small knock for each row that passes */
+  tickStyle?: StyleProp<ViewStyle>;
   renderIndicator?: (theme: Theme) => React.ReactNode;
 }
 

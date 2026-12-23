@@ -2,7 +2,7 @@ import { Button } from '@/actions/button/Button';
 import { themed } from '@/ai/chat/chat.styles';
 import { Scroll } from '@/core/primitives/Scroll';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { chipStyles } from './suggestions.styles';
+import { chipStyles, styles } from './suggestions.styles';
 import type { SuggestionChipsProps } from './suggestions.types';
 
 /** Quick replies in a row that scrolls sideways: prompts to start a chat from, or answers to the last question. */
@@ -25,7 +25,7 @@ export const SuggestionChips = ({
         showsHorizontalScrollIndicator={false}
         role="group"
         aria-label={accessibilityLabel}
-        style={style}
+        style={[styles.row, style]}
         contentContainerStyle={sheet.chips}
       >
         {suggestions.map((suggestion) => (

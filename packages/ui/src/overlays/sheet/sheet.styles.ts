@@ -40,7 +40,6 @@ export const styles = StyleSheet.create({
   fromBottom: { transformOrigin: 'center bottom' },
   dropdownScroll: { flexGrow: 0, flexShrink: 1 },
   inline: { overflow: 'hidden' },
-  inlineContent: { position: 'absolute', top: 0, left: 0, right: 0 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 24 },
   dropdownFooter: {
     paddingTop: 8,

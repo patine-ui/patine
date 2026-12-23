@@ -1,12 +1,13 @@
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import { FeelView } from '@/core/animation';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { ClockPartProps } from '@/pickers/time/time.types';
-import { getHandBox, getNumberPlace, getSelectorPlace, getTurn } from '@/pickers/time/time.utils';
+import { getHandBox, getNumberPlace, getSelectorPlace } from '@/pickers/time/time.utils';
 
 /** The round face: numbers around it, a hand from the centre to the chosen one. Drag or tap to choose. */
 export const DialFace = ({ dial, theme, testID }: ClockPartProps) => {
@@ -30,16 +31,17 @@ export const DialFace = ({ dial, theme, testID }: ClockPartProps) => {
       style={[styles.dial, cs.ltr, themed(theme).dial]}
       testID={testID}
     >
-      <AnimatedView pointerEvents="none" style={[styles.fillArea, getTurn(dial.rotation)]}>
+      <FeelView pointerEvents="none" style={[styles.fillArea, dial.handStyle]}>
         <View style={[styles.hand, getHandBox(radius), themed(theme).accent]} />
         <View style={[styles.selector, getSelectorPlace(radius), themed(theme).accent]} />
-      </AnimatedView>
+      </FeelView>
       <View pointerEvents="none" style={[styles.center, themed(theme).accent]} />
       {dial.numbers.map((n) => (
         <View key={`${n.inner ? 'inner' : 'outer'}-${n.value}`} pointerEvents="none" style={[styles.number, getNumberPlace(n.x, n.y)]}>
           <Text
             theme={theme}
             size={n.inner ? 'sm' : 'md'}
+            font="numeric"
             color={n.value === dial.selected ? 'onPrimary' : n.disabled ? 'textDisabled' : 'text'}
           >
             {n.label}

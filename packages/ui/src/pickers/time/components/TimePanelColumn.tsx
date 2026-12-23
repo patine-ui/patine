@@ -6,6 +6,7 @@ import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
 import { useTimePanelColumn } from '@/pickers/time/hooks/useTimePanelColumn';
+import { CELL_FEEL } from '@/pickers/time/time.constants';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { TimePanelColumnProps } from '@/pickers/time/time.types';
 import { getColumnHeight, getPanelCellLabel } from '@/pickers/time/time.utils';
@@ -37,13 +38,14 @@ export const TimePanelColumn = ({ column, visibleRows, theme }: TimePanelColumnP
               grid={grid}
               selected={selected}
               theme={theme}
+              pressFeel={CELL_FEEL}
               disabled={item.disabled}
               onPress={() => column.onValueChange(item.value)}
               role={GRID_ROLE.option}
               aria-label={getPanelCellLabel(column, item.label)}
               style={[styles.cell, themed(theme).cell, selected && themed(theme).cellOn]}
             >
-              <Text theme={theme} weight={selected ? 'semibold' : 'regular'} color={selected ? 'onPrimary' : 'text'}>
+              <Text theme={theme} font="numeric" weight={selected ? 'semibold' : 'regular'} color={selected ? 'onPrimary' : 'text'}>
                 {item.label}
               </Text>
             </GridCell>

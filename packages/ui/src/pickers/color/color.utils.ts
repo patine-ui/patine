@@ -1,15 +1,7 @@
 import { IS_WEB } from '@/core/core.constants';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { clamp01 } from '@/core/utils/track.utils';
-import {
-  CHECK_ON_DARK,
-  CHECK_ON_LIGHT,
-  FALLBACK_HEX,
-  IOS_GRID_COLUMNS,
-  IOS_GRID_HUE_START,
-  IOS_GRID_SHADES,
-  LIGHT_LUMINANCE,
-} from './color.constants';
+import { CHECK_ON_DARK, CHECK_ON_LIGHT, FALLBACK_HEX, LIGHT_LUMINANCE } from './color.constants';
 import type { ColorLabels, ColorOption, Hsv, SwatchCell } from './color.types';
 
 const HEX = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -99,32 +91,8 @@ export const getFade = (count: number, from: number, to: number) =>
     opacity: from + (to - from) * t,
   }));
 
-/** One of red, green or blue from 0 to 1, the other two as they are. */
-export const getRgbTrack = (rgb: string, channel: 0 | 1 | 2, count: number) => {
-  const base = hexToRgb(rgb);
-  return steps01(count).map((t) => rgbToHex(base.map((c, i) => (i === channel ? t : c)) as [number, number, number]));
-};
-
 /** The colour from clear to solid. */
 export const getAlphaTrack = (rgb: string, count: number) => steps01(count).map((t) => `${rgb}${toHexByte(t)}`);
-
-/** iOS's spectrum: hue across; down from white through the full colour to black. */
-export const spectrumToHsv = (x: number, y: number): Hsv =>
-  y < 0.5 ? { hue: x, saturation: y * 2, brightness: 1 } : { hue: x, saturation: 1, brightness: 1 - (y - 0.5) * 2 };
-
-/** Where a colour sits on iOS's spectrum: tints above the middle, shades below. */
-export const hsvToSpectrum = ({ hue, saturation, brightness }: Hsv) => ({
-  x: hue,
-  y: brightness >= 1 ? saturation / 2 : 0.5 + (1 - brightness) / 2,
-});
-
-/** iOS's grid: a row of greys from white to black, then each hue from dark shades to pale tints. */
-export const getIosGridColors = () => [
-  steps01(IOS_GRID_COLUMNS).map((t) => hsvToHex({ hue: 0, saturation: 0, brightness: 1 - t })),
-  ...IOS_GRID_SHADES.map((shade) =>
-    Array.from({ length: IOS_GRID_COLUMNS }, (_, c) => hsvToHex({ hue: (IOS_GRID_HUE_START + c / IOS_GRID_COLUMNS) % 1, ...shade }))
-  ),
-];
 
 /** WCAG relative luminance, 0 (black) to 1 (white). */
 export const getLuminance = (hex: string) => {
@@ -143,8 +111,6 @@ export const normalizeOption = (option: ColorOption) => {
     label: label ?? hex,
   };
 };
-
-export const isSwatch = (colors: ColorOption[], color: string) => colors.some((option) => normalizeOption(option).value === color);
 
 export const toSwatchCells = (colors: ColorOption[]): SwatchCell[] =>
   colors.map(normalizeOption).map((cell) => ({
@@ -177,12 +143,6 @@ export const getEyeDropper = (): (() => Promise<string>) | null => {
   const EyeDropper = (globalThis as { EyeDropper?: new () => EyeDropperApi }).EyeDropper;
   return IS_WEB && EyeDropper ? async () => (await new EyeDropper().open()).sRGBHex : null;
 };
-
-/** A thumb's place across (and down) its pad or slider, as fractions of it. */
-export const getThumbPlace = (x: number, y?: number) => ({
-  left: `${x * 100}%` as const,
-  top: y === undefined ? undefined : (`${y * 100}%` as const),
-});
 
 /** A box of the given size and corners. */
 export const getBox = (width: number, height: number, borderRadius?: number) => ({

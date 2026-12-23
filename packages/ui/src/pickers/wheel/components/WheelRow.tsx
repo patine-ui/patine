@@ -66,6 +66,7 @@ const WheelRowImpl = <T,>({
           <Text
             theme={theme}
             size="lg"
+            font="numeric"
             weight={selected ? 'semibold' : 'regular'}
             numberOfLines={1}
             style={[

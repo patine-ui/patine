@@ -1,14 +1,16 @@
 import { act, renderHook } from '@testing-library/react-native';
 
+import { lightTheme } from '@/core/theme/theme.constants';
 import { useClockDial } from './useClockDial';
 
+const { snap } = lightTheme.motion.springs;
 const at = (h: number, m = 0) => new Date(2026, 9, 25, h, m);
 const hhmm = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 const setup = (date: Date, options = {}, inputOnly = false) => {
   const onValueChange = jest.fn();
   const hook = renderHook(() =>
-    useClockDial(date, onValueChange, { format: '12h', dayPeriodLabels: ['AM', 'PM'], ...options }, 0, inputOnly)
+    useClockDial(date, onValueChange, { format: '12h', dayPeriodLabels: ['AM', 'PM'], ...options }, snap, inputOnly)
   );
   return {
     onValueChange,
@@ -80,7 +82,7 @@ describe('useClockDial', () => {
 
   it('moves to the fields, and back to the dial, when input-only mode changes on a mounted picker', async () => {
     const { result, rerender } = await renderHook(
-      ({ inputOnly }: { inputOnly: boolean }) => useClockDial(at(9), jest.fn(), { format: '12h' }, 0, inputOnly),
+      ({ inputOnly }: { inputOnly: boolean }) => useClockDial(at(9), jest.fn(), { format: '12h' }, snap, inputOnly),
       { initialProps: { inputOnly: false } }
     );
     expect(result.current.typing).toBe(false);

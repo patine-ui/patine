@@ -3,6 +3,7 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
+import { CELL_FEEL } from '@/pickers/time/time.constants';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { ClockFieldProps } from '@/pickers/time/time.types';
 import { NUMERIC_KEYBOARD_TYPE } from '@/pickers/wheel/wheel.constants';
@@ -39,6 +40,7 @@ export const ClockField = ({ field, dial, theme, testID }: ClockFieldProps) => {
   return (
     <Touchable
       theme={theme}
+      pressFeel={CELL_FEEL}
       onPress={() => dial.setMode(field)}
       role="button"
       aria-label={words.time[field]}
@@ -47,7 +49,7 @@ export const ClockField = ({ field, dial, theme, testID }: ClockFieldProps) => {
       style={[styles.field, themed(theme).fieldButton, active && themed(theme).fieldButtonOn]}
       testID={id}
     >
-      <Text theme={theme} size="xl" color={active ? 'primary' : 'text'} style={styles.fieldText}>
+      <Text theme={theme} size="xl" font="numeric" color={active ? 'primary' : 'text'} style={styles.fieldText}>
         {dial.fieldText(field)}
       </Text>
     </Touchable>

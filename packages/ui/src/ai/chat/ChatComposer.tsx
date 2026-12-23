@@ -1,10 +1,10 @@
 import { Button } from '@/actions/button/Button';
-import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TextArea } from '@/inputs/textfield/TextArea';
 import { styles, themed } from './chat.styles';
 import type { ChatComposerProps } from './chat.types';
+import { SendArrow } from './components/SendArrow';
 import { useComposer } from './hooks/useComposer';
 
 /**
@@ -60,9 +60,7 @@ export const ChatComposer = ({
           </Button>
         ) : (
           <Button size="icon" aria-label={labels.send} disabled={!composer.canSend} loading={sending} onPress={composer.send}>
-            <Text aria-hidden weight="semibold" style={[styles.sendGlyph, sheet.onPrimary]}>
-              ↑
-            </Text>
+            <SendArrow theme={theme} />
           </Button>
         )}
       </View>

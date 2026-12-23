@@ -53,7 +53,6 @@ export const DateTimeCalendar = ({
           theme={theme}
           value={date}
           onValueChange={onValueChange}
-          style={beside && styles.besideTime}
           testID={testID ? `${testID}-time` : undefined}
         />
       </View>

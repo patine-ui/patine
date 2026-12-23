@@ -71,8 +71,8 @@ describe('formatDateTimeValue', () => {
 
 describe('getCalendarTimeRows', () => {
   it('makes the time beside the calendar about as tall as it', () => {
-    expect(getCalendarTimeRows('list', 'beside')).toBe(9);
-    expect(getCalendarTimeRows('wheel', 'beside')).toBe(9);
+    expect(getCalendarTimeRows('list', 'beside')).toBe(7);
+    expect(getCalendarTimeRows('wheel', 'beside')).toBe(7);
   });
 
   it('gives a few wheels under the calendar, and the web panel a few more', () => {
@@ -83,8 +83,8 @@ describe('getCalendarTimeRows', () => {
 
 describe('fitsBeside', () => {
   it('fits the time beside the calendar when the width holds both, with the card around them', () => {
-    expect(fitsBeside(502, 176)).toBe(true);
-    expect(fitsBeside(501, 176)).toBe(false);
+    expect(fitsBeside(501, 176)).toBe(true);
+    expect(fitsBeside(500, 176)).toBe(false);
     expect(fitsBeside(320, 176)).toBe(false);
   });
 

@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { FeelView } from '@/core/animation';
+import { View } from '@/core/primitives/View';
 import { formatMonthYear } from '@/core/utils/date.utils';
 import { CALENDAR_VIEW, DEFAULT_DAY_HEIGHT } from './calendar.constants';
 import { themed } from './calendar.styles';
@@ -42,7 +43,7 @@ export const WeekStrip = (props: WeekStripProps) => {
     minDate,
     maxDate,
     onWeekChange,
-    animationDuration: theme.animation.duration,
+    spring: theme.motion.springs.snap,
   });
 
   const week = useMemo(
@@ -67,7 +68,7 @@ export const WeekStrip = (props: WeekStripProps) => {
           slots={slots}
         />
       ) : null}
-      <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
+      <FeelView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
         <DayGrid
           label={title}
           minDate={minDate}
@@ -85,7 +86,7 @@ export const WeekStrip = (props: WeekStripProps) => {
           theme={theme}
           slots={slots}
         />
-      </AnimatedView>
+      </FeelView>
     </View>
   );
 };

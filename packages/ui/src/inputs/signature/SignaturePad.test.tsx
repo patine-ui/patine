@@ -60,4 +60,14 @@ describe('SignaturePad', () => {
     expect(onValueChange).toHaveBeenCalledWith([]);
     expect(screen.getByText('Sign here')).toBeTruthy();
   });
+
+  it('takes back the last stroke only', async () => {
+    const onValueChange = jest.fn();
+    const first = [{ x: 1, y: 1 }];
+    await render(<SignaturePad defaultValue={[first, [{ x: 9, y: 9 }]]} onValueChange={onValueChange} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Undo' }));
+    expect(onValueChange).toHaveBeenLastCalledWith([first]);
+    await fireEvent(screen.getByLabelText('Signature'), 'accessibilityAction', { nativeEvent: { actionName: 'undo' } });
+    expect(onValueChange).toHaveBeenLastCalledWith([]);
+  });
 });

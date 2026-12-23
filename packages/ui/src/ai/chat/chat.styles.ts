@@ -8,11 +8,22 @@ export const styles = StyleSheet.create({
   message: { width: '100%', gap: 2 },
   mine: { alignItems: 'flex-end' },
   theirs: { alignItems: 'flex-start' },
-  bubble: { borderWidth: StyleSheet.hairlineWidth },
   composer: { flexDirection: 'row', alignItems: 'flex-end' },
   input: { flex: 1 },
-  sendGlyph: { fontSize: 18, lineHeight: 20 },
-  stopGlyph: { width: 12, height: 12, borderRadius: 2 },
+  arrow: { width: 16, height: 16, alignItems: 'center' },
+  arrowStem: { width: 2, height: 14, borderRadius: 1, marginTop: 1 },
+  /** Two sides of a turned square, its corner at the stem's top. */
+  arrowHead: {
+    position: 'absolute',
+    top: 2.5,
+    width: 9,
+    height: 9,
+    borderTopWidth: 2,
+    borderLeftWidth: 2,
+    borderRadius: 1,
+    transform: [{ rotate: '45deg' }],
+  },
+  stopGlyph: { width: 12, height: 12, borderRadius: 3 },
 });
 
 /** Each side's bubble (`me`, `them`) and its text (`meText`, `themText`). */
@@ -24,7 +35,6 @@ export const themed = createStyles((t) => {
       ...getBubbleCorners(look, from),
       maxWidth: BUBBLE_MAX_WIDTH,
       backgroundColor: colors.background,
-      borderColor: 'transparent',
       paddingHorizontal: t.spacing.md,
       paddingVertical: t.spacing.sm,
     };
@@ -36,7 +46,7 @@ export const themed = createStyles((t) => {
     themText: { color: getBubbleColors(t.colors, look, MESSAGE_FROM.them).text },
     caption: { paddingHorizontal: t.spacing.sm },
     composer: { gap: t.spacing.sm, padding: t.spacing.sm },
-    onPrimary: { color: t.colors.onPrimary },
+    onPrimaryStroke: { borderColor: t.colors.onPrimary },
     onPrimaryFill: { backgroundColor: t.colors.onPrimary },
     // The typing indicator: an incoming bubble's shape and fill, and its dots.
     typing: {
@@ -44,7 +54,6 @@ export const themed = createStyles((t) => {
       borderBottomStartRadius: look.tailRadius,
       backgroundColor: t.colors[look.theirs],
     },
-    dot: { backgroundColor: t.colors.textSecondary },
     chips: { gap: t.spacing.sm, paddingHorizontal: t.spacing.sm },
   };
 });

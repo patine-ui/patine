@@ -1,8 +1,8 @@
-import type { ColorDisplay, ColorLook, ColorOption } from './color.types';
+import type { ColorLook, ColorOption } from './color.types';
 
 export const DEFAULT_COLOR = '#2196F3';
 
-/** Material's palette, then greys, each named for screen readers. */
+/** A spectrum of clear hues, then greys, each named for screen readers. */
 export const DEFAULT_COLORS: ColorOption[] = [
   { value: '#F44336', label: 'Red' },
   { value: '#E91E63', label: 'Pink' },
@@ -30,23 +30,6 @@ export const DEFAULT_COLORS: ColorOption[] = [
   { value: '#FFFFFF', label: 'White' },
 ];
 
-export const COLOR_DISPLAY = {
-  /** iOS's colour picker: Grid, Spectrum and Sliders tabs over an opacity slider and the colour beside your swatches */
-  tabs: 'tabs',
-  /** Google's apps: circles to tap, and a Custom circle that opens the square, hue and hex */
-  swatches: 'swatches',
-  /** The browser's colour input: the saturation square, hue and hex, then your swatches */
-  spectrum: 'spectrum',
-} as const;
-
-export const DEFAULT_COLOR_DISPLAY: ColorDisplay = COLOR_DISPLAY.spectrum;
-
-export const COLOR_TAB = {
-  grid: 'grid',
-  spectrum: 'spectrum',
-  sliders: 'sliders',
-} as const;
-
 /** Slices that draw a gradient without a gradient library; more than the eye tells apart at these sizes. */
 export const SLIDER_SEGMENTS = 36;
 export const PAD_SEGMENTS = 32;
@@ -63,8 +46,6 @@ export const PAD_WHITE = '#FFFFFF';
 export const PAD_BLACK = '#000000';
 export const CHECKER_LIGHT = '#FFFFFF';
 export const CHECKER_DARK = '#D9D9D9';
-export const SWATCH_CHECK = '✓';
-export const CUSTOM_PLUS = '+';
 /** The check on a swatch, dark on light colours and light on dark ones. */
 export const CHECK_ON_LIGHT = '#0B1218';
 export const CHECK_ON_DARK = '#FFFFFF';
@@ -72,30 +53,14 @@ export const CHECK_ON_DARK = '#FFFFFF';
 export const LIGHT_LUMINANCE = 0.45;
 export const HEX_MAX_LENGTH = 9;
 
-/** iOS's grid: 12 hues across, a row of greys over 9 rows from dark shades to pale tints. */
-export const IOS_GRID_COLUMNS = 12;
-export const IOS_GRID_HUE_START = 0.55;
-export const IOS_GRID_SHADES: { saturation: number; brightness: number }[] = [
-  { saturation: 1, brightness: 0.3 },
-  { saturation: 1, brightness: 0.45 },
-  { saturation: 1, brightness: 0.6 },
-  { saturation: 1, brightness: 0.78 },
-  { saturation: 1, brightness: 1 },
-  { saturation: 0.75, brightness: 1 },
-  { saturation: 0.55, brightness: 1 },
-  { saturation: 0.36, brightness: 1 },
-  { saturation: 0.18, brightness: 1 },
-];
+/** The swatches, the sliders' track and the square. */
+export const COLOR_LOOK: ColorLook = { swatchShape: 'circle', swatchSize: 32, trackHeight: 14, padHeight: 168 };
 
-/** The swatches, the sliders' track and the square of the default layout. */
-export const COLOR_LOOK: ColorLook = { swatchShape: 'circle', swatchSize: 32, trackHeight: 12, padHeight: 160 };
-/** The swatches and the spectrum of the `tabs` display. */
-export const TABS_LAYOUT = { swatchSize: 30, padHeight: 200 } as const;
-/** The swatches and the square of the `swatches` display. */
-export const SWATCHES_LAYOUT = { swatchSize: 40, padHeight: 140 } as const;
+/** A swatch pops toward a mouse and gives under a press. */
+export const SWATCH_FEEL = { rise: 0, lift: 0.12, give: 0.1 } as const;
 
-/** iOS's grid cells: as wide as the sheet allows, this tall, so the grid keeps its height on wide screens. */
-export const IOS_GRID_CELL_HEIGHT = 24;
+/** How much a thumb grows under a mouse and while held, as a share of its size. */
+export const COLOR_THUMB_GROW = { hover: 0.08, held: 0.25 } as const;
 
 /** What an unreadable hex becomes. */
 export const FALLBACK_HEX = '#000000';

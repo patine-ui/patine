@@ -34,6 +34,8 @@ export const DEFAULT_DAY_HEIGHT = 44;
 export const MAX_DAY_SIZE = 40;
 /** Of its cell's width, at most, so side-by-side days keep a gap in a narrow calendar. */
 export const DAY_MAX_WIDTH = '90%';
+/** A day gives under a press; its marker does the rest. */
+export const DAY_FEEL = { rise: 0, lift: 0.06, give: 0.08 } as const;
 export const WEEKDAY_ROW_HEIGHT = 28;
 export const MAX_MARKING_DOTS = 3;
 

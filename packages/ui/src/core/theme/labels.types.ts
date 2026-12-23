@@ -60,6 +60,8 @@ export interface SignatureLabels {
   placeholder: string;
   /** Default: 'Clear' */
   clear: string;
+  /** Default: 'Undo' */
+  undo: string;
   /** Read by screen readers. Default: 'Signature' */
   label: string;
   /** The pad's value for screen readers. Defaults: 'Signed', 'Empty' */
@@ -491,19 +493,4 @@ export type EmojiCategoryKey =
   | 'symbols'
   | 'flags';
 
-export type ColorLabelKey =
-  | 'grid'
-  | 'spectrum'
-  | 'sliders'
-  | 'hue'
-  | 'saturation'
-  | 'brightness'
-  | 'opacity'
-  | 'red'
-  | 'green'
-  | 'blue'
-  | 'hex'
-  | 'copy'
-  | 'copied'
-  | 'eyedropper'
-  | 'custom';
+export type ColorLabelKey = 'hue' | 'saturation' | 'brightness' | 'opacity' | 'hex' | 'copy' | 'copied' | 'eyedropper';

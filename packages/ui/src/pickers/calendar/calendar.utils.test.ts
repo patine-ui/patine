@@ -20,6 +20,7 @@ import {
   getQuickGridHeight,
   getRangePresets,
   getStripWeek,
+  getWeekBands,
   getWeekDays,
   getWeekMonth,
   getWeekRow,
@@ -426,5 +427,34 @@ describe('getDateForKey', () => {
     expect(move('PageDown')).toBe('2026-11-30');
     expect(move('PageUp', true)).toBe('2025-10-31');
     expect(move('a')).toBeUndefined();
+  });
+});
+
+describe('getWeekBands', () => {
+  const day = (state: Partial<DayState>) =>
+    ({
+      rangeStart: false,
+      rangeEnd: false,
+      inRange: false,
+      outside: false,
+      ...state,
+    }) as DayState;
+  const none = day({});
+  const first = day({ rangeStart: true });
+  const last = day({ rangeEnd: true });
+  const inside = day({ inRange: true });
+
+  it('runs from the middle of the first day to the middle of the last', () => {
+    expect(getWeekBands([none, first, inside, last], true, true)).toEqual([{ start: 1.5 / 4, end: 3.5 / 4 }]);
+  });
+
+  it('goes edge to edge through a week the range runs across', () => {
+    expect(getWeekBands([inside, inside], true, true)).toEqual([{ start: 0, end: 1 }]);
+  });
+
+  it('draws one for each range, and none until a range has its end or behind hidden days', () => {
+    expect(getWeekBands([first, last, first, last], true, true)).toHaveLength(2);
+    expect(getWeekBands([first, none], false, true)).toEqual([]);
+    expect(getWeekBands([day({ inRange: true, outside: true })], true, false)).toEqual([]);
   });
 });

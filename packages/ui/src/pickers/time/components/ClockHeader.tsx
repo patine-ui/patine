@@ -2,7 +2,7 @@ import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus'
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { CLOCK_MODE } from '@/pickers/time/time.constants';
+import { CELL_FEEL, CLOCK_MODE } from '@/pickers/time/time.constants';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { ClockPartProps } from '@/pickers/time/time.types';
 import { ClockField } from './ClockField';
@@ -21,6 +21,7 @@ export const ClockHeader = ({ dial, theme, testID }: ClockPartProps) => {
       <Touchable
         ref={ref}
         {...itemProps}
+        pressFeel={CELL_FEEL}
         theme={theme}
         onPress={() => dial.selectPeriod(isPM)}
         role="radio"

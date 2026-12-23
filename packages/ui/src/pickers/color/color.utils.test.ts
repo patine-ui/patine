@@ -6,16 +6,11 @@ import {
   getEyeDropper,
   getFade,
   getHueTrack,
-  getIosGridColors,
-  getRgbTrack,
   hexToHsv,
   hsvToHex,
-  hsvToSpectrum,
-  isSwatch,
   normalizeHex,
   normalizeOption,
   resolveColorLabels,
-  spectrumToHsv,
   splitAlpha,
   toSwatchCells,
   withAlpha,
@@ -60,38 +55,13 @@ describe('hex and HSV', () => {
   });
 });
 
-describe("iOS's spectrum", () => {
-  it('runs from white through the full colour to black', () => {
-    expect(spectrumToHsv(0, 0)).toEqual({ hue: 0, saturation: 0, brightness: 1 });
-    expect(spectrumToHsv(0.5, 0.5)).toEqual({ hue: 0.5, saturation: 1, brightness: 1 });
-    expect(spectrumToHsv(0, 1)).toEqual({ hue: 0, saturation: 1, brightness: 0 });
-  });
-
-  it('places tints above the middle and shades below', () => {
-    expect(hsvToSpectrum({ hue: 0.2, saturation: 0.5, brightness: 1 })).toEqual({ x: 0.2, y: 0.25 });
-    expect(hsvToSpectrum({ hue: 0.2, saturation: 1, brightness: 0.5 })).toEqual({ x: 0.2, y: 0.75 });
-  });
-});
-
 describe('tracks', () => {
-  it('draws hue, one RGB channel, opacity and the pad fades', () => {
+  it('draws hue, opacity and the pad fades', () => {
     const hue = getHueTrack(7);
     expect(hue[0]).toBe('#FF0000');
     expect(hue[6]).toBe('#FF0000');
-    expect(getRgbTrack('#336699', 0, 2)).toEqual(['#006699', '#FF6699']);
     expect(getAlphaTrack('#336699', 2)).toEqual(['#33669900', '#336699FF']);
     expect(getFade(3, 1, 0).map((f) => f.opacity)).toEqual([1, 0.5, 0]);
-  });
-});
-
-describe("iOS's grid", () => {
-  it('is 12 across: a grey row from white to black, then 9 rows of shades and tints', () => {
-    const grid = getIosGridColors();
-    expect(grid).toHaveLength(10);
-    expect(grid.every((row) => row.length === 12)).toBe(true);
-    expect(grid[0]?.[0]).toBe('#FFFFFF');
-    expect(grid[0]?.[11]).toBe('#000000');
-    expect(new Set(grid.flat()).size).toBe(120);
   });
 });
 
@@ -101,11 +71,6 @@ describe('swatches', () => {
       { key: '#FF0000', value: '#FF0000', label: '#FF0000' },
       { key: '#00FF00', value: '#00FF00', label: 'Green' },
     ]);
-  });
-
-  it('knows whether a colour is one of them', () => {
-    expect(isSwatch(['#f00'], '#FF0000')).toBe(true);
-    expect(isSwatch(['#f00'], '#FF0001')).toBe(false);
   });
 
   it('checks dark on light colours and light on dark ones', () => {

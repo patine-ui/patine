@@ -21,7 +21,7 @@ export const ColorPickerField = (props: ColorPickerFieldProps) => {
         {...field}
         onClear={v.clear}
         displayValue={field.displayValue ?? hex ?? ''}
-        icon={hex ? <View style={[styles.fieldSwatch, themed(theme).small, fillOf(hex)]} /> : null}
+        icon={hex ? <View style={[styles.fieldSwatch, themed(theme).border, fillOf(hex)]} /> : null}
       >
         {(state) => (
           <ColorPickerSheet

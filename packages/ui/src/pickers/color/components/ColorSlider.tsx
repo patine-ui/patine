@@ -1,15 +1,15 @@
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { FeelView } from '@/core/animation';
 import { KNOB_SIZE } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
-import { useTrackPan } from '@/core/hooks/useTrackPan';
-import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { fillOf } from '@/core/utils/style.utils';
 import { clamp01 } from '@/core/utils/track.utils';
 import { COLOR_LOOK, COLOR_STEP } from '@/pickers/color/color.constants';
 import { knobStyles, styles, themed } from '@/pickers/color/color.styles';
 import type { ColorSliderProps } from '@/pickers/color/color.types';
-import { getCenteredTop, getRailBox, getThumbPlace, roundOf, toSlices } from '@/pickers/color/color.utils';
+import { getCenteredTop, getRailBox, roundOf, toSlices } from '@/pickers/color/color.utils';
+import { useColorThumb } from '@/pickers/color/hooks/useColorThumb';
 import { Checkerboard } from './Checkerboard';
 
 const INSET = KNOB_SIZE / 2;
@@ -22,61 +22,44 @@ export const ColorSlider = ({
   colors,
   thumbColor,
   valueText,
-  showLabel = false,
-  showValue = false,
   checkered = false,
   theme,
   slots,
   testID,
 }: ColorSliderProps) => {
-  const pan = useTrackPan({ onMove: (x) => onValueChange(x), insetX: INSET });
+  const thumb = useColorThumb({ x: value, onMove: (at) => onValueChange(at), insetX: INSET, theme });
   const { trackHeight } = COLOR_LOOK;
   return (
-    <View>
-      {showLabel || showValue ? (
-        <View style={styles.sliderHeader}>
-          <Text theme={theme} size="sm" color="textSecondary" style={slots?.sliderLabel}>
-            {showLabel ? label : ''}
-          </Text>
-          {showValue ? (
-            <Text theme={theme} size="sm" color="textSecondary" style={slots?.sliderLabel}>
-              {valueText}
-            </Text>
-          ) : null}
+    <View
+      style={[styles.slider, slots?.slider]}
+      {...thumb.trackProps}
+      {...adjustableProps({
+        label,
+        valueText,
+        onStep: (direction) => onValueChange(clamp01(value + direction * COLOR_STEP)),
+        onMin: () => onValueChange(0),
+        onMax: () => onValueChange(1),
+      })}
+      testID={testID}
+    >
+      <View pointerEvents="none" style={[styles.rail, cs.ltr, getRailBox(trackHeight, INSET)]}>
+        <View style={[styles.track, roundOf(trackHeight / 2)]}>
+          {checkered ? <Checkerboard /> : null}
+          {toSlices(colors).map(({ key, color }) => (
+            <View key={key} style={[styles.fill, fillOf(color)]} />
+          ))}
         </View>
-      ) : null}
-      <View
-        style={[styles.slider, slots?.slider]}
-        onLayout={pan.onLayout}
-        {...pan.panHandlers}
-        {...adjustableProps({
-          label,
-          valueText,
-          onStep: (direction) => onValueChange(clamp01(value + direction * COLOR_STEP)),
-          onMin: () => onValueChange(0),
-          onMax: () => onValueChange(1),
-        })}
-        testID={testID}
-      >
-        <View pointerEvents="none" style={[styles.rail, cs.ltr, getRailBox(trackHeight, INSET)]}>
-          <View style={[styles.track, roundOf(trackHeight / 2)]}>
-            {checkered ? <Checkerboard /> : null}
-            {toSlices(colors).map(({ key, color }) => (
-              <View key={key} style={[styles.fill, fillOf(color)]} />
-            ))}
-          </View>
-          <View
-            style={[
-              styles.sliderThumb,
-              knobStyles(theme).ring,
-              getThumbPlace(value),
-              getCenteredTop(trackHeight, KNOB_SIZE),
-              fillOf(thumbColor),
-              themed(theme).shadow,
-              slots?.sliderThumb,
-            ]}
-          />
-        </View>
+        <FeelView
+          style={[
+            styles.sliderThumb,
+            knobStyles(theme).ring,
+            getCenteredTop(trackHeight, KNOB_SIZE),
+            fillOf(thumbColor),
+            themed(theme).shadow,
+            slots?.sliderThumb,
+            thumb.style,
+          ]}
+        />
       </View>
     </View>
   );

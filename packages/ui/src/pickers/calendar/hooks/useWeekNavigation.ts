@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useSlideIn } from '@/core/animation/hooks/useSlideIn';
+import { type SpringShape, useSpringSlide } from '@/core/animation';
 import { useSwipe } from '@/core/hooks/useSwipe';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { addDays, isSameDay, toDateKey } from '@/core/utils/date.utils';
@@ -16,7 +16,7 @@ interface UseWeekNavigationParams {
   minDate?: Date;
   maxDate?: Date;
   onWeekChange?: (weekStart: Date) => void;
-  animationDuration: number;
+  spring: SpringShape;
 }
 
 /** The week shown, the slide between weeks, and the arrows and swipe that change it. */
@@ -27,11 +27,11 @@ export const useWeekNavigation = ({
   minDate,
   maxDate,
   onWeekChange,
-  animationDuration,
+  spring,
 }: UseWeekNavigationParams) => {
   const rtl = useDirection() === 'rtl';
   const [weekStart, setWeekStart] = useState(() => getWeekStart(anchor, firstDayOfWeek));
-  const slide = useSlideIn(animationDuration);
+  const slide = useSpringSlide(spring);
   const canPrev = canGoToWeek(weekStart, -1, minDate, maxDate);
   const canNext = canGoToWeek(weekStart, 1, minDate, maxDate);
 
@@ -65,7 +65,7 @@ export const useWeekNavigation = ({
     /** Shows the week holding `date`, without the slide or `onWeekChange`: for a calendar folding into it. */
     showWeek: (date: Date) => setWeekStart(getWeekStart(date, firstDayOfWeek)),
     goToDate,
-    rtl: rtl,
+    rtl,
     slideStyle: slide.style,
     panHandlers,
     isArrowDisabled: (direction: ArrowDirection) => (direction === ARROW_DIRECTION.prev ? !canPrev : !canNext),

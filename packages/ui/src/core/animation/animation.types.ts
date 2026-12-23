@@ -206,6 +206,36 @@ export interface RideOptions {
   grow?: { hover: number; held: number };
 }
 
+/** For `useSpotStyle`. */
+export interface SpotOptions extends Pick<RideOptions, 'hover' | 'held' | 'grow'> {
+  /** How far down, 0 to 1, on a pad */
+  y?: SharedValue<number>;
+}
+
+/** For `useBreathStyle`, as shares of the loop. */
+export interface BreathOptions {
+  /** When it's brightest */
+  peak: number;
+  /** How long before and after that it starts and stops */
+  reach: number;
+  /** How dim it rests */
+  min: number;
+}
+
+/** For `useStretchStyle`. */
+export interface StretchOptions extends Pick<RideOptions, 'rtl'> {
+  start: number;
+  end: number;
+  spring: SpringShape;
+}
+
+/** For `useRevealStyles`, in points. */
+export interface RevealOptions {
+  from: number;
+  to: number;
+  offset: number;
+}
+
 /** For `useSpanStyle`. */
 export interface SpanOptions extends Pick<RideOptions, 'span' | 'rtl'> {
   /** Where it starts. Default: the track's own start */

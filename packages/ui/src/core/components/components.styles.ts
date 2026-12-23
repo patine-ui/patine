@@ -21,6 +21,7 @@ export const styles = StyleSheet.create({
   closeBar_md: { position: 'absolute', width: CLOSE_MARK.md * Math.SQRT2, height: CLOSE_MARK.stroke, borderRadius: 1 },
   closeBarDown: { transform: [{ rotate: '45deg' }] },
   closeBarUp: { transform: [{ rotate: '-45deg' }] },
+  gridMarker: { position: 'absolute' },
   hidden: { opacity: 0 },
   checkMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
   /** The Checkbox's check: two sides of a turned box. */

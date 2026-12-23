@@ -1,10 +1,11 @@
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
+import { ChevronMark } from '@/core/components/ChevronMark';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
-import { TIME_RANGE_ARROW } from '@/pickers/time/time.constants';
+import { CELL_FEEL } from '@/pickers/time/time.constants';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { RangeEndsProps } from '@/pickers/time/time.types';
 
@@ -34,8 +35,13 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
         <Text theme={theme} size="xs" weight="medium" color={on ? 'primary' : 'textSecondary'}>
           {item.label}
         </Text>
-        <Touchable theme={theme} {...radio(item)} style={[styles.rangeBox, themed(theme).box, on && themed(theme).boxOn]}>
-          <Text theme={theme} size="lg" weight="medium" color={on ? 'primary' : 'text'}>
+        <Touchable
+          theme={theme}
+          pressFeel={CELL_FEEL}
+          {...radio(item)}
+          style={[styles.rangeBox, themed(theme).box, on && themed(theme).boxOn]}
+        >
+          <Text theme={theme} size="lg" font="numeric" weight="medium" color={on ? 'primary' : 'text'}>
             {item.time}
           </Text>
         </Touchable>
@@ -47,9 +53,7 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
       <View role="radiogroup" aria-label={words.time.range} style={styles.rangeBoxes} testID={testID}>
         {box(items[0])}
         <View style={styles.rangeArrow}>
-          <Text theme={theme} color="textSecondary">
-            {TIME_RANGE_ARROW}
-          </Text>
+          <ChevronMark />
           <Text theme={theme} size="xs" color="textSecondary">
             {duration}
           </Text>

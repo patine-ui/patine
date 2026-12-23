@@ -933,7 +933,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     value: '#E91E63',
     code: 'value={color} onValueChange={setColor}',
     controls: [
-      { prop: 'display', options: ['auto', 'tabs', 'swatches', 'spectrum'], unset: 'auto' },
       { prop: 'showAlpha', options: [false, true] },
       { prop: 'showCustom', options: [true, false] },
     ],
@@ -998,12 +997,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     props: { label: 'Label colour', placeholder: 'Pick a colour' },
     value: () => undefined,
     code: 'label="Label colour" placeholder="Pick a colour" value={color} onValueChange={setColor}',
-    controls: [
-      PRESENTATION,
-      { prop: 'display', options: ['auto', 'tabs', 'swatches', 'spectrum'], unset: 'auto' },
-      { prop: 'showAlpha', options: [false, true] },
-      CLEARABLE,
-    ],
+    controls: [PRESENTATION, { prop: 'showAlpha', options: [false, true] }, CLEARABLE],
   },
   pickerField: {
     name: 'DatePickerField',
@@ -1401,6 +1395,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'strokeWidth', options: [3, 2, 5] },
       { prop: 'height', options: [200, 160, 260] },
+      { prop: 'showUndo', options: [true, false] },
       { prop: 'disabled', options: [false, true] },
     ],
   },

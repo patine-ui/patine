@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { FeelView } from '@/core/animation';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { formatMonthYear, startOfMonth } from '@/core/utils/date.utils';
 import { CALENDAR_VIEW, DEFAULT_DAY_HEIGHT } from './calendar.constants';
 import { styles, themed } from './calendar.styles';
@@ -46,7 +47,7 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
   const { theme, firstDayOfWeek, today, isDisabled, selection, select, weekdays } = useDayCalendar(props);
   const [expanded, setExpanded] = useControllableState(expandedProp, () => defaultExpanded, onExpandedChange);
   const anchor = initialDate ?? selection.single ?? today;
-  const navigation = { followDate: selection.single, minDate, maxDate, animationDuration: theme.animation.duration };
+  const navigation = { followDate: selection.single, minDate, maxDate, spring: theme.motion.springs.snap };
   const week = useWeekNavigation({ ...navigation, anchor, firstDayOfWeek, onWeekChange });
   const month = useMonthNavigation({ ...navigation, anchor: startOfMonth(anchor), onMonthChange });
   const expansion = useCalendarExpansion({
@@ -58,7 +59,7 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
     selected: selection.single,
     today,
     rowHeight: dayHeight,
-    duration: theme.animation.duration,
+    spring: theme.motion.springs.heavy,
     showWeek: week.showWeek,
     showMonth: month.showMonth,
   });
@@ -92,9 +93,9 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
       ) : null}
       <View {...(enableSwipe ? expansion.panHandlers : {})}>
         {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
-        <AnimatedView style={[styles.expandClip, expansion.clipStyle]}>
-          <AnimatedView style={expansion.gridStyle}>
-            <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
+        <FeelView style={[styles.expandClip, expansion.clipStyle]}>
+          <FeelView style={expansion.gridStyle}>
+            <FeelView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
               <DayGrid
                 label={title}
                 minDate={minDate}
@@ -112,9 +113,9 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
                 theme={theme}
                 slots={slots}
               />
-            </AnimatedView>
-          </AnimatedView>
-        </AnimatedView>
+            </FeelView>
+          </FeelView>
+        </FeelView>
         <ExpandHandle expanded={expanded} draggable={enableSwipe} onPress={() => setExpanded(!expanded)} theme={theme} slots={slots} />
       </View>
     </View>

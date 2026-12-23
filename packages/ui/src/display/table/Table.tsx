@@ -1,11 +1,10 @@
-import { ROW_FEEL } from '@/core/animation';
-import { useAnimatedTo } from '@/core/animation/hooks/useAnimatedTo';
+import { FeelView, ROW_FEEL, useGlowStyle, useSpringTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Skeleton } from '@/feedback/skeleton/Skeleton';
 import { Heading } from '@/foundations/text/Heading';
@@ -70,9 +69,8 @@ export const Table = <T,>({
     defaultSelectedKeys,
     onSelectedKeysChange,
   });
-  const opacity = useAnimatedTo(loading && rows.length > 0 ? STALE_OPACITY : 1, { duration: theme.animation.duration });
-  // An animated value: the old rows dim while new ones load.
-  const stale = { opacity };
+  // The old rows dim while new ones load.
+  const stale = useGlowStyle(useSpringTo(loading && rows.length > 0 ? 1 : 0, theme.motion.springs.snap), { from: 1, to: STALE_OPACITY });
   const cellBox = (column: TableColumn<T>) => [getColumnBox(column), styles.cell, sheet.cell, styles[column.align ?? 'start']];
 
   const headerTitle = (column: TableColumn<T>) => (
@@ -212,10 +210,10 @@ export const Table = <T,>({
     ) : null;
 
   const content = (
-    <AnimatedView role="rowgroup" pointerEvents={loading ? 'none' : 'auto'} style={stale}>
+    <FeelView role="rowgroup" pointerEvents={loading ? 'none' : 'auto'} style={stale}>
       {rows.length > 0 ? body : loading ? placeholder : empty}
       {footer}
-    </AnimatedView>
+    </FeelView>
   );
 
   const table = (

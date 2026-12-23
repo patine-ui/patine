@@ -96,7 +96,7 @@ export const getTimeZoneOffset = (id: string, date = new Date()): number | null 
   }, null);
 };
 
-/** 'GMT', 'GMT+1', 'GMT-3', 'GMT+5:30': how iOS and Android write an offset. */
+/** 'GMT', 'GMT+1', 'GMT-3', 'GMT+5:30'. */
 export const formatGmtOffset = (minutes: number) => {
   if (minutes === 0) return GMT;
   const abs = Math.abs(minutes);

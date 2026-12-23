@@ -8,7 +8,7 @@ export const PageIndicator = ({ count, value, onValueChange, label: labelProp, t
   const words = useLabels();
   const label = labelProp ?? words.carousel.slide;
   const theme = useTheme(themeProp);
-  const position = useAnimatedTo(value, { duration: theme.animation.duration });
+  const position = useAnimatedTo(value, { spring: theme.motion.springs.snap });
   return (
     <Dots
       count={count}

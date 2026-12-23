@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { Animated, GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
+import type { GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
 
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DeepPartial, FocusGrid, ValueOf } from '@/core/core.types';
@@ -202,9 +202,9 @@ export interface CalendarExpansion {
   /** Dragging down or up opens or folds the month, which follows the finger */
   panHandlers: GestureResponderHandlers;
   /** Clips the grid to one row folded and all of them open */
-  clipStyle: { height: Animated.AnimatedInterpolation<number> };
+  clipStyle: ViewStyle;
   /** Shifts the month up so the week it opens from or folds into stays in place; none while folded */
-  gridStyle?: { transform: { translateY: Animated.AnimatedInterpolation<number> }[] };
+  gridStyle?: ViewStyle;
 }
 
 export interface ExpandHandleProps {
@@ -280,6 +280,12 @@ export interface DayGridProps {
   slots?: SlotStyles<CalendarSlot>;
 }
 
+/** A range's band through one week, from and to where, 0 to 1 across it in reading order. */
+export interface BandSpan {
+  start: number;
+  end: number;
+}
+
 export interface WeekdayRowProps {
   weekdays: Weekday[];
   theme: Theme;
@@ -290,7 +296,8 @@ export interface DayCellProps {
   grid: FocusGrid;
   state: DayState;
   hidden: boolean;
-  hasRangeEnd: boolean;
+  /** One marker glides behind the chosen day, so the day itself isn't filled */
+  marked: boolean;
   height: number;
   locale?: Locale;
   renderDay?: CalendarBaseProps['renderDay'];

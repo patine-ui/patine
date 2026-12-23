@@ -15,6 +15,7 @@ export const CountryButton = ({ country, open, picking, disabled, theme, slots, 
     <Touchable
       theme={theme}
       ripple={false}
+      pressFeel
       onPress={open}
       disabled={disabled}
       role="button"

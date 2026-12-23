@@ -10,6 +10,7 @@ export const EntryToggle = ({ dial, theme, testID }: ClockPartProps) => {
   return (
     <Touchable
       theme={theme}
+      pressFeel
       onPress={dial.toggleTyping}
       role="button"
       aria-label={dial.typing ? words.time.toDial : words.time.toKeyboard}

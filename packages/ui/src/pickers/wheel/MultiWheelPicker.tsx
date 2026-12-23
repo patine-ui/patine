@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { useTick } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
@@ -25,11 +26,12 @@ export const MultiWheelPicker = ({
   testID,
 }: MultiWheelPickerProps) => {
   const theme = useTheme(themeProp);
+  const band = useTick(theme.motion.springs.snap);
   const visible = toOddCount(visibleItems);
   return (
     <ThemeScope theme={themeProp}>
       <View style={[heightOf(itemHeight * visible), style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
-        <WheelIndicator itemHeight={itemHeight} theme={theme} style={slots?.indicator} />
+        <WheelIndicator itemHeight={itemHeight} theme={theme} style={slots?.indicator} tickStyle={band.style} />
         <View style={styles.columns}>
           {columns.map(({ key, flex, width, suffix, styles: columnSlots, ...column }, i) => {
             const sep = resolveSeparator(separator, i);
@@ -48,6 +50,10 @@ export const MultiWheelPicker = ({
                 )}
                 <WheelPicker
                   {...column}
+                  onValueChanging={(value, index) => {
+                    band.tick();
+                    column.onValueChanging?.(value, index);
+                  }}
                   theme={themeProp}
                   itemHeight={itemHeight}
                   visibleItems={visible}

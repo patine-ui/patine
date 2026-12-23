@@ -1,14 +1,15 @@
 import { A11Y_ACTION, ADJUSTABLE_ACTIONS, KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import { FeelView } from '@/core/animation';
 import { cs } from '@/core/core.styles';
-import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { View } from '@/core/primitives/View';
 import { fillOf } from '@/core/utils/style.utils';
 import { clamp01 } from '@/core/utils/track.utils';
 import { COLOR_STEP, PAD_ACTION } from '@/pickers/color/color.constants';
 import { knobStyles, styles, themed } from '@/pickers/color/color.styles';
 import type { ColorPadProps } from '@/pickers/color/color.types';
-import { getThumbPlace, heightOf } from '@/pickers/color/color.utils';
+import { heightOf } from '@/pickers/color/color.utils';
+import { useColorThumb } from '@/pickers/color/hooks/useColorThumb';
 
 /**
  * A square of colour to tap or drag across. Screen readers step it across with increment and decrement, and up and down
@@ -29,14 +30,13 @@ export const ColorPad = ({
   slots,
   testID,
 }: ColorPadProps) => {
-  const pan = useTrackPan({ onMove: onValueChange });
+  const thumb = useColorThumb({ x, y, onMove: onValueChange, theme });
   const moveX = (by: number) => onValueChange(clamp01(x + by), y);
   const moveY = (by: number) => onValueChange(x, clamp01(y + by));
   return (
     <View
       style={[styles.pad, cs.ltr, heightOf(height), themed(theme).large, slots?.pad]}
-      onLayout={pan.onLayout}
-      {...pan.panHandlers}
+      {...thumb.trackProps}
       accessible
       role="slider"
       aria-label={label}
@@ -58,9 +58,9 @@ export const ColorPad = ({
       <View pointerEvents="none" style={styles.layer}>
         {children}
       </View>
-      <View
+      <FeelView
         pointerEvents="none"
-        style={[styles.padThumb, knobStyles(theme).ring, getThumbPlace(x, y), fillOf(thumbColor), themed(theme).shadow]}
+        style={[styles.padThumb, knobStyles(theme).ring, fillOf(thumbColor), themed(theme).shadow, thumb.style]}
       />
     </View>
   );

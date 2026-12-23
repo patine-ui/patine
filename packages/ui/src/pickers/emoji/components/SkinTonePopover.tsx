@@ -1,9 +1,10 @@
+import { FeelView, useArriveStyle, useSpringPresence } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
-import { Pressable, View } from '@/core/primitives/View';
+import { Pressable } from '@/core/primitives/View';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
 import { fontSizeOf } from '@/core/utils/style.utils';
-import { SKIN_TONES } from '@/pickers/emoji/emoji.constants';
+import { EMOJI_FEEL, SKIN_TONES, TONE_POPOVER_RISE } from '@/pickers/emoji/emoji.constants';
 import { styles, themed } from '@/pickers/emoji/emoji.styles';
 import type { SkinTonePopoverProps } from '@/pickers/emoji/emoji.types';
 import { getPopoverPlace, squareOf, withSkinTone } from '@/pickers/emoji/emoji.utils';
@@ -23,16 +24,28 @@ export const SkinTonePopover = ({
 }: SkinTonePopoverProps) => {
   const words = useLabels();
   const rtl = useDirection() === 'rtl';
+  const { progress } = useSpringPresence({ visible: true, spring: theme.motion.springs.snap });
+  const arrived = useArriveStyle(progress, { y: TONE_POPOVER_RISE, scaleFrom: 0.9 });
   return (
     <>
       <Pressable style={styles.fillArea} onPress={onClose} tabIndex={-1} role="button" aria-label={words.close} />
-      <View style={[styles.tonePopover, getPopoverPlace(left, top, rtl), styles.popoverPad, themed(theme).popover, slots?.skinTonePopover]}>
+      <FeelView
+        style={[
+          styles.tonePopover,
+          getPopoverPlace(left, top, rtl),
+          styles.popoverPad,
+          themed(theme).popover,
+          slots?.skinTonePopover,
+          arrived,
+        ]}
+      >
         {SKIN_TONES.map((tone) => {
           const char = withSkinTone(emoji, tone);
           return (
             <Touchable
               key={tone}
               theme={theme}
+              pressFeel={EMOJI_FEEL}
               onPress={() => onSelect(tone)}
               role="button"
               aria-label={`${emoji.name}, skin tone ${tone}`}
@@ -48,7 +61,7 @@ export const SkinTonePopover = ({
             </Touchable>
           );
         })}
-      </View>
+      </FeelView>
     </>
   );
 };

@@ -8,15 +8,13 @@ import { SwipeableRow } from './SwipeableRow';
 
 // Settle at once.
 jest.mock('@/core/animation', () => {
-  const settle = (value: { setValue: (v: number) => void }, to: number) => ({
-    start: (done?: (r: { finished: boolean }) => void) => {
-      value.setValue(to);
-      done?.({ finished: true });
-    },
-  });
+  const settle = (value: { set: (v: number) => void }, to: number, _spring: unknown, options?: { onEnd?: () => void }) => {
+    value.set(to);
+    options?.onEnd?.();
+  };
   return {
     ...jest.requireActual('@/core/animation'),
-    spring: settle,
+    springTo: settle,
   };
 });
 
@@ -73,7 +71,7 @@ describe('SwipeableRow', () => {
     );
     await swipe(create.mock.calls[0]?.[0] as PanResponderCallbacks, 60);
     expect(onOpenChange).toHaveBeenLastCalledWith('trailing');
-    expect(screen.getByTestId('row-content')).toHaveStyle({ transform: [{ translateX: 80 }] });
+    expect(screen.getByTestId('row-content')).toHaveStyle({ transform: [{ translateX: 80 }, { scale: 1 }] });
   });
 
   it('runs the outermost action on a full swipe', async () => {

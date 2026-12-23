@@ -18,6 +18,8 @@ type Params = Pick<SignaturePadProps, 'value' | 'defaultValue' | 'onValueChange'
 export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onBegin, onEnd, disabled = false }: Params) => {
   const [strokes, setStrokes] = useControllableState<readonly SignatureStroke[]>(value, defaultValue);
   const [current, setCurrent] = useState<SignatureStroke>([]);
+  /** What the last undo or clear took away, to fade out. */
+  const [gone, setGone] = useState<{ id: number; strokes: readonly SignatureStroke[] }>({ id: 0, strokes: NONE });
   const g = useRef({ x: 0, y: 0, scale: 1, stroke: [] as SignatureStroke }).current;
   const latest = useRef({ strokes, onValueChange, onBegin, onEnd, disabled, setStrokes });
   latest.current = { strokes, onValueChange, onBegin, onEnd, disabled, setStrokes };
@@ -25,6 +27,16 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
   const commit = (next: SignatureStroke[]) => {
     latest.current.setStrokes(next);
     latest.current.onValueChange?.(next);
+  };
+
+  const take = (from: number) => {
+    const { strokes: drawn } = latest.current;
+    if (!drawn.length) return;
+    setGone(({ id }) => ({
+      id: id + 1,
+      strokes: drawn.slice(from),
+    }));
+    commit(drawn.slice(0, from));
   };
 
   const end = () => {
@@ -66,6 +78,8 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
     current,
     empty: isSignatureEmpty(strokes) && current.length === 0,
     panHandlers: responder.panHandlers as PanHandlers,
-    clear: () => commit([]),
+    gone,
+    undo: () => take(latest.current.strokes.length - 1),
+    clear: () => take(0),
   };
 };

@@ -17,6 +17,8 @@ export interface MessageBubbleProps extends ViewProps, ThemableProps {
   name?: string;
   /** Under the bubble: a string such as "9:41" or "Read" in small muted text, or any node, such as a colored status with an inline Retry */
   meta?: React.ReactNode;
+  /** Springs in from its sender's side when it's first drawn. Turn it off for messages that were already there. Default: true */
+  appear?: boolean;
   /** Styles for its parts: `bubble`, `text` */
   styles?: SlotStyles<'bubble' | 'text'>;
 }

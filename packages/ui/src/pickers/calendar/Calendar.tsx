@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { FeelView } from '@/core/animation';
+import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
 import { CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT, WEEKDAY_FORMAT } from './calendar.constants';
@@ -68,7 +69,7 @@ export const Calendar = (props: CalendarProps) => {
     minDate,
     maxDate,
     onMonthChange,
-    animationDuration: theme.animation.duration,
+    spring: theme.motion.springs.snap,
   });
   const { month, view } = nav;
 
@@ -138,7 +139,7 @@ export const Calendar = (props: CalendarProps) => {
           />
         )}
         {view === CALENDAR_VIEW.days && (
-          <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
+          <FeelView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
             <DayGrid
               label={title}
               multiple={selection.mode !== CALENDAR_MODE.single}
@@ -157,7 +158,7 @@ export const Calendar = (props: CalendarProps) => {
               theme={theme}
               slots={slots}
             />
-          </AnimatedView>
+          </FeelView>
         )}
       </View>
     </ThemeScope>

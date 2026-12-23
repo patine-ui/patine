@@ -228,7 +228,7 @@ export const getDialPoint = (angle: number, radius: number, size: number) => {
 };
 
 /**
- * The hour under a touch. 12h dials show 12, 1–11 and keep the current half of the day; 24h dials, like Android's, show
+ * The hour under a touch. 12h dials show 12, 1–11 and keep the current half of the day; 24h dials show
  * 12, 1–11 outside and 00, 13–23 on an inner ring.
  */
 export const pickDialHour = (angle: number, distance: number, is12: boolean, isPM: boolean) => {
@@ -401,6 +401,3 @@ export const getNumberPlace = (x: number, y: number) => ({
 
 /** A time panel column as tall as its visible rows. */
 export const getColumnHeight = (rows: number) => ({ height: TIME_CELL_HEIGHT * rows });
-
-/** The dial's turn, an animated angle. */
-export const getTurn = <T>(rotate: T) => ({ transform: [{ rotate }] });

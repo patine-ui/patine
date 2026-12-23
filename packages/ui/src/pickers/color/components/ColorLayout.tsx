@@ -4,16 +4,16 @@ import { View } from '@/core/primitives/View';
 import { COLOR_LOOK } from '@/pickers/color/color.constants';
 import { styles, themed } from '@/pickers/color/color.styles';
 import type { ColorLayoutProps } from '@/pickers/color/color.types';
-import { AlphaSlider, HueSlider } from '@/pickers/color/components/ChannelSliders';
-import { EyedropperIcon } from '@/pickers/color/components/ColorIcons';
-import { ColorPreview } from '@/pickers/color/components/ColorPreview';
-import { HexInput } from '@/pickers/color/components/HexInput';
-import { SaturationPad } from '@/pickers/color/components/SaturationPad';
-import { SwatchGrid } from '@/pickers/color/components/SwatchGrid';
 import { useEyeDropper } from '@/pickers/color/hooks/useEyeDropper';
+import { AlphaSlider, HueSlider } from './ChannelSliders';
+import { EyedropperIcon } from './ColorIcons';
+import { ColorPreview } from './ColorPreview';
+import { HexInput } from './HexInput';
+import { SaturationPad } from './SaturationPad';
+import { SwatchGrid } from './SwatchGrid';
 
-/** The browser's colour input: the saturation square, the eyedropper and colour beside hue and opacity, the hex code, then your swatches. */
-export const WebColorLayout = ({ picker, colors, showAlpha, copy, labels, theme, slots, testID }: ColorLayoutProps) => {
+/** The saturation square, the eyedropper and colour beside hue and opacity, the hex code, then your swatches. */
+export const ColorLayout = ({ picker, colors, showAlpha, copy, labels, theme, slots, testID }: ColorLayoutProps) => {
   const pick = useEyeDropper(picker.select);
   const shared = { picker, labels, theme, slots, testID };
   return (
@@ -23,15 +23,16 @@ export const WebColorLayout = ({ picker, colors, showAlpha, copy, labels, theme,
         {pick ? (
           <Touchable
             theme={theme}
+            pressFeel
             onPress={pick}
             role="button"
             aria-label={labels.eyedropper}
-            style={[styles.iconButton, themed(theme).small]}
+            style={[styles.iconButton, themed(theme).iconButton]}
           >
             <EyedropperIcon color={theme.colors.text} />
           </Touchable>
         ) : null}
-        <ColorPreview color={picker.value} shape="circle" theme={theme} />
+        <ColorPreview color={picker.value} theme={theme} style={slots?.preview} />
         <View style={styles.fill}>
           <HueSlider {...shared} />
           {showAlpha ? <AlphaSlider {...shared} /> : null}
@@ -39,7 +40,6 @@ export const WebColorLayout = ({ picker, colors, showAlpha, copy, labels, theme,
       </View>
       <HexInput
         value={picker.value}
-        rgb={picker.rgb}
         label={labels.hex}
         onValueChange={picker.select}
         copy={copy}

@@ -5,50 +5,16 @@ import { ColorPicker } from './ColorPicker';
 const action = (actionName: string) => ({ nativeEvent: { actionName } });
 
 describe('ColorPicker', () => {
-  describe('tabs', () => {
-    it('picks from the grid, and shows the colour beside your swatches', async () => {
-      const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} display="tabs" />);
-      await fireEvent.press(screen.getByLabelText('#FFFFFF'));
-      expect(onValueChange).toHaveBeenLastCalledWith('#FFFFFF');
-      expect(screen.getByLabelText('#FFFFFF').props.accessibilityState).toMatchObject({ selected: true });
-      await fireEvent.press(screen.getByLabelText('Teal'));
-      expect(onValueChange).toHaveBeenLastCalledWith('#009688');
-    });
-
-    it('moves across the spectrum, and sets red, green and blue on the sliders', async () => {
-      const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} display="tabs" testID="color" />);
-      await fireEvent.press(screen.getByText('Spectrum'));
-      await fireEvent(screen.getByTestId('color-spectrum'), 'accessibilityAction', action('down'));
-      expect(onValueChange.mock.lastCall?.[0]).not.toBe('#FF0000');
-      await fireEvent.press(screen.getByText('Sliders'));
-      expect(screen.getByTestId('color-red').props['aria-valuetext']).toEqual(expect.any(String));
-      await fireEvent.changeText(screen.getByTestId('color-hex'), '#336699');
-      expect(screen.getByTestId('color-green').props['aria-valuetext']).toEqual('102');
-    });
+  it('picks one of your swatches', async () => {
+    const onValueChange = jest.fn();
+    await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} />);
+    expect(screen.getByLabelText('Blue').props.accessibilityState).toMatchObject({ selected: true });
+    await fireEvent.press(screen.getByLabelText('Teal'));
+    expect(onValueChange).toHaveBeenLastCalledWith('#009688');
+    expect(screen.getByLabelText('Teal').props.accessibilityState).toMatchObject({ selected: true });
   });
 
-  describe('swatches', () => {
-    it('picks a circle, and opens the custom colour from the last one', async () => {
-      const onValueChange = jest.fn();
-      await render(<ColorPicker defaultValue="#2196F3" onValueChange={onValueChange} display="swatches" testID="color" />);
-      expect(screen.getByLabelText('Blue').props.accessibilityState).toMatchObject({ selected: true });
-      expect(screen.queryByTestId('color-pad')).toBeNull();
-      await fireEvent.press(screen.getByLabelText('Custom colour'));
-      expect(screen.getByTestId('color-pad')).toBeTruthy();
-      await fireEvent(screen.getByTestId('color-hue'), 'accessibilityAction', action('increment'));
-      expect(onValueChange.mock.lastCall?.[0]).not.toBe('#2196F3');
-    });
-
-    it('opens on the custom colour for a colour off the palette', async () => {
-      await render(<ColorPicker value="#123456" display="swatches" testID="color" />);
-      expect(screen.getByLabelText('Custom colour').props.accessibilityState).toMatchObject({ selected: true, expanded: true });
-      expect(screen.getByTestId('color-pad')).toBeTruthy();
-    });
-  });
-
-  describe('spectrum, the default', () => {
+  describe('any colour', () => {
     it('steps the square, keeps the hue through grey, and takes a typed hex code', async () => {
       const onValueChange = jest.fn();
       await render(<ColorPicker defaultValue="#FF0000" onValueChange={onValueChange} testID="color" />);
@@ -95,7 +61,7 @@ describe('ColorPicker', () => {
   it('shows only your swatches without showCustom', async () => {
     await render(<ColorPicker colors={['#111111', '#222222']} showCustom={false} testID="color" />);
     expect(screen.getByLabelText('#111111')).toBeTruthy();
-    expect(screen.queryByText('Grid')).toBeNull();
+    expect(screen.queryByTestId('color-pad')).toBeNull();
     expect(screen.queryByTestId('color-hex')).toBeNull();
   });
 });

@@ -1,8 +1,9 @@
 import { StyleSheet } from 'react-native';
 
+import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { SEARCH_HEIGHT } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { INACTIVE_TAB_OPACITY, SECTION_HEADER_HEIGHT, TONE_POPOVER_PADDING } from './emoji.constants';
+import { INACTIVE_TAB_OPACITY, SECTION_HEADER_HEIGHT, TAB_INDICATOR_WIDTH, TONE_POPOVER_PADDING } from './emoji.constants';
 
 export const styles = StyleSheet.create({
   inactiveTab: { opacity: INACTIVE_TAB_OPACITY },
@@ -14,20 +15,20 @@ export const styles = StyleSheet.create({
   toneButton: { alignItems: 'center', justifyContent: 'center' },
   toneButtonText: { fontSize: 20 },
   toneMenu: { flexDirection: 'row', justifyContent: 'space-around', padding: 4, marginTop: 6 },
-  toneOption: { padding: 6 },
+  toneOption: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   toneOptionText: { fontSize: 22 },
   tonePopover: { position: 'absolute', flexDirection: 'row', borderWidth: StyleSheet.hairlineWidth },
   bar: { flexDirection: 'row', marginTop: 6 },
   barTop: { borderBottomWidth: StyleSheet.hairlineWidth },
   barBottom: { borderTopWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, height: 40, alignItems: 'center', justifyContent: 'center' },
+  tab: { flex: 1, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   tabIcon: { fontSize: 18 },
-  tabIndicator: { position: 'absolute', left: '25%', right: '25%', height: 2.5, borderRadius: 2 },
+  tabMarker: { position: 'absolute', alignItems: 'center' },
+  tabIndicator: { width: TAB_INDICATOR_WIDTH, height: 3, borderRadius: 2 },
   tabIndicatorTop: { bottom: 0 },
   tabIndicatorBottom: { top: 0 },
   sectionHeader: { height: SECTION_HEADER_HEIGHT, justifyContent: 'flex-end', paddingHorizontal: 4, paddingBottom: 6 },
   cell: { alignItems: 'center', justifyContent: 'center' },
-  cellPressed: { transform: [{ scale: 1.15 }] },
   empty: { alignItems: 'center' },
 });
 

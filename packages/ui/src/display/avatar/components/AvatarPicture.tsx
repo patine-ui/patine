@@ -15,7 +15,7 @@ interface Props {
 
 /** The picture over the avatar's fill, fading in once it loads. On its own, so an avatar of initials animates nothing. */
 export const AvatarPicture = ({ source, loaded, onLoad, onError, testID }: Props) => {
-  const opacity = useAnimatedTo(loaded ? 1 : 0, { duration: useTheme().animation.duration });
+  const opacity = useAnimatedTo(loaded ? 1 : 0, { spring: useTheme().motion.springs.snap });
   // An animated value: the picture fades in once it loads.
   const fade = { opacity };
   return <AnimatedImage source={source} onLoad={onLoad} onError={onError} style={[styles.fill, fade]} resizeMode="cover" testID={testID} />;

@@ -9,7 +9,7 @@ import { ColorPad } from './ColorPad';
 const WHITE_FADE = getFade(PAD_SEGMENTS, 1, 0);
 const BLACK_FADE = getFade(PAD_SEGMENTS, 0, 1);
 
-/** The browser's and Material's square: saturation across, brightness up, over the current hue. */
+/** The square: saturation across, brightness up, over the current hue. */
 export const SaturationPad = ({
   picker,
   labels,

@@ -38,7 +38,7 @@ export const Carousel = ({
   const words = useLabels();
   const labels = { ...words.carousel, ...labelsProp };
   const pager = usePager({ ...rest, scrollEnabled, gap: gapProp ?? theme.spacing.md });
-  const fallback = useAnimatedTo(pager.index, { duration: theme.animation.duration });
+  const fallback = useAnimatedTo(pager.index, { spring: theme.motion.springs.snap });
   const focus = useFocusVisible();
   const arrows = (showArrows ?? platform === 'web') && pager.count > 1;
   const sizeKey = pager.horizontal ? 'width' : 'height';

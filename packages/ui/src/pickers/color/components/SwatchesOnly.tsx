@@ -3,8 +3,8 @@ import { View } from '@/core/primitives/View';
 import { COLOR_LOOK } from '@/pickers/color/color.constants';
 import { styles } from '@/pickers/color/color.styles';
 import type { ColorLayoutProps } from '@/pickers/color/color.types';
-import { AlphaSlider } from '@/pickers/color/components/ChannelSliders';
-import { SwatchGrid } from '@/pickers/color/components/SwatchGrid';
+import { AlphaSlider } from './ChannelSliders';
+import { SwatchGrid } from './SwatchGrid';
 
 /** `showCustom={false}`: only your swatches, and opacity if asked for. */
 export const SwatchesOnly = ({ picker, colors, showAlpha, labels, theme, slots, testID }: ColorLayoutProps) => (

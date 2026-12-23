@@ -2,16 +2,10 @@ import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { ValueOf } from '@/core/core.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
-import type { COLOR_DISPLAY, COLOR_TAB } from './color.constants';
 
 /** A swatch: a hex colour, or one with a name for screen readers. */
 export type ColorOption = string | { value: string; label?: string };
-
-export type ColorDisplay = ValueOf<typeof COLOR_DISPLAY>;
-
-export type ColorTab = ValueOf<typeof COLOR_TAB>;
 
 /** Hue, saturation and brightness, each 0–1. */
 export interface Hsv {
@@ -20,12 +14,9 @@ export interface Hsv {
   brightness: number;
 }
 
-export type ColorLabels = Record<
-  ColorTab | keyof Hsv | 'opacity' | 'red' | 'green' | 'blue' | 'hex' | 'copy' | 'copied' | 'eyedropper' | 'custom',
-  string
->;
+export type ColorLabels = Record<keyof Hsv | 'opacity' | 'hex' | 'copy' | 'copied' | 'eyedropper', string>;
 
-export type ColorPickerSlot = 'container' | 'swatch' | 'pad' | 'slider' | 'sliderThumb' | 'sliderLabel' | 'hexInput' | 'preview';
+export type ColorPickerSlot = 'container' | 'swatch' | 'pad' | 'slider' | 'sliderThumb' | 'hexInput' | 'preview';
 
 export interface ColorLook {
   swatchShape: 'circle' | 'square';
@@ -41,17 +32,15 @@ export interface ColorPickerProps extends ThemableProps {
   defaultValue?: string;
   /** Fires with the colour as '#RRGGBB' ('#RRGGBBAA' below full opacity) on a tap, a slider or pad move, or a typed code. */
   onValueChange?: (color: string) => void;
-  /** iOS's tabs, Google's circles with a Custom one, or the browser's spectrum. Default: 'spectrum' */
-  display?: ColorDisplay;
   /** Your swatches. Default: 24 colours, named for screen readers */
   colors?: ColorOption[];
-  /** The grid, spectrum, sliders and hex field, for any colour. Without them only `colors` show. Default: true */
+  /** The square, hue slider and hex field, for any colour. Without them only `colors` show. Default: true */
   showCustom?: boolean;
   /** An opacity slider; the value gains two hex digits below full opacity. Default: false */
   showAlpha?: boolean;
   /** Copy the hex code: shown as a button in the hex field. Default: the browser's clipboard on the web, none on native */
   onCopy?: (hex: string) => unknown;
-  /** Names of the tabs, sliders and buttons, also read by screen readers. Default: English */
+  /** Names of the sliders and buttons, also read by screen readers. Default: English */
   labels?: Partial<ColorLabels>;
   /** The outer view, for layout */
   style?: StyleProp<ViewStyle>;
@@ -60,11 +49,10 @@ export interface ColorPickerProps extends ThemableProps {
   testID?: string;
 }
 
-/** What every layout gets: the colour, its setters and the resolved options. */
+/** What the picker's body gets: the colour, its setters and the resolved options. */
 export interface ColorLayoutProps {
   picker: ColorPickerState;
   colors: ColorOption[];
-  showCustom: boolean;
   showAlpha: boolean;
   copy: ((hex: string) => unknown) | null;
   labels: ColorLabels;
@@ -95,15 +83,10 @@ export interface SwatchGridProps {
   colors: ColorOption[];
   shape: ColorLook['swatchShape'];
   size: number;
-  /** One row to scroll sideways, as iOS shows saved colours, instead of rows that wrap */
-  scroll?: boolean;
   selected: string;
   onSelect: (color: string) => void;
-  /** A last circle that opens the custom colour, checked while the colour isn't a swatch */
-  custom?: { open: boolean; label: string; onPress: () => void };
   theme: Theme;
   slots?: SlotStyles<ColorPickerSlot>;
-  testID?: string;
 }
 
 export interface ColorSliderProps {
@@ -113,10 +96,8 @@ export interface ColorSliderProps {
   /** The track's gradient, from 0 to 1 */
   colors: string[];
   thumbColor: string;
-  /** What a screen reader reads, and iOS shows beside the slider */
+  /** What a screen reader reads */
   valueText: string;
-  showLabel?: boolean;
-  showValue?: boolean;
   /** A checkerboard behind the track, for opacity */
   checkered?: boolean;
   theme: Theme;
@@ -145,13 +126,11 @@ export interface ColorPadProps {
 
 export interface HexInputProps {
   value: string;
-  rgb: string;
   label: string;
   onValueChange: (color: string) => void;
   copy: ((hex: string) => unknown) | null;
   copyLabel: string;
   copiedLabel: string;
-  showPreview?: boolean;
   theme: Theme;
   slots?: SlotStyles<ColorPickerSlot>;
   testID?: string;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useSlideIn } from '@/core/animation/hooks/useSlideIn';
+import { type SpringShape, useSpringSlide } from '@/core/animation';
 import { useSwipe } from '@/core/hooks/useSwipe';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { addMonths, isSameMonth, startOfMonth, toDateKey } from '@/core/utils/date.utils';
@@ -15,22 +15,15 @@ interface UseMonthNavigationParams {
   minDate?: Date;
   maxDate?: Date;
   onMonthChange?: (month: Date) => void;
-  animationDuration: number;
+  spring: SpringShape;
 }
 
 /** Visible month, day/month/year view, slide animation between months and swipe to change month. */
-export const useMonthNavigation = ({
-  anchor,
-  followDate,
-  minDate,
-  maxDate,
-  onMonthChange,
-  animationDuration,
-}: UseMonthNavigationParams) => {
+export const useMonthNavigation = ({ anchor, followDate, minDate, maxDate, onMonthChange, spring }: UseMonthNavigationParams) => {
   const rtl = useDirection() === 'rtl';
   const [month, setMonth] = useState(anchor);
   const [view, setView] = useState<CalendarView>(CALENDAR_VIEW.days);
-  const slide = useSlideIn(animationDuration);
+  const slide = useSpringSlide(spring);
 
   const canPrev = canGoToMonth(month, -1, minDate, maxDate);
   const canNext = canGoToMonth(month, 1, minDate, maxDate);

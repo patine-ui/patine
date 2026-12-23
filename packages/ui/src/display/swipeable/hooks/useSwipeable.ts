@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyDownEvent, LayoutChangeEvent } from 'react-native';
 
+import { useSharedValue } from 'react-native-reanimated';
+
 import { KEY } from '@/core/a11y/a11y.constants';
-import { catchValue, spring, useAnimatedValue } from '@/core/animation';
+import { holdAt, springTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useDrag } from '@/core/hooks/useDrag';
 import { useDirection } from '@/core/theme/ThemeProvider';
@@ -39,8 +41,8 @@ export const useSwipeable = ({
   const [open, setOpen] = useState<SwipeSide | null>(null);
   const [revealed, setRevealed] = useState<SwipeSide | null>(null);
   const [armed, setArmed] = useState(false);
-  const x = useAnimatedValue(0);
-  const offset = useRef({ base: 0, current: 0, held: false }).current;
+  const x = useSharedValue(0);
+  const offset = useRef({ base: 0, current: 0 }).current;
   const bounds = {
     leading: leadingActions.length * look.actionWidth,
     trailing: trailingActions.length * look.actionWidth,
@@ -55,12 +57,8 @@ export const useSwipeable = ({
   const self = useRef<OpenRow>({ close: () => {} }).current;
   const settle = (side: SwipeSide | null, velocity?: number) => {
     offset.current = openOffset(side, bounds);
-    // A spring taking over from another keeps its release velocity, which is long spent.
-    x.stopAnimation();
     // Clamped as it closes: past 0 it would show the empty side.
-    spring(x, offset.current, { shape: snap, velocity, clamp: !side }).start(({ finished }) => {
-      if (finished && !side) setRevealed(null);
-    });
+    springTo(x, offset.current, snap, { velocity, clamp: !side, onEnd: side ? undefined : () => setRevealed(null) });
     setArmed(false);
     if (side) {
       setRevealed(side);
@@ -90,29 +88,26 @@ export const useSwipeable = ({
     const action = (side === SWIPE_SIDE.leading ? leadingActions : trailingActions)[0];
     if (!action) return settle(null);
     offset.current = side === SWIPE_SIDE.leading ? width : -width;
-    spring(x, offset.current, { shape: snap, velocity, clamp: true }).start(({ finished }) => {
-      if (!finished) return;
-      action.onPress();
-      settle(null);
+    springTo(x, offset.current, snap, {
+      velocity,
+      clamp: true,
+      onEnd: () => {
+        action.onPress();
+        settle(null);
+      },
     });
   };
 
   const drag = useDrag({
     onStart: () => {
-      // Caught mid-flight, it carries on from where it is. The native driver answers a moment later; until then it holds still.
-      offset.base = offset.current;
-      offset.held = false;
-      catchValue(x, (at) => {
-        offset.base = rawOffset(at, bounds);
-        offset.held = true;
-      });
+      // Caught mid-flight, it carries on from where it is.
+      offset.base = rawOffset(holdAt(x), bounds);
       if (openRow && openRow !== self) openRow.close();
     },
     onMove: ({ dx }) => {
-      if (!offset.held) return;
       const next = clampOffset(offset.base + dx * toEnd, bounds);
       offset.current = next;
-      x.setValue(next);
+      x.set(next);
       const side = next > 0 ? SWIPE_SIDE.leading : next < 0 ? SWIPE_SIDE.trailing : revealed;
       if (side !== revealed) setRevealed(side);
       const full = isFullSwipe(next, bounds);
@@ -121,7 +116,7 @@ export const useSwipeable = ({
     onEnd: ({ dx, vx }) => {
       const raw = offset.base + dx * toEnd;
       const speed = vx * toEnd;
-      if (offset.held) offset.current = clampOffset(raw, bounds);
+      offset.current = clampOffset(raw, bounds);
       const release = releaseSwipe(offset.current, speed, bounds);
       if (release.kind === 'full') runFull(release.side, speed);
       // How far the row itself would go in the next ms: less than the finger past its actions, nothing where it's pinned.

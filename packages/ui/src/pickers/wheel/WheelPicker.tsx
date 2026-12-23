@@ -4,6 +4,7 @@ import type { AccessibilityActionEvent, FlatList } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import { useTick } from '@/core/animation';
 import type { HostRef } from '@/core/core.types';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { View } from '@/core/primitives/View';
@@ -52,6 +53,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
   const visibleItems = toOddCount(requestedVisibleItems);
   const padding = ((visibleItems - 1) / 2) * itemHeight;
 
+  const band = useTick(theme.motion.springs.snap);
   const wheelRef = useRef<HostRef>(null);
   const typeToSelect = useTypeToSelect(items, (logicalIndex) => wheel.scrollToLogical(logicalIndex, true));
   const wheel = useWheelScroll({
@@ -64,6 +66,8 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
     onValueChange,
     onValueChanging,
     onDragStart: typeToSelect.stopTyping,
+    onTick: band.tick,
+    scrollEnabled: !disabled,
   });
   const { active, move, scrollToData, scrollToLogical, toLogical, scrollY } = wheel;
   const { toggleTyping } = typeToSelect;
@@ -154,7 +158,13 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
         testID={testID}
       >
         {showIndicator && (
-          <WheelIndicator itemHeight={itemHeight} theme={theme} style={slots?.indicator} renderIndicator={renderIndicator} />
+          <WheelIndicator
+            itemHeight={itemHeight}
+            theme={theme}
+            style={slots?.indicator}
+            tickStyle={band.style}
+            renderIndicator={renderIndicator}
+          />
         )}
         <OwnScroll>
           <AnimatedVirtualList

@@ -7,9 +7,9 @@ import { ClockHeader } from './ClockHeader';
 import { DialFace } from './DialFace';
 import { EntryToggle } from './EntryToggle';
 
-/** Material's time picker: the time in large type above a clock dial (pick the hour, then the minutes), or typed in. */
+/** The time in large type above a clock dial (pick the hour, then the minutes), or typed in. */
 export const ClockDial = ({ inputOnly = false, date, onValueChange, options, theme, style, testID }: ClockDialProps) => {
-  const dial = useClockDial(date, onValueChange, options, theme.animation.duration, inputOnly);
+  const dial = useClockDial(date, onValueChange, options, theme.motion.springs.snap, inputOnly);
   return (
     <View style={[styles.clock, themed(theme).clock, style]} {...ARROW_FOCUS} testID={testID}>
       <ClockHeader dial={dial} theme={theme} testID={testID} />

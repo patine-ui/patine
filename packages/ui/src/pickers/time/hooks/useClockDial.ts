@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
-import type { Animated, GestureResponderEvent, GestureResponderHandlers } from 'react-native';
+import type { GestureResponderEvent, GestureResponderHandlers } from 'react-native';
 import { PanResponder } from 'react-native';
 
+import type { SpringShape } from '@/core/animation';
 import { getDayPeriods } from '@/core/utils/date.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { CLOCK_MODE, DIAL_SIZE, TIME_FORMAT } from '@/pickers/time/time.constants';
@@ -31,7 +32,7 @@ export const useClockDial = (
   date: Date,
   onValueChange: (date: Date) => void,
   options: TimeOptions,
-  duration: number,
+  spring: SpringShape,
   inputOnly = false
 ) => {
   const { format = TIME_FORMAT.auto, locale, minuteInterval = 1, minTime, maxTime, padHours, dayPeriodLabels } = options;
@@ -102,8 +103,7 @@ export const useClockDial = (
     })
   ).current;
   const hand = getDialHand(mode, parts.hours, parts.minutes, is12);
-  // Public react-native types, so the emitted .d.ts doesn't reach into its internal files.
-  const rotation: Animated.AnimatedInterpolation<string> = useDialHand(hand.angle, dragging, duration);
+  const handStyle = useDialHand(hand.angle, dragging, spring);
   const panHandlers: GestureResponderHandlers = pan.panHandlers;
   const hourLabel = is12 ? String(parts.hours % 12 || 12) : pad ? pad2(parts.hours) : String(parts.hours);
   const minuteLabel = pad2(parts.minutes);
@@ -120,7 +120,7 @@ export const useClockDial = (
     valueText: formatTimeValue(date, { format, locale }),
     numbers: getDialNumbers({ mode, hours: parts.hours, is12, padHours: pad, bounds }),
     handRadius: hand.radius,
-    rotation,
+    handStyle,
     typing,
     toggleTyping: () => {
       setTyping(!typing);

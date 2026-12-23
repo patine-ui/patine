@@ -1,7 +1,6 @@
 import type React from 'react';
 import type { RefObject } from 'react';
 import type {
-  Animated,
   GestureResponderHandlers,
   HostInstance,
   LayoutChangeEvent,
@@ -321,13 +320,6 @@ export interface AnchorRect {
   y: number;
   width: number;
   height: number;
-}
-
-/** An inline picker's animated height and fade, and the `onLayout` that measures its content. */
-export interface InlineExpand {
-  mounted: boolean;
-  style: { height: Animated.AnimatedInterpolation<number>; opacity: Animated.Value };
-  onLayout: (e: LayoutChangeEvent) => void;
 }
 
 export interface InlinePanelProps {
