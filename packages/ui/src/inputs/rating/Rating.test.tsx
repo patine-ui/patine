@@ -67,9 +67,10 @@ describe('Rating', () => {
     const onValueChange = jest.fn();
     await render(<Rating defaultValue={3} onValueChange={onValueChange} testID="rating" />);
     const row = screen.getByRole('slider', { name: 'Rating' });
-    expect(row.props['aria-valuetext']).toEqual('3 of 5');
+    expect(row.props).toMatchObject({ 'aria-valuenow': 3, 'aria-valuemin': 0, 'aria-valuemax': 5, 'aria-valuetext': '3 of 5' });
     await fireEvent(row, 'keyDown', key('ArrowRight'));
     expect(onValueChange).toHaveBeenLastCalledWith(4);
+    expect(row.props).toMatchObject({ 'aria-valuenow': 4, 'aria-valuetext': '4 of 5' });
     await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
     expect(onValueChange).toHaveBeenLastCalledWith(3);
     await fireEvent(row, 'keyDown', key('Home'));

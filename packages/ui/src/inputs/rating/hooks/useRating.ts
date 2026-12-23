@@ -95,6 +95,9 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
       : adjustableProps({
           label: accessibilityLabel,
           valueText,
+          now: value,
+          min: 0,
+          max,
           disabled,
           onStep: (direction) => set(stepRating(value, direction, step, max)),
           onMin: () => set(0),
