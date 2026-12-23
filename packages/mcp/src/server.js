@@ -11,7 +11,7 @@ const TOOLS = [
   {
     name: 'list_components',
     description:
-      'List every page of the Patine UI (patine-ui) docs: components, guides and recipes, each with a one-line summary. Call this first to see what exists.',
+      'List every page of the Patine UI (patine-ui) docs: components, guides and resources, each with a one-line summary. Call this first to see what exists.',
     inputSchema: { type: 'object', properties: {} },
   },
   {

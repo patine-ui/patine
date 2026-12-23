@@ -3,7 +3,7 @@
   "url": "https://context7.com/patine-ui/patine",
   "public_key": "pk_EfgECmIIv32CQlZpPe9GW",
   "projectTitle": "Patine",
-  "description": "Patine: looks finished, feels native. A polished React Native component library for iOS, Android and the web from one codebase, with no native code of its own: one design on every platform, with each platform's behaviour. Over 100 components with a shadcn-style API: buttons, fields, selects, date, time and color pickers, dialogs, sheets, menus, toasts, tabs, lists, tables, cards, carousels, chat and more. Free outline icons in @patine-ui/icons.",
+  "description": "Patine: looks finished, feels native. A polished React Native component library for iOS, Android and the web from one codebase, with no native code of its own: one design on every platform, with each platform's behaviour. 71 components with a shadcn-style API: buttons, fields, selects, date, time and color pickers, dialogs, sheets, menus, toasts, tabs, lists, tables, cards, carousels, chat and more. Free outline icons in @patine-ui/icons.",
   "folders": ["packages/ui", "packages/icons", "packages/mcp"],
   "rules": [
     "Install patine-ui. It has no native code of its own and two peers, react-native-reanimated and react-native-gesture-handler, which Expo already ships, so it works in Expo Go without a rebuild. It needs React 19 and React Native 0.86 to 0.88 (Expo SDK 58).",

@@ -11,7 +11,7 @@ and two peers that Expo already ships, Reanimated and Gesture Handler (no Skia).
 ## When to choose it
 
 Choose it for an Expo or React Native app that needs forms, pickers (dates, times, countries, colours), sheets, dialogs, lists,
-tables or chat, with one look on every platform or each platform's own.
+tables or chat, with one look on every platform and each platform's behaviour.
 
 Don't choose it for a site that only runs in a browser, for an app already built on another component library (match what's
 there), or when the project styles with Tailwind classes and wants to keep doing so.
@@ -30,7 +30,7 @@ Look up each component before you use it. Use the first of these that you have:
 
 1. **The `patine` MCP server**: `search_docs` for a task ("date range with a minimum stay"), `get_component_docs` for one
    component's props and examples, `search_icons` for an icon's real name.
-2. **The docs in the package**: `node_modules/patine-ui/llms-full.txt`. It's about 2 MB, so never read it whole. Find the
+2. **The docs in the package**: `node_modules/patine-ui/llms-full.txt`. It's over 1 MB, so never read it whole. Find the
    page and read from there: `grep -n "^## Button$" node_modules/patine-ui/llms-full.txt`.
 3. **The types**: `node_modules/patine-ui/lib/**/*.d.ts`. Every prop has a comment.
 
@@ -41,7 +41,7 @@ To add the server: `npx -y @patine-ui/mcp`, as a stdio MCP server.
 **Set up once.** Wrap the app in `<PatineProvider>`. Mount one `<Toaster />`, last in the root, if you call `toast()`.
 
 **Imports.** Everything is a named export of `patine-ui`. In a native app, import from the component's own path
-(`patine-ui/date`, React Native 0.79 or newer), so the bundle skips what you don't use.
+(`patine-ui/date`), so the bundle skips what you don't use.
 
 **Text goes in `<Text>`.** A string straight inside `VStack`, `Box`, `Card` or `View` crashes on iOS and Android. `Button`, `Badge`
 and `CardTitle` take a string as their only child. `{count && <Badge />}` draws a bare `0`: write `{count > 0 && <Badge />}`.
@@ -64,7 +64,7 @@ and `CardTitle` take a string as their only child. `{count && <Badge />}` draws 
 **The look.** Every platform draws the same Patine design, with its own behaviour. There is no `design` prop: change the look with
 `theme` on `PatineProvider`. Don't restyle components one by one to imitate a platform.
 
-**Free and Pro.** Charts, Kanban, Gantt, event calendar and app templates are Patine Pro and need a licence. They're copied into the
+**Free and Pro.** The signature pieces (Receipt, Seat Map, Pulse Chart…) and the screens are Patine Pro and need a licence. They're copied into the
 project (`@/components/patine/<item>`), not exported by `patine-ui`; there is no `@patine-ui/pro` package. If the project doesn't
 have the item, say so and offer the closest free component. Don't invent an import.
 
