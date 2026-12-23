@@ -12,7 +12,7 @@ Claude Code:
 claude mcp add patine -- npx -y @patine-ui/mcp
 ```
 
-Cursor, VS Code, Devin Desktop, Claude Desktop and others, in their MCP file:
+Cursor (`.cursor/mcp.json`), Claude Desktop and others, in their MCP file:
 
 ```json
 {
@@ -21,6 +21,18 @@ Cursor, VS Code, Devin Desktop, Claude Desktop and others, in their MCP file:
   }
 }
 ```
+
+VS Code reads `.mcp.json` at the project's root, with two more fields:
+
+```json
+{
+  "mcpServers": {
+    "patine": { "type": "stdio", "command": "npx", "args": ["-y", "@patine-ui/mcp"], "tools": ["*"] }
+  }
+}
+```
+
+An older setup in `.vscode/mcp.json`, which names the list `servers`, still works until VS Code removes it.
 
 [Where that file is in each client](https://patine.dev/docs/resources/mcp).
 
