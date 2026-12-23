@@ -46,6 +46,8 @@ export const DayCell = memo(({ grid, state, hidden, marked, height, locale, rend
     <Pressable
       ref={cell.ref}
       {...withFeel(feel, touch.handlers)}
+      // Said this way too: React Native Web's Pressable writes `aria-disabled` from it, over the one given.
+      disabled={disabled}
       onPress={disabled ? undefined : () => onSelect(date)}
       onKeyDown={IS_WEB ? pressWithKeys : undefined}
       onFocus={() => {
@@ -54,7 +56,8 @@ export const DayCell = memo(({ grid, state, hidden, marked, height, locale, rend
       }}
       onBlur={focus.onBlur}
       style={[styles.cell, getCellHeight(height), focus.focusVisible && focusRing(c.primary), slots?.day]}
-      tabIndex={cell.focusable === false ? -1 : undefined}
+      // A day that can't be picked is still read with the arrow keys, so it can be the Tab stop.
+      tabIndex={cell.focusable === false ? -1 : 0}
       role={GRID_ROLE.cell}
       aria-label={formatDate(date, locale, ACCESSIBLE_DATE)}
       aria-selected={selected}
