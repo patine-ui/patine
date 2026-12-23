@@ -1,6 +1,8 @@
 import { themed } from '@/ai/chat/chat.styles';
 import { useTurning } from '@/core/animation';
+import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
+import { VisuallyHidden } from '@/core/primitives/VisuallyHidden';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { TypingDot } from './components/TypingDot';
 import { TYPING_DOTS } from './typing.constants';
@@ -19,15 +21,19 @@ export const TypingIndicator = ({ name, 'aria-label': accessibilityLabel, theme:
   const theme = useTheme(themeProp);
   const turn = useTurning(true, TYPING_DOTS.period);
   const sheet = themed(theme);
+  const words = accessibilityLabel ?? typingLabel(name);
   return (
     <ThemeScope theme={themeProp}>
       <View
         accessible
-        aria-label={accessibilityLabel ?? typingLabel(name)}
+        role={IS_WEB ? 'status' : undefined}
+        aria-label={words}
         aria-live="polite"
         style={[styles.bubble, sheet.typing, style]}
         {...rest}
       >
+        {/* A browser announces a live region's text, not its label. */}
+        {IS_WEB ? <VisuallyHidden>{words}</VisuallyHidden> : null}
         {DOTS.map((i) => (
           <TypingDot key={i} index={i} turn={turn} color={theme.colors.textSecondary} />
         ))}

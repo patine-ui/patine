@@ -57,7 +57,7 @@ export const ChatComposer = ({
           styles={{ field: slots?.field, input: slots?.input }}
         />
         {stoppable ? (
-          <Button size="icon" aria-label={labels.stop} onPress={onStop} style={slots?.button}>
+          <Button size="icon" aria-label={labels.stop} feedback="off" onPress={onStop} style={slots?.button}>
             <View aria-hidden style={[styles.stopGlyph, sheet.onPrimaryFill]} />
           </Button>
         ) : (
