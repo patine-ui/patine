@@ -166,6 +166,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       },
       { prop: 'endIcon', options: ['none', 'next'], unset: 'none', values: { next: icon('arrowRight') } },
       { prop: 'loading', options: [false, true] },
+      { prop: 'feedback', options: ['press', 'select', 'send', 'success', false] },
       { prop: 'status', options: ['none', 'idle', 'pending', 'success', 'error'], unset: 'none' },
       {
         prop: 'statusLabels',

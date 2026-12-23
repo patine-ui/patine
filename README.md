@@ -37,6 +37,7 @@ export default function BookingCard() {
 - **Little to set up.** Pure JavaScript with two peers, Reanimated and Gesture Handler, which Expo already ships: motion runs on the UI thread and follows your finger. Runs in Expo Go, bare React Native and React Native Web, and ships in OTA updates. No Skia, SVG or Tailwind.
 - **One element for the common case.** Titles, descriptions, icons, actions and triggers are props: `<Alert title="Saved" description="…" />`, `<Card title="Pro plan" footer={…} />`, `<Dialog trigger={…} title="Edit profile" actions={[…]} />`, `<Tabs items={[…]} />`.
 - **Familiar API.** shadcn/ui and Radix names: `variant`, `size`, `checked` + `onCheckedChange`, `value` + `onValueChange`, `open` + `onOpenChange` on every overlay. The shadcn parts (`CardHeader`, `DialogContent`…) are there too, for layouts the props don't cover.
+- **It answers the hand.** Springs that can be caught half way, markers and thumbs you can drag, and quiet sound and haptics on every control, in the free components as in Pro.
 - **Finished on day one.** The Patine design looks the same, considered and calm, on every platform, while sheets, insets, gestures and focus follow each platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
 - **Accessible by default.** Roles, labels and states on every component, 44pt touch targets, a focus ring on the web, and animations that respect reduced motion.
 - **Typed.** Generic value types, and `mode="range"` gives you a typed `{ start, end }`.
@@ -163,6 +164,28 @@ Every word a component shows or says by default comes from one place. Translate 
 ```
 
 `DEFAULT_LABELS` lists every key, and `useLabels()` and `useDirection()` read them in your own components. See [Theming](https://patine.dev/docs/guides/theming) and [Styling](https://patine.dev/docs/guides/styling).
+
+### Sound and haptics
+
+Everything a hand moves answers it: a wheel and a slider tick, higher on the way up, a switch sounds on and off, a sheet clicks into its next stop, a field that turns wrong is heard once. The sounds are made in code, so there is nothing to download, and one press makes one sound. A value your app changes makes none.
+
+In a browser it's on with nothing to set up, starts after the visitor's first press, and vibrates where the browser can. React Native has no haptics or mixer of its own, so on iOS and Android it stays quiet until you hand it yours. With `expo-haptics`:
+
+```tsx
+import * as Haptics from 'expo-haptics';
+
+const HAPTICS = {
+  selection: () => Haptics.selectionAsync(),
+  light: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
+  medium: () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
+  success: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+  error: () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),
+};
+
+<PatineProvider feedback={{ playHaptic: (name) => HAPTICS[name]() }}>{/* app */}</PatineProvider>;
+```
+
+`playSound` takes a mixer the same way: it gets the sound's name, its samples and how loud and fast to play them, and `toWav` from `patine-ui/core` turns samples into a file. `feedback={false}` turns it all off, `{ sound: false }` or `{ haptics: false }` half of it, and `{ volume: 0.5 }` makes it quieter. For one button, `feedback={false}` or another event's name (`feedback="send"`). Your own components play the same events with `giveFeedback('detent')` and `giveTick(0.4)`. Outside React, `setFeedback({ sound: false })` changes only what you name, so a mute button leaves your players in place, and `getFeedback()` reads what is set.
 
 ## Accessibility
 
