@@ -3,6 +3,7 @@ import type { PlatformOSType, TextStyle } from 'react-native';
 
 import type { SpringName, SpringShape } from '@/core/animation/animation.types';
 import type { DeepPartial, ValueOf } from '@/core/core.types';
+import type { FeedbackOptions } from '@/core/feedback/feedback.types';
 import type { Labels } from './labels.types';
 import type { COLOR_SCHEME, DENSITY, FONT_ROLE, SHADOW_LEVEL, TEXT_SIZE, TEXT_WEIGHT } from './theme.constants';
 
@@ -132,6 +133,12 @@ export interface PatineProviderProps {
   labels?: DeepPartial<Labels>;
   /** Which way text and layout run, on every platform and without a reload. Default: an outer provider's, or the app's own: `I18nManager.isRTL` on iOS and Android, the page's `dir` on the web */
   dir?: LayoutDirection;
+  /**
+   * The sounds and haptics components answer a hand with, for the whole app: `false` for none, `{ sound: false }`, a `volume`, or
+   * `playSound` / `playHaptic` to give iOS and Android theirs. Set it on the app's one root provider, with an object that stays the same.
+   * Default: on in a browser, quiet on a phone until it has a player
+   */
+  feedback?: FeedbackOptions | false;
 }
 
 /** Which way text runs. */

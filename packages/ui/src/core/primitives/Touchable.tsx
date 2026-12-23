@@ -8,6 +8,7 @@ import { pressWithKeys } from '@/core/a11y/press.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
+import { feedbackCount, giveFeedback } from '@/core/feedback/feedback';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
@@ -32,6 +33,7 @@ export const Touchable = ({
   pressScale = false,
   pressFeel = false,
   focusRing = true,
+  feedback = 'press',
   minTarget = true,
   href,
   external = false,
@@ -104,8 +106,11 @@ export const Touchable = ({
       onPress={
         onPress || href
           ? (e) => {
+              const before = feedbackCount();
               onPress?.(e);
               openHref(e, href);
+              // What it did may have an answer of its own (a switch turning on, a row picked): one press, one sound.
+              if (feedback && feedbackCount() === before) giveFeedback(feedback);
             }
           : undefined
       }

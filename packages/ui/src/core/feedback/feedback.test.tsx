@@ -1,0 +1,137 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { Touchable } from '@/core/primitives/Touchable';
+import { PatineProvider } from '@/core/theme/ThemeProvider';
+import { feedbackCount, giveFeedback, giveTick, playSound, setFeedback } from './feedback';
+import { EVENTS, FAST_TICK_VOLUME } from './feedback.constants';
+import type { FeedbackEvent, SoundName } from './feedback.types';
+import { SAMPLE_RATE, SOUNDS } from './sound.constants';
+import { synth, toWav } from './sound.utils';
+
+const NAMES = Object.keys(SOUNDS) as SoundName[];
+const sound = jest.fn();
+const haptic = jest.fn();
+const heard = () => sound.mock.calls.map(([name]) => name);
+
+let now = 1_000_000;
+const pass = (ms: number) => {
+  now += ms;
+};
+
+beforeEach(() => {
+  pass(10_000);
+  jest.spyOn(Date, 'now').mockImplementation(() => now);
+  sound.mockClear();
+  haptic.mockClear();
+  setFeedback({ playSound: sound, playHaptic: haptic });
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+  setFeedback({});
+});
+
+describe('the sounds', () => {
+  it.each(NAMES)('%s is short, audible and never clips', (name) => {
+    const samples = synth(SOUNDS[name]);
+    const peak = samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
+    expect(samples.length / SAMPLE_RATE).toBeLessThan(0.6);
+    expect(peak).toBeGreaterThan(0.1);
+    expect(peak).toBeLessThan(1);
+    expect(Math.abs(samples[samples.length - 1] ?? 1)).toBeLessThan(0.02);
+  });
+
+  it('writes a WAV file a player can read', () => {
+    const wav = toWav(synth(SOUNDS.tick));
+    expect(String.fromCharCode(...wav.slice(0, 4))).toBe('RIFF');
+    expect(new DataView(wav.buffer).getUint32(24, true)).toBe(SAMPLE_RATE);
+    expect(wav.length).toBe(44 + synth(SOUNDS.tick).length * 2);
+  });
+});
+
+describe('giveFeedback', () => {
+  it.each(Object.keys(EVENTS) as FeedbackEvent[])('%s has a sound and a haptic', (event) => {
+    giveFeedback(event);
+    expect(heard()).toEqual([EVENTS[event].sound]);
+    expect(haptic).toHaveBeenCalledWith(EVENTS[event].haptic);
+  });
+
+  it('drops a sound asked for again too soon, and keeps haptics from running together', () => {
+    giveFeedback('tick');
+    pass(10);
+    giveFeedback('tick');
+    pass(20);
+    giveFeedback('tick');
+    expect(heard()).toEqual(['tick', 'tick']);
+    expect(haptic).toHaveBeenCalledTimes(1);
+  });
+
+  it('is turned down by the app’s volume, and off one at a time', () => {
+    setFeedback({ playSound: sound, playHaptic: haptic, volume: 0.5 });
+    playSound('tap', { volume: 0.8 });
+    expect(sound.mock.calls[0]?.[2]).toEqual({ volume: 0.4, rate: 1 });
+    pass(100);
+    setFeedback({ playSound: sound, playHaptic: haptic, sound: false });
+    giveFeedback('press');
+    expect(sound).toHaveBeenCalledTimes(1);
+    expect(haptic).toHaveBeenCalledTimes(1);
+    pass(100);
+    setFeedback({ playSound: sound, playHaptic: haptic, haptics: false });
+    giveFeedback('press');
+    expect(sound).toHaveBeenCalledTimes(2);
+    expect(haptic).toHaveBeenCalledTimes(1);
+  });
+
+  it('climbs in pitch along a scale, and goes quieter in a fast spin', () => {
+    giveTick(0);
+    pass(200);
+    giveTick(1);
+    pass(30);
+    giveTick(1);
+    const [low, high, fast] = sound.mock.calls.map(([, , options]) => options);
+    expect(high.rate).toBeGreaterThan(low.rate);
+    expect(fast.volume).toBeCloseTo(high.volume * FAST_TICK_VOLUME);
+  });
+});
+
+describe('a press', () => {
+  it('answers with the press sound, or the event it is given', async () => {
+    await render(<Touchable role="button" aria-label="Save" onPress={() => {}} />);
+    await fireEvent.press(screen.getByRole('button'));
+    await screen.rerender(<Touchable role="button" aria-label="Save" onPress={() => {}} feedback="send" />);
+    await fireEvent.press(screen.getByRole('button'));
+    await screen.rerender(<Touchable role="button" aria-label="Save" onPress={() => {}} feedback={false} />);
+    await fireEvent.press(screen.getByRole('button'));
+    expect(heard()).toEqual(['tap', 'send']);
+  });
+
+  it('stays quiet when what it did had an answer of its own', async () => {
+    await render(<Touchable role="button" aria-label="Wi-Fi" onPress={() => giveFeedback('on')} />);
+    await fireEvent.press(screen.getByRole('button'));
+    expect(heard()).toEqual(['on']);
+  });
+});
+
+describe('PatineProvider', () => {
+  it('turns feedback off for the app, and back to the default when it goes', async () => {
+    const { unmount } = await render(
+      <PatineProvider feedback={false}>
+        <Touchable role="button" aria-label="Save" onPress={() => {}} />
+      </PatineProvider>
+    );
+    const before = feedbackCount();
+    await fireEvent.press(screen.getByRole('button'));
+    expect(feedbackCount()).toBe(before + 1);
+    expect(sound).not.toHaveBeenCalled();
+    await unmount();
+  });
+
+  it('leaves the app’s setting alone when it has none of its own', async () => {
+    await render(
+      <PatineProvider>
+        <Touchable role="button" aria-label="Save" onPress={() => {}} />
+      </PatineProvider>
+    );
+    await fireEvent.press(screen.getByRole('button'));
+    expect(heard()).toEqual(['tap']);
+  });
+});

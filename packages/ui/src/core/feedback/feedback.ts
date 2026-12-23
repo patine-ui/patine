@@ -1,0 +1,73 @@
+import { clamp01 } from '@/core/utils/track.utils';
+import { EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
+import type { FeedbackEvent, FeedbackOptions, HapticName, PlayOptions, SoundName } from './feedback.types';
+import { defaultPlayers, prepare } from './player';
+import { MIN_GAP_MS, SOUNDS } from './sound.constants';
+import { synth } from './sound.utils';
+
+let options: FeedbackOptions = {};
+let given = 0;
+let hapticAt = 0;
+let tickedAt = 0;
+const last = new Map<SoundName, number>();
+const samples = new Map<SoundName, Float32Array>();
+
+const samplesOf = (name: SoundName) => {
+  const made = samples.get(name) ?? synth(SOUNDS[name]);
+  samples.set(name, made);
+  return made;
+};
+
+/** Turns sounds and haptics on or off for the whole app, or hands them their players. `PatineProvider`'s `feedback` calls it. */
+export const setFeedback = (next: FeedbackOptions) => {
+  options = next;
+  if (next.sound !== false) prepare();
+};
+
+export const getFeedback = () => options;
+
+/** How many times something has answered so far: a press compares it before and after, and stays quiet when its handler spoke. */
+export const feedbackCount = () => given;
+
+/** Plays one of the library's sounds by name, if sounds are on. Safe to call from anywhere, as often as a gesture likes. */
+export const playSound = (name: SoundName, { volume = 1, rate = 1 }: PlayOptions = {}) => {
+  given += 1;
+  const player = options.playSound ?? defaultPlayers.playSound;
+  const loud = volume * clamp01(options.volume ?? 1);
+  if (options.sound === false || !player || loud === 0) return;
+  const now = Date.now();
+  if (now - (last.get(name) ?? 0) < MIN_GAP_MS) return;
+  last.set(name, now);
+  player(name, () => samplesOf(name), { volume: loud, rate });
+};
+
+/** Does one of the library's haptics by name, if haptics are on and there is something to do them with. */
+export const playHaptic = (name: HapticName) => {
+  const player = options.playHaptic ?? defaultPlayers.playHaptic;
+  if (options.haptics === false || !player) return;
+  const now = Date.now();
+  if (now - hapticAt < HAPTIC_GAP_MS) return;
+  hapticAt = now;
+  player(name);
+};
+
+/**
+ * Answers a hand: the event's sound and its haptic. Only for what a person did, or a message that arrives (a toast); never for a
+ * value that changed from code.
+ */
+export const giveFeedback = (event: FeedbackEvent, { volume = 1, rate = 1 }: PlayOptions = {}) => {
+  const { sound, volume: own, haptic } = EVENTS[event];
+  playSound(sound, { volume: own * volume, rate });
+  playHaptic(haptic);
+};
+
+/** One step up or down: a stepper, a number field. Up sounds higher. */
+export const giveStep = (by: number) => giveFeedback('tick', { rate: by > 0 ? STEP_PITCH.up : STEP_PITCH.down });
+
+/** One value passing under the hand, `at` 0 to 1 of the way along: higher as it climbs, and quieter in a fast spin. */
+export const giveTick = (at = 0.5) => {
+  const now = Date.now();
+  const fast = now - tickedAt < FAST_TICK_MS;
+  tickedAt = now;
+  giveFeedback('tick', { volume: fast ? FAST_TICK_VOLUME : 1, rate: TICK_PITCH.low + TICK_PITCH.span * clamp01(at) });
+};

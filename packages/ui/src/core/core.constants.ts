@@ -26,7 +26,8 @@ export const PICKER_DISPLAY = {
 /** A text field can't hold the hover tint as a child view, so an inset shadow this wide paints it over the background, under the text. */
 export const HOVER_FILL_SPREAD = 999;
 
-export const CHECK_MARK = '✓';
+/** What eases on the web as a control changes state: a toggle pressed, a button that takes another variant. */
+export const COLOR_CHANGES = 'background-color, border-color, color';
 
 /** The drawn chevron of Accordion, Collapsible and tree rows: its arm length and stroke, and how far it dips under a mouse, in points. */
 export const DISCLOSURE_CHEVRON = { size: 8, stroke: 1.75, dip: 2 } as const;

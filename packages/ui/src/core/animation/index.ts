@@ -37,6 +37,7 @@ export { useAnimatedTo } from './hooks/useAnimatedTo';
 export { useAnimatedToggle } from './hooks/useAnimatedToggle';
 export { useAnimatedValue } from './hooks/useAnimatedValue';
 export { useArcStyles } from './hooks/useArcStyles';
+export { useArriveOn } from './hooks/useArriveOn';
 export { useArriveStyle } from './hooks/useArriveStyle';
 export { useAwayStyle } from './hooks/useAwayStyle';
 export { useBlink } from './hooks/useBlink';

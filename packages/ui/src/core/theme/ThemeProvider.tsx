@@ -1,8 +1,11 @@
-import { createContext, memo, type ReactNode, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, memo, type ReactNode, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Appearance, Platform, useColorScheme, type ViewProps } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
+import { setFeedback } from '@/core/feedback/feedback';
+import { SILENT } from '@/core/feedback/feedback.constants';
+import { prepare } from '@/core/feedback/player';
 import { View } from '@/core/primitives/View';
 import { DEFAULT_LABELS } from './labels.constants';
 import type { Labels } from './labels.types';
@@ -53,6 +56,7 @@ export const PatineProvider = ({
   platform,
   labels,
   dir,
+  feedback,
 }: PatineProviderProps) => {
   const system = useColorScheme();
   const inherited = useDirection();
@@ -68,6 +72,12 @@ export const PatineProvider = ({
     }),
     [isDark, provided, platform, words, dir, inherited]
   );
+  useEffect(() => {
+    // One mixer for the page: a provider inside another says nothing, unless it was asked to.
+    if (feedback === undefined) return prepare();
+    setFeedback(feedback === false ? SILENT : feedback);
+    return () => setFeedback({});
+  }, [feedback]);
   return (
     <ThemeContext.Provider value={value}>
       {IS_WEB ? (

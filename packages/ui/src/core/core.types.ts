@@ -19,6 +19,7 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import type { DIRECTION, GRID_RANK, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import type { LiftOptions } from '@/core/animation/animation.types';
+import type { FeedbackEvent } from '@/core/feedback/feedback.types';
 import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY } from './core.constants';
 import type { TextWeight, Theme } from './theme/theme.types';
 
@@ -213,6 +214,8 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children' | 'role'>
   pressFeel?: boolean | PressFeelOptions;
   /** Draw the theme's ring on keyboard focus; `inset` draws it inside, for controls in a clipping container. Default: true */
   focusRing?: boolean | 'inset';
+  /** The sound and haptic a press answers with, when what it does gives none of its own; `false` for none. Default: 'press' */
+  feedback?: FeedbackEvent | false;
   /** On phones, grow the touch area to 44pt around a smaller `width`/`height` in `style`. Default: true */
   minTarget?: boolean;
   /** Where it goes: a real link (`<a href>`) on the web, opened with `Linking` on iOS and Android after `onPress` unless it calls `event.preventDefault()`. Its role becomes `link` */
@@ -389,7 +392,7 @@ export interface PressFeelOptions extends Pick<LiftOptions, 'rise' | 'lift' | 'g
   always?: boolean;
 }
 
-export interface ChoiceRowProps extends Omit<PressableProps, 'children' | 'style' | 'role'> {
+export interface ChoiceRowProps extends Omit<PressableProps, 'children' | 'style' | 'role'>, Pick<TouchableProps, 'feedback'> {
   theme: Theme;
   ref?: React.Ref<HostInstance>;
   role: 'checkbox' | 'switch' | 'radio';

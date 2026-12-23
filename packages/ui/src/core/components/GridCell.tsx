@@ -7,5 +7,5 @@ import { Touchable } from '@/core/primitives/Touchable';
 /** A Touchable in a `useFocusGrid`: a gridcell on the web (or an option, in a column to pick from), a button on phones. */
 export const GridCell = ({ grid, selected, role = GRID_ROLE.cell, ...rest }: GridCellProps) => {
   const cell = useGridCell(grid, { rank: selected ? GRID_RANK.selected : GRID_RANK.plain, disabled: !!rest.disabled });
-  return <Touchable {...rest} {...cell} role={role} aria-selected={selected} />;
+  return <Touchable feedback="select" {...rest} {...cell} role={role} aria-selected={selected} />;
 };
