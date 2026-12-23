@@ -55,10 +55,11 @@ export const useMarker = (
       length: lengthOf(layout),
     }));
   // Items that have gone keep their layout here until the row is laid out again, so the drag only hears of the ones that report one.
+  const draggable = !!onPick && placed && !vertical;
   const drag = useGlideDrag({
     glide,
     slots,
-    enabled: !!onPick && placed && !vertical,
+    enabled: draggable,
     spring: snap,
     onGrab: () => {
       busy.current = true;
@@ -104,6 +105,7 @@ export const useMarker = (
     style: glide.style,
     placed,
     drag,
+    draggable,
     near,
     onItemLayout,
     onItemHover: (value, over) => {

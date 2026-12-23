@@ -65,6 +65,8 @@ export interface Marker {
   onItemHover: (value: string, over: boolean) => void;
   /** For a `DragArea` around the row; it does nothing without `onPick` */
   drag: { node: React.RefObject<HostInstance | null>; gesture: DragGesture };
+  /** A hand can slide it now */
+  draggable: boolean;
   /** The item under a marker that's being slid by hand */
   near: string | undefined;
 }

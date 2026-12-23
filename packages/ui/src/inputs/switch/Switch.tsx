@@ -1,10 +1,11 @@
-import { FeelView, useGlowStyle, usePressFeel, useSlideStyle, useSpringTo, withFeel } from '@/core/animation';
+import { DragArea, DragRoot, FeelView, useGlowStyle, usePressFeel, useSlideStyle, useSpringTo, withFeel } from '@/core/animation';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
 import { CONTROL_POSITION } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { ThumbBusy } from './components/ThumbBusy';
+import { useThumbDrag } from './hooks/useThumbDrag';
 import { SWITCH_LOOK, THUMB_FEEL } from './switch.constants';
 import { styles, themed } from './switch.styles';
 import type { SwitchProps } from './switch.types';
@@ -12,7 +13,7 @@ import { getThumbTravel } from './switch.utils';
 
 /**
  * An on/off switch, with an optional label; the whole row flips it. The thumb slides on a
- * spring, leans the way it would go under a mouse and stretches while held (opacity and transform only). While `loading`, a spinner turns in the thumb and
+ * spring, follows a finger that drags it, leans the way it would go under a mouse and stretches while held (opacity and transform only). While `loading`, a spinner turns in the thumb and
  * presses are ignored.
  */
 export const Switch = ({
@@ -40,6 +41,15 @@ export const Switch = ({
     ...THUMB_FEEL,
   });
 
+  const drag = useThumbDrag({
+    progress,
+    checked,
+    enabled: !rest.disabled && !loading,
+    travel: toEnd * (travel.on - travel.off),
+    spring: theme.motion.springs.snap,
+    onCheckedChange: setChecked,
+  });
+
   return (
     <ThemeScope theme={themeProp}>
       <ChoiceRow
@@ -52,14 +62,18 @@ export const Switch = ({
         feedback={checked ? 'off' : 'on'}
         onPress={loading ? undefined : () => setChecked(!checked)}
         control={
-          <View aria-hidden style={[styles.track, sheet.track]}>
-            <FeelView style={[styles.fill, sheet.on, fade]} />
-            <FeelView style={[styles.thumb, sheet.thumb, slide]}>
-              {/* The thumb takes the accent's ink as it arrives, rather than switching at once */}
-              <FeelView style={[styles.fill, sheet.thumbOn, fade]} />
-              {loading ? <ThumbBusy checked={checked} /> : null}
-            </FeelView>
-          </View>
+          <DragRoot style={styles.root}>
+            <DragArea gesture={drag.gesture} touchAction="pan-y">
+              <View ref={drag.node} aria-hidden style={[styles.track, sheet.track]}>
+                <FeelView style={[styles.fill, sheet.on, fade]} />
+                <FeelView style={[styles.thumb, sheet.thumb, slide]}>
+                  {/* The thumb takes the accent's ink as it arrives, rather than switching at once */}
+                  <FeelView style={[styles.fill, sheet.thumbOn, fade]} />
+                  {loading ? <ThumbBusy checked={checked} /> : null}
+                </FeelView>
+              </View>
+            </DragArea>
+          </DragRoot>
         }
         labelStyle={slots?.label}
         {...rest}

@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useMemo, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { type SharedValue, useSharedValue } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { holdAt, onJS, settle } from '@/core/animation/feel.utils';
 import { nearestSlot, spanAt } from '@/core/animation/glide.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
+import { useDragClick } from './useDragClick';
 import { useDragGesture } from './useDragGesture';
 import type { useGlide } from './useGlide';
 import { useReducedMotion } from './useReducedMotion';
@@ -22,17 +23,6 @@ export interface GlideDrag {
   /** The row the gesture goes around */
   node: RefObject<HostInstance | null>;
   gesture: DragGesture;
-}
-
-interface Click {
-  preventDefault: () => void;
-  stopPropagation: () => void;
-}
-
-/** The row's element on the web, which React Native's types don't know. */
-interface ClickRow {
-  addEventListener?: (type: 'click', listener: (event: Click) => void, capture: boolean) => void;
-  removeEventListener: (type: 'click', listener: (event: Click) => void, capture: boolean) => void;
 }
 
 interface GlideDragOptions {
@@ -59,32 +49,16 @@ export const useGlideDrag = ({ glide, slots, enabled, spring, onGrab, onPass, on
   const latest = useRef({ onGrab, onPass, onLetGo });
   latest.current = { onGrab, onPass, onLetGo };
 
-  /** Until the click that ends a drag has been and gone. */
-  const dragged = useRef(false);
-
-  useEffect(() => {
-    const row = node.current as unknown as ClickRow | null;
-    if (!enabled || !row?.addEventListener) return;
-    // The browser clicks the item the drag began on, which would choose it again.
-    const onClick = (event: Click) => {
-      if (!dragged.current) return;
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    row.addEventListener('click', onClick, true);
-    return () => row.removeEventListener('click', onClick, true);
-  }, [enabled]);
+  const click = useDragClick(node, enabled);
 
   const drag = useMemo(() => {
     const grabbed = () => {
-      dragged.current = true;
+      click.hold();
       latest.current.onGrab();
     };
     const passed = (index: number) => latest.current.onPass(index);
     const letGo = (centre: number, speed: number) => {
-      setTimeout(() => {
-        dragged.current = false;
-      }, 0);
+      click.release();
       latest.current.onLetGo(centre, speed);
     };
     return {
@@ -118,7 +92,7 @@ export const useGlideDrag = ({ glide, slots, enabled, spring, onGrab, onPass, on
         if (moved) onJS(letGo)((start.get() + end.get()) / 2 + speed * FLICK_MS, speed);
       },
     };
-  }, [start, end, held, slots, picked, from, over, spring, still]);
+  }, [start, end, held, slots, picked, from, over, spring, still, click]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(node.current) : undefined), []);
   return {

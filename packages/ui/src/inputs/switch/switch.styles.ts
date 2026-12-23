@@ -4,6 +4,8 @@ import { createStyles } from '@/core/theme/theme.utils';
 import { SWITCH_LOOK } from './switch.constants';
 
 export const styles = StyleSheet.create({
+  /** A gesture's root fills its parent by default. */
+  root: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
   track: { justifyContent: 'center', overflow: 'hidden' },
   // Anchored at the start, and slid toward the end (Switch flips the slide in right to left), as iOS and Android do.
   thumb: { position: 'absolute', top: 0, start: 0 },
