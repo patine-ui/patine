@@ -8,10 +8,11 @@ const UI = path.resolve(__dirname, '../../ui');
 const MIN_PAGES = 100;
 const MAX_PAGE_CHARS = 100_000;
 
-/** Every component exported from a component folder: `Card`, `CardHeader`. Constants and helpers may be undocumented. */
+/** Every component the package exports: the folders `src/index.ts` names, so an internal one such as `core/animation` isn't asked for. */
 const exportedComponents = () => {
   const src = path.join(UI, 'src');
-  const files = fs.readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((f) => /^[^/\\]+[/\\][^/\\]+[/\\]index\.ts$/.test(f));
+  const index = fs.readFileSync(path.join(src, 'index.ts'), 'utf8');
+  const files = [...index.matchAll(/^export \* from '\.\/(.+)';$/gm)].map(([, folder]) => path.join(folder, 'index.ts'));
   const names = files.flatMap((file) =>
     [...fs.readFileSync(path.join(src, file), 'utf8').matchAll(/^export \{([^}]*)\}/gm)].flatMap(([, list]) =>
       list.split(',').map((name) => name.trim().split(' as ').pop())

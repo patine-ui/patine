@@ -15,6 +15,10 @@ describe('check-docs', () => {
   });
 
   it('reads the components the library exports', () => {
-    expect(exportedComponents()).toEqual(expect.arrayContaining(['Button', 'CardHeader', 'DatePicker']));
+    expect(exportedComponents()).toEqual(expect.arrayContaining(['Button', 'CardHeader', 'DatePicker', 'BaseModal']));
+  });
+
+  it('leaves out what stays inside the library', () => {
+    expect(exportedComponents()).not.toContain('DragArea');
   });
 });
