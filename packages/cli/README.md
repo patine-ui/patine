@@ -43,7 +43,7 @@ or Bun. A package you already have stays at its version unless an item needs a l
 `login` writes two lines:
 
 - the key, in your own `~/.npmrc`, outside every project, so it can't be committed;
-- the registry's address, in the project's `.npmrc`. It holds no secret: commit it, and teammates need only their key.
+- the registry's address, in the project's `.npmrc`. It holds no secret: commit it, and teammates need only the key. A Team has one, which its developers share.
 
 If your home folder is itself in git and doesn't ignore `.npmrc`, the file gets `${PATINE_KEY}` in place of the key, and you set
 that variable in your shell. Yarn 2 and later don't read `.npmrc`: `login` prints the lines for `.yarnrc.yml`.
