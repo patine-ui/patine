@@ -50,7 +50,7 @@ Android (`className`, `onClick`, `<div>`, text outside `Text`), icon-only button
 that aren't installed. It exits with 1 on an error, 0 with only warnings or nothing, and 2 when it can't run. `--json` prints data.
 
 It reads your code with your project's own TypeScript (5 or 6), against the types of the `patine-ui` you have installed, so what it
-knows always matches your version. [What it catches and what it doesn't](https://patine.dev/docs/resources/check).
+knows always matches your version. [What it catches and what it doesn't](https://patine.dev/docs/resources/mcp#check-your-code).
 
 ## Maintainers
 

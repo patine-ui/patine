@@ -4,7 +4,7 @@ contact_links:
     url: https://patine.dev/
     about: Every component, prop and recipe, with live examples.
   - name: Troubleshooting
-    url: https://patine.dev/docs/resources/troubleshooting
+    url: https://patine.dev/docs/resources/faq#troubleshooting
     about: Fixes for the most common setup problems.
   - name: Security vulnerability
     url: https://github.com/patine-ui/patine/security/advisories/new
