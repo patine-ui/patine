@@ -36,14 +36,14 @@ export const getStepColors = (colors: Theme['colors'], look: StepsLook, status: 
           : colors[look.upcomingFill];
   return {
     fill,
-    border: status === STEP_STATUS.current ? colors.primary : status === STEP_STATUS.upcoming ? colors.outline : fill,
+    border: status === STEP_STATUS.current ? colors.primaryText : status === STEP_STATUS.upcoming ? colors.outline : fill,
     ink:
       status === STEP_STATUS.error
         ? colors.onDanger
         : filled
           ? colors.onPrimary
           : status === STEP_STATUS.current
-            ? colors.primary
+            ? colors.primaryText
             : colors.textSecondary,
   };
 };

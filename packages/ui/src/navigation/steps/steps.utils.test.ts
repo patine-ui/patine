@@ -1,4 +1,6 @@
-import { clampStep, formatStep, getStretch, stepStatus } from './steps.utils';
+import { createTheme } from '@/core/theme/theme.utils';
+import { STEPS_LOOK } from './steps.constants';
+import { clampStep, formatStep, getStepColors, getStretch, stepStatus } from './steps.utils';
 
 describe('steps utils', () => {
   it('marks steps before the current one done, and errors over all', () => {
@@ -20,5 +22,12 @@ describe('steps utils', () => {
     expect(formatStep('Step {page} of {count}', 2, 4)).toBe('Step 2 of 4');
     expect(clampStep(9, 4)).toBe(4);
     expect(clampStep(-1, 4)).toBe(0);
+  });
+
+  it("draws the current step's ring and number in the shade of a light primary that reads", () => {
+    const { colors } = createTheme({ colors: { primary: '#C4F82A' } });
+    const step = getStepColors(colors, STEPS_LOOK, 'current');
+    expect(step).toEqual({ fill: colors.background, border: colors.primaryText, ink: colors.primaryText });
+    expect(colors.primaryText).not.toBe(colors.primary);
   });
 });
