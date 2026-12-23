@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { GRID_ROLE } from '@/core/a11y/grid.utils';
 import { gridKeys, useFocusGrid } from '@/core/a11y/hooks/useFocusGrid';
 import { CheckMark } from '@/core/components/CheckMark';
@@ -9,8 +11,8 @@ import { styles, themed } from '@/pickers/color/color.styles';
 import type { SwatchGridProps } from '@/pickers/color/color.types';
 import { getBox, getCheckColor, toSwatchCells } from '@/pickers/color/color.utils';
 
-/** Your swatches, wrapping to fill the width: each rises under a mouse and gives under a press, and the chosen one's check springs in. */
-export const SwatchGrid = ({ colors, shape, size, selected, onSelect, theme, slots }: SwatchGridProps) => {
+/** Your swatches, wrapping to fill the width: each rises under a mouse and gives under a press, and the chosen one's check springs in. Drawn again for another choice only, not while a colour is dragged. */
+const Swatches = ({ colors, shape, size, selected, onSelect, theme, slots }: SwatchGridProps) => {
   const grid = useFocusGrid();
   const radius = shape === 'circle' ? size / 2 : theme.radius.sm;
   return (
@@ -34,3 +36,5 @@ export const SwatchGrid = ({ colors, shape, size, selected, onSelect, theme, slo
     </View>
   );
 };
+
+export const SwatchGrid = memo(Swatches);

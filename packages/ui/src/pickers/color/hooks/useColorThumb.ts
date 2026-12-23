@@ -6,6 +6,7 @@ import { springTo, usePressFeel, useSpotStyle } from '@/core/animation';
 import { giveTick } from '@/core/feedback/feedback';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import type { Theme } from '@/core/theme/theme.types';
+import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { COLOR_NOTCHES, COLOR_THUMB_GROW } from '@/pickers/color/color.constants';
 
 interface Params {
@@ -64,6 +65,7 @@ export const useColorThumb = ({ x, y, onMove, insetX, theme }: Params) => {
     trackProps: {
       onLayout: pan.onLayout,
       ...pan.panHandlers,
+      ...GRAB_HAND,
       onPointerEnter: feel.handlers.onHoverIn,
       onPointerLeave: feel.handlers.onHoverOut,
     },

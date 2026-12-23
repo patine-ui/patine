@@ -67,3 +67,6 @@ export const COLOR_THUMB_GROW = { hover: 0.08, held: 0.25 } as const;
 
 /** What an unreadable hex becomes. */
 export const FALLBACK_HEX = '#000000';
+
+/** The colour is none of the swatches. */
+export const NO_SWATCH = '';

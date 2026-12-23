@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { FeelView } from '@/core/animation';
 import { KNOB_SIZE } from '@/core/core.constants';
@@ -13,6 +15,11 @@ import { useColorThumb } from '@/pickers/color/hooks/useColorThumb';
 import { Checkerboard } from './Checkerboard';
 
 const INSET = KNOB_SIZE / 2;
+
+/** The gradient, drawn again for other colours only. */
+const Slices = memo(({ colors }: Pick<ColorSliderProps, 'colors'>) =>
+  toSlices(colors).map(({ key, color }) => <View key={key} style={[styles.fill, fillOf(color)]} />)
+);
 
 /** A slider over its own gradient, drawn as slices of solid colour; 44pt to touch however thin the track. */
 export const ColorSlider = ({
@@ -45,9 +52,7 @@ export const ColorSlider = ({
       <View pointerEvents="none" style={[styles.rail, cs.ltr, getRailBox(trackHeight, INSET)]}>
         <View style={[styles.track, roundOf(trackHeight / 2)]}>
           {checkered ? <Checkerboard /> : null}
-          {toSlices(colors).map(({ key, color }) => (
-            <View key={key} style={[styles.fill, fillOf(color)]} />
-          ))}
+          <Slices colors={colors} />
         </View>
         <FeelView
           style={[

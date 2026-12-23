@@ -1,9 +1,10 @@
 import { commonStyles } from '@/core/core.styles';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { COLOR_LOOK } from '@/pickers/color/color.constants';
+import { COLOR_LOOK, NO_SWATCH } from '@/pickers/color/color.constants';
 import { styles, themed } from '@/pickers/color/color.styles';
 import type { ColorLayoutProps } from '@/pickers/color/color.types';
+import { toSwatchCells } from '@/pickers/color/color.utils';
 import { useEyeDropper } from '@/pickers/color/hooks/useEyeDropper';
 import { AlphaSlider, HueSlider } from './ChannelSliders';
 import { EyedropperIcon } from './ColorIcons';
@@ -54,7 +55,7 @@ export const ColorLayout = ({ picker, colors, showAlpha, copy, labels, theme, sl
           colors={colors}
           shape={COLOR_LOOK.swatchShape}
           size={COLOR_LOOK.swatchSize}
-          selected={picker.rgb}
+          selected={toSwatchCells(colors).some(({ value }) => value === picker.rgb) ? picker.rgb : NO_SWATCH}
           onSelect={picker.select}
           theme={theme}
           slots={slots}
