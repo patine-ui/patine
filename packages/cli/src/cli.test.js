@@ -155,6 +155,14 @@ describe('add', () => {
 });
 
 describe('login', () => {
+  it('works with a license that ended, and says so: its projects still install', async () => {
+    const message = 'This license ended on 2027-05-01.';
+    const ended = async () => Response.json({ items: [{ name: 'kit' }], licence: { code: 'licence_expired', message } });
+    expect(await cli('login', { fetch: ended })).toBe(0);
+    expect(output()).toContain(`${message}\nThe packages your projects already use still install.`);
+    expect(output()).not.toContain('The key works');
+  });
+
   const TOKEN = `//registry.patine.dev/npm/:_authToken=${KEY}\n`;
   const SCOPE = '@patine-pro:registry=https://registry.patine.dev/npm/\n';
 

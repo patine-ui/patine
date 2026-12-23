@@ -96,11 +96,16 @@ const createRegistry = ({ address, key, io }) => {
     throw new Failure(`${host} gave an answer that isn't the registry's (${status}). Is a proxy or a sign-in page in between?`);
   };
 
-  const names = async () => {
-    const index = await read('/registry.json');
-    if (!Array.isArray(index?.items)) throw new Failure(`${address} has no registry.json. Is it the right address?`);
-    return index.items.map((item) => item.name);
+  /** Every item's name, and what the registry says of a license that ended: such a key reads the list and gets no items. */
+  const index = async () => {
+    const found = await read('/registry.json');
+    if (!Array.isArray(found?.items)) throw new Failure(`${address} has no registry.json. Is it the right address?`);
+    return {
+      names: found.items.map((item) => item.name),
+      ended: found.licence?.code === 'licence_expired' ? found.licence.message : undefined,
+    };
   };
+  const names = async () => (await index()).names;
 
   const item = async (name) => {
     const found = await read(`/r/${name}.json`);
@@ -132,6 +137,7 @@ const createRegistry = ({ address, key, io }) => {
   };
 
   return {
+    index,
     names,
     itemsWithNeeds,
   };

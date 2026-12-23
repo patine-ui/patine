@@ -70,10 +70,12 @@ const login = async ({ flags, address, project, io }) => {
   const given = flags.key ?? (io.env.PATINE_KEY || io.env.PATINE_LICENSE);
   if (!given && !io.interactive) throw new UsageError('No license key. Set PATINE_KEY, or pass --key.');
   const key = parseKey(given ?? (await io.ask('License key (it stays hidden): ', { hidden: true })));
-  const names = await createRegistry({ address, key, io }).names();
+  const { names, ended } = await createRegistry({ address, key, io }).index();
   const { manager } = project;
   const saved = saveKey({ key, registry: address, projectRoot: manager?.workspaceRoot, io });
-  io.out(`The key works: ${names.length} items are yours to add.`);
+  io.out(
+    ended ? `${ended}\nThe packages your projects already use still install.` : `The key works: ${names.length} items are yours to add.`
+  );
   if (saved.shared) {
     io.out(`${saved.user} is in a git repository, so it holds \${PATINE_KEY} and not the key. Set PATINE_KEY in your shell.`);
   } else io.out(`Saved in ${saved.user}, outside the project, so it's never committed.`);
