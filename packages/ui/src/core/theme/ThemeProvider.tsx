@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, memo, type ReactNode, useContext, useMemo, useSyncExternalStore } from 'react';
 import { Appearance, Platform, useColorScheme, type ViewProps } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
@@ -22,6 +22,28 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+
+const InsideContext = createContext<ReactNode>(null);
+
+const Inside = () => useContext(InsideContext);
+
+/**
+ * React Native Web turns start / end styles (marginStart, paddingEnd, `start`) into left / right by the direction a view's
+ * `dir` hands down, not the page's: without this, a right-to-left page keeps left-to-right spacing. `dir` is a React Native
+ * Web prop, missing from React Native's types. That view makes a new context value on every render, and every view and text
+ * below reads it, so the box renders for a new direction only and takes what's inside past itself.
+ */
+const DirectionBox = memo(({ dir }: { dir: LayoutDirection }) => (
+  <View {...({ dir } as ViewProps)} style={styles.contents}>
+    <Inside />
+  </View>
+));
+
+const WebDirection = ({ dir, children }: { dir: LayoutDirection; children: ReactNode }) => (
+  <InsideContext.Provider value={children}>
+    <DirectionBox dir={dir} />
+  </InsideContext.Provider>
+);
 
 export const PatineProvider = ({
   children,
@@ -49,12 +71,7 @@ export const PatineProvider = ({
   return (
     <ThemeContext.Provider value={value}>
       {IS_WEB ? (
-        // React Native Web turns start / end styles (marginStart, paddingEnd, `start`) into left / right by the direction a
-        // view's `dir` hands down, not the page's: without this, a right-to-left page keeps left-to-right spacing. `dir` is
-        // a React Native Web prop, missing from React Native's types.
-        <View {...({ dir: value.dir } as ViewProps)} style={styles.contents}>
-          {children}
-        </View>
+        <WebDirection dir={value.dir}>{children}</WebDirection>
       ) : dir ? (
         // Native layout runs the system's way (or the outer provider's) until a view says otherwise. The same view stays
         // when they agree, with no box and nothing native behind it, so switching languages doesn't remount the app.
@@ -124,16 +141,7 @@ export const ThemeScope = ({ theme: override, children }: { theme?: DeepPartial<
   if (!override || resolved === ctx?.resolved) return children;
   return (
     <ThemeContext.Provider value={value}>
-      {IS_WEB ? (
-        // React Native Web turns start / end styles (marginStart, paddingEnd, `start`) into left / right by the direction a
-        // view's `dir` hands down, not the page's: without this, a right-to-left page keeps left-to-right spacing. `dir` is
-        // a React Native Web prop, missing from React Native's types.
-        <View {...({ dir: value.dir } as ViewProps)} style={styles.contents}>
-          {children}
-        </View>
-      ) : (
-        children
-      )}
+      {IS_WEB ? <WebDirection dir={value.dir}>{children}</WebDirection> : children}
     </ThemeContext.Provider>
   );
 };
