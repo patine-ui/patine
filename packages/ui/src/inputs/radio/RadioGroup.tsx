@@ -1,9 +1,11 @@
+import { useId } from 'react';
+
 import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
 import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
-import { getFieldMessage } from '@/overlays/sheet/sheet.utils';
+import { getFieldMessage, getMessageId } from '@/overlays/sheet/sheet.utils';
 import { useRadioGroupState } from './hooks/useRadioGroupState';
 import { RadioGroupContext } from './RadioGroupContext';
 import { RadioGroupItem } from './RadioGroupItem';
@@ -45,6 +47,7 @@ export const RadioGroup = ({
     variant,
     horizontal,
   });
+  const id = useId();
   const message = getFieldMessage(error, helperText);
   const items = options ? options.map((option) => <RadioGroupItem key={option.value} {...option} />) : children;
   const layout = [horizontal && styles.row, sheet.row, variant === RADIO_VARIANT.card && sheet.cards];
@@ -57,14 +60,18 @@ export const RadioGroup = ({
           role="radiogroup"
           aria-label={label}
           aria-disabled={disabled}
-          {...(IS_WEB && { 'aria-invalid': !!error, 'aria-required': required })}
+          {...(IS_WEB && {
+            'aria-invalid': !!error,
+            'aria-required': required,
+            'aria-describedby': message ? getMessageId(id, error) : undefined,
+          })}
           style={[bare && layout, style]}
           {...rest}
         >
           {label ? <FieldLabel label={label} invalid={!!error} required={required} theme={theme} /> : null}
           {/* Always here, so a message that comes and goes leaves the options mounted. */}
           <View style={[layout, bare && styles.contents]}>{items}</View>
-          <FieldMessage error={error} helperText={helperText} style={styles.message} />
+          <FieldMessage fieldId={id} error={error} helperText={helperText} style={styles.message} />
         </View>
       </RadioGroupContext.Provider>
     </ThemeScope>

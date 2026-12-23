@@ -509,6 +509,8 @@ export interface FieldFrameProps extends FieldStatusProps {
 }
 
 export interface FieldMessageProps extends Omit<FieldStatusProps, 'required'> {
+  /** The field's own id, which the message's is made from (`getMessageId`), so the field can point at it */
+  fieldId?: string;
   /** Under content centered in its row, such as a code's boxes, rather than a field's text */
   centered?: boolean;
   style?: StyleProp<TextStyle>;

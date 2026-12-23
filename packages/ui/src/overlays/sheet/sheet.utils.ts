@@ -193,6 +193,9 @@ export const splitFieldProps = <P extends PickerFieldBaseProps<string>>(props: P
 /** The line under a field: the `error` message, or the helper text while there's none. */
 export const getFieldMessage = (error?: FieldError, helperText?: string) => (typeof error === 'string' && error ? error : helperText);
 
+/** The id of a field's message, for `aria-describedby`. An error's ends in `-error`, so a form can find its first one. */
+export const getMessageId = (fieldId: string, error?: FieldError) => `${fieldId}-${error ? 'error' : 'help'}`;
+
 /** What a screen reader says on a field: its name and whether it's required, then its value and error. */
 export const getFieldAccessibility = (
   { name, value, error, required }: FieldAccessibilityOptions,

@@ -4,6 +4,7 @@ import { Linking, StyleSheet, Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DISABLED_OPACITY, FOCUS_RING } from '@/core/a11y/a11y.constants';
+import * as feel from '@/core/animation/feel.utils';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { Touchable } from './Touchable';
@@ -30,6 +31,20 @@ describe('Touchable', () => {
     expect(onPressIn).toHaveBeenCalled();
     expect(onHoverIn).toHaveBeenCalled();
     expect(onPress).toHaveBeenCalled();
+  });
+
+  it('answers a mouse only when a press does something', async () => {
+    const ease = jest.spyOn(feel, 'easeTo');
+    const tints = () => ease.mock.calls.filter(([, target]) => target === 1).length;
+    const { rerender } = await render(<Touchable role="button" aria-label="Save" />);
+    await fireEvent(screen.getByRole('button'), 'hoverIn');
+    expect(tints()).toBe(0);
+    await fireEvent(screen.getByRole('button'), 'hoverOut');
+
+    await rerender(<Touchable role="button" aria-label="Save" onPress={() => {}} />);
+    await fireEvent(screen.getByRole('button'), 'hoverIn');
+    expect(tints()).toBe(1);
+    ease.mockRestore();
   });
 
   it('renders state-driven children and ignores presses when disabled', async () => {

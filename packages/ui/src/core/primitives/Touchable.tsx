@@ -15,6 +15,7 @@ import { touchSize } from '@/core/utils/touch.utils';
 import { FeelPressable } from './FeelPressable';
 import { styles as primStyles } from './primitives.styles';
 import { ScalePressable } from './ScalePressable';
+import { useSpokenHint } from './SpokenHint';
 import { TouchFeedback } from './TouchFeedback';
 
 /**
@@ -51,7 +52,9 @@ export const Touchable = ({
   ...rest
 }: TouchableProps) => {
   const theme = useTheme(themeProp);
-  const touch = useTouchFeedback(theme, !!disabled, ripple, hover);
+  // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
+  const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
+  const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
   const hostRef = useSaidDisabled(IS_WEB && !!rest['aria-disabled'], !!disabled, ref);
@@ -59,9 +62,8 @@ export const Touchable = ({
     ...state,
     focusVisible: focus.focusVisible,
   });
+  const hint = useSpokenHint(rest.accessibilityHint, (rest as { 'aria-describedby'?: string })['aria-describedby']);
   const callerStyle = (state: PressableStateCallbackType) => (typeof style === 'function' ? style(withFocus(state)) : style);
-  // The browser's Pressable shows a pointer whether or not a press does anything.
-  const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
   // Defaults first, so the caller's style can change any of them.
   const styleFor = (state: PressableStateCallbackType): StyleProp<ViewStyle> => [
     !pressable && primStyles.still,
@@ -89,6 +91,7 @@ export const Touchable = ({
       // React Native Web's Pressable reads `tabIndex` only, so without it a group of radios would be a Tab stop each.
       tabIndex={focusable === false ? -1 : undefined}
       {...rest}
+      {...hint?.describedBy}
       {...(pressFeel ? { feel: pressFeel } : null)}
       onKeyDown={
         IS_WEB
@@ -137,6 +140,7 @@ export const Touchable = ({
         return (
           <>
             <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
+            {hint?.node}
             {typeof children === 'function' ? children(withFocus(state)) : children}
           </>
         );

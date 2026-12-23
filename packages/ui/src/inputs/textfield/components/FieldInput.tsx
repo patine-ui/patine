@@ -14,6 +14,7 @@ import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
 import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
 import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { fieldStyles, styles as sheetStyles } from '@/overlays/sheet/sheet.styles';
+import { getFieldMessage, getMessageId } from '@/overlays/sheet/sheet.utils';
 import { FieldButton } from './FieldButton';
 
 /** The field TextField and TextArea draw: the picker fields' label, box and message, around a `TextInput`. */
@@ -140,6 +141,7 @@ export const FieldInput = (props: FieldInputProps) => {
             {...(multiline
               ? { scrollEnabled: field.multiline.scrollEnabled, onContentSizeChange: field.multiline.onContentSizeChange }
               : null)}
+            {...(IS_WEB && getFieldMessage(error, helperText) ? { 'aria-describedby': getMessageId(field.labelId, error) } : null)}
             {...rest}
             {...(IS_WEB && textDir ? { dir: textDir } : null)}
             style={[
@@ -170,7 +172,7 @@ export const FieldInput = (props: FieldInputProps) => {
           {endIcon}
         </Pressable>
         <View style={styles.footer}>
-          <FieldMessage error={error} helperText={helperText} style={[styles.message, slots?.helperText]} />
+          <FieldMessage fieldId={field.labelId} error={error} helperText={helperText} style={[styles.message, slots?.helperText]} />
           {showCount ? (
             <Text theme={theme} size="sm" color="textSecondary" style={[styles.counter, slots?.counter]}>
               {formatCount(field.value.length, maxLength)}

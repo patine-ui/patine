@@ -5,6 +5,7 @@ import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { useAnimatedTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
+import { useSpokenHint } from '@/core/primitives/SpokenHint';
 import { AnimatedView, Pressable } from '@/core/primitives/View';
 import { SortableRowCtx } from '@/display/sortable/SortableContext';
 import { LIFT_DELAY_MS, MOVE_ACTION, SORT_ACTIVATION, SORTABLE_LOOK } from '@/display/sortable/sortable.constants';
@@ -41,6 +42,7 @@ export const SortableRow = ({
   const look = SORTABLE_LOOK;
   const ref = useRef<HostInstance>(null);
   const focus = useFocusVisible();
+  const hint = useSpokenHint(disabled ? undefined : labels.keyboardHint);
   // Rows jump back to rest once the new order renders; while dragging they glide out of the way.
   const offset = useAnimatedTo(shift, { spring: theme.motion.springs.snap, instant: !dragging });
   const scale = useAnimatedTo(active ? look.scale : 1, { spring: theme.motion.springs.snap });
@@ -79,7 +81,7 @@ export const SortableRow = ({
     ? {
         role: 'listitem' as const,
         'aria-label': label,
-        accessibilityHint: disabled ? undefined : labels.keyboardHint,
+        ...hint?.describedBy,
         focusable: !disabled,
         onKeyDown,
         onFocus: focus.onFocus,
@@ -102,6 +104,7 @@ export const SortableRow = ({
       style={[raised && [styles.raised, themed(theme).raised], focus.focusVisible && focusRing(theme.colors.primary), motion]}
       {...a11y}
     >
+      {hint?.node}
       <SortableRowCtx.Provider value={{ theme, active, disabled, lift: () => onLift(index), release: onRelease }}>
         {activation === SORT_ACTIVATION.longPress && !disabled ? (
           <Pressable
