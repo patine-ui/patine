@@ -15,6 +15,9 @@ export const TRACK_PADDING = 3;
 /** How strong a label that isn't active is, before a mouse brings it up. */
 export const LABEL_REST = 0.7;
 
+/** How far (px) a panel rises into place when its tab is chosen. */
+export const PANEL_RISE = 4;
+
 export const TABS_LOOK: TabsLook = {
   variant: TABS_VARIANT.pills,
   pillHeight: 36,

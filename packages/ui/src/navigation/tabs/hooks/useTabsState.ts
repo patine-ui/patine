@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useMarker } from '@/core/hooks/useMarker';
 import type { Theme } from '@/core/theme/theme.types';
@@ -23,6 +24,7 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
 
   const select = (next: string) => {
     if (next === value) return;
+    giveFeedback('press');
     setValue(next);
     onValueChange?.(next);
   };
