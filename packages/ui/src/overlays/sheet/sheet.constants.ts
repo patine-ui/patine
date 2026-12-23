@@ -123,3 +123,6 @@ export const FIELD_PROP_KEYS = [
   'style',
   'testID',
 ] as const satisfies ReadonlyArray<keyof PickerFieldProps>;
+
+/** Where a new message under a field comes from. */
+export const MESSAGE_ARRIVE = { y: -4, tight: true };
