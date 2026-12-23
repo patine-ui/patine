@@ -28,8 +28,8 @@ Cursor, Windsurf, VS Code and others (`mcp.json`):
 |---|---|
 | `list_components` | Every docs page with a one-line summary |
 | `get_component_docs` | One page as Markdown, e.g. `{ "name": "DatePicker" }` |
-| `search_docs` | The best pages for a query, with a snippet; then matching Patine Pro charts, blocks and app templates |
-| `search_icons` | Icons in the free set ([`@patine-ui/icons`](../icons)) by name or meaning, e.g. `{ "query": "notification" }`; then matching Pro icons and brand logos |
+| `search_docs` | The best pages for a query, with a snippet; then matching Patine Pro signature pieces and screens |
+| `search_icons` | Icons in the free set ([`@patine-ui/icons`](../icons)) by name or meaning, e.g. `{ "query": "notification" }`; then matching Pro icons |
 | `check` | What's wrong with the code in `{ "paths": ["src/screens/Home.tsx"] }`, each with its line, reason and fix |
 
 Set `PATINE_DOCS=/path/to/llms-full.txt` to read another copy. Without `patine-ui` installed it fetches the docs site's copy.
@@ -61,4 +61,4 @@ one planted mistake per file and the example app as code that must stay clean, s
 TypeScript and a render. Without `--agent` it's a dry run on stub answers. The header of `bench/run.js` says what a real run needs.
 
 `src/pro.json`, the list of what only Pro has, is generated: run `pnpm --filter @patine-ui/mcp pro` on a machine with the
-private repo after Pro's pages, icons or brand logos change. Don't edit it by hand.
+private repo after Pro's pieces, screens or icons change. Don't edit it by hand.

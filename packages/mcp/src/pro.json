@@ -1,284 +1,200 @@
 {
   "pages": [
     {
-      "name": "Activity feed",
-      "category": "block",
-      "tags": "Activity Feed (Pro)",
-      "description": "A React Native activity feed for iOS, Android and the web: who did what and when, grouped by day, relative times, filter chips, unread dots with Mark all as read, quoted comments, Load more, and tappable names. Accessible, animated, themeable.",
-      "url": "https://patine.dev/docs/blocks/activity-feed"
+      "name": "Product Gallery",
+      "category": "signature piece",
+      "tags": "react native 360 product viewer",
+      "description": "A product the user turns, spins and looks at closely before buying.",
+      "url": "https://patine.dev/signature/product-gallery"
     },
     {
-      "name": "Agenda",
-      "category": "block",
-      "tags": "Agenda, schedule list (Pro)",
-      "description": "A React Native agenda for iOS, Android and the web: the days ahead as a list under a week strip with event dots, all-day events first, start times and durations, a now line, sticky day headings and empty days. Accessible and themeable.",
-      "url": "https://patine.dev/docs/blocks/agenda"
+      "name": "Terrain",
+      "category": "signature piece",
+      "tags": "react native 3d chart",
+      "description": "Shows a week of activity as a landscape you turn.",
+      "url": "https://patine.dev/signature/terrain"
     },
     {
-      "name": "Agent activity",
-      "category": "block",
-      "tags": "AI Agent Activity, step log (Pro)",
-      "description": "A React Native AI agent activity view for iOS, Android and the web: each step an agent takes (thinking, searching, tools, code, files) with spinners, durations, inputs, outputs and sources, nested steps, approvals, Stop and Try again, and a one-line summary.",
-      "url": "https://patine.dev/docs/blocks/agent-activity"
+      "name": "Receipt",
+      "category": "signature piece",
+      "tags": "react native receipt component",
+      "description": "Prints line by line after payment, swings, and tears off.",
+      "url": "https://patine.dev/signature/receipt"
     },
     {
-      "name": "AI usage meter",
-      "category": "block",
-      "tags": "AI Usage Meter, tokens and credits (Pro)",
-      "description": "A React Native AI usage meter for iOS, Android and the web: tokens, credits or spend against the plan's limit, split by model, with the reset date, a forecast at the current pace, warning and over-limit states and Upgrade. Bar, ring, gauge, card and compact.",
-      "url": "https://patine.dev/docs/blocks/ai-usage-meter"
+      "name": "Wallet Stack",
+      "category": "signature piece",
+      "tags": "react native wallet card stack",
+      "description": "Holds a user's cards: fan them out, lift one, turn it over.",
+      "url": "https://patine.dev/signature/wallet-stack"
     },
     {
-      "name": "Event calendar",
-      "category": "block",
-      "tags": "Event Calendar, month week and day views (Pro)",
-      "description": "A React Native event calendar for iOS, Android and the web: month, week and day views, overlapping events side by side, all-day events, a now line, +N more, period navigation, and press an empty time to add an event. Accessible, animated, zero native code.",
-      "url": "https://patine.dev/docs/blocks/event-calendar"
+      "name": "Pulse Chart",
+      "category": "signature piece",
+      "tags": "react native stock chart",
+      "description": "A price line users scrub, measure and switch ranges on.",
+      "url": "https://patine.dev/signature/pulse-chart"
     },
     {
-      "name": "Gantt",
-      "category": "block",
-      "tags": "Gantt Chart (Pro)",
-      "description": "A React Native Gantt chart for iOS, Android and the web: task bars with progress, milestones, dependency arrows, weekends and a today line, day, week and month scales, and drag to move or stretch tasks, with keyboard and screen-reader alternatives.",
-      "url": "https://patine.dev/docs/blocks/gantt"
+      "name": "Card Form",
+      "category": "signature piece",
+      "tags": "react native credit card form",
+      "description": "A payment card that fills in as the user types and turns over for the code.",
+      "url": "https://patine.dev/signature/card-form"
     },
     {
-      "name": "Kanban",
-      "category": "block",
-      "tags": "Kanban Board with drag and drop (Pro)",
-      "description": "A React Native kanban board for iOS, Android and the web: drag cards between columns with the mouse or a finger, auto-scroll, WIP limits, tags, due dates, priority and assignees, plus an accessible Move to menu, screen-reader actions and keyboard moves. Zero native code.",
-      "url": "https://patine.dev/docs/blocks/kanban"
+      "name": "Seat Map",
+      "category": "signature piece",
+      "tags": "react native seat map",
+      "description": "Picks a seat in a cabin drawn in depth.",
+      "url": "https://patine.dev/signature/seat-map"
     },
     {
-      "name": "Order tracker",
-      "category": "block",
-      "tags": "Order Tracker, delivery status (Pro)",
-      "description": "A React Native order tracker for iOS, Android and the web: the arrival day, status badge, a progress bar or step line to the step reached, delayed and failed states, carrier and copyable tracking number, and the carrier's scan history. Accessible and animated.",
-      "url": "https://patine.dev/docs/blocks/order-tracker"
+      "name": "Globe",
+      "category": "signature piece",
+      "tags": "react native 3d globe",
+      "description": "Shows routes flying across a world of dots.",
+      "url": "https://patine.dev/signature/globe"
     },
     {
-      "name": "Blocks",
-      "category": "block",
-      "tags": "Blocks (Pro)",
-      "description": "Ready React Native blocks for iOS, Android and the web: kanban board with drag and drop, event calendar, agenda, Gantt chart, timeline, wizard, stats row, pricing table, product card, review list, order tracker, activity feed, AI agent activity and AI usage meter. Accessible, animated, themeable, zero native code.",
-      "url": "https://patine.dev/docs/blocks/overview"
+      "name": "Scratch Card",
+      "category": "signature piece",
+      "tags": "react native scratch card",
+      "description": "Reveals a reward or a discount when the user rubs it.",
+      "url": "https://patine.dev/signature/scratch-card"
     },
     {
-      "name": "Pricing table",
-      "category": "block",
-      "tags": "Pricing Table and paywall plans (Pro)",
-      "description": "A React Native pricing table for iOS, Android and the web: plan cards with a Most popular highlight, a Monthly / Yearly toggle with the saving worked out, per-month prices, a feature comparison table, and a phone paywall list with radios. Accessible and animated.",
-      "url": "https://patine.dev/docs/blocks/pricing-table"
+      "name": "Route Tracker",
+      "category": "signature piece",
+      "tags": "react native order tracking",
+      "description": "Follows an order on its way, along a road in depth.",
+      "url": "https://patine.dev/signature/route-tracker"
     },
     {
-      "name": "Product card",
-      "category": "block",
-      "tags": "Product Card (Pro)",
-      "description": "A React Native product card for iOS, Android and the web: photo with sale and stock badges, wishlist heart, rating, struck-through sale price, color swatches that swap the photo, and Add to cart that turns into a quantity stepper. Vertical, horizontal, compact and overlay.",
-      "url": "https://patine.dev/docs/blocks/product-card"
+      "name": "Rings",
+      "category": "signature piece",
+      "tags": "react native activity rings",
+      "description": "Tracks daily goals and closes each one with a burst.",
+      "url": "https://patine.dev/signature/rings"
     },
     {
-      "name": "Review list",
-      "category": "block",
-      "tags": "Review List with rating summary (Pro)",
-      "description": "A React Native review list for iOS, Android and the web: the average rating, count and star distribution bars that filter, sorting, verified buyers, photos, seller replies, Read more, Helpful votes and paging. Accessible, animated and themeable.",
-      "url": "https://patine.dev/docs/blocks/review-list"
+      "name": "Cover Flow",
+      "category": "signature piece",
+      "tags": "react native cover flow",
+      "description": "Browses albums, films or books as covers on a shelf.",
+      "url": "https://patine.dev/signature/cover-flow"
     },
     {
-      "name": "Stats row",
-      "category": "block",
-      "tags": "Stats Row, KPI tiles (Pro)",
-      "description": "A React Native stats row for iOS, Android and the web: dashboard KPI tiles with the change in words, arrows and color, sparkline trends, currency and percent formats, wrapping or scrolling, and selectable tiles that switch a chart. Accessible and themeable.",
-      "url": "https://patine.dev/docs/blocks/stats-row"
+      "name": "Now Playing",
+      "category": "signature piece",
+      "tags": "react native music player",
+      "description": "A mini player the user pulls up into the whole player.",
+      "url": "https://patine.dev/signature/now-playing"
     },
     {
-      "name": "Timeline",
-      "category": "block",
-      "tags": "Timeline (Pro)",
-      "description": "A React Native timeline for iOS, Android and the web: events along a line with status markers (done, in progress, upcoming, failed), icons, times on either side, alternating sides, cards, day headings, Show more, and a horizontal mode. Accessible, animated, themeable.",
-      "url": "https://patine.dev/docs/blocks/timeline"
+      "name": "Swipe Deck",
+      "category": "signature piece",
+      "tags": "react native swipe cards",
+      "description": "Cards the user throws right or left to decide, and can catch again.",
+      "url": "https://patine.dev/signature/swipe-deck"
     },
     {
-      "name": "Wizard",
-      "category": "block",
-      "tags": "Wizard, multi-step form (Pro)",
-      "description": "A React Native wizard for iOS, Android and the web: a multi-step form with numbered steps, a progress bar, dots or a side list, sync and async validation with messages, optional steps with Skip, slide transitions, and an async finish. Accessible and themeable.",
-      "url": "https://patine.dev/docs/blocks/wizard"
+      "name": "Story Viewer",
+      "category": "signature piece",
+      "tags": "react native stories",
+      "description": "Stories that open out of a ring and turn like a cube.",
+      "url": "https://patine.dev/signature/story-viewer"
     },
     {
-      "name": "AI Chat",
-      "category": "component",
-      "tags": "AI Chat UI (Pro)",
-      "description": "A complete React Native AI chat for iOS, Android and the web: streaming Markdown replies token by token, reasoning, tool calls, stop and retry, older history on scroll-up, quick replies, attachments and a keyboard-aware composer. Works with any backend: fetch streams, server-sent events or your own state. Replaces react-native-gifted-chat.",
-      "url": "https://patine.dev/docs/blocks/ai-chat"
+      "name": "Voice Message",
+      "category": "signature piece",
+      "tags": "react native voice message recorder",
+      "description": "Hold to record, slide away to discard, let go to send.",
+      "url": "https://patine.dev/signature/voice-message"
     },
     {
-      "name": "Bar chart",
-      "category": "chart",
-      "tags": "Bar Chart (Pro)",
-      "description": "A React Native bar chart for iOS, Android and the web: grouped, stacked, 100% stacked and horizontal bars, goal marks, value labels, reference lines, negative values, bars that grow into new data, legend toggles, currency and percent axes, loading and empty states, RTL and screen-reader summaries.",
-      "url": "https://patine.dev/docs/components/bar-chart"
+      "name": "Orb",
+      "category": "signature piece",
+      "tags": "react native voice assistant animation",
+      "description": "Shows your assistant listening, thinking and speaking.",
+      "url": "https://patine.dev/signature/orb"
     },
     {
-      "name": "Brand icons",
-      "category": "component",
-      "tags": "Brand Icons and Social Logos (Pro)",
-      "description": "147 brand and social logos for React Native, Expo and the web: X, Instagram, TikTok, WhatsApp, GitHub, Google, Apple, Stripe, PayPal, Spotify, Discord, AI brands and more. In brand color, one color or as app-icon tiles, dark-mode aware, typed by name and tree-shakeable. Part of Patine Pro.",
-      "url": "https://patine.dev/docs/components/brand-icons"
+      "name": "Dial",
+      "category": "signature piece",
+      "tags": "react native ruler picker",
+      "description": "Sets an amount, a weight or a time with a flick.",
+      "url": "https://patine.dev/signature/dial"
     },
     {
-      "name": "Charts",
-      "category": "chart",
-      "tags": "Charts (Pro)",
-      "description": "Accessible, animated React Native charts for iOS, Android and the web: line, area, bar, combo, pie, donut, radial, gauge, calendar heatmap, scatter, bubble, funnel, radar, sparkline and status tracker. Live data that glides, stacked and 100% layouts, reference lines, goals, legend toggles, scrubbing with haptic-ready callbacks, loading and empty states, RTL, dark mode and screen-reader summaries. Built on react-native-svg.",
-      "url": "https://patine.dev/docs/components/charts"
+      "name": "Notification Stack",
+      "category": "signature piece",
+      "tags": "react native notification stack",
+      "description": "Alerts piled by source: pull a stack open, slide one away.",
+      "url": "https://patine.dev/signature/notification-stack"
     },
     {
-      "name": "Combo chart",
-      "category": "chart",
-      "tags": "Combo Chart: Bars and Lines (Pro)",
-      "description": "A React Native combo chart for iOS, Android and the web: bars and lines or areas over the same categories, a second value axis on the right, stacked bars, dashed targets, tooltips for every series, legend toggles, animated data and screen-reader summaries.",
-      "url": "https://patine.dev/docs/components/combo-chart"
+      "name": "Action Bar",
+      "category": "signature piece",
+      "tags": "react native action bar",
+      "description": "A row of actions that open under the finger and confirm in place.",
+      "url": "https://patine.dev/signature/action-bar"
     },
     {
-      "name": "Funnel chart",
-      "category": "chart",
-      "tags": "Funnel Chart (Pro)",
-      "description": "A React Native funnel chart for iOS, Android and the web: conversion stages as centred bars with connectors, each stage's count and its share of the first or the previous step, animated data, tooltips by touch, pointer or keyboard, and a screen-reader summary of each drop-off.",
-      "url": "https://patine.dev/docs/components/funnel-chart"
+      "name": "Region Map",
+      "category": "signature piece",
+      "tags": "react native region map chart",
+      "description": "A map in depth whose regions open into their districts.",
+      "url": "https://patine.dev/signature/region-map"
     },
     {
-      "name": "Gauge",
-      "category": "chart",
-      "tags": "Gauge Chart (Pro)",
-      "description": "A React Native gauge for iOS, Android and the web: one value on a speedometer arc with colored ranges, a target mark, a filled arc or a needle that sweeps to each new value, and a screen-reader summary of the value, its share and its range.",
-      "url": "https://patine.dev/docs/components/gauge-chart"
+      "name": "Charge Status",
+      "category": "signature piece",
+      "tags": "react native battery indicator",
+      "description": "Fills to a limit the user drags, and says how long is left.",
+      "url": "https://patine.dev/signature/charge-status"
     },
     {
-      "name": "Calendar heatmap",
-      "category": "chart",
-      "tags": "Calendar Heatmap (Pro)",
-      "description": "A React Native calendar heatmap for iOS, Android and the web: days as shaded squares a week per column, like GitHub contributions, with month and weekday labels, a Less–More scale, tooltips by touch, pointer or keyboard, and a screen-reader summary of the total and the busiest day.",
-      "url": "https://patine.dev/docs/components/heatmap-chart"
+      "name": "Orbit",
+      "category": "signature piece",
+      "tags": "react native orbit menu",
+      "description": "Integrations that circle a hub and connect in place.",
+      "url": "https://patine.dev/signature/orbit"
     },
     {
-      "name": "Icons",
-      "category": "component",
-      "tags": "Icons (Pro)",
-      "description": "Patine Icons: 669 original SVG icons for React Native, Expo and the web, in outline, solid, duotone and color, across 27 categories from status and states to text editing, layout, development, food, sports and accessibility. Drawn on a 24-point grid with a 1.5 stroke, typed by name, mirrored in right-to-left layouts, decorative or labelled for screen readers, and tree-shakeable one module per icon. Part of Patine Pro, built on react-native-svg.",
-      "url": "https://patine.dev/docs/components/icons"
+      "name": "Banking",
+      "category": "screen",
+      "tags": "Banking app screen for React Native and Expo",
+      "description": "A wallet you fan open, a payment you confirm with a passcode, and a receipt that prints.",
+      "url": "https://patine.dev/screens/banking"
     },
     {
-      "name": "Line & Area chart",
-      "category": "chart",
-      "tags": "Line & Area Chart (Pro)",
-      "description": "React Native line and area charts for iOS, Android and the web: live data that glides to new values, stacked and 100% areas, gradient fills, step and monotone curves, dashed forecasts, reference lines and bands, currency and percent axes, legend toggles, scrubbing with haptic-ready callbacks, loading and empty states, RTL and screen-reader trend summaries.",
-      "url": "https://patine.dev/docs/components/line-chart"
+      "name": "Flight booking",
+      "category": "screen",
+      "tags": "Flight booking screen for React Native: seat map and boarding pass",
+      "description": "Search, pick a seat in a cabin with depth, pay, and tear your boarding pass.",
+      "url": "https://patine.dev/screens/flight-booking"
     },
     {
-      "name": "Pie & Donut chart",
-      "category": "chart",
-      "tags": "Pie & Donut Chart (Pro)",
-      "description": "React Native pie and donut charts for iOS, Android and the web: slices that sweep in and turn to new shares, half donuts, outside percent labels, the slice under the finger in the donut's hole, legend toggles that leave a slice out, and a screen-reader summary of each part's share.",
-      "url": "https://patine.dev/docs/components/pie-chart"
+      "name": "Shop",
+      "category": "screen",
+      "tags": "E-commerce product and checkout screens for React Native",
+      "description": "Turn the product in your hand, fill the bag, pay, and keep the receipt.",
+      "url": "https://patine.dev/screens/shop"
     },
     {
-      "name": "Radar chart",
-      "category": "chart",
-      "tags": "Radar Chart (Pro)",
-      "description": "A React Native radar (spider) chart for iOS, Android and the web: several measures on spokes, one filled outline per series, polygon or circle rings, outlines that reshape to new data, legend toggles, tooltips per spoke and a screen-reader summary of each series' strongest and weakest measure.",
-      "url": "https://patine.dev/docs/components/radar-chart"
+      "name": "Delivery tracking",
+      "category": "screen",
+      "tags": "Delivery tracking screen for React Native and Expo",
+      "description": "Follow an order along the road, talk to the courier, and rate it when it lands.",
+      "url": "https://patine.dev/screens/delivery-tracking"
     },
     {
-      "name": "Radial chart",
-      "category": "chart",
-      "tags": "Radial Chart & Activity Rings (Pro)",
-      "description": "A React Native radial chart for iOS, Android and the web: concentric rings that fill toward each goal and glide to new values, like Apple's activity rings, with a track, the first ring's share in the middle, tooltips by touch, pointer or keyboard, loading states and a screen-reader summary.",
-      "url": "https://patine.dev/docs/components/radial-chart"
-    },
-    {
-      "name": "Scatter & Bubble chart",
-      "category": "chart",
-      "tags": "Scatter & Bubble Chart (Pro)",
-      "description": "React Native scatter and bubble charts for iOS, Android and the web: points by group with their own color and shape, area-true bubbles, a line of best fit, date or number x axes, tooltips for the nearest point, legend toggles, animated data, and a screen-reader summary with the correlation.",
-      "url": "https://patine.dev/docs/components/scatter-chart"
-    },
-    {
-      "name": "Sparkline",
-      "category": "chart",
-      "tags": "Sparkline (Pro)",
-      "description": "A small React Native sparkline for iOS, Android and the web: a trend line, a gradient area or spark bars with no axes beside a number, gliding to live values, with a screen-reader summary of its range and trend.",
-      "url": "https://patine.dev/docs/components/sparkline"
-    },
-    {
-      "name": "Status tracker",
-      "category": "chart",
-      "tags": "Status Tracker (Pro)",
-      "description": "A React Native status tracker for iOS, Android and the web: a row of bars coloured by status, as uptime pages show service health, with each period's details by touch, pointer or keyboard, and a screen-reader count of each status.",
-      "url": "https://patine.dev/docs/components/status-tracker"
-    },
-    {
-      "name": "TreeView",
-      "category": "component",
-      "tags": "Tree View (Pro)",
-      "description": "A virtualized React Native tree view for iOS, Android and the web: expand and collapse with any icon, single selection or checkboxes with indeterminate parents, children loaded on demand, indent guides, WAI-ARIA keyboard navigation on the web and a design per platform. Part of Patine Pro, React Native core only.",
-      "url": "https://patine.dev/docs/blocks/tree-view"
-    },
-    {
-      "name": "Budgeting: Penny",
-      "category": "app template",
-      "tags": "budgeting app template (Pro)",
-      "description": "A complete React Native personal budgeting app for iOS, Android and the web: what is safe to spend today, activity by day with swipe to split, budgets you drag to reorder and resize, insights, savings goals, bills and subscriptions, and quick cash expenses.",
-      "url": "https://patine.dev/docs/pro/budget"
-    },
-    {
-      "name": "Crypto wallet: Orbit",
-      "category": "app template",
-      "tags": "crypto wallet app template (Pro)",
-      "description": "A complete React Native crypto wallet for iOS, Android and the web: a portfolio you can scrub through, markets with a sortable table, coin detail, swaps that show every fee and the price impact, receiving by QR code, activity and account security.",
-      "url": "https://patine.dev/docs/pro/crypto"
-    },
-    {
-      "name": "Fitness: Stride",
-      "category": "app template",
-      "tags": "fitness app template (Pro)",
-      "description": "A complete React Native fitness and health app for iOS, Android and the web: setup in three steps, activity rings, programs and workouts, a live workout with a timer and heart-rate zones, progress charts, a class timetable on an event calendar, badges and a leaderboard.",
-      "url": "https://patine.dev/docs/pro/fitness"
-    },
-    {
-      "name": "Food delivery: Basil",
-      "category": "app template",
-      "tags": "food delivery app template (Pro)",
-      "description": "A complete React Native food delivery app for iOS, Android and the web: offers and restaurants near you, a menu by section, a dish to customise, a basket with tips and deals, live order tracking, a chat with the courier, and rating the order.",
-      "url": "https://patine.dev/docs/pro/food"
-    },
-    {
-      "name": "App layout",
-      "category": "component",
-      "tags": "Responsive app layout for React Native (Pro)",
-      "description": "AppShell, Page, Panel, DataTable, StatCard, QueryState, CommandPalette and AuthShell: the responsive layout behind Patine Pro's apps. One React Native codebase becomes a tab bar on phones, a navigation rail on tablets and a sidebar on desktop and the web.",
-      "url": "https://patine.dev/docs/pro/layout"
-    },
-    {
-      "name": "Product analytics: Signal",
-      "category": "app template",
-      "tags": "product analytics dashboard template (Pro)",
-      "description": "A complete React Native analytics workspace for iOS, Android and the web: KPIs and traffic, a sign-up funnel, audience segments, saved reports with a tree and pagination, a roadmap Gantt, a sprint Kanban, an AI copilot that shows its queries, status and billing.",
-      "url": "https://patine.dev/docs/pro/saas"
-    },
-    {
-      "name": "Boutique store: Ouro",
-      "category": "app template",
-      "tags": "e-commerce store template (Pro)",
-      "description": "A complete React Native boutique store for iOS, Android and the web: an editorial front page with a carousel, search and sort, product pages with swatches, gallery and reviews, a bag with swipe actions and promo codes, a four-step checkout, order tracking, saved items and the account.",
-      "url": "https://patine.dev/docs/pro/store"
-    },
-    {
-      "name": "Travel: Wander",
-      "category": "app template",
-      "tags": "travel app template (Pro)",
-      "description": "A complete React Native travel app for iOS, Android and the web: places to explore, weather by month, flight results by price and day, booking with a seat map, a boarding pass with a QR code, an itinerary, an AI trip planner and shared expenses.",
-      "url": "https://patine.dev/docs/pro/travel"
+      "name": "Fitness",
+      "category": "screen",
+      "tags": "Fitness tracker screen for React Native: activity rings",
+      "description": "Log a workout on a dial and watch the day's rings close.",
+      "url": "https://patine.dev/screens/fitness"
     }
   ],
   "icons": [
@@ -494,6 +410,7 @@
     { "name": "glasses", "category": "accessibility", "tags": "vision reading spectacles" },
     { "name": "golf", "category": "sports", "tags": "flag hole course sport" },
     { "name": "graduationCap", "category": "science", "tags": "education school university student learn" },
+    { "name": "gripVertical", "category": "actions", "tags": "drag handle reorder move grab sort" },
     { "name": "handCoins", "category": "commerce", "tags": "payment salary pay tip" },
     { "name": "handHeart", "category": "social", "tags": "charity donate care support" },
     { "name": "hand", "category": "design", "tags": "pan grab move palm stop" },
@@ -724,154 +641,5 @@
     { "name": "xSquare", "category": "status", "tags": "close cancel remove failed" },
     { "name": "yen", "category": "commerce", "tags": "currency money jpy yuan" },
     { "name": "zapOff", "category": "status", "tags": "no power outage disabled flash off" }
-  ],
-  "brands": [
-    { "name": "x", "category": "social", "tags": "brand logo" },
-    { "name": "facebook", "category": "social", "tags": "brand logo" },
-    { "name": "instagram", "category": "social", "tags": "brand logo" },
-    { "name": "threads", "category": "social", "tags": "brand logo" },
-    { "name": "tiktok", "category": "social", "tags": "brand logo" },
-    { "name": "snapchat", "category": "social", "tags": "brand logo" },
-    { "name": "pinterest", "category": "social", "tags": "brand logo" },
-    { "name": "reddit", "category": "social", "tags": "brand logo" },
-    { "name": "tumblr", "category": "social", "tags": "brand logo" },
-    { "name": "mastodon", "category": "social", "tags": "brand logo" },
-    { "name": "bluesky", "category": "social", "tags": "brand logo" },
-    { "name": "quora", "category": "social", "tags": "brand logo" },
-    { "name": "vk", "category": "social", "tags": "brand logo" },
-    { "name": "whatsapp", "category": "messaging", "tags": "brand logo" },
-    { "name": "telegram", "category": "messaging", "tags": "brand logo" },
-    { "name": "messenger", "category": "messaging", "tags": "brand logo" },
-    { "name": "signal", "category": "messaging", "tags": "brand logo" },
-    { "name": "discord", "category": "messaging", "tags": "brand logo" },
-    { "name": "wechat", "category": "messaging", "tags": "brand logo" },
-    { "name": "line", "category": "messaging", "tags": "brand logo" },
-    { "name": "viber", "category": "messaging", "tags": "brand logo" },
-    { "name": "kakaotalk", "category": "messaging", "tags": "brand logo" },
-    { "name": "zoom", "category": "messaging", "tags": "brand logo" },
-    { "name": "googlemeet", "category": "messaging", "tags": "brand logo" },
-    { "name": "youtube", "category": "media", "tags": "brand logo" },
-    { "name": "twitch", "category": "media", "tags": "brand logo" },
-    { "name": "spotify", "category": "media", "tags": "brand logo" },
-    { "name": "applemusic", "category": "media", "tags": "brand logo" },
-    { "name": "soundcloud", "category": "media", "tags": "brand logo" },
-    { "name": "deezer", "category": "media", "tags": "brand logo" },
-    { "name": "tidal", "category": "media", "tags": "brand logo" },
-    { "name": "vimeo", "category": "media", "tags": "brand logo" },
-    { "name": "netflix", "category": "media", "tags": "brand logo" },
-    { "name": "hbomax", "category": "media", "tags": "brand logo" },
-    { "name": "podcastindex", "category": "media", "tags": "brand logo" },
-    { "name": "audible", "category": "media", "tags": "brand logo" },
-    { "name": "medium", "category": "creators", "tags": "brand logo" },
-    { "name": "substack", "category": "creators", "tags": "brand logo" },
-    { "name": "patreon", "category": "creators", "tags": "brand logo" },
-    { "name": "dribbble", "category": "creators", "tags": "brand logo" },
-    { "name": "behance", "category": "creators", "tags": "brand logo" },
-    { "name": "figma", "category": "creators", "tags": "brand logo" },
-    { "name": "notion", "category": "creators", "tags": "brand logo" },
-    { "name": "ghost", "category": "creators", "tags": "brand logo" },
-    { "name": "wordpress", "category": "creators", "tags": "brand logo" },
-    { "name": "google", "category": "google", "tags": "brand logo" },
-    { "name": "gmail", "category": "google", "tags": "brand logo" },
-    { "name": "googledrive", "category": "google", "tags": "brand logo" },
-    { "name": "googlemaps", "category": "google", "tags": "brand logo" },
-    { "name": "googlecalendar", "category": "google", "tags": "brand logo" },
-    { "name": "googlephotos", "category": "google", "tags": "brand logo" },
-    { "name": "googlepay", "category": "google", "tags": "brand logo" },
-    { "name": "googleplay", "category": "google", "tags": "brand logo" },
-    { "name": "googlechrome", "category": "google", "tags": "brand logo" },
-    { "name": "googlegemini", "category": "google", "tags": "brand logo" },
-    { "name": "youtubemusic", "category": "google", "tags": "brand logo" },
-    { "name": "apple", "category": "apple", "tags": "brand logo" },
-    { "name": "applepay", "category": "apple", "tags": "brand logo" },
-    { "name": "appstore", "category": "apple", "tags": "brand logo" },
-    { "name": "icloud", "category": "apple", "tags": "brand logo" },
-    { "name": "ios", "category": "apple", "tags": "brand logo" },
-    { "name": "macos", "category": "apple", "tags": "brand logo" },
-    { "name": "safari", "category": "apple", "tags": "brand logo" },
-    { "name": "anthropic", "category": "ai", "tags": "brand logo" },
-    { "name": "claude", "category": "ai", "tags": "brand logo" },
-    { "name": "perplexity", "category": "ai", "tags": "brand logo" },
-    { "name": "mistralai", "category": "ai", "tags": "brand logo" },
-    { "name": "deepseek", "category": "ai", "tags": "brand logo" },
-    { "name": "huggingface", "category": "ai", "tags": "brand logo" },
-    { "name": "ollama", "category": "ai", "tags": "brand logo" },
-    { "name": "metaai", "category": "ai", "tags": "brand logo" },
-    { "name": "github", "category": "developer", "tags": "brand logo" },
-    { "name": "gitlab", "category": "developer", "tags": "brand logo" },
-    { "name": "bitbucket", "category": "developer", "tags": "brand logo" },
-    { "name": "npm", "category": "developer", "tags": "brand logo" },
-    { "name": "pnpm", "category": "developer", "tags": "brand logo" },
-    { "name": "react", "category": "developer", "tags": "brand logo" },
-    { "name": "nextjs", "category": "developer", "tags": "brand logo" },
-    { "name": "svelte", "category": "developer", "tags": "brand logo" },
-    { "name": "typescript", "category": "developer", "tags": "brand logo" },
-    { "name": "nodejs", "category": "developer", "tags": "brand logo" },
-    { "name": "python", "category": "developer", "tags": "brand logo" },
-    { "name": "docker", "category": "developer", "tags": "brand logo" },
-    { "name": "kubernetes", "category": "developer", "tags": "brand logo" },
-    { "name": "vercel", "category": "developer", "tags": "brand logo" },
-    { "name": "netlify", "category": "developer", "tags": "brand logo" },
-    { "name": "cloudflare", "category": "developer", "tags": "brand logo" },
-    { "name": "firebase", "category": "developer", "tags": "brand logo" },
-    { "name": "supabase", "category": "developer", "tags": "brand logo" },
-    { "name": "expo", "category": "developer", "tags": "brand logo" },
-    { "name": "stackoverflow", "category": "developer", "tags": "brand logo" },
-    { "name": "paypal", "category": "payments", "tags": "brand logo" },
-    { "name": "stripe", "category": "payments", "tags": "brand logo" },
-    { "name": "visa", "category": "payments", "tags": "brand logo" },
-    { "name": "mastercard", "category": "payments", "tags": "brand logo" },
-    { "name": "americanexpress", "category": "payments", "tags": "brand logo" },
-    { "name": "klarna", "category": "payments", "tags": "brand logo" },
-    { "name": "afterpay", "category": "payments", "tags": "brand logo" },
-    { "name": "revolut", "category": "payments", "tags": "brand logo" },
-    { "name": "wise", "category": "payments", "tags": "brand logo" },
-    { "name": "venmo", "category": "payments", "tags": "brand logo" },
-    { "name": "cashapp", "category": "payments", "tags": "brand logo" },
-    { "name": "alipay", "category": "payments", "tags": "brand logo" },
-    { "name": "shopify", "category": "commerce", "tags": "brand logo" },
-    { "name": "ebay", "category": "commerce", "tags": "brand logo" },
-    { "name": "etsy", "category": "commerce", "tags": "brand logo" },
-    { "name": "aliexpress", "category": "commerce", "tags": "brand logo" },
-    { "name": "woocommerce", "category": "commerce", "tags": "brand logo" },
-    { "name": "ikea", "category": "commerce", "tags": "brand logo" },
-    { "name": "trello", "category": "productivity", "tags": "brand logo" },
-    { "name": "jira", "category": "productivity", "tags": "brand logo" },
-    { "name": "asana", "category": "productivity", "tags": "brand logo" },
-    { "name": "linear", "category": "productivity", "tags": "brand logo" },
-    { "name": "clickup", "category": "productivity", "tags": "brand logo" },
-    { "name": "dropbox", "category": "productivity", "tags": "brand logo" },
-    { "name": "evernote", "category": "productivity", "tags": "brand logo" },
-    { "name": "todoist", "category": "productivity", "tags": "brand logo" },
-    { "name": "miro", "category": "productivity", "tags": "brand logo" },
-    { "name": "airtable", "category": "productivity", "tags": "brand logo" },
-    { "name": "calendly", "category": "productivity", "tags": "brand logo" },
-    { "name": "airbnb", "category": "travel", "tags": "brand logo" },
-    { "name": "uber", "category": "travel", "tags": "brand logo" },
-    { "name": "lyft", "category": "travel", "tags": "brand logo" },
-    { "name": "booking", "category": "travel", "tags": "brand logo" },
-    { "name": "tripadvisor", "category": "travel", "tags": "brand logo" },
-    { "name": "expedia", "category": "travel", "tags": "brand logo" },
-    { "name": "steam", "category": "gaming", "tags": "brand logo" },
-    { "name": "playstation", "category": "gaming", "tags": "brand logo" },
-    { "name": "epicgames", "category": "gaming", "tags": "brand logo" },
-    { "name": "roblox", "category": "gaming", "tags": "brand logo" },
-    { "name": "bitcoin", "category": "crypto", "tags": "brand logo" },
-    { "name": "ethereum", "category": "crypto", "tags": "brand logo" },
-    { "name": "coinbase", "category": "crypto", "tags": "brand logo" },
-    { "name": "binance", "category": "crypto", "tags": "brand logo" },
-    { "name": "firefox", "category": "browsers", "tags": "brand logo" },
-    { "name": "brave", "category": "browsers", "tags": "brand logo" },
-    { "name": "opera", "category": "browsers", "tags": "brand logo" },
-    { "name": "strava", "category": "fitness", "tags": "brand logo" },
-    { "name": "fitbit", "category": "fitness", "tags": "brand logo" },
-    { "name": "garmin", "category": "fitness", "tags": "brand logo" },
-    { "name": "peloton", "category": "fitness", "tags": "brand logo" },
-    { "name": "meta", "category": "other", "tags": "brand logo" },
-    { "name": "linux", "category": "other", "tags": "brand logo" },
-    { "name": "ubuntu", "category": "other", "tags": "brand logo" },
-    { "name": "tesla", "category": "other", "tags": "brand logo" },
-    { "name": "duolingo", "category": "other", "tags": "brand logo" },
-    { "name": "yelp", "category": "other", "tags": "brand logo" }
   ]
 }

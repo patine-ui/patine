@@ -95,32 +95,14 @@ export default function App() {
 | Data display | [Card](https://patine.dev/docs/components/card) · [Table](https://patine.dev/docs/components/table) · [DescriptionList](https://patine.dev/docs/components/description-list) · [Stat](https://patine.dev/docs/components/stat) · [Badge](https://patine.dev/docs/components/badge) · [Avatar](https://patine.dev/docs/components/avatar) · [AvatarGroup](https://patine.dev/docs/components/avatar-group) · [Image](https://patine.dev/docs/components/image) · [Kbd](https://patine.dev/docs/components/kbd) · [QRCode](https://patine.dev/docs/components/qr-code) · [Accordion](https://patine.dev/docs/components/accordion) · [Collapsible](https://patine.dev/docs/components/collapsible) |
 | Feedback | [Alert](https://patine.dev/docs/components/alert) · [Toast](https://patine.dev/docs/components/toast) · [Progress, ProgressCircle](https://patine.dev/docs/components/progress) · [Spinner](https://patine.dev/docs/components/spinner) · [Skeleton](https://patine.dev/docs/components/skeleton) · [EmptyState](https://patine.dev/docs/components/empty-state) |
 | Chat | [MessageBubble, ChatComposer, TypingIndicator, SuggestionChips](https://patine.dev/docs/components/chat) |
-| Charts (Pro) | [Line & Area](https://patine.dev/docs/components/line-chart) · [Bar](https://patine.dev/docs/components/bar-chart) · [Combo](https://patine.dev/docs/components/combo-chart) · [Pie & Donut](https://patine.dev/docs/components/pie-chart) · [Radial](https://patine.dev/docs/components/radial-chart) · [Gauge](https://patine.dev/docs/components/gauge-chart) · [Heatmap](https://patine.dev/docs/components/heatmap-chart) · [Scatter & Bubble](https://patine.dev/docs/components/scatter-chart) · [Funnel](https://patine.dev/docs/components/funnel-chart) · [Radar](https://patine.dev/docs/components/radar-chart) · [Sparkline](https://patine.dev/docs/components/sparkline) · [Status tracker](https://patine.dev/docs/components/status-tracker) |
-| Icons (Pro) | [Patine Icons](https://patine.dev/docs/components/icons) · [Brand & social logos](https://patine.dev/docs/components/brand-icons) |
-| Blocks (Pro) | [Event calendar](https://patine.dev/docs/blocks/event-calendar) · [Agenda](https://patine.dev/docs/blocks/agenda) · [Kanban board](https://patine.dev/docs/blocks/kanban) · [Timeline](https://patine.dev/docs/blocks/timeline) · [Wizard](https://patine.dev/docs/blocks/wizard) · [Gantt](https://patine.dev/docs/blocks/gantt) · [Stats row](https://patine.dev/docs/blocks/stats-row) · [Pricing table](https://patine.dev/docs/blocks/pricing-table) · [Review list](https://patine.dev/docs/blocks/review-list) · [Product card](https://patine.dev/docs/blocks/product-card) · [Order tracker](https://patine.dev/docs/blocks/order-tracker) · [Activity feed](https://patine.dev/docs/blocks/activity-feed) · [Agent activity](https://patine.dev/docs/blocks/agent-activity) · [AI usage meter](https://patine.dev/docs/blocks/ai-usage-meter) · [Data grid](https://patine.dev/docs/blocks/data-grid) · [Tree view](https://patine.dev/docs/blocks/tree-view) · [AI chat](https://patine.dev/docs/blocks/ai-chat) · [Messenger](https://patine.dev/docs/blocks/messenger) · [Notification center](https://patine.dev/docs/blocks/notification-center) · [Map](https://patine.dev/docs/blocks/map) |
-
-## Pro apps
-
-[Patine Pro](https://patine.dev/pricing), in preview, adds three complete Expo apps and four app screen sets, built on these components: a tab bar on phones, a navigation rail on tablets and a sidebar on desktop and the web.
-
-| Template | What it is | What's in it |
-| --- | --- | --- |
-| [Ouro](https://patine.dev/templates/store) | Complete app | Store: search, product pages, bag, four-step checkout, order tracking |
-| [Orbit](https://patine.dev/templates/crypto) | Complete app | Crypto wallet: portfolio, markets, swaps, receive by QR code, activity |
-| [Penny](https://patine.dev/templates/budget) | Complete app | Budgeting: transactions, budgets, insights, goals, bills |
-| [Stride](https://patine.dev/templates/fitness) | Screen set | Fitness: programs, live session, progress, class timetable |
-| [Basil](https://patine.dev/templates/food) | Screen set | Food delivery: menus, basket, live tracking, courier chat |
-| [Wander](https://patine.dev/templates/travel) | Screen set | Travel: flights, booking with a seat map, boarding pass, itinerary |
-| [Signal](https://patine.dev/templates/saas) | Screen set | Analytics: KPIs, funnels, reports, roadmap, billing |
-
-They share a [responsive layout](https://patine.dev/docs/pro/layout): `AppShell`, `Page`, `Panel`, `DataTable`, `StatCard`, `QueryState`, `CommandPalette`, `AuthShell` and `useLayout`. Try them live on [the templates page](https://patine.dev/templates).
+| Icons (Pro) | [Patine Icons](https://patine.dev/icons) |
 
 ## Icons
 
 [`@patine-ui/icons`](packages/icons) (MIT) has 227 outline icons drawn for Patine that follow your theme and flip in
 right-to-left layouts: `<Icon name="bell" />`. It's a separate package because it needs `react-native-svg` (which runs in
 Expo Go and on the web); `patine-ui` itself doesn't. Patine Pro takes the same names and adds 443 more
-icons, solid, duotone and color variants, and 147 brand logos.
+icons, and solid, duotone and color variants.
 
 ```sh
 npx expo install @patine-ui/icons react-native-svg
@@ -257,7 +239,7 @@ No other dependencies, and no Skia.
 
 ## Open core
 
-The core library is MIT and free for any use. Everything an app needs to look finished and accessible stays in the free core. Patine Pro, a paid add-on with three complete apps (store, crypto wallet, budgeting), four app screen sets (fitness, food delivery, travel, analytics) and the layout behind them, ready screens (onboarding, sign in, paywall, settings, profile, AI chat, checkout), a streaming AI chat suite with Markdown, reasoning and tool calls (in place of react-native-gifted-chat), charts, blocks and templates, is in preview: see [the templates](https://patine.dev/templates), [pricing](https://patine.dev/pricing) and [ROADMAP.md](ROADMAP.md).
+The core library is MIT and free for any use. Everything an app needs to look finished and accessible stays in the free core. Patine Pro, a paid add-on, is in preview: see [the signature pieces](https://patine.dev/signature), [the screens](https://patine.dev/screens), [pricing](https://patine.dev/pricing) and [ROADMAP.md](ROADMAP.md).
 
 ## Contributing
 

@@ -103,22 +103,22 @@ const PLANTED = {
   ],
   'hard-coded colour': [jsx("<Card style={{ backgroundColor: '#ffffff' }} />", 'Card'), 'hard-coded-color', 3, 'theme.colors.background'],
   'Pro package': [
-    "import { Kanban } from '@patine-ui/pro';\nexport const Screen = () => <Kanban />;\n",
+    "import { Receipt } from '@patine-ui/pro';\nexport const Screen = () => <Receipt />;\n",
     'pro-not-installed',
     1,
     'npx shadcn add',
   ],
   'Pro item not installed': [
-    "import { Kanban } from '@/components/patine/kanban';\nexport const Screen = () => <Kanban />;\n",
+    "import { Receipt } from '@/components/patine/receipt';\nexport const Screen = () => <Receipt />;\n",
     'pro-not-installed',
     1,
     'patine.dev/pricing',
   ],
   'Pro component from the free package': [
-    "import { Kanban } from 'patine-ui';\nexport const Screen = () => <Kanban />;\n",
+    "import { Receipt } from 'patine-ui';\nexport const Screen = () => <Receipt />;\n",
     'unknown-export',
     1,
-    "Patine Pro's Kanban",
+    "Patine Pro's Receipt",
   ],
 };
 

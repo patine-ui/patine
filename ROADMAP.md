@@ -22,7 +22,7 @@ validate with five developer interviews before the Pro launch):
 | Trust it on all three platforms | iOS / Android / web switch on every demo | — | `PlatformSwitch`, device frames |
 | Finished screens, not just parts | Pro screens, recipes | Copy-in code built only on public exports | `@patine-ui/pro` screens, recipes |
 | Exact API, offline, version-matched | API reference | `llms-full.txt` in the package, MCP server | `node_modules/patine-ui/llms-full.txt`, `@patine-ui/mcp` |
-| Know what's coming | Roadmap, changelog | — | This file, `/roadmap`, changelog |
+| Know what's coming | Roadmap, changelog | — | This file, changelog |
 
 ## Benchmark and gaps
 

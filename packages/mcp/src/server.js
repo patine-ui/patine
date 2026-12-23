@@ -27,7 +27,7 @@ const TOOLS = [
   {
     name: 'search_docs',
     description:
-      'Search the Patine UI docs for a prop, behaviour or task, e.g. "min nights date range" or "dark mode theme". Returns the best free pages with a snippet, then matching Patine Pro items (charts, blocks, app templates), tagged Pro.',
+      'Search the Patine UI docs for a prop, behaviour or task, e.g. "min nights date range" or "dark mode theme". Returns the best free pages with a snippet, then matching Patine Pro items (signature pieces, screens), tagged Pro.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -40,7 +40,7 @@ const TOOLS = [
   {
     name: 'search_icons',
     description:
-      'Find icons in the free Patine icon set (@patine-ui/icons) by name or meaning, e.g. "notification", "arrow left", "delete". Returns the names to pass to <Icon name="…" />, so you never guess one that does not exist; then matching Patine Pro icons and brand logos, tagged Pro.',
+      'Find icons in the free Patine icon set (@patine-ui/icons) by name or meaning, e.g. "notification", "arrow left", "delete". Returns the names to pass to <Icon name="…" />, so you never guess one that does not exist; then matching Patine Pro icons, tagged Pro.',
     inputSchema: {
       type: 'object',
       properties: {

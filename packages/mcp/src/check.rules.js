@@ -104,7 +104,7 @@ const nearest = (name, candidates) => {
 
 const list = (names, max = 8) => `${names.slice(0, max).join(', ')}${names.length > max ? ', …' : ''}`;
 
-/** The Pro item a name belongs to: `Kanban` and `KanbanBoard` are both the Kanban page. */
+/** The Pro item a name belongs to: `Receipt` and `ReceiptPaper` are both the Receipt page. */
 const proItemOf = (name) => {
   const wanted = squash(name);
   return (

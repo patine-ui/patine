@@ -51,12 +51,12 @@ describe('handle', () => {
   });
 
   it('lists free results first, then Pro ones tagged Pro with how to get them', () => {
-    const docs = call('tools/call', { name: 'search_docs', arguments: { query: 'dark mode kanban' } }).result.content[0].text;
+    const docs = call('tools/call', { name: 'search_docs', arguments: { query: 'dark mode receipt' } }).result.content[0].text;
     expect(docs.indexOf('## Theming')).toBeLessThan(docs.indexOf('## Patine Pro'));
-    expect(docs).toContain('[Pro block] Kanban');
+    expect(docs).toContain('[Pro signature piece] Receipt');
     expect(docs).toContain('https://patine.dev/pricing');
-    const icons = call('tools/call', { name: 'search_icons', arguments: { query: 'github' } }).result.content[0].text;
-    expect(icons).toContain('[Pro brand logo] github');
+    const icons = call('tools/call', { name: 'search_icons', arguments: { query: 'notification' } }).result.content[0].text;
+    expect(icons).toContain('- [Pro] ');
   });
 
   it('checks nothing without a path, and says when a path is wrong', () => {

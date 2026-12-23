@@ -42,8 +42,8 @@ import { Glyph, iconBell } from '@patine-ui/icons';
 
 ## Patine Pro
 
-Patine Pro's `Icon` takes the same names and props, so moving up is an import change. Pro adds 440 more icons, solid,
-duotone and color variants, and 147 brand logos.
+Patine Pro's `Icon` takes the same names and props, so moving up is an import change. Pro adds 440 more icons, and
+solid, duotone and color variants.
 
 ## Maintainers
 
