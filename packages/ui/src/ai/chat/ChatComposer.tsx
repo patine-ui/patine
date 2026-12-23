@@ -25,6 +25,7 @@ export const ChatComposer = ({
   labels: labelsProp,
   theme: themeProp,
   style,
+  styles: slots,
 }: ChatComposerProps) => {
   const theme = useTheme(themeProp);
   const words = useLabels();
@@ -53,13 +54,21 @@ export const ChatComposer = ({
           minRows={1}
           maxRows={maxRows}
           style={styles.input}
+          styles={{ field: slots?.field, input: slots?.input }}
         />
         {stoppable ? (
-          <Button size="icon" aria-label={labels.stop} onPress={onStop}>
+          <Button size="icon" aria-label={labels.stop} onPress={onStop} style={slots?.button}>
             <View aria-hidden style={[styles.stopGlyph, sheet.onPrimaryFill]} />
           </Button>
         ) : (
-          <Button size="icon" aria-label={labels.send} disabled={!composer.canSend} loading={sending} onPress={composer.send}>
+          <Button
+            size="icon"
+            aria-label={labels.send}
+            disabled={!composer.canSend}
+            loading={sending}
+            onPress={composer.send}
+            style={slots?.button}
+          >
             <SendArrow theme={theme} />
           </Button>
         )}

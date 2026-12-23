@@ -70,6 +70,8 @@ export interface ChatComposerProps extends ThemableProps {
   labels?: Partial<ChatComposerLabels>;
   /** The outer view, for layout */
   style?: StyleProp<ViewStyle>;
+  /** Styles for its parts: `field` (the box), `input` (its text), `button` (send and stop) */
+  styles?: SlotStyles<'field' | 'input' | 'button'>;
 }
 
 export interface ChatLook {

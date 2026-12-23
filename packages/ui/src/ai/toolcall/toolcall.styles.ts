@@ -21,7 +21,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { flex: 1, fontSize: name.fontSize, lineHeight: name.fontSize * name.lineHeight, letterSpacing: 0 },
+  name: { flex: 1 },
+  /** The name and what is between its brackets: a Text in a Text has a size of its own. */
+  call: { fontSize: name.fontSize, lineHeight: name.fontSize * name.lineHeight, letterSpacing: 0 },
   mark: { width: TOOL_LOOK.mark, height: TOOL_LOOK.mark },
   layer: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center' },
   ring: { width: TOOL_LOOK.mark, height: TOOL_LOOK.mark, borderRadius: TOOL_LOOK.mark / 2, borderWidth: TOOL_LOOK.ring },

@@ -27,10 +27,10 @@ export const ToolRow = ({ name, args, icon, status, result, meta, labels: labels
             {icon}
           </View>
         ) : null}
-        <Text numberOfLines={1} weight="medium" style={[font, styles.name, slots?.name]}>
+        <Text numberOfLines={1} weight="medium" style={[font, styles.call, styles.name, slots?.name]}>
           {name}
           {args === undefined ? null : (
-            <Text weight="regular" color="textSecondary" style={slots?.args}>
+            <Text weight="regular" color="textSecondary" style={[font, styles.call, slots?.args]}>
               ({args})
             </Text>
           )}

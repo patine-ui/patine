@@ -3,6 +3,7 @@ import { Text } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ToolCall } from './ToolCall';
+import { TOOL_LOOK } from './toolcall.constants';
 
 describe('ToolCall', () => {
   it('names the call, its arguments and how it stands', async () => {
@@ -12,6 +13,11 @@ describe('ToolCall', () => {
     await rerender(<ToolCall name="search_docs" status="error" labels={{ error: 'échec' }} />);
     expect(screen.getByText('search_docs')).toBeTruthy();
     expect(screen.getByText('échec')).toBeTruthy();
+  });
+
+  it('writes the arguments in the size of the name', async () => {
+    await render(<ToolCall name="search_docs" args="1" />);
+    expect(screen.getByText('(1)')).toHaveStyle({ fontSize: TOOL_LOOK.name.fontSize });
   });
 
   it('keeps a result from everyone until the call is back', async () => {
