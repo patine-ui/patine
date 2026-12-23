@@ -6,6 +6,14 @@ Guidance for AI coding agents working in this repository. (To *use* the library 
 
 `patine-ui` (working name): a cross-platform UI component library for React Native, Expo and React Native Web. One codebase for iOS, Android and the web. **Two peers, nothing else**: `react-native-reanimated` and `react-native-gesture-handler`, which Expo's default template and Expo Go already carry, so motion follows the finger, can be interrupted, and feels the same in the free core and in Pro. No Skia, no other dependency and no native module of our own in the free core: it still runs in Expo Go and the browser. (Until 1.0 lands, older components still animate with React Native's `Animated`; they move over one by one.)
 
+**Patine is a premium library: quality, not quantity.** Everything that leaves this repo is finished: designed, accessible, fast and checked on what it claims to support. A smaller set of excellent components beats a long list of average ones; when the two pull apart, cut scope, never the finish. "Good enough" is not done.
+
+**Premium, and alive.** In an age where code is cheap to generate, Patine sells because it is special: nothing here may look or
+feel generated. Every component moves and answers the hand: press feel, springs, motion that follows the finger, and sound and
+haptics where they belong, so a free button gives the same experience as a signature piece. Intuitive to use, a pleasure to
+build with (the API, the types, the errors, the docs, the agent tooling), and fast: performance is part of the design. When a
+component cannot reach that level by small changes, rebuild it.
+
 pnpm monorepo:
 
 - `packages/ui/`: the library, published as `patine-ui`
