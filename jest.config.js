@@ -11,6 +11,7 @@ module.exports = {
     '<rootDir>/packages/ui/src',
     '<rootDir>/packages/icons/src',
     '<rootDir>/packages/mcp/src',
+    '<rootDir>/packages/mcp/scripts',
     '<rootDir>/packages/cli/src',
     '<rootDir>/apps/example/src',
   ],

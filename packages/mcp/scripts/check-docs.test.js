@@ -14,6 +14,11 @@ describe('check-docs', () => {
     expect(problemsOf(site(many), ['Button', 'Kazoo'])).toEqual(['No page for: Kazoo']);
   });
 
+  it("fails when a component's page doesn't say its import path", () => {
+    const text = `${site(many)}\n---\n\n## Kite\n\nLive demo: https://patine.dev/components/kite\n`;
+    expect(problemsOf(text, ['Button'])).toEqual(['No import path or props for the AGENTS.md index: Kite']);
+  });
+
   it('reads the components the library exports', () => {
     expect(exportedComponents()).toEqual(expect.arrayContaining(['Button', 'CardHeader', 'DatePicker', 'BaseModal']));
   });

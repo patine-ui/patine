@@ -23,9 +23,12 @@ Build screens with \`patine-ui\`, for iOS, Android and the web. Prefer looking i
 const indexLine = (page) => {
   const props = sectionsOf(page).find(({ title }) => title === 'Props')?.text ?? '';
   const parts = [...props.matchAll(/^#### (\w+)/gm)].map(([, name]) => name);
-  const folder = /`patine-ui\/([\w-]+)`/.exec(page.body)?.[1];
+  const folder = /['`]patine-ui\/([\w-]+)['`]/.exec(page.body)?.[1];
   return folder && parts.length > 0 ? [`- ${folder}: ${parts.join(', ')}`] : [];
 };
+
+/** The component pages the index can't place: a change on the site that would empty it stops the release (check-docs.js). */
+const withoutPath = (pages) => pages.filter((page) => kindOf(page) === 'component' && indexLine(page).length === 0).map(({ name }) => name);
 
 const blockOf = (pages) =>
   [
@@ -91,4 +94,5 @@ module.exports = {
   blockOf,
   runAgents,
   withBlock,
+  withoutPath,
 };
