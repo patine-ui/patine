@@ -4,9 +4,10 @@ import { announce } from '@/core/a11y/a11y.utils';
 import { holdAt, springTo, useArriveStyle, useReducedMotion, useSpringPresence, useSpringTo } from '@/core/animation';
 import type { SpringShape } from '@/core/animation/animation.types';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useDrag } from '@/core/hooks/useDrag';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
-import { THROW_MS, TOAST_ENTER_OFFSET, TOAST_ENTER_SCALE, TOAST_POSITION } from '@/feedback/toast/toast.constants';
+import { THROW_MS, TOAST_ENTER_OFFSET, TOAST_ENTER_SCALE, TOAST_FEEDBACK, TOAST_POSITION } from '@/feedback/toast/toast.constants';
 import type { ToastData, ToastPosition } from '@/feedback/toast/toast.types';
 import { dismissToast, getToastAnnouncement, getToastDuration, isAssertive, removeToast } from '@/feedback/toast/toast.utils';
 import { useToastTimer } from './useToastTimer';
@@ -45,6 +46,11 @@ export const useToastItem = (t: ToastData, { duration, spring, position }: Optio
     announce(announcement, { assertive: isAssertive(t.type) });
   }, [announcement, t.open, t.type]);
 
+  // A message that arrives, or a promise that settles, is heard once.
+  useEffect(() => {
+    const event = TOAST_FEEDBACK[t.type];
+    if (t.open && event) giveFeedback(event);
+  }, [t.open, t.type]);
   // Reopened while it was being thrown off (a promise settled): bring it back.
   useEffect(() => {
     if (t.open && caughtAt.current !== null) springTo(drag, 0, spring);
@@ -65,6 +71,7 @@ export const useToastItem = (t: ToastData, { duration, spring, position }: Optio
         springTo(drag, 0, spring, { velocity: vx });
         return;
       }
+      giveFeedback('dismiss');
       dismiss();
       // Thrown, it keeps going while it fades.
       if (!reduceMotion && at * vx > 0) springTo(drag, at + vx * THROW_MS, spring, { velocity: vx });

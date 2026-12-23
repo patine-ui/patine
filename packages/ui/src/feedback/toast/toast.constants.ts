@@ -1,3 +1,4 @@
+import type { FeedbackEvent } from '@/core/feedback/feedback.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { ToastLook, ToastType } from './toast.types';
 
@@ -40,15 +41,16 @@ export const TOAST_ACCENT: Record<ToastType, keyof Theme['colors']> = {
   loading: 'textSecondary',
 };
 
-/** The glyph in the status icon; `loading` shows a spinner and `default` none. */
-export const TOAST_GLYPH: Record<ToastType, string | null> = {
-  default: null,
-  success: '✓',
-  error: '!',
-  warning: '!',
-  info: 'i',
+/** The letter in the status icon. `success` has the drawn check, `loading` a spinner and `default` nothing. */
+export const TOAST_FEEDBACK: Record<ToastType, FeedbackEvent | null> = {
+  default: 'pop',
+  success: 'success',
+  error: 'error',
+  warning: 'pop',
+  info: 'pop',
   loading: null,
 };
+export const TOAST_GLYPH: Partial<Record<ToastType, string>> = { error: '!', warning: '!', info: 'i' };
 
 export const TOAST_LOOK: ToastLook = {
   radius: 'lg',

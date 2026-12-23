@@ -11,6 +11,7 @@ export const styles = StyleSheet.create({
   item: { width: '100%' },
   card: { flexDirection: 'row', alignItems: 'center', minHeight: TOAST_MIN_HEIGHT },
   body: { flex: 1, gap: 2 },
+  iconBox: { width: TOAST_ICON_SIZE, height: TOAST_ICON_SIZE },
   icon: {
     width: TOAST_ICON_SIZE,
     height: TOAST_ICON_SIZE,
@@ -18,6 +19,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  /** The library's check at the size of the disc. */
+  check: { transform: [{ scale: 0.68 }] },
   glyph: { fontSize: 12, lineHeight: 14, fontWeight: '700' },
 });
 
@@ -33,7 +36,7 @@ export const themed = createStyles((t) => {
       paddingStart: t.spacing.lg,
       paddingEnd: t.spacing.md,
       borderRadius: t.radius[look.radius],
-      backgroundColor: t.colors.background,
+      backgroundColor: t.colors.sheet,
       borderWidth: 1,
       borderColor: t.colors.border,
       boxShadow: t.shadows[look.shadow],
