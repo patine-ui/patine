@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DistributiveOmit, NoInferValue, SearchInputProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
@@ -170,6 +170,8 @@ export type SelectProps<T> = Omit<SelectListBaseProps<T>, 'style' | 'styles' | '
   SelectValueProps<T, null> &
   FieldStatusProps &
   TriggeredOpenProps & {
+    /** The field's button, e.g. to `focus()` it from a form. With `renderTrigger`, put a ref on your own */
+    ref?: React.Ref<HostInstance>;
     /** Shown in the field while nothing is selected. Default: 'Select…' */
     placeholder?: string;
     /** Label rendered above the field */

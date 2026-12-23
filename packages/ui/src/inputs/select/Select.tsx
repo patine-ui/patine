@@ -16,6 +16,7 @@ import type { SelectListBaseProps, SelectProps } from './select.types';
 export const Select = <T,>(selectProps: SelectProps<T>) => {
   const { props } = useSelectValue<T, SelectProps<T>>(selectProps);
   const {
+    ref,
     placeholder: placeholderProp,
     label,
     disabled = false,
@@ -73,6 +74,7 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
               renderTrigger({ open: picker.toggle, selected: picker.selected, disabled, error })
             ) : (
               <SelectTrigger
+                ref={ref}
                 selected={picker.selected}
                 multiple={!!props.multiple}
                 chips={chips}

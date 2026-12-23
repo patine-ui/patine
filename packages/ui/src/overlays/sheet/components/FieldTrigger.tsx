@@ -15,6 +15,7 @@ import { FieldEdge } from './FieldEdge';
 
 /** The field that opens a picker: placeholder or value (or custom `children`), clear button and chevron. */
 export const FieldTrigger = ({
+  ref,
   displayValue,
   icon,
   children,
@@ -44,6 +45,7 @@ export const FieldTrigger = ({
       <FieldEdge feel={feel} invalid={invalid} />
       {/* Full-size press target behind the content, so chips and clear stay sibling buttons */}
       <Touchable
+        ref={ref}
         theme={theme}
         ripple={false}
         // The edge and the chevron answer the mouse.
