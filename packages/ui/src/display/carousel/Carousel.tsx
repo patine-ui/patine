@@ -1,8 +1,8 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { useAnimatedTo } from '@/core/animation';
+import { FeelScrollView, useSpringTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
-import { AnimatedScrollView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { extentOf } from '@/core/utils/style.utils';
 import { styles } from './carousel.styles';
@@ -38,7 +38,7 @@ export const Carousel = ({
   const words = useLabels();
   const labels = { ...words.carousel, ...labelsProp };
   const pager = usePager({ ...rest, scrollEnabled, gap: gapProp ?? theme.spacing.md });
-  const fallback = useAnimatedTo(pager.index, { spring: theme.motion.springs.snap });
+  const fallback = useSpringTo(pager.index, theme.motion.springs.snap);
   const focus = useFocusVisible();
   const arrows = (showArrows ?? platform === 'web') && pager.count > 1;
   const sizeKey = pager.horizontal ? 'width' : 'height';
@@ -63,7 +63,7 @@ export const Carousel = ({
         }}
       >
         <View style={styles.viewport}>
-          <AnimatedScrollView
+          <FeelScrollView
             ref={pager.scrollRef}
             horizontal={pager.horizontal}
             scrollEnabled={scrollEnabled}
@@ -99,7 +99,7 @@ export const Carousel = ({
                 </View>
               ))
             )}
-          </AnimatedScrollView>
+          </FeelScrollView>
           {arrows ? (
             <>
               <CarouselArrow

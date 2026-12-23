@@ -1,49 +1,44 @@
-import type { Animated, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { renderHook } from '@testing-library/react-native';
+import * as Reanimated from 'react-native-reanimated';
 
 import { useScrollPosition } from './useScrollPosition';
 
-// On a device the native driver moves the value; here the JS-driven event does, so the test can read it.
-jest.mock('@/core/animation/animation.constants', () => ({
-  ...jest.requireActual('@/core/animation/animation.constants'),
-  USE_NATIVE_DRIVER: false,
-}));
-
-const currentValue = (value: Animated.Value) => (value as unknown as { __getValue: () => number }).__getValue();
-/** With the native driver the handler is an AnimatedEvent; its JS handler is what the scroll view would call. */
-const handler = (onScroll: unknown) =>
-  typeof onScroll === 'function' ? onScroll : (onScroll as { __getHandler: () => (e: unknown) => void }).__getHandler();
-const scrollEvent = (x: number, y: number) => ({ nativeEvent: { contentOffset: { x, y } } }) as NativeSyntheticEvent<NativeScrollEvent>;
+type Scroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+const scrollTo = (onScroll: unknown, x: number, y: number) =>
+  (onScroll as Scroll)({ nativeEvent: { contentOffset: { x, y } } } as NativeSyntheticEvent<NativeScrollEvent>);
 
 describe('useScrollPosition', () => {
-  it('follows the offset on its axis and passes each event to the latest listener', async () => {
+  // On a device the UI thread calls the worklet with the event itself; here the test does, through the same `onScroll`.
+  beforeEach(() => {
+    jest
+      .spyOn(Reanimated, 'useAnimatedScrollHandler')
+      .mockImplementation(
+        ((worklet: (event: NativeScrollEvent) => void) => (e: NativeSyntheticEvent<NativeScrollEvent>) =>
+          worklet(e.nativeEvent)) as unknown as typeof Reanimated.useAnimatedScrollHandler
+      );
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it.each([
+    ['on the UI thread', false],
+    ['on the JS side, right to left', true],
+  ])('follows the offset on its axis %s, and tells the latest listener', async (_where, rtl) => {
     const first = jest.fn();
     const listener = jest.fn();
     const { result, rerender } = await renderHook(
-      ({ horizontal, onEvent }: { horizontal: boolean; onEvent: jest.Mock }) => useScrollPosition(horizontal, false, 0, onEvent),
-      { initialProps: { horizontal: true, onEvent: first } }
+      ({ horizontal, onOffset }: { horizontal: boolean; onOffset: jest.Mock }) => useScrollPosition(horizontal, rtl, 20, onOffset),
+      { initialProps: { horizontal: true, onOffset: first } }
     );
-    await rerender({ horizontal: true, onEvent: listener });
-    handler(result.current.onScroll)(scrollEvent(120, 40));
-    expect(currentValue(result.current.position)).toBe(120);
-    expect(listener).toHaveBeenCalledTimes(1);
+    expect(result.current.position.get()).toBe(20);
+    await rerender({ horizontal: true, onOffset: listener });
+    scrollTo(result.current.onScroll, 120, 40);
+    expect(result.current.position.get()).toBe(120);
+    expect(listener).toHaveBeenCalledWith(120);
     expect(first).not.toHaveBeenCalled();
-    await rerender({ horizontal: false, onEvent: listener });
-    handler(result.current.onScroll)(scrollEvent(10, 300));
-    expect(currentValue(result.current.position)).toBe(300);
-  });
-
-  it('starts a new value where the scroll view is when the direction changes, and keeps it otherwise', async () => {
-    const { result, rerender } = await renderHook(
-      ({ rtl, offset }: { rtl: boolean; offset: number }) => useScrollPosition(true, rtl, offset),
-      { initialProps: { rtl: false, offset: 0 } }
-    );
-    const first = result.current.position;
-    await rerender({ rtl: false, offset: 300 });
-    expect(result.current.position).toBe(first);
-    await rerender({ rtl: true, offset: 600 });
-    expect(result.current.position).not.toBe(first);
-    expect(currentValue(result.current.position)).toBe(600);
+    await rerender({ horizontal: false, onOffset: listener });
+    scrollTo(result.current.onScroll, 10, 300);
+    expect(result.current.position.get()).toBe(300);
   });
 });

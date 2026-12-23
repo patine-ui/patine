@@ -1,4 +1,4 @@
-import { useAnimatedTo } from '@/core/animation';
+import { useSpringTo } from '@/core/animation';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import type { PageIndicatorProps } from '@/display/carousel/carousel.types';
 import { Dots } from './Dots';
@@ -8,7 +8,7 @@ export const PageIndicator = ({ count, value, onValueChange, label: labelProp, t
   const words = useLabels();
   const label = labelProp ?? words.carousel.slide;
   const theme = useTheme(themeProp);
-  const position = useAnimatedTo(value, { spring: theme.motion.springs.snap });
+  const position = useSpringTo(value, theme.motion.springs.snap);
   return (
     <Dots
       count={count}

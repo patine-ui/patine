@@ -3,8 +3,8 @@ import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, Scroll
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
-import { useReducedMotion, useScrollDrag, useScrollPosition } from '@/core/animation';
-import type { AnimatedInterpolation, ScrollElement } from '@/core/animation/animation.types';
+import { usePagePosition, useReducedMotion, useScrollDrag, useScrollPosition } from '@/core/animation';
+import type { ScrollElement } from '@/core/animation/animation.types';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection } from '@/core/theme/ThemeProvider';
@@ -17,7 +17,6 @@ import {
   edgePadding,
   indexAtOffset,
   nearestVirtual,
-  positionRange,
   recenter,
   resolveItemSize,
   restIndex,
@@ -149,12 +148,12 @@ export const usePager = ({
   };
   useEffect(() => () => clearTimeout(timer.current), []);
   const offsetOf = (e: ScrollEvent) => flip(horizontal ? e.nativeEvent.contentOffset.x : e.nativeEvent.contentOffset.y);
-  const { position, onScroll } = useScrollPosition(horizontal, rtl, flip(target.current * step), (e) => settleSoon(offsetOf(e)));
+  const { position, onScroll } = useScrollPosition(horizontal, rtl, flip(target.current * step), (offset) => settleSoon(flip(offset)));
 
   /** Puts the current slide in place, and the dots with it: already there means no scroll event, and right to left the first slide isn't at 0. */
   const place = () => {
     if (step <= 0) return;
-    position.setValue(flip(target.current * step));
+    position.set(flip(target.current * step));
     scrollToVirtual(target.current, false);
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: the app changed direction, or the slides were measured, and the same slide has another offset.
@@ -171,7 +170,7 @@ export const usePager = ({
     loop ? go(1) : goTo(indexRef.current === count - 1 ? 0 : indexRef.current + 1)
   );
 
-  const range = positionRange(count, copies, step, rtl);
+  const page = usePagePosition(position, { count, total, step, start: flip(0), sign: rtl ? -1 : 1 });
   const [prevKey, nextKey] = horizontal ? (rtl ? [KEY.right, KEY.left] : [KEY.left, KEY.right]) : [KEY.up, KEY.down];
 
   return {
@@ -191,7 +190,7 @@ export const usePager = ({
     goTo,
     autoplay: autoplayState,
     /** The real slide, fractional mid-swipe; null until measured or with a single slide. */
-    position: range ? (position.interpolate({ ...range, extrapolate: 'clamp' }) as AnimatedInterpolation) : null,
+    position: total > 1 && step > 0 ? page : null,
     keys: IS_WEB
       ? keyboardProps({
           [prevKey]: () => go(-1),

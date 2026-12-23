@@ -1,5 +1,7 @@
 import type React from 'react';
-import type { Animated, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { CarouselLabels } from '@/core/theme/labels.types';
@@ -89,10 +91,10 @@ export interface CarouselLook {
   arrow: ArrowLook;
 }
 
-/** What the drawn dots need: the page as an animated number (fractional mid-swipe), and how to step. */
+/** What the drawn dots need: the page as a shared value (fractional mid-swipe), and how to step. */
 export interface DotsProps {
   count: number;
-  position: Animated.Value | Animated.AnimatedInterpolation<number>;
+  position: SharedValue<number>;
   value: number;
   label: string;
   theme: Theme;

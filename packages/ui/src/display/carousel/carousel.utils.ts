@@ -1,4 +1,3 @@
-import { flipScrollX } from '@/core/utils/scroll.utils';
 import { clamp } from '@/core/utils/track.utils';
 import { FLING_SPEED } from './carousel.constants';
 import type { ItemSize } from './carousel.types';
@@ -49,23 +48,6 @@ export const stepIndex = (index: number, delta: number, count: number, loop: boo
 /** Fills `{page}` and `{count}` in a label. */
 export const formatSlideLabel = (template: string, page: number, count: number) =>
   template.replace('{page}', String(page)).replace('{count}', String(count));
-
-/**
- * Maps the scroll offset to the real page, fractional mid-swipe, for the dots to follow. In a loop the step from the last
- * slide to the next copy's first runs the mark back to the start. Right to left the last slide has the lowest offset.
- */
-export const positionRange = (count: number, copies: number, step: number, rtl = false) => {
-  const total = count * copies;
-  const inOrder = Array.from({ length: total }, (_, v) => (rtl ? total - 1 - v : v));
-  const inputRange = inOrder.map((v) => (rtl ? flipScrollX(v * step, (total - 1) * step) : v * step));
-  const outputRange = inOrder.map((v) => toReal(v, count));
-  return total > 1 && step > 0
-    ? {
-        inputRange,
-        outputRange,
-      }
-    : null;
-};
 
 /** The track's spacing: the gap between slides, and the room before the first and after the last so they can center. */
 export const getTrackStyle = (gap: number, horizontal: boolean, lead: number, trail: number) =>

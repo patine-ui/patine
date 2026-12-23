@@ -1,8 +1,8 @@
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { animatedMultiply } from '@/core/animation/animated';
+import { FeelView, useRideStyle } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { Touchable } from '@/core/primitives/Touchable';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { CAROUSEL_LOOK, DOT_FEEL } from '@/display/carousel/carousel.constants';
 import { styles, themed } from '@/display/carousel/carousel.styles';
@@ -17,10 +17,8 @@ import { formatSlideLabel, stepIndex } from '@/display/carousel/carousel.utils';
 export const Dots = ({ count, position, value, label, theme, onValueChange, style, testID }: DotsProps) => {
   const look = CAROUSEL_LOOK.indicator;
   const sheet = themed(theme);
-  // Transforms don't flip with the layout, so right to left the mark slides the other way.
-  const toEnd = useDirection() === 'rtl' ? -look.slot : look.slot;
-  // An animated value: the mark follows the scroll.
-  const slide = { transform: [{ translateX: animatedMultiply(position, toEnd) }] };
+  // One dot's place is one step of the way.
+  const slide = useRideStyle(position, { span: look.slot, rtl: useDirection() === 'rtl' });
   const valueText = formatSlideLabel(label, value + 1, count);
   const a11y = IS_WEB
     ? { 'aria-hidden': true }
@@ -49,8 +47,7 @@ export const Dots = ({ count, position, value, label, theme, onValueChange, styl
           <View style={sheet.dot} />
         </Touchable>
       ))}
-      {/* A new view when the direction changes: the old one keeps the transform the native thread gave it. */}
-      <AnimatedView key={toEnd} pointerEvents="none" style={[styles.activeDot, sheet.activeDot, slide]} />
+      <FeelView pointerEvents="none" style={[styles.activeDot, sheet.activeDot, slide]} />
     </View>
   );
 };

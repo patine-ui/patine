@@ -1,7 +1,6 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { useAnimatedTo } from '@/core/animation/hooks/useAnimatedTo';
-import { AnimatedImage } from '@/core/primitives/View';
+import { FeelImage, useGlowStyle, useSpringTo } from '@/core/animation';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { styles } from '@/display/avatar/avatar.styles';
 
@@ -15,8 +14,6 @@ interface Props {
 
 /** The picture over the avatar's fill, fading in once it loads. On its own, so an avatar of initials animates nothing. */
 export const AvatarPicture = ({ source, loaded, onLoad, onError, testID }: Props) => {
-  const opacity = useAnimatedTo(loaded ? 1 : 0, { spring: useTheme().motion.springs.snap });
-  // An animated value: the picture fades in once it loads.
-  const fade = { opacity };
-  return <AnimatedImage source={source} onLoad={onLoad} onError={onError} style={[styles.fill, fade]} resizeMode="cover" testID={testID} />;
+  const fade = useGlowStyle(useSpringTo(loaded ? 1 : 0, useTheme().motion.springs.snap));
+  return <FeelImage source={source} onLoad={onLoad} onError={onError} style={[styles.fill, fade]} resizeMode="cover" testID={testID} />;
 };

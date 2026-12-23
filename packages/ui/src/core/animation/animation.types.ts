@@ -208,6 +208,20 @@ export interface RideOptions {
   grow?: { hover: number; held: number };
 }
 
+/** For `usePagePosition`. */
+export interface PagePositionOptions {
+  /** How many pages there are */
+  count: number;
+  /** How many slides are laid out: more than `count` in a loop */
+  total: number;
+  /** From one slide to the next, in points */
+  step: number;
+  /** The first slide's offset */
+  start: number;
+  /** 1 when offsets grow from the first slide on, -1 when they shrink */
+  sign: 1 | -1;
+}
+
 /** For `useSpotStyle`. */
 export interface SpotOptions extends Pick<RideOptions, 'hover' | 'held' | 'grow'> {
   /** How far down, 0 to 1, on a pad */

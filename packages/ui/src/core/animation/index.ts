@@ -30,7 +30,7 @@ export type {
 } from './animation.types';
 export { blinkLoop, catchValue, cycleLoop, hoverTransition, pulseLoop, spring, timing } from './animation.utils';
 export { DragArea, DragRoot } from './drag';
-export { FeelView } from './feel';
+export { FeelImage, FeelScrollView, FeelView } from './feel';
 export { easeTo, holdAt, onJS, settle, springTo, withFeel } from './feel.utils';
 export { useAngleStyle } from './hooks/useAngleStyle';
 export { useAnimatedTo } from './hooks/useAnimatedTo';
@@ -53,6 +53,7 @@ export { useHoverTransition } from './hooks/useHoverTransition';
 export { useItemPresence } from './hooks/useItemPresence';
 export { useKeyboardHeight } from './hooks/useKeyboardHeight';
 export { useLiftStyle } from './hooks/useLiftStyle';
+export { usePagePosition } from './hooks/usePagePosition';
 export { usePop } from './hooks/usePop';
 export { usePresence } from './hooks/usePresence';
 export { usePressFeel } from './hooks/usePressFeel';
