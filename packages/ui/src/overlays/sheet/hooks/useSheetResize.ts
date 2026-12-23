@@ -5,6 +5,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { holdAt, onJS, settle, springTo, useDragGesture, useReducedMotion, useSheetMotion } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { DRAG_START_DISTANCE, SHEET_SNAP } from '@/overlays/sheet/sheet.constants';
 import type { SheetResize, SheetResizeOptions, SheetSnap } from '@/overlays/sheet/sheet.types';
@@ -55,6 +56,7 @@ export const useSheetResize = ({
   /** The state behind a move that's under way. */
   const commit = useCallback((target: SheetSnap) => {
     // Grown first, so expanding reveals content; `landed` shrinks it after, so collapsing never leaves a gap.
+    if (target !== SHEET_SNAP.close && (target === SHEET_SNAP.expanded) !== latest.current.expanded) giveFeedback('detent');
     if (target === SHEET_SNAP.expanded) setExpanded(true);
     if (target !== SHEET_SNAP.close || closing.current) return;
     closing.current = true;

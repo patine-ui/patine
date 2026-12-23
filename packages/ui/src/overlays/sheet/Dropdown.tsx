@@ -5,6 +5,7 @@ import { useWindowDimensions } from 'react-native';
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS, focusInside } from '@/core/a11y/keyboard.utils';
 import { FeelView, useArriveStyle, useGlowStyle, useSpringPresence } from '@/core/animation';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { Modal } from '@/core/primitives/Modal';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -56,13 +57,17 @@ export const Dropdown = ({
   const arrive = useArriveStyle(progress, { y: above ? DROPDOWN_DROP : -DROPDOWN_DROP, scaleFrom: DROPDOWN_SCALE });
   if (!mounted || !field || !frame) return null;
 
+  const dismiss = () => {
+    giveFeedback('drop');
+    onClose();
+  };
   return (
     <ThemeScope theme={themeProp}>
-      <Modal visible transparent animationType="none" onRequestClose={onClose} testID={testID}>
+      <Modal visible transparent animationType="none" onRequestClose={dismiss} testID={testID}>
         {/* One view around the field and the list, so arrow keys go between them */}
         <View ref={root.ref} onLayout={root.measure} style={styles.fill} pointerEvents="box-none" {...ARROW_FOCUS}>
           {/* Escape and the stop after the list close it for a keyboard, so arrows, Home and Tab skip the backdrop */}
-          <Pressable style={styles.fill} onPress={onClose} disabled={!visible} tabIndex={-1} {...backdropRole(words.close)} />
+          <Pressable style={styles.fill} onPress={dismiss} disabled={!visible} tabIndex={-1} {...backdropRole(words.close)} />
           {overlay ? <FeelView style={[styles.dropdownOverlay, fade, fromLeft(getRectBox(field), rtl)]}>{overlay}</FeelView> : null}
           <FeelView
             ref={list}
@@ -81,7 +86,7 @@ export const Dropdown = ({
           </FeelView>
         </View>
         {/* Outside the arrow keys' view, so End stays in the list */}
-        <CloseStop onPress={onClose} theme={theme} />
+        <CloseStop onPress={dismiss} theme={theme} />
       </Modal>
     </ThemeScope>
   );

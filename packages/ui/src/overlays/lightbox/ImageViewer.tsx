@@ -7,6 +7,7 @@ import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { FeelView, springTo, useArriveStyle, useGlowStyle, usePulledStyle, useSpringPresence } from '@/core/animation';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
 import { Modal } from '@/core/primitives/Modal';
@@ -66,7 +67,10 @@ export const ImageViewer = ({
   if (!mounted) return null;
 
   const close = () => {
-    if (open) onOpenChange(false);
+    if (open) {
+      giveFeedback('drop');
+      onOpenChange(false);
+    }
     askAgain();
   };
   const onKeyDown = (e: KeyDownEvent) => {

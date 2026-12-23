@@ -6,6 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { holdAt, onJS, settle, springTo, useDragGesture, useReducedMotion, useSheetMotion } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { scaleGesture, toLayoutScale } from '@/core/utils/touch.utils';
@@ -99,7 +100,10 @@ export const useSheetSnap = ({
     goal.current = target === null ? 0 : (heights[target] ?? 0);
     const point = target === null ? undefined : snapPoints[target];
     if (point === undefined) onClose();
-    else if (target !== index) setActive(point);
+    else if (target !== index) {
+      giveFeedback('detent');
+      setActive(point);
+    }
     // Rendered even when nothing changed, so a sheet whose parent kept its stop, or kept it open, goes back.
     rerender((n) => n + 1);
   };

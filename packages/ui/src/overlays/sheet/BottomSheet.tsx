@@ -6,6 +6,7 @@ import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { DragArea, DragRoot, FeelView, useGlowStyle, usePressFeel } from '@/core/animation';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { IS_WEB, KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Modal } from '@/core/primitives/Modal';
 import { Slot } from '@/core/primitives/Slot';
@@ -75,7 +76,10 @@ const SheetPanel = ({
   const words = useLabels();
   const closeLabel = closeLabelProp ?? words.close;
   const theme = useTheme(themeProp);
-  const onClose = () => onOpenChange?.(false);
+  const onClose = () => {
+    giveFeedback('drop');
+    onOpenChange?.(false);
+  };
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   // The room the modal really has: the window on native, but on the web it can be a smaller host (a phone mock-up in a page).
   const [area, setArea] = useState<number>();

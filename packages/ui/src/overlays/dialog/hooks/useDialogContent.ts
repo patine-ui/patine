@@ -3,6 +3,7 @@ import { useArriveStyle, useGlowStyle, useSpringPresence } from '@/core/animatio
 import type { ArriveOptions } from '@/core/animation/animation.types';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
 import type { DialogContextValue } from '@/overlays/dialog/dialog.types';
 
@@ -21,7 +22,9 @@ export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFoc
   const arrive = useArriveStyle(progress, from);
   // While it fades out, a second press or Escape doesn't report closing again.
   const close = () => {
-    if (open) setOpen(false);
+    if (!open) return;
+    giveFeedback('drop');
+    setOpen(false);
   };
   const onRequestClose = () => {
     if (dismissible) close();
