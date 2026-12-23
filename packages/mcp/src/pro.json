@@ -2,198 +2,487 @@
   "pages": [
     {
       "name": "Product Gallery",
+      "item": "product-gallery",
       "category": "signature piece",
       "tags": "react native 360 product viewer",
       "description": "A product the user turns, spins and looks at closely before buying.",
+      "exports": ["ProductGallery", "SwatchGroup"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/signature/product-gallery"
     },
     {
       "name": "Terrain",
+      "item": "terrain",
       "category": "signature piece",
       "tags": "react native 3d chart",
       "description": "Shows a week of activity as a landscape you turn.",
+      "exports": ["Terrain"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/terrain"
     },
     {
       "name": "Receipt",
+      "item": "receipt",
       "category": "signature piece",
       "tags": "react native receipt component",
       "description": "Prints line by line after payment, swings, and tears off.",
+      "exports": ["Receipt"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/receipt"
     },
     {
       "name": "Wallet Stack",
+      "item": "wallet-stack",
       "category": "signature piece",
       "tags": "react native wallet card stack",
       "description": "Holds a user's cards: fan them out, lift one, turn it over.",
+      "exports": ["WalletStack", "WalletCard", "WalletCardBack"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/wallet-stack"
     },
     {
+      "name": "Passcode",
+      "item": "passcode",
+      "category": "signature piece",
+      "free": true,
+      "tags": "react native passcode screen",
+      "description": "Unlocks the app: dots fill, refuse a wrong code, then open.",
+      "exports": ["Passcode", "Keycap"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/signature/passcode"
+    },
+    {
       "name": "Pulse Chart",
+      "item": "pulse-chart",
       "category": "signature piece",
       "tags": "react native stock chart",
       "description": "A price line users scrub, measure and switch ranges on.",
+      "exports": ["PulseChart", "Odometer", "Pill", "Segmented"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/pulse-chart"
     },
     {
       "name": "Card Form",
+      "item": "card-form",
       "category": "signature piece",
       "tags": "react native credit card form",
       "description": "A payment card that fills in as the user types and turns over for the code.",
+      "exports": ["CardForm", "NetworkMark", "DigitRow", "FocusFrame", "LiveCard", "WrittenText"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/card-form"
     },
     {
       "name": "Seat Map",
+      "item": "seat-map",
       "category": "signature piece",
       "tags": "react native seat map",
       "description": "Picks a seat in a cabin drawn in depth.",
+      "exports": ["SeatMap"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/seat-map"
     },
     {
       "name": "Globe",
+      "item": "globe",
       "category": "signature piece",
       "tags": "react native 3d globe",
       "description": "Shows routes flying across a world of dots.",
+      "exports": ["Globe"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/globe"
     },
     {
+      "name": "Ticket",
+      "item": "ticket",
+      "category": "signature piece",
+      "free": true,
+      "tags": "react native ticket component",
+      "description": "A boarding pass or event ticket that tilts, turns over and tears.",
+      "exports": ["Ticket", "Detail", "TicketCode", "TicketFields", "TicketRoute"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/signature/ticket"
+    },
+    {
       "name": "Scratch Card",
+      "item": "scratch-card",
       "category": "signature piece",
       "tags": "react native scratch card",
       "description": "Reveals a reward or a discount when the user rubs it.",
+      "exports": ["ScratchCard"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/scratch-card"
     },
     {
       "name": "Route Tracker",
+      "item": "route-tracker",
       "category": "signature piece",
       "tags": "react native order tracking",
       "description": "Follows an order on its way, along a road in depth.",
+      "exports": ["RouteTracker"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/route-tracker"
     },
     {
       "name": "Rings",
+      "item": "rings",
       "category": "signature piece",
       "tags": "react native activity rings",
       "description": "Tracks daily goals and closes each one with a burst.",
+      "exports": ["Rings"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/rings"
     },
     {
       "name": "Cover Flow",
+      "item": "cover-flow",
       "category": "signature piece",
       "tags": "react native cover flow",
       "description": "Browses albums, films or books as covers on a shelf.",
+      "exports": ["CoverFlow"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/cover-flow"
     },
     {
       "name": "Now Playing",
+      "item": "now-playing",
       "category": "signature piece",
       "tags": "react native music player",
       "description": "A mini player the user pulls up into the whole player.",
+      "exports": ["NowPlaying", "CoverArt", "PlayButton", "ProgressLine", "SkipButton", "WaveSlider"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/now-playing"
     },
     {
       "name": "Swipe Deck",
+      "item": "swipe-deck",
       "category": "signature piece",
       "tags": "react native swipe cards",
       "description": "Cards the user throws right or left to decide, and can catch again.",
+      "exports": ["SwipeDeck", "DeckCard", "RoundButton"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/swipe-deck"
     },
     {
       "name": "Story Viewer",
+      "item": "story-viewer",
       "category": "signature piece",
       "tags": "react native stories",
       "description": "Stories that open out of a ring and turn like a cube.",
+      "exports": ["StoryViewer", "StoryRings", "StoryArt", "StoryCard"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/story-viewer"
     },
     {
       "name": "Voice Message",
+      "item": "voice-message",
       "category": "signature piece",
       "tags": "react native voice message recorder",
       "description": "Hold to record, slide away to discard, let go to send.",
+      "exports": ["VoiceMessage", "LiveWave", "MicButton", "VoiceBubble"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/voice-message"
     },
     {
       "name": "Orb",
+      "item": "orb",
       "category": "signature piece",
       "tags": "react native voice assistant animation",
       "description": "Shows your assistant listening, thinking and speaking.",
+      "exports": ["Orb"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/orb"
     },
     {
       "name": "Dial",
+      "item": "dial",
       "category": "signature piece",
       "tags": "react native ruler picker",
       "description": "Sets an amount, a weight or a time with a flick.",
+      "exports": ["Dial"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/dial"
     },
     {
+      "name": "Liquid Tabs",
+      "item": "liquid-tabs",
+      "category": "signature piece",
+      "free": true,
+      "tags": "react native animated tab bar",
+      "description": "A tab bar whose marker flows from tab to tab.",
+      "exports": ["LiquidTabs"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/liquid-tabs"
+    },
+    {
+      "name": "Pull to Refresh",
+      "item": "pull-refresh",
+      "category": "signature piece",
+      "free": true,
+      "tags": "react native custom pull to refresh",
+      "description": "Refreshes a list with a drop that stretches and lets go.",
+      "exports": ["PullRefresh", "SwipeRow"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/pull-to-refresh"
+    },
+    {
       "name": "Notification Stack",
+      "item": "notification-stack",
       "category": "signature piece",
       "tags": "react native notification stack",
       "description": "Alerts piled by source: pull a stack open, slide one away.",
+      "exports": ["NotificationStack", "ChipButton", "NotificationCard"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/notification-stack"
     },
     {
       "name": "Action Bar",
+      "item": "action-bar",
       "category": "signature piece",
       "tags": "react native action bar",
       "description": "A row of actions that open under the finger and confirm in place.",
+      "exports": ["ActionBar", "ActionBarItem"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/action-bar"
     },
     {
       "name": "Region Map",
+      "item": "region-map",
       "category": "signature piece",
       "tags": "react native region map chart",
       "description": "A map in depth whose regions open into their districts.",
+      "exports": ["RegionMap"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/signature/region-map"
     },
     {
       "name": "Charge Status",
+      "item": "charge-status",
       "category": "signature piece",
       "tags": "react native battery indicator",
       "description": "Fills to a limit the user drags, and says how long is left.",
+      "exports": ["ChargeStatus", "ChargeCell", "ChargeCurve"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/signature/charge-status"
     },
     {
       "name": "Orbit",
+      "item": "orbit",
       "category": "signature piece",
       "tags": "react native orbit menu",
       "description": "Integrations that circle a hub and connect in place.",
+      "exports": ["Orbit"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/orbit"
     },
     {
+      "name": "Arc Menu",
+      "item": "arc-menu",
+      "category": "signature piece",
+      "tags": "react native context menu",
+      "description": "Hold anything and its actions spring out in an arc under the finger.",
+      "exports": ["ArcMenu"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/signature/arc-menu"
+    },
+    {
+      "name": "Morph Dock",
+      "item": "morph-dock",
+      "category": "signature piece",
+      "tags": "react native tab bar with center button",
+      "description": "A tab bar whose centre button grows into a panel and folds back.",
+      "exports": ["MorphDock"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "url": "https://patine.dev/signature/morph-dock"
+    },
+    {
+      "name": "Pay Slider",
+      "item": "pay-slider",
+      "category": "signature piece",
+      "tags": "react native slide to pay button",
+      "description": "Slide to pay: copper while the payment runs, then a tick.",
+      "exports": ["PaySlider"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/signature/pay-slider"
+    },
+    {
+      "name": "Patina Card",
+      "item": "patina-card",
+      "category": "signature piece",
+      "tags": "react native membership card",
+      "description": "A metal card that turns green with age and polishes under a finger.",
+      "exports": ["PatinaCard"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "url": "https://patine.dev/signature/patina-card"
+    },
+    {
       "name": "Banking",
+      "item": "bank",
       "category": "screen",
       "tags": "Banking app screen for React Native and Expo",
       "description": "A wallet you fan open, a payment you confirm with a passcode, and a receipt that prints.",
+      "exports": [
+        "BankScreen",
+        "BankProvider",
+        "BankRefusal",
+        "ActivityView",
+        "CardView",
+        "HomeView",
+        "InsightsView",
+        "LockView",
+        "ReceiptView",
+        "SendAmountView",
+        "SendReviewView",
+        "SendWhoView",
+        "TransactionView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/screens/banking"
     },
     {
       "name": "Flight booking",
+      "item": "flights",
       "category": "screen",
       "tags": "Flight booking screen for React Native: seat map and boarding pass",
       "description": "Search, pick a seat in a cabin with depth, pay, and tear your boarding pass.",
+      "exports": [
+        "FlightsScreen",
+        "FlightsProvider",
+        "FlightsRefusal",
+        "FlightView",
+        "PassView",
+        "PayView",
+        "ResultsView",
+        "SearchView",
+        "SeatsView",
+        "TravellersView",
+        "TripsView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/screens/flight-booking"
     },
     {
       "name": "Shop",
+      "item": "shop",
       "category": "screen",
       "tags": "E-commerce product and checkout screens for React Native",
       "description": "Turn the product in your hand, fill the bag, pay, and keep the receipt.",
+      "exports": [
+        "ShopScreen",
+        "ShopProvider",
+        "ShopRefusal",
+        "AddressView",
+        "BagView",
+        "BrowseView",
+        "DiscoverView",
+        "PayView",
+        "ProductPage",
+        "ReceiptView",
+        "SavedView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/screens/shop"
     },
     {
       "name": "Delivery tracking",
+      "item": "delivery",
       "category": "screen",
       "tags": "Delivery tracking screen for React Native and Expo",
       "description": "Follow an order along the road, talk to the courier, and rate it when it lands.",
+      "exports": [
+        "DeliveryScreen",
+        "DeliveryProvider",
+        "DeliveryRefusal",
+        "ChatView",
+        "DeliveredView",
+        "InboxView",
+        "OrdersView",
+        "OrderView",
+        "ReceiptView",
+        "TrackingView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/screens/delivery-tracking"
     },
     {
       "name": "Fitness",
+      "item": "training",
       "category": "screen",
       "tags": "Fitness tracker screen for React Native: activity rings",
       "description": "Log a workout on a dial and watch the day's rings close.",
+      "exports": [
+        "TrainingScreen",
+        "TrainingProvider",
+        "TrainingRefusal",
+        "LogSheet",
+        "ActivityView",
+        "DayView",
+        "GoalsView",
+        "HistoryView",
+        "RingView",
+        "TodayView",
+        "WorkoutView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/screens/fitness"
     }
   ],

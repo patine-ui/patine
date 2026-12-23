@@ -1,7 +1,7 @@
 // The rules behind `check`. Every fact about Patine (what it exports, each component's props, which are required, the theme's
 // colours) is read from the installed package's own types through TypeScript, so nothing here has to be kept up to date with it.
 // What is written down here is only what other platforms call things: the web's tags and props, and React Native's own rules.
-const { PRO, PRO_NOTE } = require('./pro');
+const { PRO_NOTE, addCommand, importOf, proPageOf } = require('./pro');
 
 const RULE = {
   missingName: 'missing-name',
@@ -104,13 +104,12 @@ const nearest = (name, candidates) => {
 
 const list = (names, max = 8) => `${names.slice(0, max).join(', ')}${names.length > max ? ', …' : ''}`;
 
-/** The Pro item a name belongs to: `Receipt` and `ReceiptPaper` are both the Receipt page. */
-const proItemOf = (name) => {
-  const wanted = squash(name);
-  return (
-    PRO.pages.find((page) => squash(page.name) === wanted) ??
-    PRO.pages.find((page) => wanted.startsWith(squash(page.name)) && page.name.length > 4)
-  );
+/** How to have the Pro item a name or an import path stands for. */
+const proFix = (names, specifier = '') => {
+  const page = [specifier.split('/patine/')[1]?.split('/')[0], ...names].filter(Boolean).map(proPageOf).find(Boolean);
+  return page
+    ? `Add it: \`${addCommand(page)}\`, then \`${importOf(page)}\`. It needs a Patine Pro license: https://patine.dev/pricing.`
+    : PRO_NOTE;
 };
 
 /**
@@ -244,8 +243,8 @@ const createChecker = (ts, program, library) => {
     const explained = new Set();
 
     const adviseName = (name) => {
-      const pro = proItemOf(name);
-      if (pro) return `It's Patine Pro's ${pro.name} (${pro.url}). ${PRO_NOTE}`;
+      const pro = proPageOf(name);
+      if (pro) return `It's Patine Pro's ${pro.name}. ${proFix([name])}`;
       const owner = components.filter((c) => name !== c && name.startsWith(c)).sort((a, b) => b.length - a.length)[0];
       const slot = owner && name.slice(owner.length, owner.length + 1).toLowerCase() + name.slice(owner.length + 1);
       if (owner && slotsOf(owner).includes(slot)) return `\`${owner}\` takes it as a prop: \`<${owner} ${slot}={…}>\`.`;
@@ -300,8 +299,8 @@ const createChecker = (ts, program, library) => {
           add(
             node,
             RULE.proNotInstalled,
-            `\`${specifier}\` isn't in this project: it's where a Patine Pro item goes once installed.`,
-            PRO_NOTE
+            `\`${specifier}\` isn't in this project: it's where a Patine Pro item goes once installed. Until then its props aren't checked.`,
+            proFix(names, specifier)
           );
         } else if (/patine/i.test(specifier) || SHADCN_PATH.test(specifier)) {
           const unknown = names.find((name) => !libraryExports.has(name));

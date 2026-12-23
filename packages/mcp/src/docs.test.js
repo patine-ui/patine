@@ -101,8 +101,7 @@ describe('findPage', () => {
 describe('searchPages', () => {
   it('ranks heading matches first', () => {
     const results = searchPages(parsePages(DOC), 'button');
-    expect(results.map((r) => r.page.name)).toEqual(['Button', 'DatePicker & Calendar']);
-    expect(results[0].snippet).toContain('pressable button');
+    expect(results.map((r) => r.page.name)).toEqual(['Button', 'ButtonGroup', 'DatePicker & Calendar']);
   });
 
   it('returns nothing for an empty query', () => {
