@@ -33,7 +33,7 @@ export const APPSHELL_LOOK = {
     mouse: { height: 40, sub: 36, icon: 20, text: 'sm' },
     touch: { height: 44, sub: 44, icon: 20, text: 'sm' },
     drawer: { height: 48, sub: 44, icon: 22, text: 'md' },
-    named: { size: 56, gap: 4, text: 10.5, textWidth: 54 },
+    named: { size: 56, gap: 4, text: 10.5, textWidth: 60 },
   },
   group: { gap: 14, label: 28, chevron: 12 },
   badge: { size: 20, padding: 6, dot: 8, ring: 2 },
