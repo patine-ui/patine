@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
+import { useSaidDisabled } from '@/core/a11y/hooks/useSaidDisabled';
 import { pressWithKeys } from '@/core/a11y/press.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
@@ -53,6 +54,7 @@ export const Touchable = ({
   const touch = useTouchFeedback(theme, !!disabled, ripple, hover);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
+  const hostRef = useSaidDisabled(IS_WEB && !!rest['aria-disabled'], !!disabled, ref);
   const withFocus = (state: PressableStateCallbackType): TouchableState => ({
     ...state,
     focusVisible: focus.focusVisible,
@@ -76,8 +78,9 @@ export const Touchable = ({
 
   return (
     <Host
-      ref={ref}
-      disabled={disabled}
+      ref={IS_WEB ? hostRef : ref}
+      // Not `false`: React Native's Pressable would write that over an `aria-disabled` given on its own.
+      disabled={disabled || undefined}
       aria-disabled={!!disabled}
       hitSlop={slop}
       role={href ? 'link' : role}

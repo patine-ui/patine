@@ -158,6 +158,7 @@ describe('Button with a status', () => {
     const { rerender } = await render(<Save status="idle" statusLabels={labels} onPress={onPress} />);
     await rerender(<Save status="pending" statusLabels={labels} onPress={onPress} />);
     expect(button()).toBeBusy();
+    expect(button()).toBeDisabled();
     await fireEvent.press(button());
     expect(onPress).not.toHaveBeenCalled();
 
