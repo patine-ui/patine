@@ -21,7 +21,13 @@ export interface Theme {
     textSecondary: string;
     textDisabled: string;
     primary: string;
+    /** Text and icons on a `primary` fill. An app that sets `primary` and not this gets one that reads on it */
     onPrimary: string;
+    /**
+     * `primary` as text or a thin mark (a link, a check, the current tab) on a page or on `primaryMuted`. An app that sets
+     * `primary` and not this gets `primary` itself where it reads at 4.5:1, or else its nearest shade that does
+     */
+    primaryText: string;
     /** Soft primary tint: range fill, selected row background */
     primaryMuted: string;
     border: string;

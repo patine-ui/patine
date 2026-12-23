@@ -2,6 +2,7 @@ import { I18nManager, type ImageStyle, StyleSheet, type TextStyle, type ViewStyl
 
 import { FONT_PADDING, IS_WEB } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
+import { readableInk, readableShade } from '@/core/utils/color.utils';
 import { clamp } from '@/core/utils/track.utils';
 import { darkTheme, lightTheme, SHADOW_LEVELS, TABULAR } from './theme.constants';
 import type { FontRole, LayoutDirection, ShadowLevel, TextSize, TextWeight, Theme } from './theme.types';
@@ -33,9 +34,27 @@ export const withFill = <T extends DeepPartial<Theme> | undefined>(overrides: T)
   };
 };
 
+/**
+ * A theme whose `overrides` set `primary` alone keeps it readable: the ink on it and `primary` as text follow it, unless the
+ * app sets those too. So a light brand color doesn't end up as light text on white.
+ */
+export const withReadablePrimary = (theme: Theme, overrides: DeepPartial<Theme> | undefined): Theme => {
+  const own = overrides?.colors;
+  if (!own?.primary || (own.onPrimary && own.primaryText)) return theme;
+  const { primary, onPrimary, primaryMuted, text, background, surface, sheet } = theme.colors;
+  return {
+    ...theme,
+    colors: {
+      ...theme.colors,
+      onPrimary: own.onPrimary ?? readableInk(primary, onPrimary, [text, background]),
+      primaryText: own.primaryText ?? readableShade(primary, text, [background, surface, sheet], primaryMuted),
+    },
+  };
+};
+
 /** Build a full theme from overrides on top of the light (or dark) base. */
 export const createTheme = (overrides: DeepPartial<Theme>, base?: Theme): Theme => {
-  return mergeTheme(base ?? (overrides.dark ? darkTheme : lightTheme), withFill(overrides));
+  return withReadablePrimary(mergeTheme(base ?? (overrides.dark ? darkTheme : lightTheme), withFill(overrides)), overrides);
 };
 
 /**

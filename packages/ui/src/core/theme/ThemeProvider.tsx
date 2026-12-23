@@ -9,7 +9,7 @@ import type { Labels } from './labels.types';
 import { COLOR_SCHEME, darkTheme, lightTheme } from './theme.constants';
 import { styles } from './theme.styles';
 import type { LayoutDirection, PatineProviderProps, PlatformOS, Theme } from './theme.types';
-import { getSystemDirection, mergeTheme, withFill } from './theme.utils';
+import { getSystemDirection, mergeTheme, withFill, withReadablePrimary } from './theme.utils';
 
 interface ThemeContextValue {
   platform?: PlatformOS;
@@ -40,7 +40,7 @@ export const PatineProvider = ({
   const value = useMemo<ThemeContextValue>(
     () => ({
       platform,
-      resolved: mergeTheme(isDark ? darkTheme : lightTheme, withFill(provided)),
+      resolved: withReadablePrimary(mergeTheme(isDark ? darkTheme : lightTheme, withFill(provided)), provided),
       labels: words,
       dir: dir ?? inherited,
     }),
@@ -102,7 +102,7 @@ const useBase = (ctx: ThemeContextValue | null): Theme => {
 export const useTheme = (override?: DeepPartial<Theme>): Theme => {
   const base = useBase(useContext(ThemeContext));
   // A part handed its parent's resolved theme gets that same object back.
-  return useMemo(() => (override === base ? base : mergeTheme(base, override)), [base, override]);
+  return useMemo(() => (override === base ? base : withReadablePrimary(mergeTheme(base, override), override)), [base, override]);
 };
 
 /**

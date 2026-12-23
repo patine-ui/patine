@@ -84,3 +84,21 @@ describe('fill', () => {
     expect(createTheme({ colors: { primary: '#111' } }).colors.fill).toBe(lightTheme.colors.fill);
   });
 });
+
+describe('a primary of the app', () => {
+  const lime = '#C4F82A';
+
+  it('brings an ink and a text shade that read, unless the app sets them', () => {
+    const { colors } = createTheme({ colors: { primary: lime } });
+    expect(colors.primary).toBe(lime);
+    expect(colors.onPrimary).toBe(lightTheme.colors.text);
+    expect(colors.primaryText).not.toBe(lime);
+    const own = { primary: lime, onPrimary: '#222222', primaryText: '#333333' };
+    expect(createTheme({ colors: own }).colors).toMatchObject(own);
+  });
+
+  it('is its own text shade where it reads, and leaves a theme that sets none as it was', () => {
+    expect(createTheme({ colors: { primary: lime } }, darkTheme).colors.primaryText).toBe(lime);
+    expect(createTheme({ radius: { md: 4 } }).colors).toBe(lightTheme.colors);
+  });
+});

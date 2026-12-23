@@ -143,6 +143,8 @@ Theme tokens cover colors, radius, spacing and typography. Light and dark themes
 
 A component's `theme` reaches everything inside it, its parts and your children alike, the way the provider's do.
 
+Set `primary` alone and it stays readable: `onPrimary` (what's drawn on it) and `primaryText` (links, checks, the current tab) follow it to a shade with at least 4.5:1 contrast. Set them too and yours win.
+
 Fonts plug in through the theme by role (`body`, `heading`, `display`, `numeric`, `mono`), one family name per weight. Patine ships no font files: load them your way (Expo's `useFonts`, `@font-face`) and pass the names. `Heading` draws in `heading`; `Stat`, table numbers and `<Text font="numeric">` draw in `numeric` with tabular figures, so amounts line up. The scale runs `xs` to `3xl`, then `display` and `hero` for big numbers; `lineHeights` and `tracking` set each step:
 
 ```tsx
