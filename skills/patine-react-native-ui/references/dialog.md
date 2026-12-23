@@ -56,10 +56,10 @@ closeLabel?: string
 
 **AlertDialogDescription**
 ```ts
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
+color?: ThemeColor
 ```
 
 **AlertDialogFooter**
@@ -69,10 +69,10 @@ color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 's
 **AlertDialogTitle**
 ```ts
 level?: 1 | 2 | 3 | 4
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
+color?: ThemeColor
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
 ```
 
 **AlertDialogTrigger**
@@ -100,10 +100,10 @@ closeLabel?: string
 
 **DialogDescription**
 ```ts
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
+color?: ThemeColor
 ```
 
 **DialogFooter**
@@ -113,16 +113,20 @@ color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 's
 **DialogTitle**
 ```ts
 level?: 1 | 2 | 3 | 4
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
+color?: ThemeColor
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
 ```
 
 **DialogTrigger**
 
+Import these types from `patine-ui`, not from this path: ButtonStatus, FeedbackEvent, ThemeColor.
+
 Types
 ```ts
+type ButtonStatus = 'idle' | 'pending' | 'success' | 'error';
 type FeedbackEvent = 'press' | 'tick' | 'detent' | 'on' | 'off' | 'select' | 'pop' | 'lift' | 'drop' | 'dismiss' | 'delete' | 'send' | 'success' | 'error';
+type ThemeColor = 'fill' | 'hover' | 'outline' | 'success' | 'text' | 'background' | 'surface' | 'sheet' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack';
 interface DialogAction extends Omit<ButtonProps, 'children'> { label: string }
 ```

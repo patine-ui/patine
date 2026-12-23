@@ -46,15 +46,15 @@ offset?: number
 
 **Link**
 ```ts
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+color?: TextProps['color']
 href?: string
 onPress?: (event: GestureResponderEvent) => void
 external?: boolean
-underline?: 'none' | 'always' | 'hover'
+underline?: 'none' | 'hover' | 'always'
 disabled?: boolean
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
 ```
 
 **ToggleButton**
@@ -101,8 +101,11 @@ href?: string
 external?: boolean
 ```
 
+Import these types from `patine-ui`, not from this path: FeedbackEvent.
+
 Types
 ```ts
+type ButtonStatus = 'idle' | 'pending' | 'success' | 'error';
 type FeedbackEvent = 'press' | 'tick' | 'detent' | 'on' | 'off' | 'select' | 'pop' | 'lift' | 'drop' | 'dismiss' | 'delete' | 'send' | 'success' | 'error';
 interface ToggleGroupItemData<T extends string = string> { value: T; label?: React.ReactNode; icon?: React.ReactNode; 'aria-label'?: string; disabled?: boolean }
 ```

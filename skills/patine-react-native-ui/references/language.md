@@ -4,17 +4,17 @@
 
 **LanguagePicker**
 ```ts
+value?: T | null | T[]
+open?: boolean
 disabled?: boolean
 error?: FieldError
 label?: string
 presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
-value?: 'id' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'bs' | 'ca' | 'cs' | 'cy' | 'da' | 'de' | 'el' | 'en' | 'es' | 'et' | 'eu' | 'fa' | 'fi' | 'fil' | 'fr' | 'ga' | 'gl' | 'gu' | 'ha' | 'he' | 'hi' | 'hr' | 'hu' | 'hy' | 'ig' | 'is' | 'it' | 'ja' | 'jv' | 'ka' | 'kk' | 'km' | 'kn' | 'ko' | 'ku' | 'ky' | 'lo' | 'lt' | 'lv' | 'mk' | 'ml' | 'mn' | 'mr' | 'ms' | 'mt' | 'my' | 'nb' | 'ne' | 'nl' | 'pa' | 'pl' | 'ps' | 'pt-BR' | 'pt-PT' | 'ro' | 'ru' | 'si' | 'sk' | 'sl' | 'so' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tr' | 'uk' | 'ur' | 'uz' | 'vi' | 'xh' | 'yi' | 'yo' | 'zh-Hans' | 'zh-Hant' | 'zu' | T[]
 sheet?: Partial<Omit<SheetChromeProps, 'open' | 'onOpenChange' | 'theme' | 'presentation'>>
 multiple?: false | true
-defaultValue?: 'id' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'bs' | 'ca' | 'cs' | 'cy' | 'da' | 'de' | 'el' | 'en' | 'es' | 'et' | 'eu' | 'fa' | 'fi' | 'fil' | 'fr' | 'ga' | 'gl' | 'gu' | 'ha' | 'he' | 'hi' | 'hr' | 'hu' | 'hy' | 'ig' | 'is' | 'it' | 'ja' | 'jv' | 'ka' | 'kk' | 'km' | 'kn' | 'ko' | 'ku' | 'ky' | 'lo' | 'lt' | 'lv' | 'mk' | 'ml' | 'mn' | 'mr' | 'ms' | 'mt' | 'my' | 'nb' | 'ne' | 'nl' | 'pa' | 'pl' | 'ps' | 'pt-BR' | 'pt-PT' | 'ro' | 'ru' | 'si' | 'sk' | 'sl' | 'so' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tr' | 'uk' | 'ur' | 'uz' | 'vi' | 'xh' | 'yi' | 'yo' | 'zh-Hans' | 'zh-Hant' | 'zu' | T[]
+defaultValue?: T | null | T[]
 onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty) => void | (value: NoInferValue<T>[], options: SelectOption<T>[]) => void
 placeholder?: string
-open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
 emptyText?: string
@@ -47,10 +47,24 @@ allLanguagesLabel?: string
 maxSelected?: number
 ```
 
+Functions
+```ts
+getAllLanguages: () => Language[]
+getLanguage: (code: string) => Language | undefined
+getLanguageName: (language: Language, locale?: string | undefined) => string
+isRtlLanguage: (code: string) => boolean
+```
+
+Import these types from `patine-ui`, not from this path: FieldError, SelectOption, SelectTriggerInfo, SelectChevronInfo, ChevronInfo, SelectRenderOptionInfo.
+
 Types
 ```ts
 type FieldError = string | boolean;
 interface SelectOption<T> { label: string; value: T; description?: string; disabled?: boolean; icon?: React.ReactNode; group?: string; keywords?: string[] }
 interface SelectTriggerInfo<T> { open: () => void; selected: SelectOption<T>[]; disabled: boolean; error?: FieldError }
 type SelectChevronInfo = ChevronInfo;
+interface ChevronInfo { open: boolean; theme: Theme }
+interface SelectRenderOptionInfo<T> { option: SelectOption<T>; selected: boolean; disabled: boolean; theme: Theme }
+type LanguageCode = 'id' | 'af' | 'am' | 'ar' | 'az' | 'be' | 'bg' | 'bn' | 'bs' | 'ca' | 'cs' | 'cy' | 'da' | 'de' | 'el' | 'en' | 'es' | 'et' | 'eu' | 'fa' | 'fi' | 'fil' | 'fr' | 'ga' | 'gl' | 'gu' | 'ha' | 'he' | 'hi' | 'hr' | 'hu' | 'hy' | 'ig' | 'is' | 'it' | 'ja' | 'jv' | 'ka' | 'kk' | 'km' | 'kn' | 'ko' | 'ku' | 'ky' | 'lo' | 'lt' | 'lv' | 'mk' | 'ml' | 'mn' | 'mr' | 'ms' | 'mt' | 'my' | 'nb' | 'ne' | 'nl' | 'pa' | 'pl' | 'ps' | 'pt-BR' | 'pt-PT' | 'ro' | 'ru' | 'si' | 'sk' | 'sl' | 'so' | 'sq' | 'sr' | 'sv' | 'sw' | 'ta' | 'te' | 'th' | 'tr' | 'uk' | 'ur' | 'uz' | 'vi' | 'xh' | 'yi' | 'yo' | 'zh-Hans' | 'zh-Hant' | 'zu';
+interface Language { code: LanguageCode; name: string; nativeName: string; country: CountryCode; rtl: boolean }
 ```

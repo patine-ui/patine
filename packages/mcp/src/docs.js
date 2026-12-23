@@ -105,7 +105,10 @@ const ownBody = (page) => page.body.replace(/\n### Related\n[\s\S]*$/, '');
 
 /** The line of a page that says most of what was asked, whole up to a length. */
 const bestLine = (page, terms) => {
-  const scoreOf = (line) => terms.filter((term) => wordPattern(term, 'i').test(splitNames(line))).length;
+  const body = splitNames(ownBody(page));
+  // A word the page has once says more than one it has everywhere: "minimum" on a page full of "date" and "range".
+  const weights = terms.map((term) => 1 + 1 / (1 + (body.match(wordPattern(term, 'gi'))?.length ?? 0)));
+  const scoreOf = (line) => terms.reduce((sum, term, i) => sum + (wordPattern(term, 'i').test(splitNames(line)) ? weights[i] : 0), 0);
   const lead = summarize(page);
   let best = '';
   let bestScore = 0;

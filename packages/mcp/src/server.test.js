@@ -127,7 +127,7 @@ describe('handle', () => {
   });
 
   it('lists free results first, then Pro ones tagged Pro with how to get them', () => {
-    const docs = call('tools/call', { name: 'search_docs', arguments: { query: 'dark mode receipt' } }).result.content[0].text;
+    const docs = call('tools/call', { name: 'search_docs', arguments: { query: 'theming receipt' } }).result.content[0].text;
     expect(docs.indexOf('## Theming')).toBeLessThan(docs.indexOf('## Patine Pro'));
     expect(docs).toContain('[Pro signature piece] Receipt');
     expect(docs).toContain('https://patine.dev/pricing');

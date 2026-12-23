@@ -21,8 +21,8 @@ variant?: 'flat' | '3d'
 
 **MonthPickerField**
 ```ts
-variant?: 'flat' | '3d'
 display?: 'grid' | 'wheel'
+variant?: 'flat' | '3d'
 title?: React.ReactNode
 loop?: boolean
 confirmLabel?: string
@@ -66,8 +66,8 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
-variant?: 'flat' | '3d'
 display?: 'grid' | 'wheel'
+variant?: 'flat' | '3d'
 loop?: boolean
 yearRange?: [number, number]
 locale?: Locale
@@ -79,8 +79,11 @@ monthFormat?: 'numeric' | 'short' | 'long'
 value?: Date
 ```
 
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
 ```

@@ -25,9 +25,11 @@ disabled?: boolean
 ```ts
 icon?: React.ReactNode
 renderIcon?: (state: { open: boolean }) => React.ReactNode
-iconPosition?: 'none' | 'start' | 'end'
+iconPosition?: 'end' | 'start' | 'none'
 rotation?: DisclosureRotation | false
 ```
+
+Import these types from `patine-ui`, not from this path: DisclosureRotation.
 
 Types
 ```ts

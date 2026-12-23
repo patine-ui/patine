@@ -14,8 +14,8 @@ onCollapsedChange?: (collapsed: boolean) => void
 open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
-collapsible?: 'icon' | 'none' | 'offcanvas'
-side?: 'start' | 'end'
+collapsible?: 'none' | 'icon' | 'offcanvas'
+side?: 'end' | 'start'
 sidebarHeader?: AppShellEnd
 sidebarFooter?: AppShellEnd
 sidebar?: React.ReactNode
@@ -88,19 +88,27 @@ controls?: string
 
 **SidebarMenuItem**
 ```ts
-label: string
 value: T
+label: string
 onPress?: () => void
 defaultOpen?: boolean
+count?: number | string
 disabled?: boolean
 icon?: AppShellIcon
 href?: string
 external?: boolean
-count?: number | string
 badge?: number | boolean
 ```
 
 **SidebarMenuSub**
+
+Functions
+```ts
+useAppShell: () => AppShellLayout & AppShellState
+useAppShellLayout: () => AppShellLayout
+```
+
+Import these types from `patine-ui`, not from this path: ActionSheetAction, BreadcrumbItem.
 
 Types
 ```ts
@@ -116,4 +124,7 @@ interface AppShellStorage { get: () => boolean | undefined; set: (collapsed: boo
 interface AppShellInsets { top?: number; bottom?: number; start?: number; end?: number }
 interface ActionSheetAction { label: string; onPress?: () => void; description?: string; icon?: React.ReactNode; selected?: boolean; checked?: boolean; onCheckedChange?: (checked: boolean) => void; keepOpen?: boolean; actions?: ActionSheetAction[]; shortcut?: string; separator?: boolean; destructive?: boolean; disabled?: boolean; group?: string; testID?: string }
 interface BreadcrumbItem { label: string; onPress?: () => void; icon?: React.ReactNode; href?: string; external?: boolean }
+interface AppShellLayout { form: AppShellForm; contentWidth: number; insets: Required<AppShellInsets>; barSpace: number }
+type AppShellForm = 'bar' | 'rail' | 'sidebar';
+interface AppShellState { collapsed: boolean; setCollapsed: (collapsed: boolean) => void; open: boolean; setOpen: (open: boolean) => void; toggle: () => void }
 ```

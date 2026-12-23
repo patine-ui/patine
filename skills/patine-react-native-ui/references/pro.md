@@ -38,6 +38,10 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Pay Slider** `pay-slider`: Slide to pay: copper while the payment runs, then a tick. Exports PaySlider. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Patina Card** `patina-card`: A metal card that turns green with age and polishes under a finger. Exports PatinaCard. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-worklets.
 
+## Blocks
+
+- **Kanban** `kanban`: A board of cards the user carries from column to column, and the others make room. Exports Kanban. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
+
 ## Screens
 
 - **Banking** `bank`: A wallet you fan open, a payment you confirm with a passcode, and a receipt that prints. Exports BankScreen, BankProvider, BankRefusal, ActivityView, CardView, HomeView, InsightsView, LockView, ReceiptView, SendAmountView, SendReviewView, SendWhoView, TransactionView. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.

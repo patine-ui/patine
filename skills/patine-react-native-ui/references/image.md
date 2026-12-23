@@ -9,10 +9,15 @@ alt?: string
 width?: DimensionValue
 height?: DimensionValue
 aspectRatio?: number
-fit?: 'none' | 'center' | 'contain' | 'cover' | 'stretch'
+fit?: 'none' | 'center' | 'stretch' | 'contain' | 'cover'
 radius?: ImageRadius
 placeholder?: React.ReactNode
 fallback?: React.ReactNode
 onLoad?: () => void
 onError?: () => void
+```
+
+Types
+```ts
+type ImageRadius = number | 'sm' | 'lg' | 'md' | 'sheet' | 'full';
 ```

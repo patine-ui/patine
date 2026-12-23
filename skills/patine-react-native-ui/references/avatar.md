@@ -21,3 +21,8 @@ shape?: 'square' | 'circle'
 overlap?: number
 'aria-label'?: string
 ```
+
+Types
+```ts
+type AvatarSize = number | 'sm' | 'lg' | 'md';
+```

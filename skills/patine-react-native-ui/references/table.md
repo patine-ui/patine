@@ -24,6 +24,12 @@ emptyText?: React.ReactNode
 minWidth?: number
 ```
 
+Functions
+```ts
+compareValues: (a: unknown, b: unknown) => number
+sortRows: <T>(rows: readonly T[], columns: readonly TableColumn<T>[], sort: TableSort | null | undefined) => T[]
+```
+
 Types
 ```ts
 interface TableColumn<T> { key: string; title: string; align?: TableAlign; width?: number; flex?: number; accessor?: (row: T) => string | number | null | undefined; render?: (row: T, index: number) => React.ReactNode; sortable?: boolean; footer?: React.ReactNode | ((rows: readonly T[]) => React.ReactNode) }

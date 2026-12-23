@@ -7,7 +7,7 @@
 steps: readonly StepItem[]
 value: number
 onValueChange?: (index: number) => void
-variant?: 'steps' | 'progress'
+variant?: 'progress' | 'steps'
 orientation?: 'horizontal' | 'vertical'
 labels?: Partial<StepsLabels>
 ```

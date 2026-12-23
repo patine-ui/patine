@@ -44,10 +44,17 @@ const proHeader = (page) => {
 
 const toLine = (page) => `- [Pro ${page.category}] ${page.name}: ${page.description} \`${addCommand(page)}\``;
 
+/** Whether an item answers a question: one that shares one word of a long question is chance, and it's the item that costs money. */
+const isAbout = (page, query) => {
+  const terms = termsOf(query);
+  const text = `${page.name} ${page.tags} ${page.description}`.toLowerCase();
+  return terms.filter((term) => text.includes(term)).length * 2 >= terms.length;
+};
+
 /** A docs search's Pro matches: pieces, blocks and screens, with what they are and how to add them. */
 const searchProPages = (query, limit = 3, exclude = []) =>
-  searchIcons(termsOf(query).join(' '), limit + exclude.length, PRO.pages)
-    .filter((page) => !exclude.includes(page.name))
+  searchIcons(termsOf(query).join(' '), PRO.pages.length, PRO.pages)
+    .filter((page) => !exclude.includes(page.name) && isAbout(page, query))
     .slice(0, limit)
     .map(toLine);
 
@@ -63,6 +70,7 @@ module.exports = {
   PRO_NOTE,
   addCommand,
   importOf,
+  isAbout,
   proHeader,
   proPageOf,
   searchProIcons,

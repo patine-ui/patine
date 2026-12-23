@@ -7,7 +7,14 @@
 value: number
 format?: (value: number) => string
 'aria-label'?: string
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+color?: ThemeColor
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+```
+
+Import these types from `patine-ui`, not from this path: ThemeColor.
+
+Types
+```ts
+type ThemeColor = 'fill' | 'hover' | 'outline' | 'success' | 'text' | 'background' | 'surface' | 'sheet' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack';
 ```

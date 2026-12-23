@@ -64,9 +64,21 @@ showAlpha?: boolean
 value?: string
 ```
 
+Functions
+```ts
+hexToHsv: (hex: string) => Hsv
+hsvToHex: ({ hue, saturation, brightness }: Hsv) => string
+normalizeHex: (input: string) => string | null
+withAlpha: (rgb: string, alpha: number) => string
+```
+
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 type ColorOption = string | { value: string; label?: string };
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
+interface Hsv { hue: number; saturation: number; brightness: number }
 ```

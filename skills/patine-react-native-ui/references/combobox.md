@@ -26,6 +26,8 @@ prefix?: string
 suffix?: string
 ```
 
+Import these types from `patine-ui`, not from this path: SelectOption, FieldError.
+
 Types
 ```ts
 interface SelectOption<T> { label: string; value: T; description?: string; disabled?: boolean; icon?: React.ReactNode; group?: string; keywords?: string[] }

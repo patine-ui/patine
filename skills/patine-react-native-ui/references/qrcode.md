@@ -15,3 +15,15 @@ logoSize?: number
 'aria-label'?: string
 onError?: (error: Error) => void
 ```
+
+Functions
+```ts
+createQRCode: (text: string, options?: QRCodeOptions) => QRMatrix
+```
+
+Types
+```ts
+interface QRCodeOptions { errorCorrection?: QRErrorCorrection; minVersion?: number; mask?: number }
+type QRErrorCorrection = 'L' | 'M' | 'Q' | 'H';
+interface QRMatrix { version: number; size: number; errorCorrection: QRErrorCorrection; mask: number; modules: boolean[][] }
+```

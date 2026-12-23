@@ -11,8 +11,8 @@ trigger?: React.ReactElement
 'aria-label'?: string
 presentation?: 'sheet' | 'popover'
 arrow?: boolean
-align?: 'start' | 'center' | 'end'
-side?: 'top' | 'bottom' | 'left' | 'right'
+align?: 'end' | 'start' | 'center'
+side?: 'bottom' | 'left' | 'right' | 'top'
 sideOffset?: number
 ```
 
@@ -24,8 +24,8 @@ arrow?: boolean
 presentation?: 'sheet' | 'popover'
 showCloseButton?: boolean
 'aria-label'?: string
-side?: 'top' | 'bottom' | 'left' | 'right'
-align?: 'start' | 'center' | 'end'
+side?: 'bottom' | 'left' | 'right' | 'top'
+align?: 'end' | 'start' | 'center'
 sideOffset?: number
 ```
 

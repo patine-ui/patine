@@ -21,6 +21,8 @@ const SHEET_BLOCK = /(\{\/\* components:start[^\n]*\*\/\}\n)[\s\S]*?(\{\/\* comp
 const SHARED = new Set(['theme', 'style', 'styles', 'testID', 'children', 'ref', 'key', 'id', 'dir']);
 const NOT_DEFINED = /(?:Props|Styles|Labels|Theme|Style|Slot)$|^(?:DeepPartial|NoInferValue|ValueOf|Locale)$/;
 const MAX_TYPE_CHARS = 700;
+/** A longer set of names (the theme's colours) goes by its own name in the props, and is written once under Types. */
+const MAX_VALUES = 12;
 
 const HEAD = '<!-- Written by packages/mcp/scripts/skill.js. Do not edit. -->';
 
@@ -50,7 +52,7 @@ const propsOf = (checker, type) => {
 const writtenType = (checker, prop, node) => {
   const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(prop, node));
   const members = type.isUnion() ? type.types : [type];
-  if (members.length > 0 && members.every((each) => each.isStringLiteral() || each.isNumberLiteral()))
+  if (members.length <= MAX_VALUES && members.every((each) => each.isStringLiteral() || each.isNumberLiteral()))
     return members.map((each) => JSON.stringify(each.value).replaceAll('"', "'")).join(' | ');
   const declared = prop.valueDeclaration?.type ?? prop.declarations?.[0]?.type;
   return declared ? oneLine(declared.getText()) : checker.typeToString(type);
@@ -59,11 +61,21 @@ const writtenType = (checker, prop, node) => {
 /** The type as an agent writes it: a set of names spelled out, else what the source says. */
 const typeOf = (checker, props, node) => [...new Set(props.map((prop) => writtenType(checker, prop, node)))].join(' | ');
 
+/** A type's own code, or its values where the code only points at them: `keyof Theme['spacing']`. */
+const writtenAlias = (checker, node) => {
+  const code = oneLine(node.getText().replace(/^export /, ''));
+  if (!ts.isTypeAliasDeclaration(node) || node.typeParameters || !/\b(?:keyof|typeof|ValueOf)\b/.test(code)) return code;
+  const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
+  return `type ${node.name.text} = ${checker.typeToString(checker.getTypeAtLocation(node), undefined, flags).replaceAll('"', "'")};`;
+};
+
 /** Every component folder's components, with the props the library declares for each. */
 const readComponents = (program = createProgram()) => {
   const checker = program.getTypeChecker();
   const folders = Object.keys(require(path.join(UI, 'package.json')).exports);
   const files = program.getSourceFiles().filter(inUi);
+  const root = files.find(({ fileName }) => path.relative(UI_SRC, fileName) === 'index.ts');
+  const rootNames = new Set(checker.getExportsOfModule(checker.getSymbolAtLocation(root)).map(({ name }) => name));
   return files
     .filter(({ fileName }) => /^[a-z]+\/[a-z]+\/index\.ts$/.test(path.relative(UI_SRC, fileName)))
     .map((file) => {
@@ -75,15 +87,36 @@ const readComponents = (program = createProgram()) => {
           const node = files
             .flatMap(({ statements }) => statements)
             .find((each) => (ts.isInterfaceDeclaration(each) || ts.isTypeAliasDeclaration(each)) && each.name.text === name);
-          const code = node && oneLine(node.getText().replace(/^export /, ''));
-          if (!code || code.length > MAX_TYPE_CHARS || /typeof |Theme\b/.test(code)) continue;
+          const code = node && writtenAlias(checker, node);
+          if (!code || code.length > MAX_TYPE_CHARS || /typeof /.test(code)) continue;
           types.set(name, code);
           addTypes(code);
         }
       };
-      const components = checker
+      const exported = checker
         .getExportsOfModule(checker.getSymbolAtLocation(file))
-        .map((symbol) => (symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol))
+        .map((symbol) => (symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol));
+      const functions = exported
+        .filter(({ name, valueDeclaration }) => valueDeclaration && /^[a-z]/.test(name))
+        .flatMap((symbol) => {
+          const type = checker.getTypeOfSymbolAtLocation(symbol, symbol.valueDeclaration);
+          const { NoTruncation, WriteArrowStyleSignature } = ts.TypeFormatFlags;
+          const members = checker.getPropertiesOfType(type).filter(({ declarations }) => declarations?.some(inUi));
+          const written = (each) =>
+            oneLine(
+              checker.typeToString(
+                checker.getTypeOfSymbolAtLocation(each, symbol.valueDeclaration),
+                undefined,
+                NoTruncation | WriteArrowStyleSignature
+              )
+            );
+          const [call] = type.getCallSignatures();
+          return [
+            `${symbol.name}: ${call ? checker.signatureToString(call, undefined, NoTruncation | WriteArrowStyleSignature) : written(symbol)}`,
+            ...(call ? members.map((each) => `${symbol.name}.${each.name}: ${written(each)}`) : []),
+          ];
+        });
+      const components = exported
         .filter(({ name, valueDeclaration }) => valueDeclaration && /^[A-Z][a-z]\w*$|^[A-Z][A-Z]+[a-z]\w*$|^[A-Z][a-z]?$/.test(name))
         .flatMap((symbol) => {
           const node = symbol.valueDeclaration;
@@ -104,11 +137,16 @@ const readComponents = (program = createProgram()) => {
           };
         });
       for (const { props } of components) for (const { type } of props) addTypes(type);
+      for (const code of functions) addTypes(code);
+      const own = new Set(exported.map(({ name }) => name));
+      const elsewhere = [...types.keys()].filter((name) => !own.has(name) && rootNames.has(name));
       return {
         category,
         folder,
         components,
+        functions,
         types: [...types.values()],
+        elsewhere,
       };
     })
     .filter(({ folder, components }) => components.length > 0 && folders.includes(`./${folder}`));
@@ -116,11 +154,13 @@ const readComponents = (program = createProgram()) => {
 
 const propOf = ({ name, required, type }) => `${name}${required ? '' : '?'}: ${type}`;
 
-const folderOf = ({ folder, components, types }) =>
+const folderOf = ({ folder, components, functions, types, elsewhere }) =>
   [
     HEAD,
     `# patine-ui/${folder}`,
     ...components.map(({ name, props }) => `**${name}**${props.length > 0 ? `\n\`\`\`ts\n${props.map(propOf).join('\n')}\n\`\`\`` : ''}`),
+    ...(functions.length > 0 ? [`Functions\n\`\`\`ts\n${functions.join('\n')}\n\`\`\``] : []),
+    ...(elsewhere.length > 0 ? [`Import these types from \`patine-ui\`, not from this path: ${elsewhere.join(', ')}.`] : []),
     ...(types.length > 0 ? [`Types\n\`\`\`ts\n${types.join('\n')}\n\`\`\``] : []),
   ].join('\n\n');
 

@@ -20,6 +20,11 @@ labels?: Partial<SortableLabels>
 onDragStart?: (index: number) => void
 ```
 
+Functions
+```ts
+moveItem: <T>(items: readonly T[], from: number, to: number) => T[]
+```
+
 Types
 ```ts
 interface SortableRenderInfo<T> { item: T; index: number; isActive: boolean }

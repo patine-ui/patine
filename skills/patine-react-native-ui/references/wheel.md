@@ -28,7 +28,7 @@ fadeTo?: number
 renderItem?: (info: WheelRenderItemInfo<T>) => React.ReactNode
 showIndicator?: boolean
 renderIndicator?: (theme: Theme) => React.ReactNode
-textAlign?: 'auto' | 'start' | 'center' | 'end' | 'left' | 'right' | 'justify'
+textAlign?: 'end' | 'left' | 'right' | 'start' | 'auto' | 'center' | 'justify'
 disabled?: boolean
 isEqual?: (a: T, b: T) => boolean
 'aria-label'?: string
@@ -37,6 +37,7 @@ isEqual?: (a: T, b: T) => boolean
 **WheelPickerField**
 ```ts
 items: ReadonlyArray<WheelItemInput<T>>
+textAlign?: 'end' | 'left' | 'right' | 'start' | 'auto' | 'center' | 'justify'
 'aria-label'?: string
 variant?: 'flat' | '3d'
 title?: React.ReactNode
@@ -48,7 +49,6 @@ confirmLabel?: string
 cancelLabel?: string
 showCancel?: boolean
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
-textAlign?: 'auto' | 'start' | 'center' | 'end' | 'left' | 'right' | 'justify'
 onValueChanging?: (value: NoInferValue<T>, index: number) => void
 isEqual?: (a: T, b: T) => boolean
 itemHeight?: number
@@ -87,6 +87,7 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
+textAlign?: 'end' | 'left' | 'right' | 'start' | 'auto' | 'center' | 'justify'
 'aria-label'?: string
 disabled?: boolean
 variant?: 'flat' | '3d'
@@ -94,7 +95,6 @@ rotation?: number
 showIndicator?: boolean
 loop?: boolean
 renderItem?: (info: WheelRenderItemInfo<T>) => React.ReactNode
-textAlign?: 'auto' | 'start' | 'center' | 'end' | 'left' | 'right' | 'justify'
 onValueChanging?: (value: NoInferValue<T>, index: number) => void
 isEqual?: (a: T, b: T) => boolean
 itemHeight?: number
@@ -105,11 +105,15 @@ renderIndicator?: (theme: Theme) => React.ReactNode
 value?: T
 ```
 
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 type WheelColumn<T = any> = Omit<WheelPickerProps<T>, 'itemHeight' | 'visibleItems' | 'variant' | 'showIndicator' | 'theme'> & { key: string; flex?: number; width?: number; suffix?: string };
 type WheelItemInput<T> = WheelItem<T> | (T extends string | number ? T : never);
 interface WheelItem<T> { label: string; value: T; disabled?: boolean; key?: string }
+interface WheelRenderItemInfo<T> { item: WheelItem<T>; index: number; selected: boolean; theme: Theme }
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
 ```

@@ -42,7 +42,7 @@ export default function RootLayout() {
 }
 ```
 
-One provider, around the whole app. `<Toaster />` once, last, if anything calls `toast()`.
+The provider is where the theme, the words and the direction are set; without it components use their defaults. One, around the whole app. `<Toaster />` once, last, if anything calls `toast()`. Without Expo Router, wrap the app in `GestureHandlerRootView` too.
 
 ## Rules
 
@@ -80,6 +80,11 @@ Everything is a named export of `patine-ui`. In a native app, the component's ow
 
 **State.** `value` + `onValueChange`; `checked` + `onCheckedChange` for a checkbox or switch; `open` + `onOpenChange` for anything that opens. Or leave them out and pass `defaultValue`, `defaultChecked`, `defaultOpen`. In a form use the `…Field` components (`DatePickerField`, `TimePickerField`): they open and close themselves, and take `label` and `error`.
 
+```tsx
+const [stay, setStay] = useState<DateRange | null>(null); // the type is exported by 'patine-ui'
+<DatePickerField label="Stay" mode="range" minRangeDays={2} minDate={new Date()} value={stay} onValueChange={setStay} />
+```
+
 **Colours, spacing and radius come from the theme.** A hard-coded colour breaks dark mode.
 
 ```tsx
@@ -91,7 +96,7 @@ Everything is a named export of `patine-ui`. In a native app, the component's ow
 
 In your own styles, `const { colors, spacing } = useTheme()`. Change the look once, with `theme` on `PatineProvider`: there's no `design` prop, and restyling components one by one drifts. Every component also takes `style` (the root), `styles` (its named parts) and `theme`.
 
-**Safe areas are the app's.** Patine doesn't add them around a screen: use `useSafeAreaInsets()` from `react-native-safe-area-context`. Its own sheets, bars and overlays handle theirs.
+**Safe areas are the app's.** Patine doesn't add them around a screen: use `useSafeAreaInsets()` from `react-native-safe-area-context` (Expo Router has it; otherwise add the package). Its own sheets, bars and overlays handle theirs.
 
 ## Patine Pro
 

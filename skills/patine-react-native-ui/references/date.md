@@ -162,12 +162,17 @@ visibleItems?: number
 variant?: 'flat' | '3d'
 ```
 
+Import these types from `patine-ui`, not from this path: MarkedDate, DayState, DateRange, DateRangePreset, PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 interface MarkedDate { dots?: string[]; disabled?: boolean; label?: string; textColor?: string }
 interface DayState { date: Date; selected: boolean; rangeStart: boolean; rangeEnd: boolean; inRange: boolean; ranged: boolean; today: boolean; disabled: boolean; outside: boolean; marking?: MarkedDate }
+type ArrowDirection = 'next' | 'prev';
 interface DateRange { start: Date | null; end: Date | null }
 interface DateRangePreset { label: string; start: Date; end: Date }
+type DatePart = 'day' | 'month' | 'year';
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
 ```

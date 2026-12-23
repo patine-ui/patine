@@ -28,7 +28,7 @@ trigger?: React.ReactNode
 asChild?: boolean
 icon?: React.ReactNode
 renderIcon?: (state: { open: boolean }) => React.ReactNode
-iconPosition?: 'none' | 'start' | 'end'
+iconPosition?: 'end' | 'start' | 'none'
 rotation?: DisclosureRotation | false
 ```
 

@@ -18,8 +18,16 @@ disabled?: boolean
 labels?: Partial<SignatureLabels>
 ```
 
+Functions
+```ts
+isSignatureEmpty: (strokes: readonly SignatureStroke[]) => boolean
+signatureToPath: (strokes: readonly SignatureStroke[]) => string
+signatureToSvg: (strokes: readonly SignatureStroke[], { width, height, color, strokeWidth, backgroundColor }: SvgOptions) => string
+```
+
 Types
 ```ts
 type SignatureStroke = readonly SignaturePoint[];
 interface SignaturePoint { x: number; y: number }
+interface SvgOptions { width: number; height: number; color?: string; strokeWidth?: number; backgroundColor?: string }
 ```

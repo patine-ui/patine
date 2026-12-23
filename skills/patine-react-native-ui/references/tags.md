@@ -23,6 +23,8 @@ required?: boolean
 readOnly?: boolean
 ```
 
+Import these types from `patine-ui`, not from this path: FieldError.
+
 Types
 ```ts
 type FieldError = string | boolean;

@@ -59,8 +59,8 @@ onOpenChange?: (open: boolean) => void
 presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
 onConfirm?: () => void
 confirmDisabled?: boolean
-title?: React.ReactNode
 open?: boolean
+title?: React.ReactNode
 onOpenChange?: (open: boolean) => void
 confirmLabel?: string
 cancelLabel?: string
@@ -68,8 +68,19 @@ showCancel?: boolean
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 ```
 
+Functions
+```ts
+useDraft: <V>(value: V, visible: boolean, { resetKey, commit }?: DraftOptions<V>) => [V, (v: V) => void]
+useFieldValue: <V>({ value, defaultValue, onValueChange }: FieldValueProps<V>) => { value: V | null; confirm: (next: V) => void; clear: () => void; }
+useSheetScroll: () => Pick<ScrollViewProps, "onScroll" | "bounces" | "nestedScrollEnabled" | "scrollEnabled" | "scrollEventThrottle">
+getSnapTarget: (shown: number, vy: number, heights: readonly number[], canClose: boolean, current?: number) => number | null
+```
+
 Types
 ```ts
+type SnapPoint = number | 'content';
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
+interface DraftOptions<V> { resetKey?: unknown; commit?: (v: V) => void }
 ```

@@ -25,6 +25,8 @@ description?: React.ReactNode
 disabled?: boolean
 ```
 
+Import these types from `patine-ui`, not from this path: FieldError.
+
 Types
 ```ts
 type RadioGroupOption = Pick<RadioGroupItemProps, 'value' | 'label' | 'description' | 'disabled'>;

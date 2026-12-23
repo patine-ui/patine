@@ -16,7 +16,7 @@ disabled?: boolean
 showSteps?: boolean
 marks?: ReadonlyArray<number | SliderMarkInput>
 snapToMarks?: boolean
-valueLabel?: 'always' | 'never' | 'drag'
+valueLabel?: 'drag' | 'always' | 'never'
 formatValue?: (value: number) => string
 minimumIcon?: React.ReactNode
 maximumIcon?: React.ReactNode

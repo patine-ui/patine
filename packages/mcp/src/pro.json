@@ -345,6 +345,16 @@
       "url": "https://patine.dev/signature/patina-card"
     },
     {
+      "name": "Kanban",
+      "item": "kanban",
+      "category": "block",
+      "tags": "Kanban",
+      "description": "A board of cards the user carries from column to column, and the others make room.",
+      "exports": ["Kanban"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/kanban"
+    },
+    {
       "name": "Banking",
       "item": "bank",
       "category": "screen",

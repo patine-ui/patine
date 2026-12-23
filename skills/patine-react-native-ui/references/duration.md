@@ -24,10 +24,10 @@ variant?: 'flat' | '3d'
 
 **DurationPickerField**
 ```ts
+display?: 'list' | 'input' | 'wheel'
+min?: number
 variant?: 'flat' | '3d'
 max?: number
-min?: number
-display?: 'list' | 'input' | 'wheel'
 labels?: Partial<DurationLabels>
 title?: React.ReactNode
 loop?: boolean
@@ -72,10 +72,10 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
+display?: 'list' | 'input' | 'wheel'
+min?: number
 variant?: 'flat' | '3d'
 max?: number
-min?: number
-display?: 'list' | 'input' | 'wheel'
 labels?: Partial<DurationLabels>
 loop?: boolean
 onValueChanging?: (seconds: number) => void
@@ -88,8 +88,17 @@ showHours?: boolean
 value?: number
 ```
 
+Functions
+```ts
+formatDuration: (total: number, { showHours, labels }?: Pick<DurationOptions, "labels" | "showHours">) => string
+```
+
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
+type DurationOptions = Pick< DurationPickerProps, 'showHours' | 'showSeconds' | 'min' | 'max' | 'minuteInterval' | 'secondInterval' | 'labels' >;
 ```

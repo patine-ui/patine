@@ -21,15 +21,15 @@ const NOT_NEEDED = /^(react|react-native|patine-ui|@patine-ui\/.+)(\/|$)/;
  */
 const KINDS = [
   { category: 'signature piece', folder: 'signature', at: 'signature', list: 'signature/pieces.constants.ts', name: 'PIECES' },
-  { category: 'block', folder: 'blocks', at: 'blocks', list: 'blocks-site/blocks.constants.ts', name: 'BLOCKS' },
+  { category: 'block', folder: 'blocks', at: 'blocks', list: 'blocks/blocks.constants.ts', name: 'BLOCKS' },
   { category: 'screen', folder: 'screens', at: 'screens', list: 'screens-site/screens.constants.ts', name: 'SCREENS' },
 ];
 
-/** What a constants module of the docs site exports. Its imports are types only, so it runs by itself. */
+/** What a constants module of the docs site exports, with the constants it puts together from files beside it. */
 const readConstants = (file) => {
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } });
   const exported = {};
-  new Function('exports', outputText)(exported);
+  new Function('exports', 'require', outputText)(exported, (from) => readConstants(`${path.join(path.dirname(file), from)}.ts`));
   return exported;
 };
 

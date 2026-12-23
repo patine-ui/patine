@@ -21,7 +21,7 @@ onOpenChange?: (open: boolean) => void
 ```ts
 actions: DropdownMenuAction[]
 title?: string
-align?: 'auto' | 'start' | 'end'
+align?: 'end' | 'start' | 'auto'
 width?: number
 presentation?: 'menu' | 'sheet'
 openOnLongPress?: boolean
@@ -32,8 +32,15 @@ defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
 ```
 
+Functions
+```ts
+useActionSheet: () => ActionSheetController
+```
+
 Types
 ```ts
 interface ActionSheetAction { label: string; onPress?: () => void; description?: string; icon?: React.ReactNode; selected?: boolean; checked?: boolean; onCheckedChange?: (checked: boolean) => void; keepOpen?: boolean; actions?: ActionSheetAction[]; shortcut?: string; separator?: boolean; destructive?: boolean; disabled?: boolean; group?: string; testID?: string }
 type DropdownMenuAction = ActionSheetAction;
+interface ActionSheetController { show: (options: ActionSheetOptions) => void; hide: () => void; actionSheet: React.ReactElement | null }
+type ActionSheetOptions = Omit<ActionSheetProps, 'open' | 'defaultOpen' | 'trigger'>;
 ```

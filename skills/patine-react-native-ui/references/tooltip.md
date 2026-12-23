@@ -5,8 +5,8 @@
 **Tooltip**
 ```ts
 content: React.ReactNode
-side?: 'top' | 'bottom' | 'left' | 'right'
-align?: 'start' | 'center' | 'end'
+side?: 'bottom' | 'left' | 'right' | 'top'
+align?: 'end' | 'start' | 'center'
 sideOffset?: number
 open?: boolean
 defaultOpen?: boolean

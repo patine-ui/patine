@@ -81,10 +81,19 @@ onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty
 maxSelected?: number
 ```
 
+Functions
+```ts
+defaultFilter: <T>(option: SelectOption<T>, query: string) => boolean
+```
+
+Import these types from `patine-ui`, not from this path: FieldError, ChevronInfo.
+
 Types
 ```ts
 interface SelectOption<T> { label: string; value: T; description?: string; disabled?: boolean; icon?: React.ReactNode; group?: string; keywords?: string[] }
+interface SelectRenderOptionInfo<T> { option: SelectOption<T>; selected: boolean; disabled: boolean; theme: Theme }
 type FieldError = string | boolean;
 type SelectChevronInfo = ChevronInfo;
+interface ChevronInfo { open: boolean; theme: Theme }
 interface SelectTriggerInfo<T> { open: () => void; selected: SelectOption<T>[]; disabled: boolean; error?: FieldError }
 ```

@@ -4,17 +4,17 @@
 
 **TimeZonePicker**
 ```ts
+value?: T | null | T[]
+open?: boolean
 disabled?: boolean
 error?: FieldError
 label?: string
 presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
-value?: T | null | T[]
 sheet?: Partial<Omit<SheetChromeProps, 'open' | 'onOpenChange' | 'theme' | 'presentation'>>
 multiple?: false | true
 defaultValue?: T | null | T[]
 onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty) => void | (value: NoInferValue<T>[], options: SelectOption<T>[]) => void
 placeholder?: string
-open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
 emptyText?: string
@@ -45,10 +45,26 @@ date?: Date
 maxSelected?: number
 ```
 
+Functions
+```ts
+formatGmtOffset: (minutes: number) => string
+getAllTimeZones: () => TimeZone[]
+getDeviceTimeZone: () => string | undefined
+getTimeZone: (id: string) => TimeZone | undefined
+getTimeZoneName: (id: string, locale?: string | undefined, date?: Date) => string | undefined
+getTimeZoneOffset: (id: string, date?: Date) => number | null
+normalizeTimeZone: (id: string) => string
+```
+
+Import these types from `patine-ui`, not from this path: FieldError, SelectOption, SelectTriggerInfo, SelectChevronInfo, ChevronInfo, SelectRenderOptionInfo.
+
 Types
 ```ts
 type FieldError = string | boolean;
 interface SelectOption<T> { label: string; value: T; description?: string; disabled?: boolean; icon?: React.ReactNode; group?: string; keywords?: string[] }
 interface SelectTriggerInfo<T> { open: () => void; selected: SelectOption<T>[]; disabled: boolean; error?: FieldError }
 type SelectChevronInfo = ChevronInfo;
+interface ChevronInfo { open: boolean; theme: Theme }
+interface SelectRenderOptionInfo<T> { option: SelectOption<T>; selected: boolean; disabled: boolean; theme: Theme }
+interface TimeZone { id: string; alias?: string; city: string; region: string }
 ```

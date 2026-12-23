@@ -10,5 +10,5 @@ onCheckedChange?: (checked: boolean) => void
 label?: React.ReactNode
 description?: React.ReactNode
 loading?: boolean
-controlPosition?: 'start' | 'end'
+controlPosition?: 'end' | 'start'
 ```

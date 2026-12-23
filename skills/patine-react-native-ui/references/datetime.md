@@ -32,9 +32,9 @@ dayPeriodFirst?: boolean
 
 **DateTimePickerField**
 ```ts
+display?: 'calendar' | 'wheel'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
-display?: 'calendar' | 'wheel'
 title?: React.ReactNode
 loop?: boolean
 confirmLabel?: string
@@ -88,9 +88,9 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
+display?: 'calendar' | 'wheel'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
-display?: 'calendar' | 'wheel'
 loop?: boolean
 onValueChanging?: (date: Date) => void
 locale?: Locale
@@ -112,8 +112,11 @@ calendarProps?: DateTimeCalendarProps
 value?: Date
 ```
 
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
 ```

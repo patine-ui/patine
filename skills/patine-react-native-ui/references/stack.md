@@ -4,11 +4,11 @@
 
 **HStack**
 ```ts
-gap?: Space
-align?: 'center' | 'stretch' | 'flex-start' | 'flex-end' | 'baseline'
 padding?: Space
-justify?: 'center' | 'flex-start' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'
+gap?: Space
 wrap?: boolean
+align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline'
+justify?: 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'
 ```
 
 **Stack**
@@ -16,16 +16,21 @@ wrap?: boolean
 direction?: 'row' | 'column'
 gap?: Space
 padding?: Space
-align?: 'center' | 'stretch' | 'flex-start' | 'flex-end' | 'baseline'
-justify?: 'center' | 'flex-start' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'
+align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline'
+justify?: 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'
 wrap?: boolean
 ```
 
 **VStack**
 ```ts
-gap?: Space
-align?: 'center' | 'stretch' | 'flex-start' | 'flex-end' | 'baseline'
 padding?: Space
-justify?: 'center' | 'flex-start' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'
+gap?: Space
 wrap?: boolean
+align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline'
+justify?: 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'
+```
+
+Types
+```ts
+type Space = number | 'sm' | 'lg' | 'md' | 'xs' | 'xl';
 ```

@@ -15,12 +15,12 @@ searchable?: boolean
 searchPlaceholder?: string
 emptyText?: string
 showCategoryBar?: boolean
-categoryBarPosition?: 'auto' | 'top' | 'bottom'
+categoryBarPosition?: 'bottom' | 'top' | 'auto'
 showSectionHeaders?: boolean
 categoryLabels?: Partial<Record<EmojiSectionKey, string>>
 categoryIcons?: Partial<Record<EmojiTabKey, React.ReactNode>>
-skinTone?: 0 | 1 | 5 | 2 | 3 | 4
-defaultSkinTone?: 0 | 1 | 5 | 2 | 3 | 4
+skinTone?: 0 | 1 | 2 | 3 | 5 | 4
+defaultSkinTone?: 0 | 1 | 2 | 3 | 5 | 4
 onSkinToneChange?: (tone: SkinTone) => void
 showSkinTones?: boolean
 recent?: string[]
@@ -50,12 +50,12 @@ emojiSize?: number
 categories?: EmojiCategory[]
 maxEmojiVersion?: number
 showCategoryBar?: boolean
-categoryBarPosition?: 'auto' | 'top' | 'bottom'
+categoryBarPosition?: 'bottom' | 'top' | 'auto'
 showSectionHeaders?: boolean
 categoryLabels?: Partial<Record<EmojiSectionKey, string>>
 categoryIcons?: Partial<Record<EmojiTabKey, React.ReactNode>>
-skinTone?: 0 | 1 | 5 | 2 | 3 | 4
-defaultSkinTone?: 0 | 1 | 5 | 2 | 3 | 4
+skinTone?: 0 | 1 | 2 | 3 | 5 | 4
+defaultSkinTone?: 0 | 1 | 2 | 3 | 5 | 4
 onSkinToneChange?: (tone: SkinTone) => void
 showSkinTones?: boolean
 defaultRecent?: string[]
@@ -105,12 +105,12 @@ emojiSize?: number
 categories?: EmojiCategory[]
 maxEmojiVersion?: number
 showCategoryBar?: boolean
-categoryBarPosition?: 'auto' | 'top' | 'bottom'
+categoryBarPosition?: 'bottom' | 'top' | 'auto'
 showSectionHeaders?: boolean
 categoryLabels?: Partial<Record<EmojiSectionKey, string>>
 categoryIcons?: Partial<Record<EmojiTabKey, React.ReactNode>>
-skinTone?: 0 | 1 | 5 | 2 | 3 | 4
-defaultSkinTone?: 0 | 1 | 5 | 2 | 3 | 4
+skinTone?: 0 | 1 | 2 | 3 | 5 | 4
+defaultSkinTone?: 0 | 1 | 2 | 3 | 5 | 4
 onSkinToneChange?: (tone: SkinTone) => void
 showSkinTones?: boolean
 defaultRecent?: string[]
@@ -121,11 +121,25 @@ renderEmoji?: EmojiRenderer
 closeOnSelect?: boolean
 ```
 
+Functions
+```ts
+searchEmojis: (query: string, list?: Emoji[]) => Emoji[]
+withSkinTone: (e: Emoji, tone: SkinTone) => string
+findEmoji: (char: string) => Emoji | undefined
+getAllEmojis: () => Emoji[]
+```
+
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+
 Types
 ```ts
 interface Emoji { emoji: string; name: string; keywords: string[]; category: EmojiCategory; version: number; skins?: string[] }
+type EmojiCategory = 'smileys' | 'people' | 'animals' | 'food' | 'travel' | 'activities' | 'objects' | 'symbols' | 'flags';
+type EmojiSectionKey = 'search' | EmojiTabKey;
+type EmojiTabKey = EmojiCategory | 'recent';
 type SkinTone = 0 | 1 | 2 | 3 | 4 | 5;
 type EmojiRenderer = (emoji: string, data: Emoji, size: number) => React.ReactNode;
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
+interface ChevronInfo { open: boolean; theme: Theme }
 ```

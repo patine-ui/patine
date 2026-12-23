@@ -17,7 +17,10 @@ href?: string
 external?: boolean
 ```
 
+Import these types from `patine-ui`, not from this path: FeedbackEvent, ButtonStatus.
+
 Types
 ```ts
 type FeedbackEvent = 'press' | 'tick' | 'detent' | 'on' | 'off' | 'select' | 'pop' | 'lift' | 'drop' | 'dismiss' | 'delete' | 'send' | 'success' | 'error';
+type ButtonStatus = 'idle' | 'pending' | 'success' | 'error';
 ```

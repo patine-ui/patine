@@ -18,6 +18,8 @@ error?: FieldError
 helperText?: string
 ```
 
+Import these types from `patine-ui`, not from this path: FieldError.
+
 Types
 ```ts
 type FieldError = string | boolean;

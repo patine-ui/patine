@@ -4,7 +4,7 @@
 
 **Drawer**
 ```ts
-side?: 'start' | 'end'
+side?: 'end' | 'start'
 size?: 'sm' | 'lg' | 'md' | 'full' | 'xl'
 actions?: DialogAction[]
 showCloseButton?: boolean
@@ -24,7 +24,7 @@ footer?: React.ReactNode
 
 **DrawerContent**
 ```ts
-side?: 'start' | 'end'
+side?: 'end' | 'start'
 size?: 'sm' | 'lg' | 'md' | 'full' | 'xl'
 showCloseButton?: boolean
 closeLabel?: string
@@ -32,10 +32,10 @@ closeLabel?: string
 
 **DrawerDescription**
 ```ts
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
+color?: ThemeColor
 ```
 
 **DrawerFooter**
@@ -45,10 +45,10 @@ color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 's
 **DrawerTitle**
 ```ts
 level?: 1 | 2 | 3 | 4
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
+color?: ThemeColor
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
 ```
 
 **DrawerTrigger**
@@ -83,10 +83,10 @@ closeLabel?: string
 
 **ModalDescription**
 ```ts
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
+color?: ThemeColor
 ```
 
 **ModalFooter**
@@ -96,15 +96,18 @@ color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 's
 **ModalTitle**
 ```ts
 level?: 1 | 2 | 3 | 4
-size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
+color?: ThemeColor
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
-color?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
 ```
 
 **ModalTrigger**
 
+Import these types from `patine-ui`, not from this path: DialogAction, ThemeColor.
+
 Types
 ```ts
 interface DialogAction extends Omit<ButtonProps, 'children'> { label: string }
+type ThemeColor = 'fill' | 'hover' | 'outline' | 'success' | 'text' | 'background' | 'surface' | 'sheet' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack';
 ```

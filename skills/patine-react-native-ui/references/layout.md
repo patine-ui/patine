@@ -17,16 +17,16 @@ margin?: Space
 marginX?: Space
 marginY?: Space
 gap?: Space
-background?: 'outline' | 'success' | 'text' | 'hover' | 'background' | 'surface' | 'sheet' | 'fill' | 'textSecondary' | 'textDisabled' | 'primary' | 'onPrimary' | 'primaryText' | 'primaryMuted' | 'border' | 'backdrop' | 'indicator' | 'handle' | 'ripple' | 'danger' | 'onDanger' | 'warning' | 'media' | 'onMedia' | 'scrim' | 'knob' | 'rating' | 'fillDivider' | 'onMediaMuted' | 'mediaTrack'
+background?: keyof Theme['colors']
 radius?: 'sm' | 'lg' | 'md' | 'sheet' | 'full'
 border?: boolean
-shadow?: 'sm' | 'lg' | 'none' | 'md' | 'xs' | 'xl'
+shadow?: 'none' | 'sm' | 'lg' | 'md' | 'xs' | 'xl'
 flex?: number
 row?: boolean
 direction?: 'row' | 'column'
 wrap?: boolean
-align?: 'center' | 'stretch' | 'flex-start' | 'flex-end' | 'baseline'
-justify?: 'center' | 'flex-start' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'
+align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline'
+justify?: 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'
 ```
 
 **Center**
@@ -52,4 +52,11 @@ columnGap?: Space
 **Spacer**
 ```ts
 size?: Space
+```
+
+Import these types from `patine-ui`, not from this path: Space.
+
+Types
+```ts
+type Space = number | 'sm' | 'lg' | 'md' | 'xs' | 'xl';
 ```

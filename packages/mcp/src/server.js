@@ -4,7 +4,7 @@
 const { CheckError, check, formatCheck } = require('./check');
 const { findPage, kindOf, searchPages, suggest, summarize, viewOf } = require('./docs');
 const { searchIcons } = require('./icons');
-const { PRO, PRO_ICON_USAGE, PRO_NOTE, proHeader, proPageOf, searchProIcons, searchProPages, toLine } = require('./pro');
+const { PRO, PRO_ICON_USAGE, PRO_NOTE, isAbout, proHeader, proPageOf, searchProIcons, searchProPages, toLine } = require('./pro');
 
 /** The versions that open with `initialize`, the latest first: it answers one of these. */
 const HANDSHAKE_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
@@ -168,7 +168,12 @@ const searchDocs = (pages, query, limit) => {
     .filter((result) => !isPro(result))
     .slice(0, limit)
     .map((result) => `## ${result.page.name}\n${lineOf(result)}`);
-  const proDocs = results.filter(isPro).slice(0, 3);
+  const proDocs = results
+    .filter((result) => {
+      const item = proPageOf(result.page.name);
+      return isPro(result) && (!item || isAbout(item, query));
+    })
+    .slice(0, 3);
   const pro = [
     ...proDocs.map((result) => {
       const item = proPageOf(result.page.name);

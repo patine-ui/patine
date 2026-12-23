@@ -86,10 +86,16 @@ showHeader?: boolean
 formatTitle?: (weekStart: Date, locale?: Locale) => string
 ```
 
+Functions
+```ts
+getRangePresets: (today?: Date, words?: { previous: string; next: string; expand: string; collapse: string; presets: string; today: string; yesterday: string; last7Days: string; last30Days: string; thisMonth: string; lastMonth: string; }) => DateRangePreset[]
+```
+
 Types
 ```ts
 interface MarkedDate { dots?: string[]; disabled?: boolean; label?: string; textColor?: string }
 interface DayState { date: Date; selected: boolean; rangeStart: boolean; rangeEnd: boolean; inRange: boolean; ranged: boolean; today: boolean; disabled: boolean; outside: boolean; marking?: MarkedDate }
+type ArrowDirection = 'next' | 'prev';
 interface DateRange { start: Date | null; end: Date | null }
 interface DateRangePreset { label: string; start: Date; end: Date }
 ```
