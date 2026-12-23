@@ -5,12 +5,13 @@ import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { DragArea, DragRoot, FeelView, useGlowStyle, usePressFeel } from '@/core/animation';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
-import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
+import { IS_WEB, KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Modal } from '@/core/primitives/Modal';
 import { Slot } from '@/core/primitives/Slot';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
+import { CloseStop } from './components/CloseStop';
 import { HandleBar } from './components/HandleBar';
 import { SheetCloseButton } from './components/SheetCloseButton';
 import { SheetHeader } from './components/SheetHeader';
@@ -135,6 +136,9 @@ const SheetPanel = ({
   const closeButton =
     dialog && showCloseButton && !headerRight ? <SheetCloseButton label={closeLabel} onPress={onClose} theme={theme} /> : null;
   const right = headerRight ?? closeButton;
+  // On the web the backdrop is skipped by Tab, so a sheet with no ✕ gets a stop of its own, which names it instead.
+  const closeStop = IS_WEB && showCloseButton && !closeButton;
+  const backdropButton = closeOnBackdropPress && !closeStop;
 
   const header =
     title || headerLeft || right ? (
@@ -162,10 +166,10 @@ const SheetPanel = ({
               <Pressable
                 style={styles.fill}
                 onPress={closeOnBackdropPress ? onClose : undefined}
-                accessible={closeOnBackdropPress}
+                accessible={backdropButton}
                 tabIndex={-1}
-                role={closeOnBackdropPress ? 'button' : undefined}
-                aria-label={closeOnBackdropPress ? closeLabel : undefined}
+                role={backdropButton ? 'button' : undefined}
+                aria-label={backdropButton ? closeLabel : undefined}
               />
             </FeelView>
             <View
@@ -230,6 +234,7 @@ const SheetPanel = ({
                 </FeelView>
               )}
             </View>
+            {closeStop ? <CloseStop label={closeLabel} onPress={onClose} theme={theme} /> : null}
           </KeyboardAvoidingView>
         </DragRoot>
       </Modal>

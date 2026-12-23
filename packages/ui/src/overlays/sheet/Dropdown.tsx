@@ -9,11 +9,12 @@ import { Modal } from '@/core/primitives/Modal';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { fromLeft } from '@/core/utils/style.utils';
+import { CloseStop } from './components/CloseStop';
 import { useAnchor } from './hooks/useAnchor';
 import { DROPDOWN_DROP, DROPDOWN_MAX_HEIGHT } from './sheet.constants';
 import { sheetStyles, styles } from './sheet.styles';
 import type { DropdownProps } from './sheet.types';
-import { getDropdownFrame, getRectBox, toLocalRect } from './sheet.utils';
+import { backdropRole, getDropdownFrame, getRectBox, toLocalRect } from './sheet.utils';
 
 const DROPDOWN_SCALE = 0.96;
 
@@ -60,8 +61,8 @@ export const Dropdown = ({
       <Modal visible transparent animationType="none" onRequestClose={onClose} testID={testID}>
         {/* One view around the field and the list, so arrow keys go between them */}
         <View ref={root.ref} onLayout={root.measure} style={styles.fill} pointerEvents="box-none" {...ARROW_FOCUS}>
-          {/* Escape closes it for a keyboard, so arrows, Home and Tab skip the backdrop */}
-          <Pressable style={styles.fill} onPress={onClose} disabled={!visible} tabIndex={-1} role="button" aria-label={words.close} />
+          {/* Escape and the stop after the list close it for a keyboard, so arrows, Home and Tab skip the backdrop */}
+          <Pressable style={styles.fill} onPress={onClose} disabled={!visible} tabIndex={-1} {...backdropRole(words.close)} />
           {overlay ? <FeelView style={[styles.dropdownOverlay, fade, fromLeft(getRectBox(field), rtl)]}>{overlay}</FeelView> : null}
           <FeelView
             ref={list}
@@ -79,6 +80,8 @@ export const Dropdown = ({
             {children}
           </FeelView>
         </View>
+        {/* Outside the arrow keys' view, so End stays in the list */}
+        <CloseStop onPress={onClose} theme={theme} />
       </Modal>
     </ThemeScope>
   );

@@ -33,6 +33,8 @@ export const styles = StyleSheet.create({
   button: { paddingVertical: 6, paddingHorizontal: 8, marginHorizontal: -8 },
   /** Its glyph lines up with the header's edge; the rest of the 44pt is touch room. */
   close: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', marginEnd: -14 },
+  /** Over everything, at the top of the window. */
+  closeStop: { position: 'absolute', top: 16, alignSelf: 'center', minHeight: MIN_TOUCH_TARGET, justifyContent: 'center' },
   unplaced: { opacity: 0 },
   dropdownOverlay: { position: 'absolute' },
   dropdown: { position: 'absolute', borderWidth: StyleSheet.hairlineWidth, paddingVertical: DROPDOWN_PADDING, overflow: 'hidden' },
@@ -95,6 +97,12 @@ export const edgeStyles = createStyles((t) => ({
 export const sheetStyles = createStyles((t) => ({
   backdrop: { backgroundColor: t.colors.backdrop },
   surface: { backgroundColor: t.colors.sheet },
+  closeStop: {
+    backgroundColor: t.colors.sheet,
+    borderRadius: t.radius.full,
+    paddingHorizontal: t.spacing.lg,
+    boxShadow: t.shadows.lg,
+  },
   dropdown: { backgroundColor: t.colors.sheet, borderColor: t.colors.border, borderRadius: t.radius.md, boxShadow: t.shadows.lg },
   dropdownFooter: { borderTopColor: t.colors.border, paddingHorizontal: t.spacing.lg },
   chevronOpen: { borderColor: t.colors.primary },

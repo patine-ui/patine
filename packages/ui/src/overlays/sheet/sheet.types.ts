@@ -470,7 +470,16 @@ export interface FieldLabelProps {
   style?: StyleProp<TextStyle>;
 }
 
+export interface CloseStopProps {
+  /** Default: the labels' `close` */
+  label?: string;
+  onPress: () => void;
+  theme: Theme;
+}
+
 export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> {
+  /** The button that opens it */
+  ref?: React.Ref<HostInstance>;
   displayValue: string;
   /** Leading element before `displayValue` */
   icon?: React.ReactNode;

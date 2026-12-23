@@ -1,6 +1,6 @@
 import type { PlatformOSType } from 'react-native';
 
-import { PLATFORM } from '@/core/core.constants';
+import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import type { DistributiveOmit } from '@/core/core.types';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import type { Labels } from '@/core/theme/labels.types';
@@ -39,6 +39,9 @@ import type {
   SheetPresentation,
   SheetSnap,
 } from './sheet.types';
+
+/** A backdrop is a screen reader's way to close on phones; on the web the overlay's `CloseStop` is, and the backdrop goes unnamed. */
+export const backdropRole = (label: string) => (IS_WEB ? null : ({ role: 'button', 'aria-label': label } as const));
 
 /** `height` is px, or a fraction of the window when <= 1. */
 export const resolveSheetHeight = (height: number | undefined, windowHeight: number) =>
