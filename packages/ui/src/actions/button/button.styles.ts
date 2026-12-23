@@ -4,7 +4,7 @@ import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 import { BUTTON_LOOK, BUTTON_VARIANT, MARK_SIZE } from './button.constants';
 import { getButtonColors } from './button.utils';
-import { FAB_SIZE } from './link.constants';
+import { COPY_MARK, FAB_SIZE } from './link.constants';
 import { TOGGLE_LOOK, TOGGLE_VARIANT } from './toggle.constants';
 import { getToggleColors } from './toggle.utils';
 
@@ -30,6 +30,21 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...(IS_WEB ? null : { direction: 'ltr' as const }),
+  },
+  sheet: {
+    position: 'absolute',
+    width: COPY_MARK.sheet,
+    height: COPY_MARK.sheet,
+    borderRadius: COPY_MARK.radius,
+    borderWidth: COPY_MARK.stroke,
+  },
+  sheetFront: { left: COPY_MARK.inset, top: COPY_MARK.inset + COPY_MARK.offset },
+  /** Only the two sides that show past the sheet in front. */
+  sheetBehind: {
+    left: COPY_MARK.inset + COPY_MARK.offset,
+    top: COPY_MARK.inset,
+    borderLeftColor: 'transparent',
+    borderBottomColor: 'transparent',
   },
   underline: { textDecorationLine: 'underline' },
   fab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },

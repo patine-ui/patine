@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { HostInstance, PressableProps, StyleProp, ViewStyle } from 'react-native';
 
-import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { SlotStyles, ThemableProps, TouchableProps, ValueOf } from '@/core/core.types';
 import type { ShadowLevel, TextSize, TextWeight, Theme } from '@/core/theme/theme.types';
 import type { BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT, ICON_BUTTON_SIDE } from './button.constants';
 
@@ -10,7 +10,7 @@ export type ButtonSize = ValueOf<typeof BUTTON_SIZE>;
 export type ButtonStatus = ValueOf<typeof BUTTON_STATUS>;
 type TextButtonSize = Exclude<ButtonSize, keyof typeof ICON_BUTTON_SIDE>;
 
-export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>, ThemableProps {
+export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>, ThemableProps, Pick<TouchableProps, 'feedback'> {
   /** The view, to focus or measure it */
   ref?: React.Ref<HostInstance>;
   /** The label. A string is drawn in the variant's text color; anything else is drawn as is */

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { Button } from './Button';
-import { COPIED_GLYPH, COPY_GLYPH, COPY_TIMEOUT } from './link.constants';
+import { CopyMark } from './components/CopyMark';
+import { COPY_TIMEOUT } from './link.constants';
 import type { CopyButtonProps } from './link.types';
 import { copyToWebClipboard } from './link.utils';
 
@@ -34,13 +36,25 @@ export const CopyButton = ({
   const copy = async () => {
     await (onCopy ? onCopy(value) : copyToWebClipboard(value));
     setCopied(true);
+    giveFeedback('select');
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), timeout);
   };
   const name = copied ? copiedLabel : (accessibilityLabel ?? label ?? words.copy);
+  const mark = <CopyMark copied={copied} />;
   return (
-    <Button variant={variant} size={size ?? (label ? 'sm' : 'icon')} aria-label={name} aria-live="polite" onPress={copy} {...rest}>
-      {label ? `${copied ? COPIED_GLYPH : COPY_GLYPH} ${copied ? copiedLabel : label}` : copied ? COPIED_GLYPH : COPY_GLYPH}
+    <Button
+      variant={variant}
+      size={size ?? (label ? 'sm' : 'icon')}
+      startIcon={label ? mark : undefined}
+      aria-label={name}
+      aria-live="polite"
+      onPress={copy}
+      // It answers once the value is copied.
+      feedback={false}
+      {...rest}
+    >
+      {label ? (copied ? copiedLabel : label) : mark}
     </Button>
   );
 };

@@ -27,6 +27,7 @@ export const ToggleButton = ({
     <Button
       variant="ghost"
       aria-pressed={pressed}
+      feedback={pressed ? 'off' : 'on'}
       theme={themeProp}
       onPress={(e) => {
         setPressed(!pressed);

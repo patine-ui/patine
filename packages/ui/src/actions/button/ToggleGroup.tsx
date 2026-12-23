@@ -31,6 +31,7 @@ export const ToggleGroupItem = ({ value, disabled, style, ...rest }: ToggleGroup
       pressed={pressed}
       onPressedChange={() => group.toggle(value)}
       role={single ? 'radio' : 'button'}
+      feedback={single && !pressed ? 'select' : pressed ? 'off' : 'on'}
       aria-checked={single ? pressed : undefined}
       aria-pressed={single ? undefined : pressed}
       {...rest}

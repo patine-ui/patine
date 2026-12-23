@@ -1,8 +1,10 @@
+import { useReducedMotion } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { BUTTON_LOOK } from './button.constants';
 import { fabStyles, styles } from './button.styles';
 import { DEFAULT_FAB_OFFSET } from './link.constants';
 import type { FabProps } from './link.types';
@@ -26,9 +28,15 @@ export const Fab = ({
 }: FabProps) => {
   const theme = useTheme(themeProp);
   const sheet = fabStyles(theme);
+  // As Button: over a strong fill the movement answers alone, and with reduce motion the tint is back.
+  const tinted = useReducedMotion();
   return (
     <ThemeScope theme={themeProp}>
       <Touchable
+        pressFeel
+        feedbackColor={theme.colors.onPrimary}
+        hover={tinted}
+        ripple={tinted}
         role="button"
         disabled={disabled}
         {...rest}
@@ -42,7 +50,7 @@ export const Fab = ({
           </View>
         ) : null}
         {label ? (
-          <Text weight="medium" numberOfLines={1} style={[sheet.label, slots?.label]}>
+          <Text weight={BUTTON_LOOK.weight} numberOfLines={1} style={[sheet.label, slots?.label]}>
             {label}
           </Text>
         ) : null}
@@ -50,3 +58,6 @@ export const Fab = ({
     </ThemeScope>
   );
 };
+
+// As Button's: a DropdownMenu takes it as a control of its own instead of wrapping it.
+Fab.pressable = true;

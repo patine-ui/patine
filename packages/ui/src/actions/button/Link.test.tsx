@@ -25,7 +25,7 @@ describe('Link', () => {
     );
     await fireEvent.press(screen.getByRole('link'), { isDefaultPrevented: () => false });
     expect(onPress).toHaveBeenCalled();
-    expect(screen.getByRole('link')).toHaveTextContent('Status ↗');
+    expect(screen.getByRole('link')).toHaveTextContent('Status ↗\uFE0E');
   });
 });
 
@@ -65,6 +65,12 @@ describe('Fab', () => {
     expect(fab).toHaveStyle({ position: 'absolute', bottom: 16, end: 16 });
     await fireEvent.press(fab);
     expect(onPress).toHaveBeenCalled();
+  });
+
+  it('answers a press by moving, not with a tint that its strong fill would hide', async () => {
+    await render(<Fab icon={<Text>+</Text>} aria-label="New message" onPress={() => {}} />);
+    const fab = screen.getByRole('button', { name: 'New message' });
+    expect(StyleSheet.flatten(fab.props.style).transform).toEqual([{ translateY: -0 }, { scale: 1 }]);
   });
 });
 

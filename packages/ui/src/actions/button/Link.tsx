@@ -1,5 +1,6 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { DURATION, useHoverTransition } from '@/core/animation';
+import { Span } from '@/core/primitives/Span';
 import { Text } from '@/core/primitives/Text';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
@@ -58,7 +59,7 @@ export const Link = ({
       {...rest}
     >
       {children}
-      {external ? EXTERNAL_MARK : null}
+      {external ? <Span aria-hidden>{EXTERNAL_MARK}</Span> : null}
     </Text>
   );
 };

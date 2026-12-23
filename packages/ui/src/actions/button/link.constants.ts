@@ -7,7 +7,8 @@ export const LINK_UNDERLINE = {
 /** What eases on the web as a link answers a mouse. */
 export const LINK_TRANSITION = 'color, text-decoration-color';
 
-export const EXTERNAL_MARK = ' ↗';
+/** U+FE0E asks for the plain arrow: iOS and Android would draw the emoji, a blue square. */
+export const EXTERNAL_MARK = ' ↗\uFE0E';
 
 /** The FAB's sizes; the icon grows with it. */
 export const FAB_SIZE = {
@@ -18,5 +19,5 @@ export const FAB_SIZE = {
 
 export const DEFAULT_FAB_OFFSET = 16;
 export const COPY_TIMEOUT = 2000;
-export const COPY_GLYPH = '⧉';
-export const COPIED_GLYPH = '✓';
+/** The drawn copy mark: two sheets, one behind the other, in a check's box. */
+export const COPY_MARK = { sheet: 11, offset: 3.5, inset: 1.75, radius: 3, stroke: 1.5 } as const;

@@ -1,8 +1,9 @@
 import { Children, type ReactNode, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { useReducedMotion } from '@/core/animation';
+import { DURATION, useHoverTransition, useReducedMotion } from '@/core/animation';
 import { SpinRing } from '@/core/components/SpinRing';
+import { COLOR_CHANGES } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';
@@ -30,6 +31,7 @@ export const Button = ({
   endIcon,
   onPress,
   onLongPress,
+  feedback,
   theme: themeProp,
   style,
   styles: slots,
@@ -43,12 +45,13 @@ export const Button = ({
   const square = iconSideOf(size);
   // Icons without their own color take the label's, so they match every variant and a restyled label.
   const contentColor = (StyleSheet.flatten(slots?.label)?.color as string | undefined) ?? getButtonColors(theme.colors, variant).text;
+  const eased = useHoverTransition(DURATION.fast, COLOR_CHANGES);
   const renderLabel = (text: ReactNode) => (
     <Text
       size={look.textSize[square ?? (size as keyof typeof look.textSize)]}
       weight={look.weight}
       numberOfLines={1}
-      style={[styles.label, sheet[`${variant}Label`], variant === BUTTON_VARIANT.link && styles.underline, slots?.label]}
+      style={[styles.label, eased, sheet[`${variant}Label`], variant === BUTTON_VARIANT.link && styles.underline, slots?.label]}
     >
       {text}
     </Text>
@@ -87,9 +90,10 @@ export const Button = ({
         {...rest}
         hover={tinted}
         ripple={tinted && !held}
+        feedback={held ? false : feedback}
         onPress={held ? (e) => e?.preventDefault?.() : onPress}
         onLongPress={held ? undefined : onLongPress}
-        style={[styles.button, box, sheet.root, sheet[variant], isRaisedVariant(variant) && !blocked && sheet.raised, style]}
+        style={[styles.button, eased, box, sheet.root, sheet[variant], isRaisedVariant(variant) && !blocked && sheet.raised, style]}
       >
         <ContentColor color={contentColor}>
           {working ? (

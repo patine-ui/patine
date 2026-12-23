@@ -4,6 +4,7 @@ import { BUTTON_STATUS, STATUS_HOLD_MS } from '@/actions/button/button.constants
 import type { ButtonStatusProps } from '@/actions/button/button.types';
 import { isFinished } from '@/actions/button/button.utils';
 import { announce } from '@/core/a11y/a11y.utils';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useLabels } from '@/core/theme/ThemeProvider';
 
 /** Announces how the work ended, and after a moment calls `onSeen`, so the button goes back to its label. */
@@ -24,6 +25,7 @@ export const useStatusEnd = ({
       onSeen(status);
       return;
     }
+    giveFeedback(status);
     announce(latest.current[status], { assertive: status === BUTTON_STATUS.error });
     const timer = setTimeout(() => onSeen(status), STATUS_HOLD_MS);
     return () => clearTimeout(timer);
