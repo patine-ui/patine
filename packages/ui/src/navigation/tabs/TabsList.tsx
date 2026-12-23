@@ -1,4 +1,8 @@
-import { FeelView } from '@/core/animation';
+import { useRef } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
+
+import { DragArea, DragRoot, FeelView } from '@/core/animation';
+import { cs } from '@/core/core.styles';
 import { Scroll } from '@/core/primitives/Scroll';
 import { View } from '@/core/primitives/View';
 import { useTabs } from './TabsContext';
@@ -8,7 +12,12 @@ import type { TabsListProps } from './tabs.types';
 
 /** The row of tabs. It scrolls sideways when the tabs don't fit; vertical tabs stack in a column. */
 export const TabsList = ({ style, children, ...rest }: TabsListProps) => {
-  const { theme, variant, vertical, indicator } = useTabs();
+  const { theme, variant, vertical, indicator, draggable, setFits } = useTabs();
+  const size = useRef({ shown: 0, all: 0 }).current;
+  const measure = (next: Partial<typeof size>) => {
+    Object.assign(size, next);
+    setFits(size.shown > 0 && size.all <= size.shown + 1);
+  };
   const sheet = themed(theme);
   const pills = variant === TABS_VARIANT.pills;
   const frame = pills ? [styles.track, sheet.track] : vertical ? sheet.lineDown : sheet.lineAcross;
@@ -46,10 +55,22 @@ export const TabsList = ({ style, children, ...rest }: TabsListProps) => {
       role="tablist"
       aria-orientation="horizontal"
       style={[styles.list, frame, style]}
-      contentContainerStyle={[styles.listContent, content]}
+      contentContainerStyle={cs.grow}
       {...rest}
+      onLayout={(e: LayoutChangeEvent) => {
+        measure({ shown: e.nativeEvent.layout.width });
+        rest.onLayout?.(e);
+      }}
+      onContentSizeChange={(all: number) => measure({ all })}
     >
-      {items}
+      {/* Inside the scroll view, so the row keeps the size and place its own style gives it. */}
+      <DragRoot style={cs.grow}>
+        <DragArea gesture={indicator.drag.gesture} touchAction={draggable ? 'pan-y' : 'auto'}>
+          <View ref={indicator.drag.node} style={[styles.listContent, content]}>
+            {items}
+          </View>
+        </DragArea>
+      </DragRoot>
     </Scroll>
   );
 };

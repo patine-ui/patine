@@ -1,7 +1,10 @@
+import { useEffect } from 'react';
+
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { DURATION, FeelView, useGlowStyle, useHoverTransition, usePressFeel, useSpringTo } from '@/core/animation';
 import { COLOR_CHANGES } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -14,6 +17,8 @@ export const ListItem = <T,>({
   item,
   roving,
   selected,
+  lit,
+  grab,
   multiple,
   variant,
   iconPosition,
@@ -30,9 +35,12 @@ export const ListItem = <T,>({
   const { ref, itemProps } = useRovingItem(roving, item.label, disabled, ROVING_AXIS.horizontal);
   const segmented = variant === CHOICE_VARIANT.segmented;
   const feel = usePressFeel(theme, disabled);
-  const on = useSpringTo(selected ? 1 : 0, theme.motion.springs.snap);
+  const on = useSpringTo(lit ? 1 : 0, theme.motion.springs.snap);
   // A colour of the caller's own stays at full strength.
   const warmed = useGlowStyle(feel.hover, { from: slots?.itemLabel ? 1 : LABEL_REST, or: on });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only an item that goes gives up its place
+  useEffect(() => () => onLayout(null), []);
 
   const eased = useHoverTransition(DURATION.fast, COLOR_CHANGES);
   const label = segmented ? (selected ? sheet.segmentLabelOn : sheet.segmentLabel) : selected ? sheet.labelOn : sheet.label;
@@ -47,6 +55,8 @@ export const ListItem = <T,>({
         // A chip is a button of its own and rises; on a track the label comes up and the thumb leans over.
         pressFeel={!segmented}
         hover={!segmented}
+        // Picked up, the thumb goes and its tint would stay behind.
+        ripple={!grab}
         onHoverIn={() => {
           feel.handlers.onHoverIn();
           onHover(!disabled);
@@ -68,6 +78,7 @@ export const ListItem = <T,>({
           stacked ? sheet.stacked : segmented ? styles.segment : styles.chip,
           segmented ? sheet.segment : [eased, sheet.chip, selected && sheet.chipOn],
           disabled && styles.disabledItem,
+          grab && cs.grab,
           slots?.item,
           selected && slots?.selectedItem,
         ]}

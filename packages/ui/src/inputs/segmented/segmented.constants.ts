@@ -27,8 +27,6 @@ export const SEGMENT_HEIGHT = 34;
 /** Space between the segmented track's edge and its items. */
 export const TRACK_PADDING = 3;
 export const SEGMENT_GAP = 2;
-/** How far the thumb reaches toward the segment under the mouse. */
-export const THUMB_REACH = 4;
 /** How strong a label that isn't chosen is, before a mouse brings it up. */
 export const LABEL_REST = 0.7;
 export const DISABLED_ITEM_OPACITY = 0.45;

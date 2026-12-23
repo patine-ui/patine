@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef, useState } from 'react';
 
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
 import { giveFeedback } from '@/core/feedback/feedback';
@@ -20,14 +20,19 @@ interface Params {
 export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, theme, variant, vertical }: Params): TabsContextValue => {
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue);
   const baseId = useId();
-  const indicator = useMarker(value, vertical, theme);
-
   const select = (next: string) => {
     if (next === value) return;
     giveFeedback('press');
     setValue(next);
     onValueChange?.(next);
   };
+
+  const disabled = useRef(new Set<string>()).current;
+  const [fits, setFits] = useState(false);
+  const indicator = useMarker(value, vertical, theme, {
+    onPick: fits && !vertical ? select : undefined,
+    isDisabled: (tab) => disabled.has(tab),
+  });
 
   const roving = useRovingGroup(value, select);
 
@@ -39,6 +44,12 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
     vertical,
     baseId,
     indicator,
+    draggable: fits && !vertical,
+    setFits,
+    markDisabled: (tab, off) => {
+      if (off) disabled.add(tab);
+      else disabled.delete(tab);
+    },
     roving,
   };
 };

@@ -18,7 +18,7 @@ import type {
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { DIRECTION, GRID_RANK, KEY, ROVING_AXIS } from '@/core/a11y/a11y.constants';
-import type { LiftOptions } from '@/core/animation/animation.types';
+import type { DragGesture, LiftOptions } from '@/core/animation/animation.types';
 import type { FeedbackEvent } from '@/core/feedback/feedback.types';
 import type { CONTROL_POSITION, ICON_POSITION, PICKER_DISPLAY } from './core.constants';
 import type { TextWeight, Theme } from './theme/theme.types';
@@ -59,9 +59,14 @@ export interface Marker {
   style: ViewStyle;
   /** Whether the selected item has been laid out, so the marker has somewhere to be */
   placed: boolean;
-  onItemLayout: (value: string, layout: MarkerLayout) => void;
+  /** `null` when the item goes */
+  onItemLayout: (value: string, layout: MarkerLayout | null) => void;
   /** A mouse came over an enabled item, or left it */
   onItemHover: (value: string, over: boolean) => void;
+  /** For a `DragArea` around the row; it does nothing without `onPick` */
+  drag: { node: React.RefObject<HostInstance | null>; gesture: DragGesture };
+  /** The item under a marker that's being slid by hand */
+  near: string | undefined;
 }
 
 /** Per-slot style overrides. Every component exposes its own slot names. */

@@ -21,7 +21,7 @@ describe('useMarker', () => {
       result.current.onItemLayout('a', box(0));
     });
     expect(result.current.placed).toBe(true);
-    expect(result.current.style).toEqual({ left: expect.anything(), width: expect.anything() });
+    expect(result.current.style).toMatchObject({ left: expect.anything(), width: expect.anything() });
     expect(JSON.stringify((result.current.style as { width: unknown }).width)).toBe('80');
 
     await rerender({ selected: 'missing' });

@@ -23,6 +23,7 @@ export type {
   PressFeel,
   PulseOptions,
   SlideOptions,
+  Slot,
   SpringName,
   SpringOptions,
   SpringShape,
@@ -50,6 +51,7 @@ export { useDragGesture } from './hooks/useDragGesture';
 export { useEaseTo } from './hooks/useEaseTo';
 export { useFillStyle } from './hooks/useFillStyle';
 export { useGlide } from './hooks/useGlide';
+export { useGlideDrag } from './hooks/useGlideDrag';
 export { useGlowStyle } from './hooks/useGlowStyle';
 export { useHoverTransition } from './hooks/useHoverTransition';
 export { useItemPresence } from './hooks/useItemPresence';

@@ -25,6 +25,8 @@ export const cs = StyleSheet.create({
   ltr: (IS_WEB ? { writingDirection: 'ltr' } : { direction: 'ltr' }) as ViewStyle,
   /** Drops the browser's focus ring; inputs show focus with a theme-colored border instead. */
   noOutline: Platform.select({ web: { outlineStyle: 'solid', outlineWidth: 0 }, default: {} }),
+  /** What a mouse can pick up and drag. */
+  grab: Platform.select({ web: { cursor: 'grab' } as object, default: {} }),
   disabled: { opacity: DISABLED_OPACITY },
   /** The focus ring drawn inside the control, for controls in a container that clips. */
   insetRing: { outlineOffset: -FOCUS_RING.width },

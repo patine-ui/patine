@@ -90,6 +90,8 @@ export interface TabsLook {
 export interface TabsTriggerState extends RovingItem {
   tabs: TabsContextValue;
   selected: boolean;
+  /** Drawn as the active one: it is, or the marker is being slid over it */
+  lit: boolean;
   ids: { tab: string; panel: string };
   onTabLayout: (e: LayoutChangeEvent) => void;
 }
@@ -103,6 +105,11 @@ export interface TabsContextValue {
   /** Prefix of the tab and panel ids that link them for screen readers */
   baseId: string;
   indicator: Marker;
+  /** The marker can be slid by hand: a row, with every tab in view */
+  draggable: boolean;
+  setFits: (fits: boolean) => void;
+  /** The marker passes a disabled tab and doesn't land on it */
+  markDisabled: (value: string, disabled: boolean) => void;
   /** The list's one Tab stop, and the arrow keys that move and select */
   roving: RovingGroup;
 }

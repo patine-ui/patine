@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
@@ -18,10 +19,16 @@ export const useTabsTrigger = (value: string, disabled: boolean, own: RovingItem
     own
   );
 
+  const { indicator, markDisabled } = tabs;
+  useEffect(() => markDisabled(value, disabled));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a tab that goes gives up its place
+  useEffect(() => () => indicator.onItemLayout(value, null), [value]);
+
   return {
     tabs,
     ref,
     selected: tabs.value === value,
+    lit: (indicator.near ?? tabs.value) === value,
     ids: tabIds(tabs.baseId, value),
     onTabLayout: (e: LayoutChangeEvent) => tabs.indicator.onItemLayout(value, e.nativeEvent.layout),
     itemProps,

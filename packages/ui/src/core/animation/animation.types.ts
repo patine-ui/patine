@@ -348,3 +348,9 @@ export interface ScrollDrag {
   /** Ends a glide where it is and lets CSS snap again, before a jump */
   stop: () => void;
 }
+
+/** An item of a row as a marker sees it: where it starts, and how long it is. */
+export interface Slot {
+  start: number;
+  length: number;
+}
