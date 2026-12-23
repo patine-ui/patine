@@ -1,6 +1,7 @@
 import { DragArea, DragRoot } from '@/core/animation';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { MarkLabels } from './components/MarkLabels';
 import { SliderThumb } from './components/SliderThumb';
 import { SliderTrack } from './components/SliderTrack';
@@ -37,6 +38,7 @@ export const Slider = (props: SliderProps) => {
               style={[styles.track, disabled && styles.noCursor]}
               onLayout={slider.onLayout}
               {...slider.touch.hoverHandlers}
+              {...GRAB_HAND}
               testID={testID ? `${testID}-track` : undefined}
             >
               <SliderTrack {...slider.fill} marks={slider.marks} geometry={slider.geometry} theme={theme} slots={slots} />
