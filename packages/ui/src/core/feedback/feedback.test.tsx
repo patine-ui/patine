@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Touchable } from '@/core/primitives/Touchable';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
-import { feedbackCount, giveFeedback, giveTick, playSound, setFeedback } from './feedback';
+import { feedbackCount, getFeedback, giveFeedback, giveTick, playSound, setFeedback } from './feedback';
 import { EVENTS, FAST_TICK_VOLUME } from './feedback.constants';
 import type { FeedbackEvent, SoundName } from './feedback.types';
 import { SAMPLE_RATE, SOUNDS } from './sound.constants';
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   jest.restoreAllMocks();
-  setFeedback({});
+  setFeedback({ playSound: undefined, playHaptic: undefined, sound: undefined, haptics: undefined, volume: undefined });
 });
 
 describe('the sounds', () => {
@@ -75,10 +75,22 @@ describe('giveFeedback', () => {
     expect(sound).toHaveBeenCalledTimes(1);
     expect(haptic).toHaveBeenCalledTimes(1);
     pass(100);
-    setFeedback({ playSound: sound, playHaptic: haptic, haptics: false });
+    setFeedback({ sound: undefined, volume: undefined, haptics: false });
     giveFeedback('press');
     expect(sound).toHaveBeenCalledTimes(2);
     expect(haptic).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes only what it is told, so a mute keeps the players and a player keeps the mute', () => {
+    setFeedback({ sound: false });
+    giveFeedback('press');
+    expect(heard()).toEqual([]);
+    expect(haptic).toHaveBeenCalledTimes(1);
+    expect(getFeedback()).toMatchObject({ sound: false, playSound: sound, playHaptic: haptic });
+    setFeedback({ sound: undefined });
+    pass(1000);
+    giveFeedback('press');
+    expect(heard()).toEqual(['tap']);
   });
 
   it('climbs in pitch along a scale, and goes quieter in a fast spin', () => {

@@ -75,8 +75,10 @@ export const PatineProvider = ({
   useEffect(() => {
     // One mixer for the page: a provider inside another says nothing, unless it was asked to.
     if (feedback === undefined) return prepare();
-    setFeedback(feedback === false ? SILENT : feedback);
-    return () => setFeedback({});
+    const own = feedback === false ? SILENT : feedback;
+    setFeedback(own);
+    // Takes back only what it set.
+    return () => setFeedback(Object.fromEntries(Object.keys(own).map((name) => [name, undefined])));
   }, [feedback]);
   return (
     <ThemeContext.Provider value={value}>

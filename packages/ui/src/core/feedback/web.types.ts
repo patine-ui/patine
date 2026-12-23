@@ -3,6 +3,9 @@ export interface WebMixer {
   state: string;
   destination: object;
   resume: () => Promise<void>;
+  close: () => Promise<void>;
+  /** Chrome's: picks the speaker, '' for the usual one */
+  setSinkId?: (id: string) => Promise<void>;
   createBuffer: (channels: number, length: number, rate: number) => WebBuffer;
   createBufferSource: () => {
     buffer: WebBuffer | null;
@@ -23,8 +26,9 @@ export interface WebBuffer {
 type Listen = (type: string, listener: () => void, options?: boolean | { capture: boolean; passive: boolean }) => void;
 
 export interface WebPage {
-  AudioContext?: new () => WebMixer;
+  AudioContext?: new (options?: { sinkId: { type: 'none' } }) => WebMixer;
   document?: { addEventListener: Listen; removeEventListener: Listen };
+  performance: { now: () => number };
   navigator?: {
     userActivation?: { hasBeenActive: boolean };
     vibrate?: (pattern: number | number[]) => boolean;

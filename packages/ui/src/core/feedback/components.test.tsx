@@ -50,7 +50,7 @@ beforeEach(() => {
   setFeedback({ playSound: (name) => heard.push(name) });
 });
 afterEach(() => {
-  setFeedback({});
+  setFeedback({ playSound: undefined });
   jest.restoreAllMocks();
 });
 

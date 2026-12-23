@@ -73,7 +73,7 @@ export type {
   TouchableState,
   TriggeredOpenProps,
 } from './core.types';
-export { giveFeedback, giveTick, playHaptic, playSound, setFeedback } from './feedback/feedback';
+export { getFeedback, giveFeedback, giveStep, giveTick, playHaptic, playSound, setFeedback } from './feedback/feedback';
 export type {
   FeedbackEvent,
   FeedbackOptions,
