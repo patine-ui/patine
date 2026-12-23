@@ -299,6 +299,10 @@
       "types": "./lib/feedback/toast/index.d.ts",
       "default": "./lib/feedback/toast/index.js"
     },
+    "./toolcall": {
+      "types": "./lib/ai/toolcall/index.d.ts",
+      "default": "./lib/ai/toolcall/index.js"
+    },
     "./tooltip": {
       "types": "./lib/overlays/tooltip/index.d.ts",
       "default": "./lib/overlays/tooltip/index.js"

@@ -1,6 +1,6 @@
 import { lightTheme } from '@/core/theme/theme.constants';
 import { CHAT_LOOK } from './chat.constants';
-import { getBubbleColors, getBubbleCorners, getSendableText } from './chat.utils';
+import { followsAfterScroll, getBubbleColors, getBubbleCorners, getSendableText } from './chat.utils';
 
 const { colors } = lightTheme;
 
@@ -32,5 +32,14 @@ describe('getSendableText', () => {
   it('sends nothing when empty or blocked', () => {
     expect(getSendableText('   ', false)).toBeNull();
     expect(getSendableText('hi', true)).toBeNull();
+  });
+});
+
+describe('followsAfterScroll', () => {
+  it('follows at the end, stops on a scroll up, and is not put off by its own way down', () => {
+    expect(followsAfterScroll(false, { from: 0, to: 590, left: 10 })).toBe(true);
+    expect(followsAfterScroll(true, { from: 600, to: 400, left: 200 })).toBe(false);
+    expect(followsAfterScroll(true, { from: 300, to: 400, left: 200 })).toBe(true);
+    expect(followsAfterScroll(false, { from: 300, to: 400, left: 200 })).toBe(false);
   });
 });

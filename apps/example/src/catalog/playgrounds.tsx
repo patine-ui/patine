@@ -465,7 +465,11 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     props: { meta: '9:41', style: { width: 320 } },
     code: 'meta="9:41"',
     children: 'See you at 7 by the river?',
-    controls: [{ prop: 'from', options: ['them', 'me'] }],
+    controls: [
+      { prop: 'from', options: ['them', 'me'] },
+      { prop: 'variant', options: ['bubble', 'plain'] },
+      { prop: 'streaming', options: [false, true] },
+    ],
   },
   skeleton: {
     name: 'Skeleton',

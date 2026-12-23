@@ -149,8 +149,8 @@ right on three platforms (charts, scheduler, data grid, editors, media) and comp
 |---|---|---|
 | MessageBubble, ChatComposer | Free | ✅ |
 | TypingIndicator, SuggestionChips | Free | ✅ |
-| ChatThread | Free | ⬜ |
-| Streaming markdown, tool-call and reasoning panels, citations, attachments tray, voice input | Pro | ⬜ |
+| ChatThread, ChatStatus, ToolCall | Free | ✅ |
+| Streaming markdown, reasoning panels, citations, attachments tray, voice input | Pro | ⬜ |
 
 ## Pro only
 

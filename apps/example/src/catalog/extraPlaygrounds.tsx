@@ -6,6 +6,7 @@ import {
   Breadcrumbs,
   Button,
   ButtonGroup,
+  ChatStatus,
   CheckboxGroup,
   CopyButton,
   DescriptionList,
@@ -24,6 +25,7 @@ import {
   Text,
   ToggleButton,
   ToggleGroup,
+  ToolCall,
   TypingIndicator,
 } from 'patine-ui';
 
@@ -382,6 +384,24 @@ export const EXTRA_PLAYGROUNDS = {
     name: 'TypingIndicator',
     component: TypingIndicator,
     controls: [{ prop: 'name', options: ['none', 'Maya'], unset: 'none', default: null }],
+  },
+  toolCall: {
+    name: 'ToolCall',
+    component: ToolCall,
+    props: { name: 'search_docs', args: '"qr code"', style: { width: 320 } },
+    code: 'name="search_docs" args={\'"qr code"\'}',
+    controls: [
+      { prop: 'status', options: ['running', 'waiting', 'done', 'error'], initial: 'done' },
+      { prop: 'result', options: ['3 pages found', 'none'], unset: 'none', default: null },
+      { prop: 'meta', options: ['0.4 s', 'none'], unset: 'none', default: null },
+    ],
+  },
+  chatStatus: {
+    name: 'ChatStatus',
+    component: ChatStatus,
+    props: { title: 'Connected to patine', style: { width: 320 } },
+    code: 'title="Connected to patine"',
+    controls: [{ prop: 'description', options: ['5 tools', 'none'], unset: 'none', default: null }],
   },
   suggestionChips: {
     name: 'SuggestionChips',

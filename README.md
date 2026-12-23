@@ -94,7 +94,7 @@ export default function App() {
 | Lists & gestures | [List](https://patine.dev/components/list) · [SortableList](https://patine.dev/components/sortable-list) · [SwipeableRow](https://patine.dev/components/swipeable-row) · [Carousel & Pager](https://patine.dev/components/carousel) |
 | Data display | [Card](https://patine.dev/components/card) · [Table](https://patine.dev/components/table) · [DescriptionList](https://patine.dev/components/description-list) · [Stat](https://patine.dev/components/stat) · [Odometer](https://patine.dev/components/odometer) · [Badge](https://patine.dev/components/badge) · [Pill](https://patine.dev/components/pill) · [Avatar](https://patine.dev/components/avatar) · [AvatarGroup](https://patine.dev/components/avatar) · [Image](https://patine.dev/components/image) · [Kbd](https://patine.dev/components/kbd) · [QRCode](https://patine.dev/components/qr-code) · [Accordion](https://patine.dev/components/accordion) · [Collapsible](https://patine.dev/components/collapsible) |
 | Feedback | [Alert](https://patine.dev/components/alert) · [Toast](https://patine.dev/components/toast) · [Progress, ProgressCircle](https://patine.dev/components/progress) · [Spinner](https://patine.dev/components/spinner) · [Skeleton](https://patine.dev/components/skeleton) · [EmptyState](https://patine.dev/components/empty-state) · [Completion](https://patine.dev/components/completion) |
-| Chat | [MessageBubble, ChatComposer, TypingIndicator, SuggestionChips](https://patine.dev/components/chat) |
+| Chat | [MessageBubble, ChatComposer, ChatThread, ChatStatus, TypingIndicator, SuggestionChips](https://patine.dev/components/chat), [ToolCall](https://patine.dev/components/tool-call) |
 | Icons | [Patine Icons](https://patine.dev/icons) |
 
 ## Icons
@@ -197,7 +197,7 @@ import { DatePicker, DatePickerField } from 'patine-ui/date';
 import { PatineProvider } from 'patine-ui/core';
 ```
 
-Subpaths: `accordion` `action` `alert` `avatar` `badge` `breadcrumbs` `button` `calendar` `card` `carousel` `chat` `checkbox` `collapsible` `color` `combobox` `completion` `core` `country` `date` `datetime` `descriptions` `dialog` `duration` `emoji` `empty` `field` `header` `iconbutton` `image` `kbd` `language` `layout` `lightbox` `list` `modal` `month` `odometer` `otp` `pagination` `pill` `popover` `progress` `qrcode` `radio` `rating` `segmented` `select` `separator` `sheet` `signature` `skeleton` `slider` `sortable` `spinner` `stack` `stat` `steps` `suggestions` `swipeable` `switch` `tabbar` `table` `tabs` `tags` `text` `textfield` `time` `timezone` `toast` `tooltip` `typing` `wheel`.
+Subpaths: `accordion` `action` `alert` `avatar` `badge` `breadcrumbs` `button` `calendar` `card` `carousel` `chat` `checkbox` `collapsible` `color` `combobox` `completion` `core` `country` `date` `datetime` `descriptions` `dialog` `duration` `emoji` `empty` `field` `header` `iconbutton` `image` `kbd` `language` `layout` `lightbox` `list` `modal` `month` `odometer` `otp` `pagination` `pill` `popover` `progress` `qrcode` `radio` `rating` `segmented` `select` `separator` `sheet` `signature` `skeleton` `slider` `sortable` `spinner` `stack` `stat` `steps` `suggestions` `swipeable` `switch` `tabbar` `table` `tabs` `tags` `text` `textfield` `time` `timezone` `toast` `tooltip` `toolcall` `typing` `wheel`.
 
 ### Building your own components (`patine-ui/core`)
 

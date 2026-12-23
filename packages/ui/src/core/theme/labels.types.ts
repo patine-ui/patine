@@ -78,6 +78,18 @@ export interface ChatComposerLabels {
   stop: string;
 }
 
+/** How a tool call stands, read after its name. */
+export interface ToolCallLabels {
+  /** Default: 'waiting' */
+  waiting: string;
+  /** Default: 'running' */
+  running: string;
+  /** Default: 'done' */
+  done: string;
+  /** Default: 'failed' */
+  error: string;
+}
+
 export interface StepsLabels {
   /** With `{page}` and `{count}`. Default: 'Step {page} of {count}' */
   step: string;
@@ -423,6 +435,7 @@ export interface Labels {
   tagInput: TagInputLabels;
   signature: SignatureLabels;
   composer: ChatComposerLabels;
+  toolCall: ToolCallLabels;
   steps: StepsLabels;
   pagination: PaginationLabels;
   sortable: SortableLabels;

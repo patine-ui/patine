@@ -103,6 +103,8 @@ export const PLAYGROUND = {
   copyButton: 'copyButton',
   image: 'image',
   typingIndicator: 'typingIndicator',
+  toolCall: 'toolCall',
+  chatStatus: 'chatStatus',
   suggestionChips: 'suggestionChips',
 } as const;
 
@@ -301,8 +303,9 @@ export const CATALOG: readonly CatalogEntry[] = [
       {
         doc: 'components/chat',
         label: 'Chat: bubbles, composer, typing, suggestions',
-        playgrounds: [PLAYGROUND.messageBubble, PLAYGROUND.typingIndicator, PLAYGROUND.suggestionChips],
+        playgrounds: [PLAYGROUND.messageBubble, PLAYGROUND.chatStatus, PLAYGROUND.typingIndicator, PLAYGROUND.suggestionChips],
       },
+      { doc: 'components/tool-call', label: 'ToolCall', playgrounds: [PLAYGROUND.toolCall] },
     ],
   },
 ];

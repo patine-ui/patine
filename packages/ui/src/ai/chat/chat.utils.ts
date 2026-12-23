@@ -1,5 +1,5 @@
 import type { Theme } from '@/core/theme/theme.types';
-import { MESSAGE_FROM } from './chat.constants';
+import { MESSAGE_FROM, THREAD_FOLLOW } from './chat.constants';
 import type { ChatLook, MessageFrom } from './chat.types';
 
 /** A bubble's fill and text color: sent bubbles on a primary fill read in `onPrimary`, everything else in `text`. */
@@ -18,6 +18,12 @@ export const getBubbleCorners = (look: ChatLook, from: MessageFrom) => ({
   borderBottomStartRadius: from === MESSAGE_FROM.them ? look.tailRadius : look.radius,
   borderBottomEndRadius: from === MESSAGE_FROM.me ? look.tailRadius : look.radius,
 });
+
+/** Whether a thread follows its newest message after a scroll: at its end it does, scrolled up it doesn't, and a move down on the way there changes nothing. */
+export const followsAfterScroll = (following: boolean, { from, to, left }: { from: number; to: number; left: number }) => {
+  if (left <= THREAD_FOLLOW.slack) return true;
+  return to < from ? false : following;
+};
 
 /** The text to send: trimmed, or `null` when there's nothing to send or sending is blocked. */
 export const getSendableText = (text: string, blocked: boolean): string | null => {

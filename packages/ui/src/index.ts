@@ -2,6 +2,7 @@ export * from './actions/button';
 export * from './actions/iconbutton';
 export * from './ai/chat';
 export * from './ai/suggestions';
+export * from './ai/toolcall';
 export * from './ai/typing';
 export * from './core';
 export * from './display/accordion';
