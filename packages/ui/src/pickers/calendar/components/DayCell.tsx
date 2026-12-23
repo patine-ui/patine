@@ -7,6 +7,7 @@ import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { pressWithKeys } from '@/core/a11y/press.utils';
 import { FeelView, useLiftStyle, usePressFeel, withFeel } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
@@ -34,6 +35,10 @@ export const DayCell = memo(({ grid, state, hidden, marked, height, locale, rend
   // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's square.
   const focus = useFocusVisible();
   const cell = useGridCell(grid, { value: toDateKey(state.date), rank: getDayRank(state) });
+  const select = (day: Date) => {
+    giveFeedback('select');
+    onSelect(day);
+  };
   if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
   const { date, selected, disabled, outside, today, marking } = state;
   const c = theme.colors;
@@ -48,7 +53,7 @@ export const DayCell = memo(({ grid, state, hidden, marked, height, locale, rend
       {...withFeel(feel, touch.handlers)}
       // Said this way too: React Native Web's Pressable writes `aria-disabled` from it, over the one given.
       disabled={disabled}
-      onPress={disabled ? undefined : () => onSelect(date)}
+      onPress={disabled ? undefined : () => select(date)}
       onKeyDown={IS_WEB ? pressWithKeys : undefined}
       onFocus={() => {
         focus.onFocus();

@@ -3,9 +3,10 @@ import { useEffect, useRef } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { springTo, usePressFeel, useSpotStyle } from '@/core/animation';
+import { giveTick } from '@/core/feedback/feedback';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import type { Theme } from '@/core/theme/theme.types';
-import { COLOR_THUMB_GROW } from '@/pickers/color/color.constants';
+import { COLOR_NOTCHES, COLOR_THUMB_GROW } from '@/pickers/color/color.constants';
 
 interface Params {
   x: number;
@@ -23,16 +24,26 @@ export const useColorThumb = ({ x, y, onMove, insetX, theme }: Params) => {
   const across = useSharedValue(x);
   const down = useSharedValue(y ?? 0);
   const dragging = useRef(false);
+  /** The notch it was last in. The colour runs on smoothly; the hand still feels how far it has gone. */
+  const notch = useRef('');
+  const pass = (toX: number, toY: number) => {
+    const next = `${Math.round(toX * COLOR_NOTCHES)} ${y === undefined ? 0 : Math.round(toY * COLOR_NOTCHES)}`;
+    if (next === notch.current) return;
+    notch.current = next;
+    giveTick(y === undefined ? toX : 1 - toY);
+  };
   const pan = useTrackPan({
     insetX,
     onStart: (toX, toY) => {
       feel.handlers.onPressIn();
+      pass(toX, toY);
       onMove(toX, toY);
     },
     onMove: (toX, toY) => {
       dragging.current = true;
       across.set(toX);
       down.set(toY);
+      pass(toX, toY);
       onMove(toX, toY);
     },
     onEnd: () => {

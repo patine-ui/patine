@@ -7,6 +7,7 @@ import { USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
 import type { ScrollElement } from '@/core/animation/animation.types';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import { clamp } from '@/core/utils/track.utils';
 import { FLING_MS, SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
@@ -77,6 +78,8 @@ export const useWheelScroll = <T>({
     mounted: false,
     // Where an animated scroll is going, so a second key press steps on from there rather than from the row passing by.
     heading: null as number | null,
+    // Placed, or on its way to a value the app set: nobody's hand is on it, so it makes no sound.
+    byCode: true,
   }).current;
 
   const callbacks = useRef({ onValueChange, onValueChanging, onDragStart, onTick });
@@ -94,12 +97,14 @@ export const useWheelScroll = <T>({
       const target = firstEnabled(items, wrapIndex(offsetToIndex(offset + speed * FLING_MS, h, layout.total), Math.max(count, 1)));
       const dataIndex = alignToLap(offsetToIndex(offset + speed * FLING_MS, h, layout.total), target, count, loop);
       st.heading = dataIndex;
+      st.byCode = false;
       return dataIndex * h;
     },
   });
 
   const scrollToData = useCallback(
     (dataIndex: number, animated: boolean) => {
+      if (animated) st.byCode = false;
       if (IS_WEB && animated && !reduced) drag.glideTo(dataIndex * h);
       else {
         // A glide still landing would pull the jump back.
@@ -131,7 +136,9 @@ export const useWheelScroll = <T>({
       return;
     }
     st.heading = null;
+    st.byCode = false;
     if (result.changed) {
+      giveFeedback('detent', { volume: 0.7 });
       st.committed = result.logicalIndex;
       const item = items[result.logicalIndex];
       if (item) callbacks.current.onValueChange?.(item.value, result.logicalIndex);
@@ -166,6 +173,7 @@ export const useWheelScroll = <T>({
             st.tick = dataIndex;
             setActive(dataIndex);
             callbacks.current.onTick?.();
+            if (!st.byCode || drag.isHeld()) giveTick();
             const logicalIndex = wrapIndex(dataIndex, count);
             const item = items[logicalIndex];
             if (item && !item.disabled) callbacks.current.onValueChanging?.(item.value, logicalIndex);
@@ -173,7 +181,7 @@ export const useWheelScroll = <T>({
           scheduleSettle(USE_NATIVE_DRIVER ? SETTLE_DELAY.scrollNative : SETTLE_DELAY.scrollWeb);
         },
       }),
-    [count, h, items, layout.total, scheduleSettle, scrollY, st]
+    [count, drag, h, items, layout.total, scheduleSettle, scrollY, st]
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new value or new items should move the wheel, not a re-render mid-drag.
@@ -186,6 +194,7 @@ export const useWheelScroll = <T>({
     }
     st.committed = logicalIndex;
     scrollToLogical(logicalIndex, st.mounted);
+    st.byCode = true;
   }, [value, items]);
 
   // contentOffset is not honoured on every platform, so position once the list has a size.
@@ -209,6 +218,7 @@ export const useWheelScroll = <T>({
 
   const takeOver = useCallback(() => {
     st.heading = null;
+    st.byCode = false;
   }, [st]);
 
   const scrollHandlers = useMemo(
@@ -218,7 +228,7 @@ export const useWheelScroll = <T>({
       ...(IS_WEB && { onWheel: takeOver, onTouchStart: takeOver }),
       onScrollBeginDrag: () => {
         st.dragging = true;
-        st.heading = null;
+        takeOver();
         callbacks.current.onDragStart?.();
       },
       onScrollEndDrag: () => {

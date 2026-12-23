@@ -59,6 +59,9 @@ export const COLOR_LOOK: ColorLook = { swatchShape: 'circle', swatchSize: 32, tr
 /** A swatch pops toward a mouse and gives under a press. */
 export const SWATCH_FEEL = { rise: 0, lift: 0.12, give: 0.1 } as const;
 
+/** Notches a hand feels along a colour slider or either way across the pad. */
+export const COLOR_NOTCHES = 24;
+
 /** How much a thumb grows under a mouse and while held, as a share of its size. */
 export const COLOR_THUMB_GROW = { hover: 0.08, held: 0.25 } as const;
 
