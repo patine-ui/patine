@@ -6,6 +6,7 @@ import { keyboardProps } from '@/core/a11y/keyboard.utils';
 import { usePagePosition, useReducedMotion, useScrollDrag, useScrollPosition } from '@/core/animation';
 import type { ScrollElement } from '@/core/animation/animation.types';
 import { IS_WEB } from '@/core/core.constants';
+import { giveTick } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { flipScrollX } from '@/core/utils/scroll.utils';
@@ -101,23 +102,24 @@ export const usePager = ({
   };
 
   /** A change the user made (or autoplay): store it and tell the app. */
-  const select = (next: number) => {
+  const select = (next: number, byHand = true) => {
     if (next === indexRef.current) return;
+    if (byHand) giveTick(next / Math.max(1, count - 1));
     indexRef.current = next;
     setStored(next);
     onValueChange?.(next);
   };
 
-  const goTo = (next: number) => {
+  const goTo = (next: number, byHand = true) => {
     if (count < 2 || step <= 0) return;
     scrollToVirtual(nearestVirtual(next, target.current, count, copies), !reduced);
-    select(next);
+    select(next, byHand);
   };
 
-  const go = (delta: number) => {
+  const go = (delta: number, byHand = true) => {
     const next = stepIndex(indexRef.current, delta, count, loop);
     if (next === indexRef.current || step <= 0) return;
-    if (copies === 1) return goTo(next);
+    if (copies === 1) return goTo(next, byHand);
     // Presses faster than the scroll settles can run off the copies: jump back to the middle one first.
     let from = target.current;
     if (from + delta < 0 || from + delta >= total) {
@@ -125,7 +127,7 @@ export const usePager = ({
       scrollToVirtual(from, false);
     }
     scrollToVirtual(from + delta, !reduced);
-    select(next);
+    select(next, byHand);
   };
 
   const settle = (offset: number) => {
@@ -167,7 +169,7 @@ export const usePager = ({
   }, [index, step, count, copies]);
 
   const autoplayState = useAutoplay(autoplay, index, count, () =>
-    loop ? go(1) : goTo(indexRef.current === count - 1 ? 0 : indexRef.current + 1)
+    loop ? go(1, false) : goTo(indexRef.current === count - 1 ? 0 : indexRef.current + 1, false)
   );
 
   const page = usePagePosition(position, { count, total, step, start: flip(0), sign: rtl ? -1 : 1 });

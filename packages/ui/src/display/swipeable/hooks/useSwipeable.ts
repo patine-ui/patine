@@ -6,6 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { KEY } from '@/core/a11y/a11y.constants';
 import { holdAt, springTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useDrag } from '@/core/hooks/useDrag';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
@@ -67,6 +68,7 @@ export const useSwipeable = ({
     } else if (openRow === self) openRow = null;
     if (side !== open) {
       setOpen(side);
+      giveFeedback(side ? 'detent' : 'tick', { volume: 0.6 });
       onOpenChange?.(side);
     }
   };
@@ -87,6 +89,7 @@ export const useSwipeable = ({
   const runFull = (side: SwipeSide, velocity: number) => {
     const action = (side === SWIPE_SIDE.leading ? leadingActions : trailingActions)[0];
     if (!action) return settle(null);
+    giveFeedback('dismiss');
     offset.current = side === SWIPE_SIDE.leading ? width : -width;
     springTo(x, offset.current, snap, {
       velocity,
@@ -111,7 +114,11 @@ export const useSwipeable = ({
       const side = next > 0 ? SWIPE_SIDE.leading : next < 0 ? SWIPE_SIDE.trailing : revealed;
       if (side !== revealed) setRevealed(side);
       const full = isFullSwipe(next, bounds);
-      if (full !== armed) setArmed(full);
+      if (full !== armed) {
+        setArmed(full);
+        // Far enough to run the action by letting go, or back from it.
+        giveFeedback(full ? 'pop' : 'tick');
+      }
     },
     onEnd: ({ dx, vx }) => {
       const raw = offset.base + dx * toEnd;

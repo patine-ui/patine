@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { Theme } from '@/core/theme/theme.types';
 import { ACCORDION_TYPE } from '@/display/accordion/accordion.constants';
@@ -23,6 +24,7 @@ export const useAccordionState = (props: AccordionProps, theme: Theme): Accordio
     toggle: (item) => {
       const next = toggleOpen(open, item, type, collapsible);
       if (!next) return;
+      giveFeedback(next.length > open.length || !open.includes(item) ? 'lift' : 'drop');
       const shaped = fromOpenList(type, next);
       setValue(shaped);
       onValueChange?.(shaped);

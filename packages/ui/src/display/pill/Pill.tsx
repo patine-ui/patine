@@ -1,4 +1,5 @@
-import { useReducedMotion } from '@/core/animation';
+import { DURATION, useHoverTransition, useReducedMotion } from '@/core/animation';
+import { COLOR_CHANGES } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -41,7 +42,8 @@ export const Pill = ({
   // As Button: over a strong fill the movement answers alone, and with reduce motion the tint is back.
   const reduced = useReducedMotion();
   const tinted = reduced || !isStrongPill(variant, selected);
-  const box = [styles.pill, sheet.shape, sheet[on]];
+  const eased = useHoverTransition(DURATION.fast, COLOR_CHANGES);
+  const box = [styles.pill, eased, sheet.shape, sheet[on]];
   const press = {
     role: 'button',
     'aria-label': name,
@@ -57,7 +59,7 @@ export const Pill = ({
       {dot ? <View aria-hidden style={[styles.dot, sheet[`${on}Dot`]]} /> : null}
       {startIcon}
       {isTextContent(children) ? (
-        <Text size="sm" weight="medium" numberOfLines={1} style={[styles.label, sheet[`${on}Label`], slots?.label]}>
+        <Text size="sm" weight="medium" numberOfLines={1} style={[styles.label, eased, sheet[`${on}Label`], slots?.label]}>
           {children}
         </Text>
       ) : (

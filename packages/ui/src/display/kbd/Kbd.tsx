@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 
+import { IS_WEB } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -19,7 +21,13 @@ export const Kbd = ({ children, keys, separator, size = 'md', theme: themeProp, 
   const all = keys ?? (children ? [children] : []);
   return (
     <ThemeScope theme={themeProp}>
-      <View accessible aria-label={speakKeys(all, words.keys)} style={[styles.row, style]} {...rest}>
+      <View
+        accessible
+        role={IS_WEB ? 'img' : undefined}
+        aria-label={speakKeys(all, words.keys)}
+        style={[styles.row, cs.ltr, style]}
+        {...rest}
+      >
         {all.map((key, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a shortcut can repeat a key.
           <Fragment key={i}>

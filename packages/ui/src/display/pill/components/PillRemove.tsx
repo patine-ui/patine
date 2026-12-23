@@ -18,6 +18,7 @@ export const PillRemove = ({
   onRemove: () => void;
 }) => (
   <Touchable
+    feedback="delete"
     {...button}
     role="button"
     aria-label={label}

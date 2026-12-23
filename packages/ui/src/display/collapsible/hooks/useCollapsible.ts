@@ -1,6 +1,7 @@
 import { useId, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { Theme } from '@/core/theme/theme.types';
 import type { CollapsibleContextValue, CollapsibleProps } from '@/display/collapsible/collapsible.types';
@@ -16,7 +17,9 @@ export const useCollapsible = (
   return {
     open,
     toggle: () => {
-      if (!disabled) setOpen(!open);
+      if (disabled) return;
+      giveFeedback(open ? 'drop' : 'lift');
+      setOpen(!open);
     },
     disabled,
     theme,

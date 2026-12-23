@@ -5,6 +5,7 @@ import { announce } from '@/core/a11y/a11y.utils';
 import { spring, useAnimatedValue } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef, PanHandlers } from '@/core/core.types';
+import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import type { Theme } from '@/core/theme/theme.types';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { clamp } from '@/core/utils/track.utils';
@@ -61,6 +62,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     if (to !== latest.current.hover) {
       latest.current.hover = to;
       setHover(to);
+      giveTick(1 - to / Math.max(1, latest.current.data.length - 1));
     }
   };
 
@@ -96,6 +98,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     setActive({ key, from: index });
     setHover(index);
     onDragStart?.(index);
+    giveFeedback('lift');
     g.frame = requestAnimationFrame(autoScroll);
   };
 
@@ -105,6 +108,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     const current = latest.current.active;
     if (!current || g.dropping) return;
     g.dropping = true;
+    giveFeedback('drop');
     const { from } = current;
     const to = latest.current.hover < 0 ? from : latest.current.hover;
     spring(drag, settleOffset(ordered(), from, to), { shape: theme.motion.springs.snap, velocity: speed, clamp: true }).start(() => {
@@ -151,6 +155,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     const to = index + delta;
     if (disabled || to < 0 || to >= latest.current.data.length) return;
     latest.current.onReorder(moveItem(latest.current.data, index, to), { from: index, to });
+    giveTick(1 - to / Math.max(1, latest.current.data.length - 1));
     announceMove(to);
   };
 
