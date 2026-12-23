@@ -29,6 +29,9 @@ export const opacityOf = (opacity: number): ViewStyle => ({ opacity });
 /** The style key that keeps a place measured from the left edge there: see `fromLeft`. */
 export const leftKey = (rtl: boolean) => (rtl && !IS_WEB ? 'end' : 'left');
 
+/** The style key an animated place is measured from the start by: a value animated in the browser is written as plain CSS, which has no `start`. */
+export const startKey = (rtl: boolean) => (IS_WEB ? (rtl ? 'right' : 'left') : 'start');
+
 /**
  * A place measured from the left edge, kept there right to left. Where the device itself runs right to left, React Native
  * reads `left` as the right edge; `end`, which is the left one there, it leaves alone. Browsers never swap `left`.

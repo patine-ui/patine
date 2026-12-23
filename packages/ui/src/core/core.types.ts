@@ -164,9 +164,9 @@ export interface TouchFeedbackProps {
   /** Hovered or pressed at least once: until then there are no layers to draw */
   touched: boolean;
   /** The hover tint's opacity, 0 → 1, eased in and out */
-  hover: Animated.Value;
+  hover: SharedValue<number>;
   /** The press dim's opacity, 0 → 1 */
-  press: Animated.Value;
+  press: SharedValue<number>;
   theme: Theme;
   /** Match the element's corners, so the tint stays inside its shape. */
   borderRadius?: number;
@@ -179,8 +179,6 @@ export interface TouchFeedbackProps {
 export interface TouchFeedbackState {
   /** Held down right now */
   pressed: boolean;
-  /** The pressable's scale: 1, or a little less while held when `pressScale` is on */
-  pressScale: Animated.Value;
   handlers: {
     onPressIn: () => void;
     onPressOut: () => void;

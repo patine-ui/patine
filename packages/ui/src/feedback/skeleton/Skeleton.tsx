@@ -1,5 +1,4 @@
-import { usePulse } from '@/core/animation';
-import { AnimatedView } from '@/core/primitives/View';
+import { FeelView, usePulseStyle } from '@/core/animation';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { SKELETON_LOOK } from './skeleton.constants';
 import { themed } from './skeleton.styles';
@@ -19,7 +18,6 @@ export const Skeleton = ({
   ...rest
 }: SkeletonProps) => {
   const theme = useTheme(themeProp);
-  // An animated value: the one style that can't live in a sheet.
-  const pulse = { opacity: usePulse() };
-  return <AnimatedView aria-hidden style={[getBoneShape(theme, width, height, radius), themed(theme).bone, pulse, style]} {...rest} />;
+  const pulse = usePulseStyle();
+  return <FeelView aria-hidden style={[getBoneShape(theme, width, height, radius), themed(theme).bone, pulse, style]} {...rest} />;
 };

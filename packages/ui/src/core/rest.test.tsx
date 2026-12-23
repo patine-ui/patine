@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { Animated } from 'react-native';
 
 import { render } from '@testing-library/react-native';
+import * as Reanimated from 'react-native-reanimated';
 
 import { Button } from '@/actions/button';
 import { Avatar } from '@/display/avatar';
@@ -12,51 +13,42 @@ import { Text } from '@/foundations/text';
 import { Checkbox } from '@/inputs/checkbox';
 import { SelectList } from '@/inputs/select';
 
-let mockValues = 0;
-jest.mock('@/core/animation/hooks/useAnimatedValue', () => {
-  const { useState } = jest.requireActual('react');
-  const { Animated: RN } = jest.requireActual('react-native');
-  return {
-    // Counts the values made, one per `useState` initializer.
-    useAnimatedValue: (initial: number) =>
-      useState(() => {
-        mockValues += 1;
-        return new RN.Value(initial);
-      })[0],
-  };
-});
-
 const option = (value: number) => ({
   label: `Option ${value}`,
   value,
 });
 const OPTIONS = Array.from({ length: 1000 }, (_, value) => option(value));
 
-/** What a component in a long list may cost before anyone touches it: `values` animated values at mount, and no more after. */
+/** What a component in a long list may cost before anyone touches it: `values` shared values at mount, and no more after. */
 const ROWS: [string, number, () => ReactElement][] = [
   ['Text', 0, () => <Text>Row</Text>],
   ['Badge', 0, () => <Badge>New</Badge>],
   ['Avatar', 0, () => <Avatar name="Ana Ribeiro" />],
   ['Card', 0, () => <Card title="Plan" description="Billed yearly" />],
-  ['Button', 3, () => <Button>Save</Button>],
-  ['ListItem', 3, () => <ListItem title="Wi-Fi" onPress={() => undefined} />],
-  ['Checkbox', 3, () => <Checkbox label="Done" defaultChecked />],
+  ['Button', 4, () => <Button onPress={() => undefined}>Save</Button>],
+  ['ListItem', 4, () => <ListItem title="Wi-Fi" onPress={() => undefined} />],
+  ['Checkbox', 5, () => <Checkbox label="Done" defaultChecked />],
 ];
 
 describe('at rest', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it.each(ROWS)('%s animates nothing, and makes its %i values once', async (_name, count, make) => {
-    mockValues = 0;
-    const timing = jest.spyOn(Animated, 'timing');
-    const spring = jest.spyOn(Animated, 'spring');
+    const made = jest.spyOn(Reanimated, 'useSharedValue');
+    const moves = [
+      jest.spyOn(Animated, 'timing'),
+      jest.spyOn(Animated, 'spring'),
+      jest.spyOn(Reanimated, 'withTiming'),
+      jest.spyOn(Reanimated, 'withSpring'),
+    ];
+    // The hook runs on every render, and gives back the value it made on the first.
+    const values = () => new Set(made.mock.results.map(({ value }) => value)).size;
     const { rerender } = await render(make());
-    expect(mockValues).toBe(count);
+    expect(values()).toBe(count);
     await rerender(make());
     await rerender(make());
-    expect(mockValues).toBe(count);
-    expect(timing).not.toHaveBeenCalled();
-    expect(spring).not.toHaveBeenCalled();
+    expect(values()).toBe(count);
+    for (const move of moves) expect(move).not.toHaveBeenCalled();
   });
 
   it('draws again only the rows a pick changes in a SelectList of 1,000', async () => {

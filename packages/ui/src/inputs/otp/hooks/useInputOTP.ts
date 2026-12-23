@@ -2,7 +2,6 @@ import { type ComponentRef, useImperativeHandle, useRef } from 'react';
 import type { TextInput } from 'react-native';
 
 import { useFocus } from '@/core/a11y/hooks/useFocus';
-import { useBlink } from '@/core/animation';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { DEFAULT_OTP_LENGTH, OTP_INPUT_MODE } from '@/inputs/otp/otp.constants';
 import type { InputOTPProps, InputOTPState } from '@/inputs/otp/otp.types';
@@ -32,10 +31,6 @@ export const useInputOTP = ({
   const code = sanitizeCode(raw, length, inputMode);
   const focus = useFocus();
   const cells = getCells(code, length, focus.focused, secureTextEntry);
-  const caretOpacity = useBlink(
-    cells.some((cell) => cell.caret),
-    code.length
-  );
 
   const changeText = (text: string) => {
     const next = sanitizeCode(text, length, inputMode);
@@ -48,7 +43,6 @@ export const useInputOTP = ({
     code,
     length,
     cells,
-    caretOpacity,
     changeText,
     onFocus: focus.onFocus,
     onBlur: focus.onBlur,

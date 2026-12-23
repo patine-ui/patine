@@ -43,7 +43,6 @@ export const InputOTP = (props: InputOTPProps) => {
                 key={cell.key}
                 cell={cell}
                 hover={feel.hover}
-                caretOpacity={otp.caretOpacity}
                 invalid={!!error}
                 theme={theme}
                 slots={slots}

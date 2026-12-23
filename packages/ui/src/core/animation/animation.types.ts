@@ -126,6 +126,8 @@ export interface SettleOptions {
   velocity?: number;
   /** Stop on arriving instead of going past. Default: false */
   clamp?: boolean;
+  /** How long it waits before it goes, in ms. Default: 0 */
+  delay?: number;
   /** Jump instead: reduce motion is on. Default: false */
   still?: boolean;
   /** Runs on the JS thread once it arrives, and not when something else moves it first */

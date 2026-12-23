@@ -1,7 +1,7 @@
 import { FeelView } from '@/core/animation';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { FullMark } from './components/FullMark';
 import { useProgressCircle } from './hooks/useProgressCircle';
@@ -36,14 +36,14 @@ export const ProgressCircle = ({
   return (
     <View {...reading.a11y} style={[styles.circle, shape.box, style]} {...rest}>
       <View style={[styles.ring, shape.ring, themed(theme).ring]} />
-      <AnimatedView style={[styles.ring, shape.box, circle.ring]}>
+      <FeelView style={[styles.ring, shape.box, circle.ring]}>
         <View style={[styles.half, shape.rightHalf]}>
           <FeelView style={[shape.ring, styles.arc, shape.rightArc, circle.right]} />
         </View>
         <View style={[styles.half, shape.leftHalf]}>
           <FeelView style={[shape.ring, styles.arc, shape.leftArc, circle.left]} />
         </View>
-      </AnimatedView>
+      </FeelView>
       {children ??
         (showValue && !full ? (
           <Text theme={theme} size={size < 64 ? 'xs' : 'md'} weight="semibold" font="numeric">

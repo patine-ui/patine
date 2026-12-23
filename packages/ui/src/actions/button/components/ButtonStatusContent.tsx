@@ -4,10 +4,10 @@ import { BUTTON_STATUS } from '@/actions/button/button.constants';
 import { buttonStyles, styles } from '@/actions/button/button.styles';
 import type { ButtonStatusProps } from '@/actions/button/button.types';
 import { useStatusEnd } from '@/actions/button/hooks/useStatusEnd';
-import { DURATION, useAnimatedToggle } from '@/core/animation';
+import { DURATION, FeelView, useEaseTo, useGlowStyle } from '@/core/animation';
 import { SpinRing } from '@/core/components/SpinRing';
 import { cs } from '@/core/core.styles';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { StatusMark } from './StatusMark';
 
@@ -15,12 +15,12 @@ const STATES = [BUTTON_STATUS.pending, BUTTON_STATUS.success, BUTTON_STATUS.erro
 
 /** One state's content, crossfading with the others in the same place. */
 const Layer = ({ on, resting, children }: { on: boolean; resting?: boolean; children: ReactNode }) => {
-  const fade = { opacity: useAnimatedToggle(on, DURATION.fast) };
+  const fade = useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast));
   const row = [styles.statusRow, buttonStyles(useTheme()).content];
   return (
-    <AnimatedView aria-hidden={!on && !resting} pointerEvents="none" style={[row, !resting && cs.fill, fade]}>
+    <FeelView aria-hidden={!on && !resting} pointerEvents="none" style={[row, !resting && cs.fill, fade]}>
       {children}
-    </AnimatedView>
+    </FeelView>
   );
 };
 

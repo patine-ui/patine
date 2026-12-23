@@ -64,15 +64,6 @@ export const blinkLoop = (value: Animated.Value, interval: number) =>
     Animated.sequence([timing(value, 0, { duration: 0, delay: interval }), timing(value, 1, { duration: 0, delay: interval })])
   );
 
-/** Runs `value` from 0 to 1 over `period` ms, then jumps back and again: an indeterminate progress bar sweeping across. */
-export const sweepLoop = (value: Animated.Value, period: number) =>
-  Animated.loop(
-    Animated.sequence([
-      timing(value, 0, { duration: 0, native: false }),
-      timing(value, 1, { duration: period, easing: Easing.inOut(Easing.quad), native: false }),
-    ])
-  );
-
 /** A web-only CSS transition for `box-shadow` and `transform` (or the `properties` named), or none. React Native Web reads these style props; native ignores them. */
 export const hoverTransition = (on: boolean, duration: number, properties = 'box-shadow, transform'): ViewStyle =>
   on

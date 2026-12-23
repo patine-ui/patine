@@ -1,6 +1,6 @@
 import { FeelView } from '@/core/animation';
 import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { FullMark } from './components/FullMark';
 import { useProgress } from './hooks/useProgress';
@@ -35,10 +35,11 @@ export const Progress = ({
   const a11y = { ...reading.a11y, 'aria-label': typeof label === 'string' ? label : undefined };
   const track = [styles.track, sheet.track, getBarShape(size)];
   const bar = [getBarShape(size), sheet.indicator];
+  // Two views, not one restyled: what an animated style wrote on a view stays there after it.
   const indicator = progress.indeterminate ? (
-    <AnimatedView style={[bar, styles.fill, progress.segment, slots?.indicator]} />
+    <FeelView key="sweep" style={[bar, styles.fill, progress.segment, slots?.indicator]} />
   ) : (
-    <FeelView style={[bar, progress.fill, slots?.indicator]} />
+    <FeelView key="fill" style={[bar, progress.fill, slots?.indicator]} />
   );
   if (!label && !showValue && !showCompletion)
     return (

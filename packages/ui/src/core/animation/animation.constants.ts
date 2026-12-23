@@ -12,7 +12,8 @@ export const USE_NATIVE_DRIVER = !IS_WEB;
 export const DURATION = { instant: 100, fast: 160, base: 240 } as const;
 
 /** Moves and resizes on screen (a thumb sliding, content folding): starts gently and settles softly, so no frame jumps. Material's standard curve. */
-export const EASE_STANDARD = Easing.bezier(0.2, 0, 0, 1);
+export const STANDARD_CURVE = [0.2, 0, 0, 1] as const;
+export const EASE_STANDARD = Easing.bezier(...STANDARD_CURVE);
 /** Things arriving, or let go by a finger, decelerate into place. */
 export const EASE_OUT = Easing.out(Easing.cubic);
 /** Things leaving speed up as they go, without the slow start of a cubic ease-in that reads as lag. */
@@ -44,9 +45,6 @@ export const ROW_FEEL = { rise: 0, lift: 0, give: 0.015 } as const;
 
 /** The spring iOS moves its own keyboard on, so what rides on it arrives with it. */
 export const KEYBOARD_SPRING = { mass: 3, stiffness: 1000, damping: 500 } as const;
-
-/** A press letting go. */
-export const RELEASE_SPRING = { preset: 'snap' } as const;
 
 /** A loading placeholder's breathing: how far it dims, and one dim-and-back in ms. */
 export const PULSE = { min: 0.45, period: 1600 } as const;

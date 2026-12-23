@@ -1,6 +1,7 @@
-import { cancelAnimation, runOnJS, type SharedValue, withSpring } from 'react-native-reanimated';
+import { cancelAnimation, Easing, runOnJS, type SharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 
 import { IS_WEB } from '@/core/core.constants';
+import { STANDARD_CURVE } from './animation.constants';
 import type { FeelEvent, PressFeel, SettleOptions, SpringShape } from './animation.types';
 import { isReducedMotion } from './motion.utils';
 
@@ -12,7 +13,7 @@ export const settle = (
   value: SharedValue<number>,
   target: number,
   spring: SpringShape,
-  { velocity, clamp = false, still = false, onEnd }: SettleOptions = {}
+  { velocity, clamp = false, delay = 0, still = false, onEnd }: SettleOptions = {}
 ) => {
   'worklet';
   if (still) {
@@ -22,12 +23,20 @@ export const settle = (
   }
   // Without `velocity` it keeps the speed it has, so only a finger's own speed is passed on.
   const shape = velocity === undefined ? spring : { ...spring, velocity: velocity * 1000 };
-  value.set(
-    withSpring(target, { ...shape, overshootClamping: clamp }, (finished) => {
-      'worklet';
-      if (finished && onEnd) runOnJS(onEnd)();
-    })
-  );
+  const move = withSpring(target, { ...shape, overshootClamping: clamp }, (finished) => {
+    'worklet';
+    if (finished && onEnd) runOnJS(onEnd)();
+  });
+  value.set(delay > 0 ? withDelay(delay, move) : move);
+};
+
+/** `EASE_STANDARD` for the UI thread, which can't run React Native's own. */
+export const FEEL_EASE = Easing.bezier(...STANDARD_CURVE);
+
+/** Eases a value to `target` over `duration` ms, or jumps there with reduce motion: `timing` on the UI thread. */
+export const easeTo = (value: SharedValue<number>, target: number, { duration, delay = 0 }: { duration: number; delay?: number }) => {
+  const move = withTiming(target, { duration: isReducedMotion() ? 0 : duration, easing: FEEL_EASE });
+  value.set(delay > 0 ? withDelay(delay, move) : move);
 };
 
 /** Springs a value to `target` from wherever it is, keeping its speed, or jumps there with reduce motion. */

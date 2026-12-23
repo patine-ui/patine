@@ -1,5 +1,5 @@
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
@@ -13,9 +13,8 @@ import { getAnchorProps, openHref } from '@/core/utils/href.utils';
 import { touchSize } from '@/core/utils/touch.utils';
 import { FeelPressable } from './FeelPressable';
 import { styles as primStyles } from './primitives.styles';
+import { ScalePressable } from './ScalePressable';
 import { TouchFeedback } from './TouchFeedback';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /**
  * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim, clipped to its own corners; with
@@ -51,7 +50,7 @@ export const Touchable = ({
   ...rest
 }: TouchableProps) => {
   const theme = useTheme(themeProp);
-  const touch = useTouchFeedback(theme, !!disabled, ripple, pressScale, hover);
+  const touch = useTouchFeedback(theme, !!disabled, ripple, hover);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
   const withFocus = (state: PressableStateCallbackType): TouchableState => ({
@@ -71,10 +70,9 @@ export const Touchable = ({
   ];
   const slop =
     hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle({ pressed: false })) ?? undefined)) : undefined);
-  // Animated only reads a style object, so both kinds of motion resolve the style here; the shrink adds its scale to the caller's transform.
-  const Host = pressFeel ? FeelPressable : pressScale ? AnimatedPressable : Pressable;
+  // Both kinds of motion add to the caller's transform, so they take the style resolved.
+  const Host = pressFeel ? FeelPressable : pressScale ? ScalePressable : Pressable;
   const scaled = pressFeel || pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
-  const scaleTransform = [...(scaled?.transform ?? []), { scale: touch.pressScale }] as unknown as ViewStyle['transform'];
 
   return (
     <Host
@@ -130,7 +128,7 @@ export const Touchable = ({
         focus.onBlur();
         onBlur?.(e);
       }}
-      style={pressFeel ? scaled : pressScale ? [scaled, { transform: scaleTransform }] : styleFor}
+      style={scaled ?? styleFor}
     >
       {(state) => {
         return (

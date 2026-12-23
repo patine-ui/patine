@@ -1,29 +1,31 @@
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { cs } from '@/core/core.styles';
 import type { TouchFeedbackProps } from '@/core/core.types';
 import { shapeOf } from '@/core/utils/touch.utils';
 import { styles as primStyles, themed } from './primitives.styles';
-import { AnimatedView, View } from './View';
+import { View } from './View';
 
 /**
  * The hover tint and press dim, drawn behind the content of the view it's placed in. Each one fades rather than snaps.
  * Nothing is drawn until the first touch or hover: most pressables on a screen never get one.
  */
-export const TouchFeedback = ({ touched, hover, press, theme, borderRadius, shape, feedbackColor }: TouchFeedbackProps) => {
-  if (!touched) return null;
+export const TouchFeedback = ({ touched, ...layers }: TouchFeedbackProps) => (touched ? <Layers {...layers} /> : null);
+
+const Layers = ({ hover, press, theme, borderRadius, shape, feedbackColor }: Omit<TouchFeedbackProps, 'touched'>) => {
   const sheet = themed(theme);
   // A feedback color paints both layers in one color and fades the whole layer to its strength instead.
   const fill = feedbackColor ? { backgroundColor: feedbackColor } : null;
-  // Animated values: each layer fades in and out.
-  const hoverFade = { opacity: hover };
-  const pressFade = { opacity: press };
+  const hoverFade = useGlowStyle(hover);
+  const pressFade = useGlowStyle(press);
   const box = shapeOf(shape ?? { borderRadius });
   return (
     <View pointerEvents="none" style={[cs.fill, cs.clip, box]}>
       <View style={[cs.fill, fill && primStyles.tintHover]}>
-        <AnimatedView style={[cs.fill, sheet.hover, fill, hoverFade]} />
+        <FeelView style={[cs.fill, sheet.hover, fill, hoverFade]} />
       </View>
       <View style={[cs.fill, fill && primStyles.tintPress]}>
-        <AnimatedView style={[cs.fill, sheet.press, fill, pressFade]} />
+        <FeelView style={[cs.fill, sheet.press, fill, pressFade]} />
       </View>
     </View>
   );

@@ -8,7 +8,6 @@ export {
   EASE_STANDARD,
   PRESS_FEEL,
   PULSE,
-  RELEASE_SPRING,
   ROW_FEEL,
   SIGNATURE_SPRINGS,
   SPRING,
@@ -29,10 +28,10 @@ export type {
   SpringShape,
   TimingOptions,
 } from './animation.types';
-export { blinkLoop, catchValue, cycleLoop, hoverTransition, pulseLoop, spring, sweepLoop, timing } from './animation.utils';
+export { blinkLoop, catchValue, cycleLoop, hoverTransition, pulseLoop, spring, timing } from './animation.utils';
 export { DragArea, DragRoot } from './drag';
 export { FeelView } from './feel';
-export { holdAt, onJS, settle, springTo, withFeel } from './feel.utils';
+export { easeTo, holdAt, onJS, settle, springTo, withFeel } from './feel.utils';
 export { useAngleStyle } from './hooks/useAngleStyle';
 export { useAnimatedTo } from './hooks/useAnimatedTo';
 export { useAnimatedToggle } from './hooks/useAnimatedToggle';
@@ -40,11 +39,13 @@ export { useAnimatedValue } from './hooks/useAnimatedValue';
 export { useArcStyles } from './hooks/useArcStyles';
 export { useArriveStyle } from './hooks/useArriveStyle';
 export { useBlink } from './hooks/useBlink';
+export { useBlinkStyle } from './hooks/useBlinkStyle';
 export { useBlockPresence } from './hooks/useBlockPresence';
 export { useBreathStyle } from './hooks/useBreathStyle';
 export { useCollapse } from './hooks/useCollapse';
 export { useCycle } from './hooks/useCycle';
 export { useDragGesture } from './hooks/useDragGesture';
+export { useEaseTo } from './hooks/useEaseTo';
 export { useFillStyle } from './hooks/useFillStyle';
 export { useGlide } from './hooks/useGlide';
 export { useGlowStyle } from './hooks/useGlowStyle';
@@ -57,6 +58,7 @@ export { usePresence } from './hooks/usePresence';
 export { usePressFeel } from './hooks/usePressFeel';
 export { usePulledStyle } from './hooks/usePulledStyle';
 export { usePulse } from './hooks/usePulse';
+export { usePulseStyle } from './hooks/usePulseStyle';
 export { useReachStyle } from './hooks/useReachStyle';
 export { useReducedMotion } from './hooks/useReducedMotion';
 export { useRevealStyles } from './hooks/useRevealStyles';
@@ -75,7 +77,8 @@ export { useSpringPresence } from './hooks/useSpringPresence';
 export { useSpringSlide } from './hooks/useSpringSlide';
 export { useSpringTo } from './hooks/useSpringTo';
 export { useStretchStyle } from './hooks/useStretchStyle';
-export { useSweep } from './hooks/useSweep';
+export { useStrokeStyle } from './hooks/useStrokeStyle';
+export { useSweepStyle } from './hooks/useSweepStyle';
 export { useTick } from './hooks/useTick';
 export { useTurning } from './hooks/useTurning';
 export { useTurnStyle } from './hooks/useTurnStyle';
