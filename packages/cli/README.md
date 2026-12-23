@@ -1,16 +1,16 @@
-# @patine-ui/cli
+# patine
 
 Adds [Patine Pro](https://patine.dev/pricing) pieces and screens to a React Native or Expo project, as plain source you own.
 It writes the files and installs the packages they need with your project's own package manager. Zero dependencies; needs
 Node 20 or newer.
 
-Not on npm yet: the name is a placeholder.
+Looking for the component library? That is [`patine-ui`](https://www.npmjs.com/package/patine-ui).
 
 ## Use it
 
 ```sh
-npx @patine-ui/cli login
-npx @patine-ui/cli add receipt swipe-deck
+npx patine login
+npx patine add receipt swipe-deck
 ```
 
 | Command | Does |

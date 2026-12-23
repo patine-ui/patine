@@ -1,8 +1,7 @@
 {
-  "name": "@patine-ui/cli",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Adds Patine Pro pieces and screens to a React Native or Expo project, as plain source.",
+  "name": "patine",
+  "version": "0.0.1",
+  "description": "The Patine CLI. The component library is patine-ui. Adds Patine Pro pieces and screens to a React Native or Expo project, as plain source.",
   "license": "MIT",
   "author": "Patine UI <support@patine.dev>",
   "homepage": "https://patine.dev/docs/pro/installation",
