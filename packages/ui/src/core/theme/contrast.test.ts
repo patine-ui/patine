@@ -5,6 +5,7 @@ import { CHAT_LOOK } from '@/ai/chat/chat.constants';
 import { BADGE_VARIANT } from '@/display/badge/badge.constants';
 import { getBadgeColors } from '@/display/badge/badge.utils';
 import { CARD_LOOK } from '@/display/card/card.constants';
+import { getPillColors } from '@/display/pill/pill.utils';
 import { ALERT_VARIANT } from '@/feedback/alert/alert.constants';
 import { getAlertAccent } from '@/feedback/alert/alert.utils';
 import { CHECKBOX_LOOK } from '@/inputs/checkbox/checkbox.constants';
@@ -18,6 +19,7 @@ import { DEFAULT_FADE_TO, WHEEL_VARIANT } from '@/pickers/wheel/wheel.constants'
 import { getRowFrames } from '@/pickers/wheel/wheel.utils';
 import { darkTheme, lightTheme } from './theme.constants';
 import type { Theme } from './theme.types';
+import { createTheme } from './theme.utils';
 
 /** WCAG 2.2 AA: 1.4.3 for text, 1.4.11 for what shows where a control is and what state it's in. */
 const TEXT = 4.5;
@@ -114,6 +116,19 @@ const pairsOf = (theme: Theme): Pair[] => {
 };
 
 describe('contrast', () => {
+  const lime = { colors: { primary: '#C4F82A' } };
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+    ['light with a lime primary', createTheme(lime)],
+    ['light with a lime primary and its own tint', createTheme({ colors: { ...lime.colors, primaryMuted: '#C4F82A33' } })],
+    ['dark with a lime primary', createTheme(lime, darkTheme)],
+  ])('a selected pill reads in %s', (_scheme, { colors }) => {
+    const look = getPillColors(colors, 'secondary', true);
+    for (const on of [colors.background, colors.surface, colors.sheet])
+      expect(contrast(look.text, paint(look.background, on))).toBeGreaterThanOrEqual(TEXT);
+  });
+
   it.each([
     ['light', lightTheme],
     ['dark', darkTheme],

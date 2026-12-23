@@ -7,12 +7,13 @@ import { getBadgeColors } from '@/display/badge/badge.utils';
 import { PILL_VARIANT } from './pill.constants';
 import type { PillVariant } from './pill.types';
 
-/** Badge's colors for the variant; a filter that is on takes the soft primary, whatever its variant. */
+/** Badge's colors for the variant; a filter that is on takes the soft primary, whatever its variant, under the
+ * theme's text color: a light primary on its own tint can't be read. */
 export const getPillColors = (colors: Theme['colors'], variant: PillVariant, selected = false): BadgeColors =>
   selected
     ? {
         background: colors.primaryMuted,
-        text: colors.primary,
+        text: colors.text,
         border: 'transparent',
       }
     : getBadgeColors(colors, variant);

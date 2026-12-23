@@ -6,14 +6,14 @@ const { colors } = lightTheme;
 describe('getPillColors', () => {
   it('takes Badge’s colors, and the soft primary while on', () => {
     expect(getPillColors(colors, 'success').text).toBe(colors.success);
-    expect(getPillColors(colors, 'success', true)).toMatchObject({ background: colors.primaryMuted, text: colors.primary });
+    expect(getPillColors(colors, 'success', true)).toMatchObject({ background: colors.primaryMuted, text: colors.text });
   });
 });
 
 describe('getRemoveColor', () => {
   it('steps back on quiet pills only', () => {
     expect(getRemoveColor(colors, 'secondary')).toBe(colors.textSecondary);
-    expect(getRemoveColor(colors, 'secondary', true)).toBe(colors.primary);
+    expect(getRemoveColor(colors, 'secondary', true)).toBe(colors.text);
     expect(getRemoveColor(colors, 'default')).toBe(colors.onPrimary);
   });
 });
