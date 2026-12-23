@@ -1,21 +1,35 @@
+import { KEY } from '@/core/a11y/a11y.constants';
 import { clamp, stepDecimals } from '@/core/utils/track.utils';
-import { ROLLING_TEXT } from './field.constants';
+import { PAGE_STEPS, ROLLING_TEXT } from './field.constants';
 import type { NumberRange } from './field.types';
 
 /** Keeps a value within the range, rounded to the step's decimals. */
 export const clampValue = (value: number, { min = Number.NEGATIVE_INFINITY, max = Number.POSITIVE_INFINITY, step = 1 }: NumberRange) =>
   Number(clamp(value, min, max).toFixed(stepDecimals(step)));
 
-/** The value one step up (1) or down (-1), within the range. An empty field starts from `min`, or 0. */
-export const stepValue = (value: number | null, direction: 1 | -1, range: NumberRange) => {
+/** The value `steps` up, or down when negative, within the range. An empty field starts from `min`, or 0. */
+export const stepValue = (value: number | null, steps: number, range: NumberRange) => {
   const step = range.step ?? 1;
   if (value === null) return clampValue(range.min ?? 0, range);
-  return clampValue(value + direction * step, range);
+  return clampValue(value + steps * step, range);
 };
 
 /** Whether stepping that way would change the value. */
 export const canStep = (value: number | null, direction: 1 | -1, range: NumberRange) =>
   value === null || stepValue(value, direction, range) !== value;
+
+/** What each key of a spin button does in a number field. Home and End stay the caret's where there's no `min` or `max` to go to. */
+export const getFieldKeys = (
+  field: { step: (steps: number) => void; jump: (to: number) => void },
+  { min, max }: NumberRange
+): Record<string, (() => void) | undefined> => ({
+  [KEY.up]: () => field.step(1),
+  [KEY.down]: () => field.step(-1),
+  [KEY.pageUp]: () => field.step(PAGE_STEPS),
+  [KEY.pageDown]: () => field.step(-PAGE_STEPS),
+  [KEY.home]: min === undefined ? undefined : () => field.jump(min),
+  [KEY.end]: max === undefined ? undefined : () => field.jump(max),
+});
 
 /** Whether a value's text can roll digit by digit, rather than change at once. */
 export const canRoll = (text: string) => ROLLING_TEXT.test(text) && /\d/.test(text);

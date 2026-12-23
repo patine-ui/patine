@@ -24,3 +24,6 @@ export const REPEAT_INTERVAL = 80;
 
 /** NumberField's step buttons: 32pt squares. */
 export const STEP_SIZE = 32;
+
+/** How many steps Page Up and Page Down take. */
+export const PAGE_STEPS = 10;

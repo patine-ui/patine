@@ -1,20 +1,21 @@
 import type { TextInputKeyPressEvent } from 'react-native';
 
-import { A11Y_ACTION, ADJUSTABLE_ACTIONS, KEY } from '@/core/a11y/a11y.constants';
+import { A11Y_ACTION, ADJUSTABLE_ACTIONS } from '@/core/a11y/a11y.constants';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { stepDecimals } from '@/core/utils/track.utils';
 import { TextField } from '@/inputs/textfield/TextField';
 import { StepButton } from './components/StepButton';
 import { styles, themed } from './field.styles';
 import type { NumberFieldProps } from './field.types';
-import { canStep } from './field.utils';
+import { canStep, getFieldKeys } from './field.utils';
 import { useNumberField } from './hooks/useNumberField';
 
 const STEP_SLOP = 6;
 
 /**
  * A text field for a number, with − and + buttons: quantity, age, price. Typing is read on blur or Enter and kept within
- * `min` and `max`; the buttons, arrow keys and screen-reader adjust actions step it. Label, helper text and error work
+ * `min` and `max`; the buttons, arrow keys, Page Up and Page Down and screen-reader adjust actions step it, and Home and End go to
+ * `min` and `max`. Label, helper text and error work
  * as in TextField.
  */
 export const NumberField = ({
@@ -51,6 +52,7 @@ export const NumberField = ({
       label={direction === 1 ? labels.increment : labels.decrement}
       disabled={blocked || !canStep(field.value, direction, range)}
       onStep={() => field.step(direction)}
+      // The field is the Tab stop: a spin button whose keys do what these do, and more.
       focusable={false}
       hitSlop={STEP_SLOP}
       theme={theme}
@@ -73,6 +75,7 @@ export const NumberField = ({
         aria-valuenow={field.value ?? undefined}
         aria-valuemin={min}
         aria-valuemax={max}
+        aria-valuetext={formatValue && field.value !== null ? formatValue(field.value) : undefined}
         accessibilityActions={blocked ? undefined : ADJUSTABLE_ACTIONS}
         onAccessibilityAction={(e) => field.step(e.nativeEvent.actionName === A11Y_ACTION.increment ? 1 : -1)}
         onFocus={(e) => {
@@ -88,10 +91,11 @@ export const NumberField = ({
           onSubmitEditing?.(e);
         }}
         onKeyPress={(e: TextInputKeyPressEvent) => {
-          const { key } = e.nativeEvent;
-          if (!blocked && (key === KEY.up || key === KEY.down)) {
+          const move = blocked ? undefined : getFieldKeys(field, range)[e.nativeEvent.key];
+          // With Shift, Home and End select the text.
+          if (move && !(e.nativeEvent as { shiftKey?: boolean }).shiftKey) {
             e.preventDefault();
-            field.step(key === KEY.up ? 1 : -1);
+            move();
           }
           onKeyPress?.(e);
         }}

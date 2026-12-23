@@ -41,11 +41,11 @@ describe('Stepper', () => {
   it('goes to its ends with Home and End, and steps with the arrows', async () => {
     const onValueChange = jest.fn();
     await render(<Stepper defaultValue={3} min={1} max={6} onValueChange={onValueChange} aria-label="Guests" />);
-    for (const key of ['End', 'ArrowDown', 'Home']) {
+    for (const key of ['End', 'ArrowDown', 'Home', 'PageUp', 'PageDown']) {
       const event = { nativeEvent: { key }, preventDefault: jest.fn(), stopPropagation: jest.fn() };
       await fireEvent(screen.getByLabelText('Guests'), 'keyDown', event);
     }
-    expect(onValueChange.mock.calls).toEqual([[6], [5], [1]]);
+    expect(onValueChange.mock.calls).toEqual([[6], [5], [1], [6], [1]]);
   });
 
   it('hides the value with showValue={false}', async () => {
@@ -94,6 +94,26 @@ describe('NumberField', () => {
     await render(<NumberField label="Qty" defaultValue={1} onValueChange={onValueChange} />);
     await fireEvent(screen.getByLabelText('Qty'), 'keyPress', { nativeEvent: { key: 'ArrowUp' }, preventDefault: () => {} });
     expect(onValueChange).toHaveBeenCalledWith(2);
+  });
+
+  it('has a spin button’s other keys: a page, and the ends it has', async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <NumberField label="Qty" defaultValue={5} min={1} max={30} onValueChange={onValueChange} formatValue={(v) => `${v} pcs`} />
+    );
+    const press = (key: string, shiftKey = false) =>
+      fireEvent(screen.getByLabelText('Qty'), 'keyPress', { nativeEvent: { key, shiftKey }, preventDefault: () => {} });
+    for (const key of ['PageUp', 'PageDown', 'End', 'Home']) await press(key);
+    await press('End', true);
+    expect(onValueChange.mock.calls).toEqual([[15], [5], [30], [1]]);
+    expect(screen.getByLabelText('Qty').props['aria-valuetext']).toBe('1 pcs');
+  });
+
+  it('leaves Home and End to the caret with no ends to go to', async () => {
+    const preventDefault = jest.fn();
+    await render(<NumberField label="Qty" defaultValue={5} />);
+    await fireEvent(screen.getByLabelText('Qty'), 'keyPress', { nativeEvent: { key: 'End' }, preventDefault });
+    expect(preventDefault).not.toHaveBeenCalled();
   });
 
   it('reports each keystroke with onValueChanging, and commits with onValueChange only on blur', async () => {

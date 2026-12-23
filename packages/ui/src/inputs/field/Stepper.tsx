@@ -8,7 +8,7 @@ import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Odometer } from '@/display/odometer/Odometer';
 import { StepButton } from './components/StepButton';
-import { STEPPER_LOOK, STEPPER_ROLE } from './field.constants';
+import { PAGE_STEPS, STEPPER_LOOK, STEPPER_ROLE } from './field.constants';
 import { styles, themed } from './field.styles';
 import type { StepperProps } from './field.types';
 import { canRoll, canStep, clampValue, stepValue } from './field.utils';
@@ -42,8 +42,8 @@ export const Stepper = ({
   const sheet = themed(theme);
   const { focusVisible, onFocus, onBlur } = useFocusVisible();
   const text = formatValue(current);
-  const go = (direction: 1 | -1) => {
-    const next = stepValue(current, direction, range);
+  const go = (steps: number) => {
+    const next = stepValue(current, steps, range);
     if (next !== current) setCurrent(next);
   };
   const jump = (to: number | undefined) => (to === undefined || to === current ? undefined : () => setCurrent(to));
@@ -54,6 +54,7 @@ export const Stepper = ({
       label={direction === 1 ? labels.increment : labels.decrement}
       disabled={disabled || !canStep(current, direction, range)}
       onStep={() => go(direction)}
+      // The control itself is the Tab stop: a spin button whose keys do what these do, and more.
       focusable={false}
       theme={theme}
       style={sheet.button}
@@ -73,6 +74,7 @@ export const Stepper = ({
           max,
           disabled,
           onStep: go,
+          onPage: (direction) => go(direction * PAGE_STEPS),
           onMin: jump(min),
           onMax: jump(max),
         })}

@@ -25,6 +25,10 @@ export const useNumberField = (
   };
   const read = () => (draft === null ? current : parseNumber(draft, current));
   const clamp = (parsed: number | null) => (parsed === null ? null : clampValue(parsed, range));
+  const jump = (next: number) => {
+    if (draft !== null) setDraft(String(next));
+    set(next);
+  };
   return {
     value: current,
     text: draft ?? (current === null ? '' : formatValue(current)),
@@ -38,10 +42,7 @@ export const useNumberField = (
       setDraft(null);
       set(clamp(parsed));
     },
-    step: (direction: 1 | -1) => {
-      const next = stepValue(read(), direction, range);
-      if (draft !== null) setDraft(String(next));
-      set(next);
-    },
+    step: (steps: number) => jump(stepValue(read(), steps, range)),
+    jump,
   };
 };
