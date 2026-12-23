@@ -86,6 +86,7 @@ right on three platforms (charts, scheduler, data grid, editors, media) and comp
 | Tabs | Free | ✅ | tabs |
 | Header (top app bar, large title) | Free | ✅ | header |
 | BottomTabBar, NavigationRail | Free | ✅ | tabbar |
+| AppShell (sidebar, rail, bottom bar and drawer from one list; AppShellHeader, Sidebar parts) | Free | ✅ | appshell |
 | Drawer (side panel) | Free | ✅ | modal |
 | Sidebar (persistent navigation) | Free | ⬜ | navigation |
 | Steps (stepper: across, down, progress bar) | Free | ✅ | steps |

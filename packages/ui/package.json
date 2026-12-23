@@ -35,6 +35,10 @@
       "types": "./lib/feedback/alert/index.d.ts",
       "default": "./lib/feedback/alert/index.js"
     },
+    "./appshell": {
+      "types": "./lib/navigation/appshell/index.d.ts",
+      "default": "./lib/navigation/appshell/index.js"
+    },
     "./avatar": {
       "types": "./lib/display/avatar/index.d.ts",
       "default": "./lib/display/avatar/index.js"
@@ -346,6 +350,8 @@
     "date-picker",
     "time-picker",
     "bottom-sheet",
+    "app-shell",
+    "sidebar",
     "select",
     "calendar",
     "toast",

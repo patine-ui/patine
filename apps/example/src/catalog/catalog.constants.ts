@@ -90,6 +90,7 @@ export const PLAYGROUND = {
   stepper: 'stepper',
   searchField: 'searchField',
   checkboxGroup: 'checkboxGroup',
+  appShell: 'appShell',
   breadcrumbs: 'breadcrumbs',
   pagination: 'pagination',
   bottomTabBar: 'bottomTabBar',
@@ -248,6 +249,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     label: 'Navigation',
     icon: 'compass',
     pages: [
+      { doc: 'components/appshell', label: 'AppShell', playgrounds: [PLAYGROUND.appShell] },
       { doc: 'components/header', label: 'Header', playgrounds: [PLAYGROUND.header] },
       { doc: 'components/tabs', label: 'Tabs', playgrounds: [PLAYGROUND.tabs] },
       { doc: 'components/bottom-tab-bar', label: 'BottomTabBar & NavigationRail', playgrounds: [PLAYGROUND.bottomTabBar] },

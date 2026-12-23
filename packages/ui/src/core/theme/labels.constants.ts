@@ -22,6 +22,13 @@ export const DEFAULT_LABELS: Labels = {
   closeNotification: 'Close notification',
   breadcrumbs: { nav: 'Breadcrumb', expand: 'Show path' },
   tabBar: 'Tabs',
+  mainNavigation: 'Main navigation',
+  expandSidebar: 'Expand sidebar',
+  collapseSidebar: 'Collapse sidebar',
+  openMenu: 'Open menu',
+  closeMenu: 'Close menu',
+  more: 'More',
+  skipToContent: 'Skip to content',
   badge: { dot: 'new', count: '{count} new' },
   keys: {
     command: 'Command',

@@ -46,6 +46,7 @@ export * from './inputs/slider';
 export * from './inputs/switch';
 export * from './inputs/tags';
 export * from './inputs/textfield';
+export * from './navigation/appshell';
 export * from './navigation/breadcrumbs';
 export * from './navigation/header';
 export * from './navigation/pagination';

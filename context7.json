@@ -33,6 +33,7 @@
     "For your own components use patine-ui/core's Scroll, VirtualList, Input, Span (inherits its parent Text's style), Pressable (non-control surfaces), BaseModal (opens on the first press under StrictMode on the web), AnimatedView/AnimatedText instead of react-native's views, Modal and Animated.",
     "patine-ui/core also has createAnimatedValue/createAnimatedComponent, ThemeScope to pass a theme down, useFocusVisible for keyboard-only rings, and IS_WEB only for DOM checks.",
     "Chart series colours are theme.chart[i % 8] (colour-blind safe, light and dark); colours over media are theme.colors.media, onMedia, onMediaMuted, scrim and mediaTrack.",
+    "For an app's navigation, declare the places once and wrap the views in AppShell (nav, value, onValueChange): it draws a sidebar on a wide screen, a rail on a tablet and a bottom bar with a drawer on a phone. Views read contentWidth from useAppShellLayout, and AppShellHeader is their top bar.",
     "For navigation on the web, give Button, Card, ListItem, BottomTabBar/NavigationRail items or Breadcrumbs items an href (plus external for a new tab): it renders a real <a href> that crawlers follow.",
     "An href opens the URL with Linking on iOS and Android after onPress; onPress can call event.preventDefault() to handle it in your router instead.",
     "Prefer the root props over the shadcn parts: <Alert title=\"…\" description=\"…\" action={…} />, <Card title footer>, <Dialog trigger title actions={[…]}>, <Tabs items>, <Accordion items>.",

@@ -9,6 +9,6 @@ it('starts at its target, and eases to each new one', async () => {
   expect(result.current.get()).toBe(1);
   expect(ease).not.toHaveBeenCalled();
   await rerender({ to: 0 });
-  expect(ease).toHaveBeenLastCalledWith(result.current, 0, { duration: 160 });
+  expect(ease).toHaveBeenLastCalledWith(result.current, 0, { duration: 160, delay: 0 });
   expect(result.current.get()).toBe(0);
 });

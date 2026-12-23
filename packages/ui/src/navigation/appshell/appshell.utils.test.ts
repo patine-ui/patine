@@ -1,6 +1,23 @@
 import { MORE_VALUE } from './appshell.constants';
 import type { AppShellNav } from './appshell.types';
-import { findTrail, firstValue, getBarValue, getForm, isGroup, splitNav, toBarItems, toStorage } from './appshell.utils';
+import {
+  findTrail,
+  firstValue,
+  getBarValue,
+  getContentWidth,
+  getForm,
+  getMarkedRow,
+  getRowName,
+  getSheetWidth,
+  groupKey,
+  isGroup,
+  matchesShortcut,
+  shortcutKeys,
+  splitNav,
+  toBarItems,
+  toStorage,
+  withMore,
+} from './appshell.utils';
 
 const item = (value: string) => ({
   value,
@@ -67,7 +84,7 @@ describe('findTrail', () => {
 describe('the bar', () => {
   it('ends with more when they do not fit, and hands icons their size', () => {
     const icon = jest.fn();
-    const items = toBarItems(splitNav([{ ...item('a'), icon }, ...six.slice(1)]), { label: 'More' }, 22);
+    const items = toBarItems(withMore(splitNav([{ ...item('a'), icon }, ...six.slice(1)]), { label: 'More' }), 22);
     expect(items.map(({ value }) => value)).toEqual(['a', 'b', 'c', 'd', MORE_VALUE]);
     const draw = items[0]?.icon;
     if (typeof draw === 'function') draw({ selected: true, color: 'ink' });
@@ -125,4 +142,57 @@ describe('toStorage', () => {
     });
     expect(toStorage('key')?.get()).toBeUndefined();
   });
+});
+
+describe('getMarkedRow', () => {
+  const folded: AppShellNav = [NAV[1] as AppShellNav[number], { ...cards, collapsible: true }];
+  const shown = () => true;
+  const shut = () => false;
+
+  it('is the row itself while it shows', () => {
+    expect(getMarkedRow(folded, 'kite', false, shown)).toBe('kite');
+    expect(getMarkedRow(folded, 'list-a', false, shown)).toBe('list-a');
+    expect(getMarkedRow(folded, 'nowhere', false, shown)).toBeUndefined();
+  });
+
+  it('is the parent of a folded one, and nothing in a folded group', () => {
+    expect(getMarkedRow(folded, 'list-a', false, shut)).toBe('lists');
+    expect(getMarkedRow(folded, 'kite', false, shut)).toBeUndefined();
+  });
+
+  it('is the group’s icon on a rail, when it has one', () => {
+    expect(getMarkedRow(folded, 'kite', true, shown)).toBe('kite');
+    expect(getMarkedRow([{ ...cards, icon: 'card' }], 'kite', true, shown)).toBe(groupKey('Cards'));
+    expect(getMarkedRow(folded, 'list-a', true, shown)).toBe('lists');
+  });
+});
+
+describe('the shortcut', () => {
+  const press = { key: 'b', metaKey: false, ctrlKey: false, altKey: false, shiftKey: false };
+
+  it('takes Command or Control, and nothing more than it names', () => {
+    expect(matchesShortcut({ ...press, metaKey: true }, 'mod+b')).toBe(true);
+    expect(matchesShortcut({ ...press, ctrlKey: true, key: 'B' }, 'mod+b')).toBe(true);
+    expect(matchesShortcut(press, 'mod+b')).toBe(false);
+    expect(matchesShortcut({ ...press, metaKey: true, shiftKey: true }, 'mod+b')).toBe(false);
+  });
+
+  it('is written the way the machine’s keys are', () => {
+    expect(shortcutKeys('mod+b', true)).toEqual(['⌘', 'B']);
+    expect(shortcutKeys('mod+shift+s', false)).toEqual(['Ctrl', 'Shift', 'S']);
+  });
+});
+
+it('names a row with what it shows at its end', () => {
+  expect(getRowName('Activity', undefined, '2', 'new')).toBe('Activity, 2');
+  expect(getRowName('Inbox', undefined, '', 'new')).toBe('Inbox, new');
+  expect(getRowName('Ouro', '€4,280.16', null, 'new')).toBe('Ouro, €4,280.16');
+});
+
+it('measures the content and the sheet', () => {
+  expect(getContentWidth(1440, 264)).toBe(1176);
+  expect(getContentWidth(1003, 64)).toBe(936);
+  expect(getSheetWidth(390, true)).toBe(320);
+  expect(getSheetWidth(320, true)).toBe(272);
+  expect(getSheetWidth(834, false)).toBe(280);
 });

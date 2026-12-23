@@ -416,6 +416,20 @@ export interface Labels {
   closeNotification: string;
   breadcrumbs: { nav: string; expand: string };
   tabBar: string;
+  /** An AppShell's navigation, for screen readers. Default: 'Main navigation' */
+  mainNavigation: string;
+  /** Default: 'Expand sidebar' */
+  expandSidebar: string;
+  /** Default: 'Collapse sidebar' */
+  collapseSidebar: string;
+  /** Opens a phone's drawer. Default: 'Open menu' */
+  openMenu: string;
+  /** Default: 'Close menu' */
+  closeMenu: string;
+  /** A phone bar's last tab, when there are more places than fit. Default: 'More' */
+  more: string;
+  /** The link a keyboard reaches first on the web. Default: 'Skip to content' */
+  skipToContent: string;
   /** Read after a destination's name when it has a badge: a dot, and a count with `{count}`. Defaults: 'new', '{count} new' */
   badge: { dot: string; count: string };
   /** Kbd's keys, read aloud */

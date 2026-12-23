@@ -32,6 +32,7 @@ import {
 import type { IconName } from '@patine-ui/icons';
 import { Icon } from '@patine-ui/icons';
 import type { PlaygroundConfig, PlaygroundControl, PlaygroundKey } from './catalog.types';
+import { AppShellDemo } from './components/AppShellDemo';
 
 /** An icon drawn in the color its owner hands it: a tab's label color, a FAB's on-fill color. */
 const tabIcon =
@@ -192,6 +193,18 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'orientation', options: ['vertical', 'horizontal'] },
       { prop: 'controlPosition', options: ['start', 'end'] },
       DISABLED,
+    ],
+  },
+  appShell: {
+    name: 'AppShell',
+    component: AppShellDemo,
+    wide: true,
+    code: 'nav={nav} value={route} onValueChange={go} sidebarHeader={<Brand />} sidebarFooter={<Account />}',
+    controls: [
+      { prop: 'form', options: ['auto', 'sidebar', 'rail', 'bar'], unset: 'auto' },
+      { prop: 'collapsible', options: ['icon', 'offcanvas', 'none'] },
+      { prop: 'side', options: ['start', 'end'] },
+      { prop: 'hideNavigation', options: [false, 'bar', true] },
     ],
   },
   breadcrumbs: {

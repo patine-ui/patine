@@ -197,6 +197,22 @@ export interface DragGestureOptions {
   scaleOf?: () => number;
 }
 
+/** For `useSidePanel`. */
+export interface SidePanelOptions {
+  open: boolean;
+  /** The panel's width, in points: how far it travels */
+  width: number;
+  /** The side it comes from: -1 the left, 1 the right */
+  from: 1 | -1;
+  spring: SpringShape;
+  /** How strong the scrim gets, from 0 to 1. Default: 1 */
+  dim?: number;
+  /** Whether a finger can drag it shut */
+  draggable: boolean;
+  /** A finger let go of it on its way out */
+  onClose: () => void;
+}
+
 /** For `useRideStyle`. */
 export interface RideOptions {
   /** How far it goes, in points */

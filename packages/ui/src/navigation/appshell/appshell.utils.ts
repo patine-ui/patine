@@ -1,10 +1,14 @@
+import { StyleSheet, type ViewStyle } from 'react-native';
+
+import type { BreadcrumbItem } from '@/navigation/breadcrumbs/breadcrumbs.types';
 import type { TabBarItem } from '@/navigation/tabbar/tabbar.types';
-import { APPSHELL_BREAKPOINTS, APPSHELL_FORM, MAX_BAR_ITEMS, MORE_VALUE } from './appshell.constants';
+import { APPSHELL_BREAKPOINTS, APPSHELL_FORM, APPSHELL_LOOK, MAX_BAR_ITEMS, MORE_VALUE } from './appshell.constants';
 import type {
   AppShellBreakpoints,
   AppShellForm,
   AppShellGroup,
   AppShellIcon,
+  AppShellInsets,
   AppShellItem,
   AppShellNav,
   AppShellSplit,
@@ -58,14 +62,15 @@ export const findTrail = <T extends string>(nav: AppShellNav<T>, value: string |
 export const firstValue = <T extends string>(nav: AppShellNav<T>): T | undefined =>
   nav.flatMap((entry) => (isGroup(entry) ? entry.items : [entry])).find((item) => !item.disabled)?.value;
 
-/** The bar's items as a tab bar takes them, with "More" at the end when they don't all fit. */
-export const toBarItems = <T extends string>(
+/** The bar's places, with "More" at the end when they don't all fit. */
+export const withMore = <T extends string>(
   { bar, more }: AppShellSplit<T>,
-  moreItem: { label: string; icon?: AppShellIcon },
-  size: number
-): TabBarItem<string>[] => {
-  const all: AppShellItem<string>[] = more ? [...bar, { value: MORE_VALUE, ...moreItem }] : [...bar];
-  return all.map(({ value, label, icon, badge, disabled, href, external }) => ({
+  moreItem: { label: string; icon?: AppShellIcon }
+): ReadonlyArray<AppShellItem<string>> => (more ? [...bar, { value: MORE_VALUE, ...moreItem }] : bar);
+
+/** Places as a tab bar takes them, their icons told how large to be. */
+export const toBarItems = (items: ReadonlyArray<AppShellItem>, size: number): TabBarItem[] =>
+  items.map(({ value, label, icon, badge, disabled, href, external }) => ({
     value,
     label,
     icon: typeof icon === 'function' ? (info) => icon({ ...info, size }) : icon,
@@ -74,7 +79,6 @@ export const toBarItems = <T extends string>(
     href,
     external,
   }));
-};
 
 /** The bar's selected item: the place itself, the item it's nested under, "More" when it's only in the drawer, or none. */
 export const getBarValue = <T extends string>(nav: AppShellNav<T>, { bar, more }: AppShellSplit<T>, value: string | undefined): string => {
@@ -115,3 +119,103 @@ export const toStorage = (persist: string | AppShellStorage | undefined): AppShe
     },
   };
 };
+
+/** What a group is folded and marked by. */
+export const groupKey = (label: string | undefined) => `group:${label ?? ''}`;
+
+/**
+ * The row that stands for the current place: its own, the parent or the group's icon it's folded into, or none in a group folded
+ * under its label. `isOpen` says whether a group or a parent shows its rows.
+ */
+export const getMarkedRow = (
+  nav: AppShellNav,
+  value: string,
+  icons: boolean,
+  isOpen: (key: string, fallback: boolean) => boolean
+): string | undefined => {
+  const trail = findTrail(nav, value);
+  if (!trail) return undefined;
+  const { group, parent, item } = trail;
+  if (icons) return group?.icon ? groupKey(group.label) : (parent ?? item).value;
+  if (group?.collapsible && !isOpen(groupKey(group.label), group.defaultOpen ?? true)) return undefined;
+  return parent && !isOpen(parent.value, parent.defaultOpen ?? false) ? parent.value : item.value;
+};
+
+/** The room the views have beside a column this wide, rounded to 8 so a resize doesn't draw them at every pixel. */
+export const getContentWidth = (width: number, column: number) => Math.max(0, Math.round((width - column) / 8) * 8);
+
+interface ShortcutEvent {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+}
+
+/** Whether a key press is the shortcut, `mod` being Command or Control. */
+export const matchesShortcut = (event: ShortcutEvent, shortcut: string) => {
+  const keys = shortcut.toLowerCase().split('+');
+  const has = (name: string) => keys.includes(name);
+  return (
+    event.key.toLowerCase() === keys[keys.length - 1] &&
+    (event.metaKey || event.ctrlKey) === has('mod') &&
+    event.shiftKey === has('shift') &&
+    event.altKey === has('alt')
+  );
+};
+
+/** The shortcut's keycaps: ⌘ B on a Mac, Ctrl B elsewhere. */
+export const shortcutKeys = (shortcut: string, apple: boolean) => {
+  const caps: Record<string, string> = apple ? { mod: '⌘', shift: '⇧', alt: '⌥' } : { mod: 'Ctrl', shift: 'Shift', alt: 'Alt' };
+  return shortcut
+    .toLowerCase()
+    .split('+')
+    .map((key) => caps[key] ?? key.toUpperCase());
+};
+
+/** A row's name for screen readers, with what it shows at its end: "Activity, 2". */
+export const getRowName = (label: string, count: number | string | undefined, badge: string | null, dot: string) =>
+  [label, count, badge === '' ? dot : badge].filter((part) => part !== undefined && part !== null).join(', ');
+
+/** The sheet's width: a tablet's sidebar over the content, or a phone's drawer, which leaves some of the screen to close it by. */
+export const getSheetWidth = (shell: number, drawer: boolean) =>
+  drawer ? Math.min(APPSHELL_LOOK.drawer.width, Math.round(shell * APPSHELL_LOOK.drawer.share)) : APPSHELL_LOOK.overlay.width;
+
+/** A row's width in a column this wide. */
+export const getPanelInner = (width: number, hairline: boolean) =>
+  width - 2 * APPSHELL_LOOK.padding - (hairline ? StyleSheet.hairlineWidth : 0);
+
+/** The safe area as padding. */
+export const getInsetPadding = ({ top, bottom, start, end }: Required<AppShellInsets>): ViewStyle => ({
+  paddingTop: top,
+  paddingBottom: bottom,
+  paddingStart: start,
+  paddingEnd: end,
+});
+
+/** A place measured from the start edge. */
+export const placeOf = (start: number): ViewStyle => ({ start });
+
+/** Whether shortcuts are written with ⌘ here. Reads the browser, so not while a server draws. */
+export const isApple = () => /mac|iphone|ipad/i.test(String(Reflect.get(globalThis, 'navigator')?.platform ?? ''));
+
+/** The way to a view: the crumbs it gives, or the section it was pushed from and its title, or its title alone. */
+export const getCrumbs = ({
+  title,
+  breadcrumbs,
+  onBack,
+  section,
+}: {
+  title?: string;
+  breadcrumbs?: ReadonlyArray<BreadcrumbItem>;
+  onBack?: () => void;
+  section?: string;
+}): ReadonlyArray<BreadcrumbItem> => {
+  if (breadcrumbs?.length) return breadcrumbs;
+  if (!title) return [];
+  return onBack && section && section !== title ? [{ label: section, onPress: onBack }, { label: title }] : [{ label: title }];
+};
+
+/** The safe area a column at this side covers: the status bar, the home indicator and the notch on its own side. */
+export const getColumnPadding = ({ top, bottom, start, end }: Required<AppShellInsets>, side: 'start' | 'end') =>
+  getInsetPadding({ top, bottom, start: side === 'start' ? start : 0, end: side === 'end' ? end : 0 });

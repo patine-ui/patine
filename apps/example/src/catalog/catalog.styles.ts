@@ -13,4 +13,6 @@ export const styles = StyleSheet.create({
   pill: { borderRadius: 999 },
   sortRow: { flexDirection: 'row', alignItems: 'center', paddingStart: 16, minHeight: 52 },
   grow: { flex: 1 },
+  shell: { height: 560, width: '100%' },
+  shellView: { padding: 24 },
 });
