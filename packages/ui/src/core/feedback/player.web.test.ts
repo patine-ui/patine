@@ -71,6 +71,9 @@ describe('the browser mixer', () => {
     page.tap();
     await settled();
     expect(page.started).toHaveBeenCalledTimes(1);
+    // With its speaker, at once: a slow handler after the press mustn't cost the sound.
+    page.tap();
+    expect(page.started).toHaveBeenCalledTimes(2);
   });
 
   it('makes the usual mixer when the page may not choose a speaker', async () => {

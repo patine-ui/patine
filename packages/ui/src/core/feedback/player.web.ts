@@ -11,8 +11,8 @@ const LATE_MS = 80;
 const page = globalThis as unknown as WebPage;
 
 let context: WebMixer | undefined;
-/** Settles once the mixer plays through the machine's speaker. */
-let speaker: Promise<unknown> = Promise.resolve();
+/** Settles once the mixer plays through the machine's speaker; none is left to wait for after that. */
+let speaker: Promise<unknown> | undefined;
 /** Set by the first tap or key: from then on the browser lets the mixer play. */
 let awake = false;
 let listening = false;
@@ -39,11 +39,15 @@ const wake = () => {
 const makeMixer = (Mixer: NonNullable<WebPage['AudioContext']>) => {
   const mixer = new Mixer({ sinkId: { type: 'none' } });
   context = mixer;
-  speaker = Promise.resolve(mixer.setSinkId?.('')).catch(() => {
+  if (!mixer.setSinkId) return;
+  speaker = mixer.setSinkId('').catch(() => {
     // A page whose Permissions-Policy forbids choosing a speaker still has the usual one, at the usual price.
     void mixer.close();
     context = new Mixer();
     if (awake) void context.resume();
+  });
+  void speaker.then(() => {
+    speaker = undefined;
   });
 };
 
@@ -93,6 +97,10 @@ const sound = (name: SoundName, samples: () => Float32Array, { volume = 1, rate 
 export const defaultPlayers: Pick<FeedbackOptions, 'playSound' | 'playHaptic'> = {
   playSound: (name, samples, options) => {
     if (!context || !awake) return;
+    if (!speaker) {
+      sound(name, samples, options);
+      return;
+    }
     const asked = page.performance.now();
     void speaker.then(() => {
       if (page.performance.now() - asked <= LATE_MS) sound(name, samples, options);
