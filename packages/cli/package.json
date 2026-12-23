@@ -1,0 +1,36 @@
+{
+  "name": "@patine-ui/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Adds Patine Pro pieces and screens to a React Native or Expo project, as plain source.",
+  "license": "MIT",
+  "author": "Patine UI <support@patine.dev>",
+  "homepage": "https://patine.dev/docs/pro/installation",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/patine-ui/patine.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "patine",
+    "react native",
+    "expo",
+    "cli",
+    "registry"
+  ],
+  "bin": {
+    "patine": "src/index.js"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

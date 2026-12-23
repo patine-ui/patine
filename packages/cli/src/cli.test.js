@@ -1,0 +1,223 @@
+const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const { run } = require('./cli');
+
+const KEY = 'PATINE-0F1E2D3C-4B5A-4978-8796-000000000001';
+const ITEMS = {
+  receipt: {
+    dependencies: ['patine-ui@^0.4.5'],
+    registryDependencies: ['@patine-pro/kit'],
+    docs: 'Rebuild the app.',
+    files: [{ target: '@components/patine/receipt.tsx', content: 'receipt\nend\n' }],
+  },
+  kit: { files: [{ target: '@components/patine/kit/index.ts', content: 'kit\n' }] },
+  core: { dependencies: ['@patine-pro/core@^1.0.0'], files: [{ target: '@components/patine/core.ts', content: 'core\n' }] },
+  escape: { files: [{ target: '@components/../../a.ts', content: '' }] },
+};
+
+let base;
+let app;
+let home;
+let installs;
+let said;
+
+const fetch = async (url) => {
+  const { pathname } = new URL(url);
+  if (pathname === '/registry.json') return Response.json({ items: Object.keys(ITEMS).map((name) => ({ name })) });
+  const item = ITEMS[pathname.slice('/r/'.length, -'.json'.length)];
+  return item ? Response.json(item) : Response.json({ message: 'none' }, { status: 404 });
+};
+
+/** Runs the CLI in the app with nothing real but the disk and git. `answers` are what the user types. */
+const cli = (line, { answers, env = { PATINE_KEY: KEY }, ...rest } = {}) =>
+  run(line.split(' ').filter(Boolean), {
+    cwd: app,
+    home,
+    env,
+    platform: 'linux',
+    interactive: Boolean(answers),
+    fetch,
+    ask: async () => answers.shift(),
+    spawn: (program, args, options) => {
+      if (program === 'git') return spawnSync(program, args, options);
+      installs.push({ command: [program, ...args].join(' '), cwd: options.cwd });
+      return { status: 0 };
+    },
+    out: (text) => said.push(text),
+    error: (text) => said.push(text),
+    ...rest,
+  });
+
+const write = (file, text) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text);
+};
+const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
+const output = () => said.join('\n');
+
+beforeEach(() => {
+  base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'patine-cli-')));
+  app = path.join(base, 'app');
+  home = path.join(base, 'home');
+  fs.mkdirSync(home);
+  write(path.join(app, 'package.json'), '{}');
+  installs = [];
+  said = [];
+});
+afterEach(() => fs.rmSync(base, { recursive: true, force: true }));
+
+describe('add', () => {
+  it('writes the item and what it needs, installs, and remembers the folder', async () => {
+    expect(await cli('add receipt', { answers: ['lib/ui'] })).toBe(0);
+    expect(read(app, 'lib/ui/patine/receipt.tsx')).toBe('receipt\nend\n');
+    expect(read(app, 'lib/ui/patine/kit/index.ts')).toBe('kit\n');
+    expect(JSON.parse(read(app, 'patine.json'))).toEqual({ components: 'lib/ui' });
+    expect(installs).toEqual([{ command: 'npm install patine-ui@^0.4.5', cwd: app }]);
+    expect(output()).toContain('receipt, kit: 2 written.');
+    expect(output()).toContain('Rebuild the app.');
+    said = [];
+    expect(await cli('add @patine-pro/receipt')).toBe(0);
+    expect(output()).toContain('0 written, 2 already there');
+  });
+
+  it('shows everything and touches nothing with --dry-run', async () => {
+    write(path.join(app, 'components/patine/receipt.tsx'), 'mine');
+    const before = fs.readdirSync(app, { recursive: true });
+    expect(await cli('add receipt --dry-run')).toBe(0);
+    expect(said).toEqual([
+      'differs components/patine/receipt.tsx',
+      'write   components/patine/kit/index.ts',
+      'run     npm install patine-ui@^0.4.5',
+      'Dry run: nothing was written or installed.',
+    ]);
+    expect(fs.readdirSync(app, { recursive: true })).toEqual(before);
+    expect(installs).toEqual([]);
+  });
+
+  describe('over a file that was changed', () => {
+    const file = () => path.join(app, 'components/patine/receipt.tsx');
+    beforeEach(() => {
+      write(path.join(app, 'patine.json'), '{"components":"components"}');
+      write(file(), 'mine\r\n');
+    });
+
+    it.each([
+      ['stops when it cannot ask', 'add receipt', undefined, 2, 'mine\r\n', false],
+      ['keeps it with --yes', 'add receipt --yes', undefined, 0, 'mine\r\n', true],
+      ['keeps it on a no', 'add receipt', [''], 0, 'mine\r\n', true],
+      ['replaces it on a yes', 'add receipt', ['y'], 0, 'receipt\r\nend\r\n', true],
+      ['replaces it with --overwrite, line endings kept', 'add receipt --overwrite', undefined, 0, 'receipt\r\nend\r\n', true],
+    ])('%s', async (_, line, answers, code, content, others) => {
+      expect(await cli(line, { answers })).toBe(code);
+      expect(fs.readFileSync(file(), 'utf8')).toBe(content);
+      expect(fs.existsSync(path.join(app, 'components/patine/kit/index.ts'))).toBe(others);
+      if (!line.includes('overwrite')) expect(output()).toContain('  components/patine/receipt.tsx');
+    });
+
+    it('takes only its line endings as no change', async () => {
+      write(file(), 'receipt\r\nend\r\n');
+      expect(await cli('add receipt')).toBe(0);
+      expect(output()).toContain('1 written, 1 already there');
+    });
+  });
+
+  it('says what was written and what was not when the disk refuses', async () => {
+    write(path.join(app, 'components/patine/kit'), 'a file where a folder goes');
+    expect(await cli('add receipt --yes')).toBe(1);
+    expect(output()).toMatch(/Written:\n {2}components\/patine\/receipt\.tsx\nNot written:\n {2}components\/patine\/kit\/index\.ts/);
+    expect(installs).toEqual([]);
+  });
+
+  it.each([
+    ['an unknown item among good ones', 'add receipt kitt --yes', 1, 'Did you mean kit?'],
+    ['a target outside the project', 'add escape --yes', 1, "isn't a place in your project"],
+    ['a private package before login', 'add core --yes', 1, 'Run `patine login`'],
+    ['the folder question with no one to ask', 'add receipt', 2, 'Pass --yes'],
+    ['no item', 'add', 2, 'Say which items'],
+    ['a bad name', 'add ../x', 2, 'not an item name'],
+    ['an unknown flag', 'add receipt --force', 2, '--force'],
+    ['an unknown command', 'remove receipt', 2, 'no command "remove"'],
+    ['a folder that is not there', 'add receipt --cwd nowhere', 2, 'There is no folder'],
+    ['a folder with no project', 'add receipt --cwd ../home', 2, 'no package.json'],
+  ])('writes nothing after %s', async (_, line, code, message) => {
+    expect(await cli(line)).toBe(code);
+    expect(output()).toContain(message);
+    expect(fs.readdirSync(app)).toEqual(['package.json']);
+  });
+
+  it('asks for a login without a key', async () => {
+    expect(await cli('add receipt --yes', { env: {} })).toBe(1);
+    expect(output()).toContain('Run `patine login`');
+  });
+});
+
+describe('login', () => {
+  const TOKEN = `//registry.patine.dev/npm/:_authToken=${KEY}\n`;
+  const SCOPE = '@patine-pro:registry=https://registry.patine.dev/npm/\n';
+
+  it("saves the key in the user's file, the registry in the project's, and then add needs nothing more", async () => {
+    write(path.join(home, '.npmrc'), 'other=1\n');
+    expect(await cli('login', { answers: [` ${KEY} `], env: {} })).toBe(0);
+    expect(read(home, '.npmrc')).toBe(`other=1\n${TOKEN}`);
+    expect(read(app, '.npmrc')).toBe(SCOPE);
+    expect(output()).not.toContain(KEY);
+    if (process.platform !== 'win32') expect(fs.statSync(path.join(home, '.npmrc')).mode & 0o777).toBe(0o600);
+    expect(await cli('add core --yes', { env: {} })).toBe(0);
+    expect(installs.map(({ command }) => command)).toEqual(['npm install @patine-pro/core@^1.0.0']);
+  });
+
+  it("names the registry at the workspace's root, where every package manager reads it", async () => {
+    write(path.join(app, 'yarn.lock'), '');
+    write(path.join(app, 'apps/mobile/package.json'), '{}');
+    expect(await cli('login --cwd apps/mobile')).toBe(0);
+    expect(read(app, '.npmrc')).toBe(SCOPE);
+    expect(fs.existsSync(path.join(app, 'apps/mobile/.npmrc'))).toBe(false);
+  });
+
+  it('puts both lines in the user file outside a project', async () => {
+    expect(await cli('login --cwd ../home')).toBe(0);
+    expect(read(home, '.npmrc')).toBe(TOKEN + SCOPE);
+  });
+
+  it.each([
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: npm expands it
+    ['takes', '', '${PATINE_KEY}\n'],
+    ['ignores', '.npmrc\n', `${KEY}\n`],
+  ])('in a home folder kept in git, which %s .npmrc', async (_, ignore, token) => {
+    execFileSync('git', ['init', '-q', home]);
+    write(path.join(home, '.gitignore'), ignore);
+    expect(await cli('login')).toBe(0);
+    expect(read(home, '.npmrc')).toBe(`//registry.patine.dev/npm/:_authToken=${token}`);
+  });
+
+  it('gives a later Yarn the lines for its own config', async () => {
+    write(path.join(app, 'package.json'), '{"packageManager":"yarn@4.6.0"}');
+    expect(await cli('login')).toBe(0);
+    expect(output()).toContain('npmRegistryServer: "https://registry.patine.dev/npm"');
+  });
+
+  it('saves nothing when the registry refuses the key', async () => {
+    const refuse = async () => Response.json({ message: 'Not active.' }, { status: 403 });
+    expect(await cli('login', { fetch: refuse })).toBe(1);
+    expect(output()).toContain('Not active.');
+    expect(fs.existsSync(path.join(home, '.npmrc'))).toBe(false);
+  });
+
+  it('never asks where no one can answer', async () => {
+    expect(await cli('login', { env: {} })).toBe(2);
+    expect(output()).toContain('--key');
+  });
+});
+
+it.each([
+  ['list', 0, 'receipt\nkit\ncore\nescape'],
+  ['--version', 0, require('../package.json').version],
+  ['--help', 0, 'patine add <item...>'],
+  ['', 2, 'patine add <item...>'],
+])('answers %p', async (line, code, text) => {
+  expect(await cli(line)).toBe(code);
+  expect(output()).toContain(text);
+});

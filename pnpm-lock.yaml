@@ -133,6 +133,8 @@ importers:
         specifier: ~6.0.3
         version: 6.0.3
 
+  packages/cli: {}
+
   packages/icons:
     devDependencies:
       patine-ui:
