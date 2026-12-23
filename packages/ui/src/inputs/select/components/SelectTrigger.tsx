@@ -28,7 +28,7 @@ export const SelectTrigger = <T,>({ selected, multiple, chips, onRemove, disable
             aria-label={`Remove ${option.label}`}
             style={[styles.chip, themed(theme).chip, slots?.chip]}
           >
-            <Text size="sm" weight="medium" color="primary" style={slots?.chipText}>
+            <Text size="sm" weight="medium" color="primaryText" style={slots?.chipText}>
               {option.label} ×
             </Text>
           </Touchable>

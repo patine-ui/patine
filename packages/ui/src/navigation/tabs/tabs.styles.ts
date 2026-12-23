@@ -40,7 +40,7 @@ export const themed = createStyles((t) => {
     pill: { backgroundColor: t.dark ? t.colors.ripple : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
     underlineAcross: { height: look.indicatorSize, borderTopLeftRadius: look.indicatorSize, borderTopRightRadius: look.indicatorSize },
     underlineDown: { width: look.indicatorSize },
-    underline: { backgroundColor: t.colors.primary },
+    underline: { backgroundColor: t.colors.primaryText },
     pillsTab: { minHeight: look.pillHeight, paddingHorizontal: t.spacing.md, borderRadius: t.radius.sm },
     underlineTab: { minHeight: look.underlineHeight, paddingHorizontal: t.spacing.lg },
     label: { gap: t.spacing.xs },

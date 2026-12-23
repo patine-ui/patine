@@ -105,7 +105,7 @@ export const sheetStyles = createStyles((t) => ({
   },
   dropdown: { backgroundColor: t.colors.sheet, borderColor: t.colors.border, borderRadius: t.radius.md, boxShadow: t.shadows.lg },
   dropdownFooter: { borderTopColor: t.colors.border, paddingHorizontal: t.spacing.lg },
-  chevronOpen: { borderColor: t.colors.primary },
+  chevronOpen: { borderColor: t.colors.primaryText },
   chevronClosed: { borderColor: t.colors.textSecondary },
   pressArea: { borderRadius: t.radius.md },
   round: { borderRadius: t.radius.full },

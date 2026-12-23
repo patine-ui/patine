@@ -3,7 +3,7 @@ import type { TabBarLook } from './tabbar.types';
 export const TABBAR_LOOK: TabBarLook = {
   height: 64,
   background: 'background',
-  selectedColor: 'primary',
+  selectedColor: 'primaryText',
   marker: 'primaryMuted',
   markerInset: 6,
   labelSize: 'xs',

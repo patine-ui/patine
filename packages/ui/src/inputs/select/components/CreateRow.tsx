@@ -28,13 +28,13 @@ export const CreateRow = ({ id, active, ring, text, label, onCreate, theme, slot
         slots?.createOption,
       ]}
     >
-      <Text size="lg" weight="medium" color="primary" style={sheet.leading}>
+      <Text size="lg" weight="medium" color="primaryText" style={sheet.leading}>
         {CREATE_ICON}
       </Text>
       <Text
         theme={theme}
         weight="medium"
-        color="primary"
+        color="primaryText"
         numberOfLines={1}
         style={[startAlign[dir], styles.flex, slots?.createOptionLabel]}
       >

@@ -36,7 +36,7 @@ export const TOAST_ACCENT: Record<ToastType, keyof Theme['colors']> = {
   success: 'success',
   error: 'danger',
   warning: 'warning',
-  info: 'primary',
+  info: 'primaryText',
   loading: 'textSecondary',
 };
 

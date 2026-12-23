@@ -32,7 +32,7 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
     const on = item.end === active;
     return (
       <View style={themed(theme).gapXs}>
-        <Text theme={theme} size="xs" weight="medium" color={on ? 'primary' : 'textSecondary'}>
+        <Text theme={theme} size="xs" weight="medium" color={on ? 'primaryText' : 'textSecondary'}>
           {item.label}
         </Text>
         <Touchable
@@ -41,7 +41,7 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
           {...radio(item)}
           style={[styles.rangeBox, themed(theme).box, on && themed(theme).boxOn]}
         >
-          <Text theme={theme} size="lg" font="numeric" weight="medium" color={on ? 'primary' : 'text'}>
+          <Text theme={theme} size="lg" font="numeric" weight="medium" color={on ? 'primaryText' : 'text'}>
             {item.time}
           </Text>
         </Touchable>

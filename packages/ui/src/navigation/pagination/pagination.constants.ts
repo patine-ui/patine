@@ -13,5 +13,5 @@ export const PAGINATION_LOOK: PaginationLook = {
   padding: 8,
   radius: 'sm',
   marker: 'primaryMuted',
-  current: 'primary',
+  current: 'primaryText',
 };

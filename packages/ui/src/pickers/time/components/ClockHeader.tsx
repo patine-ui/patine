@@ -28,7 +28,7 @@ export const ClockHeader = ({ dial, theme, testID }: ClockPartProps) => {
         aria-checked={active}
         style={[styles.periodHalf, active && themed(theme).halfOn]}
       >
-        <Text theme={theme} size="sm" weight="medium" color={active ? 'primary' : 'textSecondary'}>
+        <Text theme={theme} size="sm" weight="medium" color={active ? 'primaryText' : 'textSecondary'}>
           {dial.periods[isPM ? 1 : 0]}
         </Text>
       </Touchable>

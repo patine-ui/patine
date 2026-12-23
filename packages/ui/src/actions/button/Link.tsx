@@ -35,7 +35,7 @@ export const Link = ({
     <Text
       theme={themeProp}
       role="link"
-      color={disabled ? 'textDisabled' : held ? 'textSecondary' : (color ?? 'text')}
+      color={disabled ? 'textDisabled' : held ? 'textSecondary' : color === 'primary' ? 'primaryText' : (color ?? 'text')}
       weight={weight}
       aria-disabled={disabled}
       {...handlers}

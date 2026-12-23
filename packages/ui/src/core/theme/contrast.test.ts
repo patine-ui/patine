@@ -9,9 +9,17 @@ import { getPillColors } from '@/display/pill/pill.utils';
 import { ALERT_VARIANT } from '@/feedback/alert/alert.constants';
 import { getAlertAccent } from '@/feedback/alert/alert.utils';
 import { CHECKBOX_LOOK } from '@/inputs/checkbox/checkbox.constants';
+import { themed as checkboxStyles } from '@/inputs/checkbox/checkbox.styles';
 import { RADIO_LOOK } from '@/inputs/radio/radio.constants';
+import { themed as radioStyles } from '@/inputs/radio/radio.styles';
+import { themed as segmentedStyles } from '@/inputs/segmented/segmented.styles';
+import { themed as sliderStyles } from '@/inputs/slider/slider.styles';
 import { themed as switchStyles } from '@/inputs/switch/switch.styles';
+import { themed as pageStyles } from '@/navigation/pagination/pagination.styles';
+import { STEP_STATUS, STEPS_LOOK } from '@/navigation/steps/steps.constants';
+import { getStepColors } from '@/navigation/steps/steps.utils';
 import { TABBAR_LOOK } from '@/navigation/tabbar/tabbar.constants';
+import { themed as tabsStyles } from '@/navigation/tabs/tabs.styles';
 import { TOOLTIP_LOOK } from '@/overlays/tooltip/tooltip.constants';
 import type { DayState } from '@/pickers/calendar/calendar.types';
 import { getDayTextColor } from '@/pickers/calendar/calendar.utils';
@@ -115,6 +123,63 @@ const pairsOf = (theme: Theme): Pair[] => {
   ];
 };
 
+/** What's written or drawn in the primary color or on it, which has to read whatever primary the app picks. */
+const primaryPairsOf = (theme: Theme): Pair[] => {
+  const { colors } = theme;
+  const checkbox = checkboxStyles(theme);
+  const radio = radioStyles(theme);
+  const slider = sliderStyles(theme);
+  const track = switchStyles(theme);
+  const paging = pageStyles(theme);
+  const button = getButtonColors(colors, BUTTON_VARIANT.default);
+  const badge = getBadgeColors(colors, BADGE_VARIANT.default);
+  return [
+    ['button', button.text, button.background, TEXT],
+    ['badge', badge.text, badge.background, TEXT],
+    ['checkbox mark', checkbox.check.borderColor, checkbox.fill.backgroundColor, CONTROL],
+    ['checkbox dash', checkbox.dash.backgroundColor, checkbox.fill.backgroundColor, CONTROL],
+    ['radio dot', radio.dot.backgroundColor, radio.fill.backgroundColor, CONTROL],
+    ['switch thumb, on', track.thumbOn.backgroundColor, track.on.backgroundColor, CONTROL],
+    ['switch spinner, on', colors.primary, track.thumbOn.backgroundColor, CONTROL],
+    ['slider mark', slider.markOn.backgroundColor, slider.fill.backgroundColor, CONTROL],
+    ['slider value label', colors.background, slider.valueLabel.backgroundColor, TEXT],
+    ['chosen day', getDayTextColor({ ...DAY, selected: true }, colors), colors.primary, TEXT],
+    ...[colors.background, colors.surface, colors.sheet].flatMap((page): Pair[] => {
+      const tinted = paint(colors.primaryMuted, page);
+      const pill = getPillColors(colors, 'secondary', true);
+      const pressed = colors[TOGGLE_LOOK.onText];
+      return [
+        ...Object.values(STEP_STATUS).map((status): Pair => {
+          const step = getStepColors(colors, STEPS_LOOK, status);
+          return [`${status} step`, step.ink, step.fill, TEXT];
+        }),
+        ['link, field action or check', colors.primaryText, page, TEXT],
+        ['today', getDayTextColor({ ...DAY, today: true }, colors), page, TEXT],
+        ['tab underline', tabsStyles(theme).underline.backgroundColor, page, CONTROL],
+        ['tab label', tabsStyles(theme).underlineActive.color, page, TEXT],
+        ['progress label', colors.textSecondary, page, TEXT],
+        ['stepper', colors.text, page, TEXT],
+        ['toggle', pressed, paint(colors[TOGGLE_LOOK.onFill], page), TEXT],
+        ['pill', pill.text, paint(pill.background, page), TEXT],
+        ['chip', segmentedStyles(theme).labelOn.color, tinted, TEXT],
+        ['select chip or avatar initials', colors.primaryText, tinted, TEXT],
+        ['tab bar item', colors[TABBAR_LOOK.selectedColor], paint(colors[TABBAR_LOOK.marker], page), TEXT],
+        ['current page', paging.current.color, paint(paging.marker.backgroundColor, page), TEXT],
+      ];
+    }),
+  ];
+};
+
+const failuresOf = (pairs: Pair[]) =>
+  pairs
+    .map(([name, color, on, min]) => ({
+      name,
+      ratio: contrast(color, on),
+      min,
+    }))
+    .filter(({ ratio, min }) => ratio < min)
+    .map(({ name, ratio, min }) => `${name}: ${ratio.toFixed(2)} of ${min}`);
+
 describe('contrast', () => {
   const lime = { colors: { primary: '#C4F82A' } };
   it.each([
@@ -133,14 +198,17 @@ describe('contrast', () => {
     ['light', lightTheme],
     ['dark', darkTheme],
   ])('in %s is AA', (_scheme, theme) => {
-    const failing = pairsOf(theme)
-      .map(([name, color, on, min]) => ({
-        name,
-        ratio: contrast(color, on),
-        min,
-      }))
-      .filter(({ ratio, min }) => ratio < min)
-      .map(({ name, ratio, min }) => `${name}: ${ratio.toFixed(2)} of ${min}`);
-    expect(failing).toEqual([]);
+    expect(failuresOf(pairsOf(theme))).toEqual([]);
+  });
+
+  it.each([
+    ['light', lightTheme],
+    ['dark', darkTheme],
+    ...['#C4F82A', '#3B82F6', '#1E1B4B'].flatMap((primary): [string, Theme][] => [
+      [`light with ${primary}`, createTheme({ colors: { primary } })],
+      [`dark with ${primary}`, createTheme({ colors: { primary } }, darkTheme)],
+    ]),
+  ])('what is in or on the primary color reads in %s', (_scheme, theme) => {
+    expect(failuresOf(primaryPairsOf(theme))).toEqual([]);
   });
 });

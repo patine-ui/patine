@@ -9,7 +9,7 @@ import { styles } from './components.styles';
 
 interface CheckMarkProps {
   on: boolean;
-  /** Default: the theme's primary, or the `color` in `style` */
+  /** Default: the theme's `primaryText`, or the `color` in `style` */
   color?: string;
   style?: StyleProp<TextStyle>;
 }
@@ -22,7 +22,7 @@ export const CheckMark = ({ on, color, style }: CheckMarkProps) => {
   const { color: own, ...box } = StyleSheet.flatten(style) ?? {};
   return (
     <FeelView aria-hidden style={[styles.checkMark, cs.ltr, box as ViewStyle, popped]}>
-      <View style={[styles.checkArms, strokeOf(String(own ?? color ?? theme.colors.primary))]} />
+      <View style={[styles.checkArms, strokeOf(String(own ?? color ?? theme.colors.primaryText))]} />
     </FeelView>
   );
 };

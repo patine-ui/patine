@@ -7,7 +7,7 @@ import type { SpinnerProps } from './spinner.types';
 
 /** A turning ring in a theme color, the same on every platform, named "Loading" for screen readers. Three still dots when reducing motion. */
 export const Spinner = ({
-  color = 'primary',
+  color = 'primaryText',
   size = 'small',
   animating = true,
   hidesWhenStopped = true,

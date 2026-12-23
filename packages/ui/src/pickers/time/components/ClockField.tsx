@@ -49,7 +49,7 @@ export const ClockField = ({ field, dial, theme, testID }: ClockFieldProps) => {
       style={[styles.field, themed(theme).fieldButton, active && themed(theme).fieldButtonOn]}
       testID={id}
     >
-      <Text theme={theme} size="xl" font="numeric" color={active ? 'primary' : 'text'} style={styles.fieldText}>
+      <Text theme={theme} size="xl" font="numeric" color={active ? 'primaryText' : 'text'} style={styles.fieldText}>
         {dial.fieldText(field)}
       </Text>
     </Touchable>

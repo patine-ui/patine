@@ -10,7 +10,7 @@ export const LoadingState = ({ text, renderLoading, theme, slots }: LoadingState
       renderLoading(theme)
     ) : (
       <>
-        <SpinRing color={theme.colors.primary} />
+        <SpinRing color={theme.colors.primaryText} />
         <Text size="sm" color="textSecondary" style={slots?.loadingText}>
           {text}
         </Text>

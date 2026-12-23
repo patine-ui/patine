@@ -46,11 +46,11 @@ export const Avatar = ({
     >
       {picture.showFallback ? (
         fallback ? (
-          <ContentColor color={theme.colors.primary}>{fallback}</ContentColor>
+          <ContentColor color={theme.colors.primaryText}>{fallback}</ContentColor>
         ) : (
           <Text
             weight={AVATAR_LOOK.weight}
-            color="primary"
+            color="primaryText"
             maxFontSizeMultiplier={1}
             style={getInitialsSize(side, AVATAR_LOOK.initials)}
             aria-hidden

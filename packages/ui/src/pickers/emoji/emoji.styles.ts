@@ -39,7 +39,7 @@ export const themed = createStyles((t) => ({
   empty: { padding: t.spacing.xl },
   bar: { borderColor: t.colors.border },
   tab: { borderRadius: t.radius.sm },
-  indicatorOn: { backgroundColor: t.colors.primary },
+  indicatorOn: { backgroundColor: t.colors.primaryText },
   header: { paddingHorizontal: t.spacing.sm, paddingTop: t.spacing.sm, gap: t.spacing.sm },
   toneButton: { width: SEARCH_HEIGHT, height: SEARCH_HEIGHT, backgroundColor: t.colors.surface, borderRadius: t.radius.md },
   toneMenu: { marginHorizontal: t.spacing.sm, backgroundColor: t.colors.surface, borderRadius: t.radius.md },

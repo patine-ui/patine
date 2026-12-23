@@ -18,7 +18,7 @@ export const FieldButton = ({ label, spokenLabel, onPress, theme, style }: Field
     style={label ? themed(theme).button : styles.clear}
   >
     {label ? (
-      <Text size="sm" weight="medium" color="primary" style={[styles.action, style]}>
+      <Text size="sm" weight="medium" color="primaryText" style={[styles.action, style]}>
         {label}
       </Text>
     ) : (

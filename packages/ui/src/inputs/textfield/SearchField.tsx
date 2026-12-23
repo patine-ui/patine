@@ -91,7 +91,7 @@ export const SearchField = ({
             }}
             style={[styles.cancel, sheet.cancel]}
           >
-            <Text color="primary">{labels.cancel}</Text>
+            <Text color="primaryText">{labels.cancel}</Text>
           </Touchable>
         ) : null}
       </View>

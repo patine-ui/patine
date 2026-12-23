@@ -217,7 +217,7 @@ export const getDayTextColor = (state: DayState, colors: Theme['colors']) => {
   if (state.disabled) return colors.textDisabled;
   if (state.marking?.textColor !== undefined) return state.marking.textColor;
   if (state.outside) return colors.textSecondary;
-  return state.today ? colors.primary : colors.text;
+  return state.today ? colors.primaryText : colors.text;
 };
 
 export const getDaySize = (dayHeight: number) => Math.min(dayHeight - 4, MAX_DAY_SIZE);
