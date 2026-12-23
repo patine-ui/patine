@@ -1,7 +1,8 @@
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
-import { FeelView, useGlowStyle, useLiftStyle, usePressFeel, useSpringPop, withFeel } from '@/core/animation';
+import { DURATION, FeelView, useGlowStyle, useHoverTransition, useLiftStyle, usePressFeel, useSpringPop, withFeel } from '@/core/animation';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
+import { COLOR_CHANGES } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { useRadioGroup } from './RadioGroupContext';
 import { CIRCLE_FEEL, RADIO_VARIANT } from './radio.constants';
@@ -32,7 +33,8 @@ export const RadioGroupItem = ({ value, disabled: disabledProp = false, style, s
   );
 
   const boxed = group.variant === RADIO_VARIANT.card;
-  const card = boxed && [sheet.card, group.horizontal && styles.share, selected ? sheet.cardOn : group.invalid && sheet.invalid];
+  const eased = useHoverTransition(DURATION.fast, COLOR_CHANGES);
+  const card = boxed && [eased, sheet.card, group.horizontal && styles.share, selected ? sheet.cardOn : group.invalid && sheet.invalid];
 
   return (
     <ChoiceRow

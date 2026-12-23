@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import {
@@ -61,6 +62,8 @@ export const useSlider = (props: SliderProps) => {
   const values = drag ?? committed;
   const inset = look.thumbWidth / 2;
 
+  const tick = (at = min) => giveTick(valueToFraction(at, min, max));
+
   const touch = useSliderDrag({
     fractions: values.map((v) => valueToFraction(v, min, max)),
     width,
@@ -77,6 +80,7 @@ export const useSlider = (props: SliderProps) => {
       const next = moveThumb(from, live.current.thumb, snap(min + fraction * (max - min)));
       if (sameValues(next, from)) return;
       live.current.drag = next;
+      tick(next[live.current.thumb]);
       setDrag(next);
       (props.onValueChanging as ((value: number | SliderRange) => void) | undefined)?.(report(next));
     },
@@ -85,13 +89,19 @@ export const useSlider = (props: SliderProps) => {
       live.current.drag = null;
       setDrag(null);
       setDragging(null);
-      if (next && !sameValues(next, committed)) commit(next);
+      if (!next || sameValues(next, committed)) return;
+      commit(next);
+      // On a mark or against an end, it clicks into place.
+      const landed = next[live.current.thumb];
+      if (landed === min || landed === max || markValues.some((mark) => mark === landed)) giveFeedback('detent');
     },
   });
 
   const setThumb = (index: number, value: number) => {
     const next = moveThumb(committed, index, snap(value));
-    if (!sameValues(next, committed)) commit(next);
+    if (sameValues(next, committed)) return;
+    commit(next);
+    tick(next[index]);
   };
   const keyStep = getKeyStep(min, max, step);
   const pageStep = Math.max(keyStep, (max - min) * PAGE_FRACTION);

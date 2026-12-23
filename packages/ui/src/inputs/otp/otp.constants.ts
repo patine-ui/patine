@@ -13,6 +13,8 @@ export const OTP_DROPPED_CHARS = {
   text: /[^0-9a-z]/gi,
 } as const;
 
+/** How much higher each character sounds than the one before. */
+export const OTP_PITCH = 0.03;
 export const DEFAULT_OTP_LENGTH = 6;
 /** What a `secureTextEntry` cell shows for each character. */
 export const SECURE_DOT = '•';

@@ -3,6 +3,7 @@ import type { HostInstance, KeyDownEvent, TextInput, TextInputProps } from 'reac
 
 import { announce } from '@/core/a11y/a11y.utils';
 import { swallowKeyUp } from '@/core/a11y/keyboard.utils';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import { DEFAULT_SEPARATORS, HELD_KEY_MS, SUGGESTION_LIMIT } from '@/inputs/tags/tags.constants';
@@ -83,6 +84,7 @@ export const useTagInput = ({
     type(result.refused.join(`${separators[0] ?? ','} `));
     setMessage(result.message);
     if (result.added.length > 0) {
+      giveFeedback('pop');
       setTags(result.tags);
       announce(labels.added.replace('{tag}', () => result.added.join(', ')));
     }
@@ -95,6 +97,7 @@ export const useTagInput = ({
   const removeAt = (index: number) => {
     const tag = tags[index];
     if (tag === undefined) return;
+    giveFeedback('delete');
     setTags(tags.filter((_, i) => i !== index));
     setMessage(undefined);
     announce(labels.removed.replace('{tag}', () => tag));

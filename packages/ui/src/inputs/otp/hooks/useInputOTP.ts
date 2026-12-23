@@ -2,8 +2,9 @@ import { type ComponentRef, useImperativeHandle, useRef } from 'react';
 import type { TextInput } from 'react-native';
 
 import { useFocus } from '@/core/a11y/hooks/useFocus';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { DEFAULT_OTP_LENGTH, OTP_INPUT_MODE } from '@/inputs/otp/otp.constants';
+import { DEFAULT_OTP_LENGTH, OTP_INPUT_MODE, OTP_PITCH } from '@/inputs/otp/otp.constants';
 import type { InputOTPProps, InputOTPState } from '@/inputs/otp/otp.types';
 import { getCells, sanitizeCode } from '@/inputs/otp/otp.utils';
 
@@ -35,6 +36,10 @@ export const useInputOTP = ({
   const changeText = (text: string) => {
     const next = sanitizeCode(text, length, inputMode);
     if (next === code) return;
+    // Each character a little higher than the last, and the last one lands.
+    if (next.length < code.length) giveFeedback('delete', { volume: 0.6 });
+    else if (next.length === length) giveFeedback('detent');
+    else giveFeedback('press', { rate: 1 + OTP_PITCH * next.length });
     setCode(next);
     if (next.length === length) onComplete?.(next);
   };

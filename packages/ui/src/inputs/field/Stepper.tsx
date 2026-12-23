@@ -2,6 +2,7 @@ import { focusRing, hitSlopFor } from '@/core/a11y/a11y.utils';
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { cs } from '@/core/core.styles';
+import { giveStep } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
@@ -42,11 +43,13 @@ export const Stepper = ({
   const sheet = themed(theme);
   const { focusVisible, onFocus, onBlur } = useFocusVisible();
   const text = formatValue(current);
-  const go = (steps: number) => {
-    const next = stepValue(current, steps, range);
-    if (next !== current) setCurrent(next);
+  const settle = (next: number) => {
+    if (next === current) return;
+    giveStep(next - current);
+    setCurrent(next);
   };
-  const jump = (to: number | undefined) => (to === undefined || to === current ? undefined : () => setCurrent(to));
+  const go = (steps: number) => settle(stepValue(current, steps, range));
+  const jump = (to: number | undefined) => (to === undefined || to === current ? undefined : () => settle(to));
 
   const button = (direction: 1 | -1) => (
     <StepButton

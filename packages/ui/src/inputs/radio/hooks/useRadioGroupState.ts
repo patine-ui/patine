@@ -1,4 +1,5 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { RadioGroupContextValue } from '@/inputs/radio/radio.types';
 
@@ -13,10 +14,14 @@ export const useRadioGroupState = ({ value: valueProp, defaultValue, onValueChan
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });
+  const select = (next: string) => {
+    if (next !== value) giveFeedback('select');
+    setValue(next);
+  };
   return {
     value,
-    select: setValue,
+    select,
     ...look,
-    roving: useRovingGroup(value, setValue),
+    roving: useRovingGroup(value, select),
   };
 };

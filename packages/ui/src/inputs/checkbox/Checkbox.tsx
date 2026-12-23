@@ -37,6 +37,7 @@ export const Checkbox = ({
         role="checkbox"
         tint={false}
         checked={checked}
+        feedback={nextChecked(checked) ? 'on' : 'off'}
         controlAtEnd={controlPosition === CONTROL_POSITION.end}
         onPress={() => setChecked(nextChecked(checked))}
         control={

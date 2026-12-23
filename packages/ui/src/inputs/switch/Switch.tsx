@@ -49,6 +49,7 @@ export const Switch = ({
         checked={checked}
         controlAtEnd={controlPosition === CONTROL_POSITION.end}
         aria-busy={loading}
+        feedback={checked ? 'off' : 'on'}
         onPress={loading ? undefined : () => setChecked(!checked)}
         control={
           <View aria-hidden style={[styles.track, sheet.track]}>

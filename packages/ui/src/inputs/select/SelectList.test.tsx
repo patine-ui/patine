@@ -12,6 +12,12 @@ const countries: SelectOption<string>[] = [
   { label: 'France', value: 'FR', group: 'Europe', description: 'République française' },
   { label: 'Spain', value: 'ES', group: 'Europe', disabled: true },
 ];
+// The tick is drawn with views; this one can be counted.
+jest.mock('@/core/components/CheckMark', () => {
+  const { Text } = require('react-native');
+  return { CheckMark: ({ on }: { on: boolean }) => (on ? <Text>✓</Text> : null) };
+});
+
 const tags: SelectOption<string>[] = ['React', 'TypeScript', 'Expo'].map((label) => ({
   label,
   value: label.toLowerCase(),
@@ -28,7 +34,8 @@ describe('SelectList', () => {
     await render(<SelectList options={tags} value="react" />);
     expect(screen.getByRole('button', { name: 'React' }).props.accessibilityState).toMatchObject({ selected: true });
     expect(screen.getByRole('button', { name: 'Expo' }).props.accessibilityState).toMatchObject({ selected: false });
-    expect(screen.getAllByText('✓')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'React' })).toHaveTextContent('React✓');
+    expect(screen.getByRole('button', { name: 'Expo' })).toHaveTextContent('Expo');
   });
 
   it('selects one option', async () => {

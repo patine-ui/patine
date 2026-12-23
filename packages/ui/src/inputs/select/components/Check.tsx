@@ -1,7 +1,6 @@
 import { FeelView, useSpringPop } from '@/core/animation';
-import { CHECK_MARK } from '@/core/core.constants';
+import { CheckMark } from '@/core/components/CheckMark';
 import { cs } from '@/core/core.styles';
-import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { styles as boxStyles, themed as boxThemed } from '@/inputs/checkbox/checkbox.styles';
 import { themed } from '@/inputs/select/select.styles';
@@ -25,9 +24,9 @@ export const Check = ({ selected, multiple, theme, style }: CheckProps) => {
   const sheet = themed(theme);
   if (!multiple) {
     return (
-      <Text weight="semibold" color="primaryText" style={[sheet.trailing, style]}>
-        {CHECK_MARK}
-      </Text>
+      <View style={sheet.trailing}>
+        <CheckMark on={selected} style={style} />
+      </View>
     );
   }
   return <BoxCheck selected={selected} theme={theme} style={[sheet.trailing, style]} />;

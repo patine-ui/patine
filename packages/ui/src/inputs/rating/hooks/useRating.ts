@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { LayoutChangeEvent, PointerEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { giveTick } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
@@ -45,14 +46,19 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const width = useRef(0);
 
   const set = (next: number) => {
-    if (next !== value) commit(next);
+    if (next === value) return;
+    commit(next);
+    // A drag has ticked its way here.
+    if (drag === null) giveTick(next / max);
   };
   // Touches come in screen coordinates; the stars run from the row's start, which is the right edge in RTL.
   const xAt = (fraction: number) => (rtl ? 1 - fraction : fraction) * width.current;
   const moveTo = (fraction: number) => {
     if (!grabbed.current) return;
-    live.current = ratingAt(xAt(fraction), geometry);
-    setDrag(live.current);
+    const next = ratingAt(xAt(fraction), geometry);
+    if (next !== live.current) giveTick(next / max);
+    live.current = next;
+    setDrag(next);
   };
   const pan = useTrackPan({
     // A row wider than its stars ignores touches in the empty space after them; a drag that starts on a star can still run past it.

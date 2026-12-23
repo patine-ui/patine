@@ -31,6 +31,7 @@ const OptionRowImpl = <T,>({
   const sheet = themed(theme);
   return (
     <Touchable
+      feedback={selected ? 'off' : 'select'}
       theme={theme}
       disabled={disabled}
       onPress={() => onToggle(option)}
