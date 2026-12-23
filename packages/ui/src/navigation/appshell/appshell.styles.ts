@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
 import { APPSHELL_LOOK } from './appshell.constants';
@@ -113,7 +113,8 @@ export const styles = StyleSheet.create({
   bar: { position: 'absolute', start: 0, end: 0, bottom: 0, zIndex: 2 },
   fab: { position: 'absolute', end: LOOK.fabOffset, bottom: '100%', marginBottom: LOOK.fabOffset, zIndex: 1 },
   skip: { position: 'absolute', start: 12, top: 12, zIndex: 4, paddingHorizontal: 14, height: 44, justifyContent: 'center' },
-  skipAway: { transform: [{ translateY: -80 }] },
+  // Clipped to nothing, as `VisuallyHidden` is: Tab still reaches it.
+  skipAway: { clip: 'rect(0 0 0 0)' } as ViewStyle,
   tip: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tipKeys: { marginStart: 10 },
   crumb: { fontWeight: '600' },
