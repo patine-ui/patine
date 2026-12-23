@@ -1,5 +1,7 @@
 import { GRID_ROLE } from '@/core/a11y/grid.utils';
+import { useEscape } from '@/core/a11y/hooks/useEscape';
 import { gridKeys, useFocusGrid } from '@/core/a11y/hooks/useFocusGrid';
+import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
@@ -72,6 +74,10 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
   const cells = useFocusGrid();
   const fontSize = getEmojiFontSize(grid.cellSize, emojiSize);
   const popover = useTonePopover(grid.cellSize, selection.select);
+  useReturnFocus(selection.toneMenuOpen);
+  useReturnFocus(!!popover.target);
+  // The skin tones close first, the popover over the menu; then Escape is the sheet's around the picker.
+  useEscape(popover.target ? popover.close : selection.toneMenuOpen ? selection.toggleToneMenu : undefined);
   const labels = { ...words.emoji.categories, ...categoryLabels };
 
   const renderRow = ({ item }: { item: EmojiRow }) =>

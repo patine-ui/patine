@@ -23,6 +23,7 @@ export const KEY = {
   pageUp: 'PageUp',
   pageDown: 'PageDown',
   enter: 'Enter',
+  escape: 'Escape',
 } as const;
 
 /** The screen-reader actions of an adjustable control, a slider or a wheel. */
