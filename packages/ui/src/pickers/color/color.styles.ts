@@ -1,12 +1,10 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { KNOB_SIZE } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { createStyles } from '@/core/theme/theme.utils';
 import { CHECKER_DARK, CHECKER_LIGHT, CHECKER_SIZE, PAD_THUMB_SIZE } from './color.constants';
-
-/** What a mouse can pick up and drag. */
-const GRAB = Platform.select({ web: { cursor: 'grab' } as object, default: {} });
 
 /** The thumbs ring the colour in white, so it shows on any colour. */
 const thumb = {
@@ -23,7 +21,7 @@ export const styles = StyleSheet.create({
   fill: { flex: 1 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap' },
   swatch: { alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
-  slider: { height: MIN_TOUCH_TARGET, justifyContent: 'center', ...GRAB },
+  slider: { height: MIN_TOUCH_TARGET, justifyContent: 'center', ...cs.grab },
   rail: { justifyContent: 'center' },
   track: { ...StyleSheet.absoluteFill, flexDirection: 'row', overflow: 'hidden' },
   sliderThumb: {
@@ -34,7 +32,6 @@ export const styles = StyleSheet.create({
     marginLeft: -KNOB_SIZE / 2,
   },
   pad: { overflow: 'hidden' },
-  grab: GRAB,
   layer: { ...StyleSheet.absoluteFill },
   layerRow: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
   layerColumn: { ...StyleSheet.absoluteFill, flexDirection: 'column' },

@@ -1,6 +1,7 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
+import { cs } from '@/core/core.styles';
 import { createStyles } from '@/core/theme/theme.utils';
 import {
   MARK_LABEL_BOX_WIDTH,
@@ -17,7 +18,7 @@ export const styles = StyleSheet.create({
   noCursor: { cursor: 'auto' },
   column: { flex: 1 },
   reserveValueLabel: { paddingTop: VALUE_LABEL_SPACE },
-  track: { height: MIN_TOUCH_TARGET, ...Platform.select({ web: { cursor: 'grab' } as object, default: {} }) },
+  track: { height: MIN_TOUCH_TARGET, ...cs.grab },
   markLabels: { marginTop: MARK_LABEL_OFFSET, minHeight: 20 },
   markLabelBox: { position: 'absolute', width: MARK_LABEL_BOX_WIDTH, alignItems: 'center' },
   rail: { position: 'absolute', start: 0, end: 0 },

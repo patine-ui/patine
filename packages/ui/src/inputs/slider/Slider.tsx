@@ -38,7 +38,7 @@ export const Slider = (props: SliderProps) => {
               style={[styles.track, disabled && styles.noCursor]}
               onLayout={slider.onLayout}
               {...slider.touch.hoverHandlers}
-              {...GRAB_HAND}
+              {...(disabled ? null : GRAB_HAND)}
               testID={testID ? `${testID}-track` : undefined}
             >
               <SliderTrack {...slider.fill} marks={slider.marks} geometry={slider.geometry} theme={theme} slots={slots} />

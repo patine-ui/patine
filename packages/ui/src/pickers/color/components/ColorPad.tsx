@@ -37,7 +37,7 @@ export const ColorPad = ({
   const moveY = (by: number) => onValueChange(x, clamp01(y + by));
   return (
     <View
-      style={[styles.pad, styles.grab, cs.ltr, heightOf(height), themed(theme).large, ring.style, slots?.pad]}
+      style={[styles.pad, cs.grab, cs.ltr, heightOf(height), themed(theme).large, ring.style, slots?.pad]}
       {...ring.handlers}
       {...thumb.trackProps}
       accessible
