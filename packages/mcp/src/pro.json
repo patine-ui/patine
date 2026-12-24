@@ -395,6 +395,16 @@
       "url": "https://patine.dev/blocks/agent-ask"
     },
     {
+      "name": "Agent Run",
+      "item": "agent-run",
+      "category": "block",
+      "tags": "Agent Run",
+      "description": "What an agent is doing, step by step, however many there are.",
+      "exports": ["AgentRun"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/blocks/agent-run"
+    },
+    {
       "name": "Banking",
       "item": "bank",
       "category": "screen",
