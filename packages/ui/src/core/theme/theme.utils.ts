@@ -106,6 +106,24 @@ export const createStyles = <S extends Record<string, ViewStyle | TextStyle | Im
   };
 };
 
+// Method syntax on purpose: TypeScript checks it bivariantly, so the DOM's MutationObserver (where present) fits this shape.
+interface PageObserver {
+  observe(target: object, options: typeof PAGE_DIRECTION): void;
+  disconnect(): void;
+}
+
+const PAGE_DIRECTION = { attributes: true, attributeFilter: ['dir'] };
+
+/** Calls `onChange` when the page's `dir` changes. A phone's direction changes with a restart only. */
+export const watchDirection = (onChange: () => void) => {
+  const page: { documentElement?: object } | undefined = Reflect.get(globalThis, 'document');
+  const Observer: (new (then: () => void) => PageObserver) | undefined = Reflect.get(globalThis, 'MutationObserver');
+  if (!IS_WEB || !page?.documentElement || !Observer) return () => undefined;
+  const observer = new Observer(onChange);
+  observer.observe(page.documentElement, PAGE_DIRECTION);
+  return () => observer.disconnect();
+};
+
 /** The app's own direction: `I18nManager.isRTL` on iOS and Android, the page's `dir` on the web (where React Native Web has no RTL flag). */
 export const getSystemDirection = (): LayoutDirection => {
   if (!IS_WEB) return I18nManager.isRTL ? 'rtl' : 'ltr';

@@ -12,7 +12,7 @@ import type { Labels } from './labels.types';
 import { COLOR_SCHEME, darkTheme, lightTheme } from './theme.constants';
 import { styles } from './theme.styles';
 import type { LayoutDirection, PatineProviderProps, PlatformOS, Theme } from './theme.types';
-import { getSystemDirection, mergeTheme, withFill, withReadablePrimary } from './theme.utils';
+import { getSystemDirection, mergeTheme, watchDirection, withFill, withReadablePrimary } from './theme.utils';
 
 interface ThemeContextValue {
   platform?: PlatformOS;
@@ -100,8 +100,19 @@ export const PatineProvider = ({
 /** The default words components show and say: English, or the provider's `labels` on top. */
 export const useLabels = (): Labels => useContext(ThemeContext)?.labels ?? DEFAULT_LABELS;
 
-/** Which way text runs: the nearest provider's `dir`, or the app's own (see `getSystemDirection`). */
-export const useDirection = (): LayoutDirection => useContext(ThemeContext)?.dir ?? getSystemDirection();
+const subscribeNone = () => () => undefined;
+const serverDirection = (): LayoutDirection => (IS_WEB ? 'ltr' : getSystemDirection());
+
+/**
+ * Which way text runs: the nearest provider's `dir`, or the app's own (see `getSystemDirection`). Only what's outside every
+ * provider, the root one first, watches the page. The server can't see the page's `dir`: it renders left to right, and the client
+ * corrects it.
+ */
+export const useDirection = (): LayoutDirection => {
+  const ctx = useContext(ThemeContext);
+  const system = useSyncExternalStore(ctx ? subscribeNone : watchDirection, getSystemDirection, serverDirection);
+  return ctx?.dir ?? system;
+};
 
 /** The platform pickers behave as on: the provider's `platform`, or the one they run on. */
 export const usePlatform = (): PlatformOS => useContext(ThemeContext)?.platform ?? Platform.OS;
@@ -110,7 +121,6 @@ const subscribeScheme = (onChange: () => void) => {
   const subscription = Appearance.addChangeListener(onChange);
   return () => subscription.remove();
 };
-const subscribeNone = () => () => undefined;
 const systemScheme = () => Appearance.getColorScheme();
 const noScheme = () => null;
 
@@ -141,14 +151,15 @@ export const useTheme = (override?: DeepPartial<Theme>): Theme => {
 export const ThemeScope = ({ theme: override, children }: { theme?: DeepPartial<Theme>; children: ReactNode }) => {
   const ctx = useContext(ThemeContext);
   const resolved = useTheme(override);
+  const dir = useDirection();
   const value = useMemo<ThemeContextValue>(
     () => ({
       platform: ctx?.platform,
       labels: ctx?.labels ?? DEFAULT_LABELS,
-      dir: ctx?.dir ?? getSystemDirection(),
+      dir,
       resolved,
     }),
-    [ctx?.platform, ctx?.labels, ctx?.dir, resolved]
+    [ctx?.platform, ctx?.labels, dir, resolved]
   );
   if (!override || resolved === ctx?.resolved) return children;
   return (

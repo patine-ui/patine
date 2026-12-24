@@ -52,4 +52,33 @@ describe('the direction box on the web', () => {
     screen.getByText('three inside');
     expect(mockBoxes).toEqual(['ltr', 'ltr', 'rtl', 'rtl']);
   });
+
+  it("follows the page's dir when it changes, with one observer for the app", async () => {
+    const page = { documentElement: { dir: 'ltr' } };
+    const seen: (() => void)[] = [];
+    const disconnect = jest.fn();
+    class Observer {
+      constructor(then: () => void) {
+        seen.push(then);
+      }
+      observe = jest.fn();
+      disconnect = disconnect;
+    }
+    Object.assign(globalThis, { document: page, MutationObserver: Observer });
+    const { unmount } = await render(
+      <PatineProvider>
+        <ThemeScope theme={OVERRIDE}>
+          <Text>inside</Text>
+        </ThemeScope>
+      </PatineProvider>
+    );
+    mockBoxes.length = 0;
+    page.documentElement.dir = 'rtl';
+    await act(async () => seen[0]?.());
+    expect(mockBoxes).toEqual(['rtl', 'rtl']);
+    expect(seen).toHaveLength(1);
+    await unmount();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    Object.assign(globalThis, { document: undefined, MutationObserver: undefined });
+  });
 });
