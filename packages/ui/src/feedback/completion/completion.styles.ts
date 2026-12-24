@@ -1,27 +1,22 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { COMPLETION_SIZE, markScaleOf } from './completion.constants';
+import { COMPLETION_LOOK } from './completion.constants';
+import { getMarkScale } from './completion.utils';
 
-const { sm, md, lg } = COMPLETION_SIZE;
+export const styles = StyleSheet.create({
+  part: { position: 'absolute' },
+});
 
-const boxOf = (side: number) => ({
+export const discOf = (side: number): ViewStyle => ({
   width: side,
   height: side,
   borderRadius: side / 2,
 });
-const scaled = (side: number) => ({ transform: [{ scale: markScaleOf(side) }] });
 
-export const styles = StyleSheet.create({
-  box_sm: boxOf(sm),
-  box_md: boxOf(md),
-  box_lg: boxOf(lg),
-  mark_sm: scaled(sm),
-  mark_md: scaled(md),
-  mark_lg: scaled(lg),
-});
+export const markOf = (core: number): ViewStyle => ({ transform: [{ scale: getMarkScale(core) }] });
 
 export const themed = createStyles((t) => ({
-  success: { backgroundColor: t.colors.primary },
-  error: { backgroundColor: t.colors.danger },
+  success: { backgroundColor: t.colors[COMPLETION_LOOK.core.success] },
+  error: { backgroundColor: t.colors[COMPLETION_LOOK.core.error] },
 }));

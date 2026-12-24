@@ -24,12 +24,12 @@ export const ringShape = (size: number, stroke: number, color: string) => {
   };
 };
 
-/** One round end of the stroke: at the top of the ring, or in its middle, where the head's own turn takes it out from. */
-export const ringCap = (size: number, stroke: number, color: string, from: 'top' | 'middle'): ViewStyle => ({
+/** One round end of the stroke. It's laid out in the corner and moved from there: a browser rounds a place in the layout to whole points. */
+export const ringCap = (stroke: number, color: string): ViewStyle => ({
   width: stroke,
   height: stroke,
   borderRadius: stroke / 2,
   backgroundColor: color,
-  left: (size - stroke) / 2,
-  top: from === 'top' ? 0 : (size - stroke) / 2,
+  left: 0,
+  top: 0,
 });

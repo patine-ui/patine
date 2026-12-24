@@ -3,6 +3,7 @@ import { AccessibilityInfo } from 'react-native';
 import { act, render, screen } from '@testing-library/react-native';
 
 import { STATUS_HOLD_MS } from '@/actions/button/button.constants';
+import { setFeedback } from '@/core/feedback/feedback';
 import { Completion } from './Completion';
 
 describe('Completion', () => {
@@ -47,5 +48,47 @@ describe('Completion', () => {
     expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
     expect(say).not.toHaveBeenCalled();
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it('draws nothing until it is first asked to', async () => {
+    await render(<Completion status="idle" testID="mark" />);
+    const mark = screen.getByTestId('mark', { includeHiddenElements: true });
+    expect(mark.children).toHaveLength(0);
+    await screen.rerender(<Completion status="pending" testID="mark" />);
+    expect(mark.children).toHaveLength(1);
+  });
+
+  describe('its sound and haptic', () => {
+    const playSound = jest.fn();
+    beforeEach(() => {
+      playSound.mockClear();
+      setFeedback({ sound: true, playSound });
+    });
+    afterEach(() => setFeedback({ sound: undefined, playSound: undefined }));
+    const played = () => playSound.mock.calls.map(([name]) => name);
+
+    it('come as the ring closes, not as the status changes', async () => {
+      await render(<Completion status="pending" />);
+      await screen.rerender(<Completion status="success" />);
+      await wait(400);
+      expect(played()).toEqual([]);
+      await wait(20);
+      expect(played()).toEqual(['success']);
+    });
+
+    it('are only the error’s when a success turns into one before it lands', async () => {
+      await render(<Completion status="pending" />);
+      await screen.rerender(<Completion status="success" />);
+      await wait(200);
+      await screen.rerender(<Completion status="error" />);
+      await wait(STATUS_HOLD_MS);
+      expect(played()).toEqual(['error']);
+    });
+
+    it('never come for one it mounts with', async () => {
+      await render(<Completion status="success" />);
+      await wait(STATUS_HOLD_MS);
+      expect(played()).toEqual([]);
+    });
   });
 });

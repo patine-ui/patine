@@ -67,11 +67,11 @@ export const isFinished = (status: ButtonStatus | undefined): status is 'success
 export const getShownStatus = (status: ButtonStatus | undefined, seen: ButtonStatus | undefined): ButtonStatus =>
   !status || (isFinished(status) && seen === status) ? BUTTON_STATUS.idle : status;
 
-/** A mark's stroke as a bar that turns and grows about its start. */
-export const strokeStyle = ({ x, y, length }: MarkStroke, color: string) => ({
+/** A mark's stroke as a bar that turns and grows about its start; `useStrokeStyle` takes it to its place. */
+export const strokeStyle = ({ length }: MarkStroke, color: string) => ({
   position: 'absolute' as const,
-  left: x,
-  top: y - MARK_STROKE / 2,
+  left: 0,
+  top: 0,
   width: length,
   height: MARK_STROKE,
   borderRadius: MARK_STROKE / 2,

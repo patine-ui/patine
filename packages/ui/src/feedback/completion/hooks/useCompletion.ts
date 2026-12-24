@@ -5,8 +5,14 @@ import { useStatusEnd } from '@/actions/button/hooks/useStatusEnd';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import type { CompletionProps, CompletionStatus } from '@/feedback/completion/completion.types';
 
+interface Options extends Pick<CompletionProps, 'status' | 'statusLabels' | 'onDone'> {
+  /** When the sound and the haptic are given, in ms */
+  after: number;
+  onLand: () => void;
+}
+
 /** Announces how the work ended and calls `onDone` after a moment, on Button's timing; gives the mark its spoken name. */
-export const useCompletion = ({ status, statusLabels, onDone }: Pick<CompletionProps, 'status' | 'statusLabels' | 'onDone'>) => {
+export const useCompletion = ({ status, statusLabels, onDone, after, onLand }: Options) => {
   // One it mounts with is old news, as on a Button: drawn still, neither announced nor reported.
   const [seen, setSeen] = useState<CompletionStatus | undefined>(status);
   // The timer keeps the callback it started with.
@@ -22,6 +28,7 @@ export const useCompletion = ({ status, statusLabels, onDone }: Pick<CompletionP
       if (isFinished(ended)) latest.current?.(ended);
     },
     words: statusLabels,
+    landing: { after, onLand },
   });
   return status === 'idle' ? undefined : labels[status];
 };

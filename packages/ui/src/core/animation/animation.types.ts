@@ -400,3 +400,12 @@ export interface InkRing {
   /** Swells it a touch, once, as something lands */
   knock: () => void;
 }
+
+/** For `useLanding`. */
+export interface LandingOptions {
+  spring: SpringShape;
+  /** How long it waits before it lands, in ms. Default: 0 */
+  delay?: number;
+  /** One that mounts on is there already, still. Default: false */
+  settled?: boolean;
+}

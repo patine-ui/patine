@@ -21,17 +21,20 @@ export const BUTTON_STATUS = {
 /** How long a finished button shows its check or cross before it's a button again, in ms. */
 export const STATUS_HOLD_MS = 1800;
 
-/** The drawn check and cross: the box, the stroke, and each stroke's start, length and angle, in the order it's drawn. */
+/**
+ * The drawn check and cross: the box, the stroke, and each stroke's start, length and angle, in the order it's drawn. Lengths are
+ * whole points: a browser rounds a box to them, and the check's elbow would come apart.
+ */
 export const MARK_SIZE = 18;
 export const MARK_STROKE = 2;
 export const MARK_STROKES = {
   success: [
-    { x: 3.5, y: 9.5, length: 5.7, angle: '45deg' },
-    { x: 6.2, y: 13.6, length: 11.6, angle: '-49deg' },
+    { x: 3.3, y: 9.3, length: 6, angle: '45deg' },
+    { x: 6.2, y: 13.6, length: 12, angle: '-49deg' },
   ],
   error: [
-    { x: 4.5, y: 4.5, length: 12.7, angle: '45deg' },
-    { x: 4.5, y: 13.5, length: 12.7, angle: '-45deg' },
+    { x: 4.4, y: 4.4, length: 13, angle: '45deg' },
+    { x: 4.4, y: 13.6, length: 13, angle: '-45deg' },
   ],
 } as const;
 

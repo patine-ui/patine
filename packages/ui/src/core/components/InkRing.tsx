@@ -23,8 +23,8 @@ const Caps = ({ ring, size, stroke, color }: Omit<InkRingProps, 'style'>) => {
   const { head, tail } = useInkCapStyles(ring, (size - stroke) / 2);
   return (
     <>
-      <FeelView style={[styles.inkCap, ringCap(size, stroke, color, 'top'), tail]} />
-      <FeelView style={[styles.inkCap, ringCap(size, stroke, color, 'middle'), head]} />
+      <FeelView style={[styles.inkCap, ringCap(stroke, color), tail]} />
+      <FeelView style={[styles.inkCap, ringCap(stroke, color), head]} />
     </>
   );
 };

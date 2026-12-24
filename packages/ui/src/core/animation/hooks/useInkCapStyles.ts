@@ -13,11 +13,22 @@ import { inkDeps, inkLength } from '@/core/animation/ink.utils';
 export const useInkCapStyles = ({ ink, drop }: Pick<InkRing, 'ink' | 'drop'>, radius: number) => {
   const head = useAnimatedStyle(
     () => ({
-      transform: [{ rotate: `${Math.min(1, inkLength(ink)) * 360}deg` }, { translateY: -radius * (1 - drop.get()) }],
+      transform: [
+        { translateX: radius },
+        { translateY: radius },
+        { rotate: `${Math.min(1, inkLength(ink)) * 360}deg` },
+        { translateY: -radius * (1 - drop.get()) },
+      ],
     }),
     webDeps([...inkDeps(ink), drop, radius])
   ) as unknown as ViewStyle;
-  const tail = useAnimatedStyle(() => ({ opacity: drop.get() > 0 ? 0 : 1 }), webDeps([drop])) as unknown as ViewStyle;
+  const tail = useAnimatedStyle(
+    () => ({
+      opacity: drop.get() > 0 ? 0 : 1,
+      transform: [{ translateX: radius }],
+    }),
+    webDeps([drop, radius])
+  ) as unknown as ViewStyle;
   return {
     head,
     tail,

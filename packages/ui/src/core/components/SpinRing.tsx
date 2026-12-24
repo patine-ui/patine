@@ -26,6 +26,15 @@ interface SpinRingProps {
   shown?: boolean;
 }
 
+/** What waits in its place when reducing motion: three still dots, since a still ring reads as a frozen one. */
+export const SpinDots = ({ size, color, hidden = false }: { size: number; color: string; hidden?: boolean }) => (
+  <View aria-hidden style={[spinDots(size), hidden && styles.hidden]}>
+    {DOTS.map((dot) => (
+      <View key={dot} style={spinDot(size, color)} />
+    ))}
+  </View>
+);
+
 /** The orbit with nothing on it. */
 const Rest = ({ on, size, color }: { on: boolean; size: number; color: string }) => {
   const fade = useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast, on ? REST_AFTER_MS : 0), { to: SPIN_LOOK.restOpacity });
@@ -41,14 +50,7 @@ export const SpinRing = ({ size = 20, color, active = true, shown = false }: Spi
   const { springs } = useTheme().motion;
   const stroke = spinStroke(size);
   const ring = useInkRing(active && !reduced ? 'orbit' : 'off', { size, stroke, springs, dissolves: shown });
-  if (reduced)
-    return (
-      <View aria-hidden style={[spinDots(size), !active && !shown && styles.hidden]}>
-        {DOTS.map((dot) => (
-          <View key={dot} style={spinDot(size, color)} />
-        ))}
-      </View>
-    );
+  if (reduced) return <SpinDots size={size} color={color} hidden={!active && !shown} />;
   return (
     <>
       {shown ? <Rest on={!active} size={size} color={color} /> : null}

@@ -6,6 +6,12 @@
 ```ts
 status: 'idle' | 'pending' | 'success' | 'error'
 statusLabels?: ButtonProps['statusLabels']
-size?: 'sm' | 'lg' | 'md'
-onDone?: (status: 'success' | 'error') => void
+size?: CompletionSize | number
+onDone?: (status: Ended) => void
+```
+
+Types
+```ts
+type CompletionSize = 'sm' | 'lg' | 'md';
+type Ended = 'success' | 'error';
 ```

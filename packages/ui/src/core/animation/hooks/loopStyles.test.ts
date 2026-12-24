@@ -28,7 +28,8 @@ it('sweeps from before the start of the track to past its end', async () => {
 
 it('draws a stroke during its own part only', async () => {
   const drawn = async (value: number) =>
-    (await at(0, () => useStrokeStyle({ get: () => value } as SharedValue<number>, { from: 0.4, to: 1, angle: '45deg' }))).transform;
-  expect(await drawn(0.2)).toEqual([{ rotate: '45deg' }, { scaleX: 0 }]);
-  expect(await drawn(1)).toEqual([{ rotate: '45deg' }, { scaleX: 1 }]);
+    (await at(0, () => useStrokeStyle({ get: () => value } as SharedValue<number>, { from: 0.4, to: 1, angle: '45deg', x: 3, y: 9 })))
+      .transform;
+  expect(await drawn(0.2)).toEqual([{ translateX: 3 }, { translateY: 9 }, { rotate: '45deg' }, { scaleX: 0 }]);
+  expect(await drawn(1)).toEqual([{ translateX: 3 }, { translateY: 9 }, { rotate: '45deg' }, { scaleX: 1 }]);
 });

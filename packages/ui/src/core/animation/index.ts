@@ -60,6 +60,7 @@ export { useHoverTransition } from './hooks/useHoverTransition';
 export { useInkRing } from './hooks/useInkRing';
 export { useItemPresence } from './hooks/useItemPresence';
 export { useKeyboardHeight } from './hooks/useKeyboardHeight';
+export { useLanding } from './hooks/useLanding';
 export { useLiftStyle } from './hooks/useLiftStyle';
 export { useOrbitClock } from './hooks/useOrbitClock';
 export { usePagePosition } from './hooks/usePagePosition';
