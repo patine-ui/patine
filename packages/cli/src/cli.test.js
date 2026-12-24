@@ -20,10 +20,10 @@ const ITEMS = {
     dependencies: ['patine-ui@^0.4.5'],
     files: [{ target: '@components/patine/ticket.tsx', content: 'ticket\n' }],
   },
-  'liquid-tabs': {
+  'half-free': {
     meta: { tier: 'free' },
     dependencies: ['@patine-pro/core@^1.0.0'],
-    files: [{ target: '@components/patine/liquid-tabs.tsx', content: 'liquid-tabs\n' }],
+    files: [{ target: '@components/patine/half-free.tsx', content: 'half-free\n' }],
   },
   escape: { files: [{ target: '@components/../../a.ts', content: '' }] },
 };
@@ -182,8 +182,8 @@ describe('add', () => {
       ['a Pro piece', 'add receipt --yes', '"receipt" isn\'t one of the free pieces, so it needs a license key.'],
       ['a Pro piece beside a free one', 'add ticket receipt --yes', '"receipt" isn\'t one of the free pieces'],
       ['a name there is nothing under', 'add nothing --yes', '"nothing" isn\'t one of the free pieces'],
-      ['a free piece on a locked package', 'add liquid-tabs --yes', 'liquid-tabs: free, but built on a @patine-pro package'],
-      ['a dry run of that one', 'add liquid-tabs --dry-run', 'liquid-tabs: free, but built on a @patine-pro package'],
+      ['a free piece on a locked package', 'add half-free --yes', 'half-free: free, but built on a @patine-pro package'],
+      ['a dry run of that one', 'add half-free --dry-run', 'half-free: free, but built on a @patine-pro package'],
       ['the list', 'list', 'The list needs a license key.'],
     ])('writes nothing for %s, and says where a key comes from', async (_, line, message) => {
       expect(await cli(line, { env })).toBe(1);
@@ -268,7 +268,7 @@ describe('login', () => {
 });
 
 it.each([
-  ['list', 0, 'receipt\nkit\ncore\nticket\nliquid-tabs\nescape'],
+  ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nescape'],
   ['--version', 0, require('../package.json').version],
   ['--help', 0, 'patine add <item...>'],
   ['', 2, 'patine add <item...>'],

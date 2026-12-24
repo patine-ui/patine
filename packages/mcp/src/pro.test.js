@@ -32,8 +32,7 @@ describe('pro', () => {
     const receipt = proHeader(proPageOf('Receipt'));
     expect(receipt).toContain("import { Receipt } from '@/components/patine/receipt'");
     expect(receipt).toContain('needs a license');
-    expect(proHeader(proPageOf('Ticket'))).toContain('no license needed');
-    expect(proHeader(proPageOf('Liquid Tabs'))).toContain('needs a license');
+    for (const page of PRO.pages.filter(({ free }) => free)) expect(proHeader(page)).toContain('no license needed');
     expect(proPageOf('Banking').item).toBe('bank');
     expect(proPageOf('BankScreen').item).toBe('bank');
     expect(proPageOf('Button')).toBeUndefined();
