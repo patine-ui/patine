@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 
 import { DURATION } from '@/core/animation/animation.constants';
 import { FeelView } from '@/core/animation/feel';
@@ -26,7 +26,7 @@ interface DockedSidebarProps {
 }
 
 /** The column beside the content. Its width closes over the labels; the icons stay where they are. */
-export const DockedSidebar = ({ id, mode, density, width, cut }: DockedSidebarProps) => {
+export const DockedSidebar = memo(({ id, mode, density, width, cut }: DockedSidebarProps) => {
   const theme = useTheme();
   const sheet = themed(theme);
   const { side, label, slots } = useShellInfo();
@@ -59,4 +59,4 @@ export const DockedSidebar = ({ id, mode, density, width, cut }: DockedSidebarPr
       </InertView>
     </FeelView>
   );
-};
+});

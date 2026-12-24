@@ -98,27 +98,53 @@ export const AppShell = <T extends string>(props: AppShellProps<T>) => {
     }),
     [collapsed, open, setCollapsed, setOpen, toggle]
   );
-  const info: ShellInfo = {
-    nav,
-    value: shell.value,
-    select,
-    isOpen: folds.isOpen,
-    setFold: folds.setFold,
-    action: action && ({ ...action, onPress: () => run(action.onPress) } satisfies AppShellAction),
-    header: sidebarHeader,
-    footer: sidebarFooter,
-    sidebar,
-    side,
-    label,
-    slots,
-    shortcut,
-    hasSheet,
-    canToggle,
-    beside: shell.docks && shell.column > 0,
-    main,
-    mainId: `${id}-main`,
-    controls: hasSheet ? `${id}-sheet` : `${id}-sidebar`,
-  };
+  const ownAction = useMemo<AppShellAction | undefined>(() => action && { ...action, onPress: () => run(action.onPress) }, [action, run]);
+  const { value } = shell;
+  const { isOpen, setFold } = folds;
+  const beside = shell.docks && shell.column > 0;
+  // Whether the drawer is open isn't in here: every row reads this, and none of them changes with it.
+  const info = useMemo<ShellInfo>(
+    () => ({
+      nav,
+      value,
+      select,
+      isOpen,
+      setFold,
+      action: ownAction,
+      header: sidebarHeader,
+      footer: sidebarFooter,
+      sidebar,
+      side,
+      label,
+      slots,
+      shortcut,
+      hasSheet,
+      canToggle,
+      beside,
+      main,
+      mainId: `${id}-main`,
+      controls: hasSheet ? `${id}-sheet` : `${id}-sidebar`,
+    }),
+    [
+      nav,
+      value,
+      select,
+      isOpen,
+      setFold,
+      ownAction,
+      sidebarHeader,
+      sidebarFooter,
+      sidebar,
+      side,
+      label,
+      slots,
+      shortcut,
+      hasSheet,
+      canToggle,
+      beside,
+      id,
+    ]
+  );
 
   return (
     <ThemeScope theme={themeProp}>

@@ -112,6 +112,35 @@ describe('AppShell', () => {
     expect(probe().open).toBe(false);
   });
 
+  it('says nothing to the app when a new form closes it, and opens again for the user', async () => {
+    const onOpenChange = jest.fn();
+    await draw({ open: true, onOpenChange });
+    await resize(390);
+    await resize(834);
+    expect(probe().open).toBe(false);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Expand sidebar' }));
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(probe().open).toBe(true);
+  });
+
+  it.each(['bar', 'rail'] as const)('draws no row again as the sidebar opens over a %s', async (form) => {
+    const icon = jest.fn(() => null);
+    await draw({
+      form,
+      nav: [...NAV, { label: 'More', items: [{ value: 'help', label: 'Help', icon }] }],
+      action: { label: 'Send', onPress: jest.fn() },
+    });
+    const toggle = () => fireEvent.press(screen.getByRole('button', { name: /Open menu|Expand sidebar/ }));
+    await toggle();
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Send' }).slice(-1)[0] as never);
+    expect(probe().open).toBe(false);
+    icon.mockClear();
+    await toggle();
+    expect(probe().open).toBe(true);
+    expect(icon).not.toHaveBeenCalled();
+  });
+
   it('draws no navigation while it is hidden', async () => {
     await draw({ form: 'sidebar', hideNavigation: true });
     expect(screen.queryByRole('button', { name: 'Wallet' })).toBeNull();

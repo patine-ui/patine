@@ -153,6 +153,7 @@ export interface AppShellProps<T extends string = string> extends Omit<ViewProps
   open?: boolean;
   /** Default: false */
   defaultOpen?: boolean;
+  /** Called when the user opens or closes it. A resize to another form closes it without a call */
   onOpenChange?: (open: boolean) => void;
   /** What a collapsed sidebar is: 'icon' a rail, 'offcanvas' gone, 'none' it doesn't collapse. Default: 'icon' */
   collapsible?: AppShellCollapsible;

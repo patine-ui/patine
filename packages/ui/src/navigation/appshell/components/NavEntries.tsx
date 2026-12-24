@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, memo, type ReactNode } from 'react';
 
 import { View } from '@/core/primitives/View';
 import { styles } from '@/navigation/appshell/appshell.styles';
@@ -43,7 +43,7 @@ const groupsAt = (nav: AppShellNav, end: boolean) =>
   nav.filter((entry): entry is AppShellGroup => isGroup(entry) && (entry.placement === 'end') === end);
 
 /** The sidebar the shell's props make, from the same parts an app can use. */
-export const NavEntries = () => {
+export const NavEntries = memo(() => {
   const { nav, header, footer, action, sidebar } = useShellInfo();
   const collapsed = usePanel().mode !== 'full';
   if (sidebar) return sidebar;
@@ -74,4 +74,4 @@ export const NavEntries = () => {
       {footer ? <SidebarFooter>{endOf(footer, collapsed)}</SidebarFooter> : null}
     </Sidebar>
   );
-};
+});

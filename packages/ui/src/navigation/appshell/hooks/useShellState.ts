@@ -72,9 +72,10 @@ export const useShellState = <T extends string>(props: AppShellProps<T>) => {
   const { form, width, onLayout } = useForm(props);
   const fine = useFinePointer();
   const insets = useInsets(props.insets);
-  const [value, setValue] = useControllableState<string>(props.value, props.defaultValue ?? firstValue(nav) ?? '', (next) =>
-    props.onValueChange?.(next as T)
-  );
+  const onValueChange = useRef(props.onValueChange);
+  onValueChange.current = props.onValueChange;
+  const tellValue = useCallback((next: string) => onValueChange.current?.(next as T), []);
+  const [value, setValue] = useControllableState<string>(props.value, props.defaultValue ?? firstValue(nav) ?? '', tellValue);
   const [wantsCollapsed, setCollapsed] = useCollapsed(props);
   const [wantsOpen, setOpenValue] = useControllableState(props.open, props.defaultOpen ?? false, props.onOpenChange);
   const folds = useFolds(nav, value);
@@ -88,13 +89,19 @@ export const useShellState = <T extends string>(props: AppShellProps<T>) => {
   const mode: PanelMode = folded && !gone ? (fine ? 'rail' : 'named') : 'full';
   const column = !docks || gone ? 0 : APPSHELL_LOOK.width[mode];
   const hasSheet = !hidden && (form === APPSHELL_FORM.bar ? split.drawerHasMore : form === APPSHELL_FORM.rail && folded);
-  const open = hasSheet && wantsOpen;
+  // A new form shuts it without a word to the app, whose own `open` may still say otherwise until the user or the app changes it.
+  const [shut, setShut] = useState(false);
+  if (shut && !wantsOpen) setShut(false);
+  const wanted = wantsOpen && !shut;
+  const open = hasSheet && wanted;
 
-  const latest = useRef({ open: wantsOpen });
-  latest.current = { open: wantsOpen };
+  const latest = useRef({ open: wanted });
+  latest.current = { open: wanted };
   const setOpen = useCallback(
     (next: boolean) => {
-      if (next !== latest.current.open) setOpenValue(next);
+      if (next === latest.current.open) return;
+      setShut(false);
+      setOpenValue(next);
     },
     [setOpenValue]
   );
@@ -102,8 +109,8 @@ export const useShellState = <T extends string>(props: AppShellProps<T>) => {
   useEffect(() => {
     if (lastForm.current === form) return;
     lastForm.current = form;
-    setOpen(false);
-  }, [form, setOpen]);
+    if (latest.current.open) setShut(true);
+  }, [form]);
   // The render the form changes in, and only that one: the column cuts to its new width.
   const cut = lastForm.current !== form;
 
