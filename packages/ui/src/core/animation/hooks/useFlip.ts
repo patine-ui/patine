@@ -156,7 +156,7 @@ export const useFlip = ({ count, index, travel = 56, scrub = true, most = 6, onL
 
 /** Android works a turn's depth out about the middle of a view, not its edge, so there the flap gets shorter as it turns: the same under a finger. */
 const SQUASHES = Platform.OS === PLATFORM.android;
-const PERSPECTIVE = 800;
+const PERSPECTIVE = 1600;
 
 /** How one half of a face stands and how dark it is. It reads `at` by itself, so it never waits for a render. */
 export const useFlipHalf = (at: SharedValue<number>, index: number, part: FlipPart, lean?: SharedValue<number>) => {
