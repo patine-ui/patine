@@ -9,6 +9,8 @@ export const styles = StyleSheet.create({
   arrows: { flexDirection: 'row', gap: 4 },
   arrow: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   week: { flexDirection: 'row' },
+  /** Days that turn with a drag: a mouse would select the numbers instead, and a touch would pan the page sideways. */
+  turnable: Platform.select({ web: { userSelect: 'none', touchAction: 'pan-y' } as object, default: {} }),
   weekdays: { marginBottom: 4 },
   weekdayText: { textAlign: 'center' },
   cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },

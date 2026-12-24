@@ -32,4 +32,21 @@ describe('useSpringSlide', () => {
     jest.replaceProperty(I18nManager, 'isRTL', true);
     expect(await offsetFrom(1)).toBeLessThan(0);
   });
+
+  it('leans with a finger, less when that side has nothing, and stays in sight', async () => {
+    const { result, rerender } = await renderHook(() => useSpringSlide(SIGNATURE_SPRINGS.snap));
+    const lean = async (dx: number, open: boolean) => {
+      await act(() => result.current.follow(dx, open));
+      await rerender(undefined);
+      const { transform, opacity } = result.current.style;
+      expect(opacity).toBeGreaterThan(0.25);
+      return (transform as unknown as [{ translateX: number }])[0].translateX;
+    };
+    const open = await lean(-120, true);
+    const shut = await lean(-120, false);
+    expect(open).toBeLessThan(shut);
+    expect(shut).toBeLessThan(0);
+    await act(() => result.current.settle());
+    expect(mockSpringTo).toHaveBeenLastCalledWith(expect.anything(), 0, SIGNATURE_SPRINGS.snap);
+  });
 });

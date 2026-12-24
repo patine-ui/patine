@@ -2,7 +2,9 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useSharedValue } from 'react-native-reanimated';
 
-import { holdAt, type SpringShape, springTo, useRevealStyles } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
+import { holdAt, springTo } from '@/core/animation/feel.utils';
+import { useRevealStyles } from '@/core/animation/hooks/useRevealStyles';
 import { useDrag } from '@/core/hooks/useDrag';
 import { buildMonthGrid } from '@/core/utils/date.utils';
 import type { CalendarExpansion } from '@/pickers/calendar/calendar.types';

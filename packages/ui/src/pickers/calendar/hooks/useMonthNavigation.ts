@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { type SpringShape, useSpringSlide } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
+import { useSpringSlide } from '@/core/animation/hooks/useSpringSlide';
 import { useSwipe } from '@/core/hooks/useSwipe';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { addMonths, isSameMonth, startOfMonth, toDateKey } from '@/core/utils/date.utils';
@@ -25,8 +26,7 @@ export const useMonthNavigation = ({ anchor, followDate, minDate, maxDate, onMon
   const [view, setView] = useState<CalendarView>(CALENDAR_VIEW.days);
   const slide = useSpringSlide(spring);
 
-  const canPrev = canGoToMonth(month, -1, minDate, maxDate);
-  const canNext = canGoToMonth(month, 1, minDate, maxDate);
+  const canGo = useCallback((delta: number) => canGoToMonth(month, delta < 0 ? -1 : 1, minDate, maxDate), [maxDate, minDate, month]);
 
   const followKey = followDate ? toDateKey(followDate) : '';
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new date from outside should move the calendar, not paging.
@@ -36,23 +36,23 @@ export const useMonthNavigation = ({ anchor, followDate, minDate, maxDate, onMon
 
   const goMonth = useCallback(
     (delta: number) => {
-      if ((delta < 0 && !canPrev) || (delta > 0 && !canNext)) return;
+      if (delta && !canGo(delta)) return;
       const next = addMonths(month, delta);
       setMonth(next);
       onMonthChange?.(next);
       slide.from(delta);
     },
-    [canNext, canPrev, month, onMonthChange, slide]
+    [canGo, month, onMonthChange, slide]
   );
 
   /** Turns to `date`'s month, as the arrows do. */
   const goToDate = (date: Date) => goMonth((date.getFullYear() - month.getFullYear()) * 12 + date.getMonth() - month.getMonth());
 
-  const panHandlers = useSwipe(goMonth);
+  const panHandlers = useSwipe({ canGo, go: goMonth, slide });
 
   const isArrowDisabled = useCallback(
-    (direction: ArrowDirection) => view === CALENDAR_VIEW.days && (direction === ARROW_DIRECTION.prev ? !canPrev : !canNext),
-    [canNext, canPrev, view]
+    (direction: ArrowDirection) => view === CALENDAR_VIEW.days && !canGo(direction === ARROW_DIRECTION.prev ? -1 : 1),
+    [canGo, view]
   );
 
   const onArrowPress = useCallback(

@@ -1,5 +1,6 @@
 import type { Theme } from '@/core';
-import { FeelView, useStretchStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useStretchStyle } from '@/core/animation/hooks/useStretchStyle';
 import { cs } from '@/core/core.styles';
 import type { SlotStyles } from '@/core/core.types';
 import { View } from '@/core/primitives/View';

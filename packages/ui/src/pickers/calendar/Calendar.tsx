@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
 import { CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT, WEEKDAY_FORMAT } from './calendar.constants';
-import { themed } from './calendar.styles';
+import { styles, themed } from './calendar.styles';
 import type { CalendarProps } from './calendar.types';
 import {
   getAnchorMonth,
@@ -24,6 +24,7 @@ import { CalendarHeader } from './components/CalendarHeader';
 import { DayGrid } from './components/DayGrid';
 import { QuickGrid } from './components/QuickGrid';
 import { RangePresets } from './components/RangePresets';
+import { WeekdayRow } from './components/WeekdayRow';
 import { useCalendarSelection } from './hooks/useCalendarSelection';
 import { useMonthNavigation } from './hooks/useMonthNavigation';
 
@@ -139,26 +140,28 @@ export const Calendar = (props: CalendarProps) => {
           />
         )}
         {view === CALENDAR_VIEW.days && (
-          <FeelView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
-            <DayGrid
-              label={title}
-              multiple={selection.mode !== CALENDAR_MODE.single}
-              minDate={minDate}
-              maxDate={maxDate}
-              onShowDate={nav.goToDate}
-              weeks={weeks}
-              weekdays={weekdays}
-              showWeekdays={showWeekdays}
-              showOutsideDays={showOutsideDays}
-              hasRangeEnd={hasRangeEnd(selection)}
-              dayHeight={dayHeight}
-              locale={locale}
-              renderDay={renderDay}
-              onDayPress={select}
-              theme={theme}
-              slots={slots}
-            />
-          </FeelView>
+          <View style={enableSwipe && styles.turnable} {...(enableSwipe ? nav.panHandlers : {})}>
+            {/* Still while the days turn: the names are the same in every month. */}
+            {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
+            <FeelView style={nav.slideStyle}>
+              <DayGrid
+                label={title}
+                multiple={selection.mode !== CALENDAR_MODE.single}
+                minDate={minDate}
+                maxDate={maxDate}
+                onShowDate={nav.goToDate}
+                weeks={weeks}
+                showOutsideDays={showOutsideDays}
+                hasRangeEnd={hasRangeEnd(selection)}
+                dayHeight={dayHeight}
+                locale={locale}
+                renderDay={renderDay}
+                onDayPress={select}
+                theme={theme}
+                slots={slots}
+              />
+            </FeelView>
+          </View>
         )}
       </View>
     </ThemeScope>

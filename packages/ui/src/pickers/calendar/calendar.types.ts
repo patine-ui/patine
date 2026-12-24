@@ -268,8 +268,6 @@ export interface DayGridProps {
   maxDate?: Date;
   /** Turns to the month or week `date` is in, for the arrow keys */
   onShowDate: (date: Date) => void;
-  weekdays: Weekday[];
-  showWeekdays: boolean;
   showOutsideDays: boolean;
   hasRangeEnd: boolean;
   dayHeight: number;

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { View } from '@/core/primitives/View';
 import { formatMonthYear, startOfMonth } from '@/core/utils/date.utils';
@@ -95,15 +95,13 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
         {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
         <FeelView style={[styles.expandClip, expansion.clipStyle]}>
           <FeelView style={expansion.gridStyle}>
-            <FeelView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
+            <FeelView style={[enableSwipe && styles.turnable, nav.slideStyle]} {...(enableSwipe ? nav.panHandlers : {})}>
               <DayGrid
                 label={title}
                 minDate={minDate}
                 maxDate={maxDate}
                 onShowDate={nav.goToDate}
                 weeks={weeks}
-                weekdays={weekdays}
-                showWeekdays={false}
                 showOutsideDays
                 hasRangeEnd={false}
                 dayHeight={dayHeight}

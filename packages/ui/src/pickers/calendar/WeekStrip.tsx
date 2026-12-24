@@ -1,15 +1,16 @@
 import { useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { View } from '@/core/primitives/View';
 import { formatMonthYear } from '@/core/utils/date.utils';
 import { CALENDAR_VIEW, DEFAULT_DAY_HEIGHT } from './calendar.constants';
-import { themed } from './calendar.styles';
+import { styles, themed } from './calendar.styles';
 import type { WeekStripProps } from './calendar.types';
 import { getStripWeek, getWeekMonth } from './calendar.utils';
 import { CalendarHeader } from './components/CalendarHeader';
 import { DayGrid } from './components/DayGrid';
+import { WeekdayRow } from './components/WeekdayRow';
 import { useDayCalendar } from './hooks/useDayCalendar';
 import { useWeekNavigation } from './hooks/useWeekNavigation';
 
@@ -68,25 +69,27 @@ export const WeekStrip = (props: WeekStripProps) => {
           slots={slots}
         />
       ) : null}
-      <FeelView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
-        <DayGrid
-          label={title}
-          minDate={minDate}
-          maxDate={maxDate}
-          onShowDate={nav.goToDate}
-          weeks={week}
-          weekdays={weekdays}
-          showWeekdays={showWeekdays}
-          showOutsideDays
-          hasRangeEnd={false}
-          dayHeight={dayHeight}
-          locale={locale}
-          renderDay={renderDay}
-          onDayPress={select}
-          theme={theme}
-          slots={slots}
-        />
-      </FeelView>
+      <View style={enableSwipe && styles.turnable} {...(enableSwipe ? nav.panHandlers : {})}>
+        {/* Still while the days turn: the names are the same in every week. */}
+        {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
+        <FeelView style={nav.slideStyle}>
+          <DayGrid
+            label={title}
+            minDate={minDate}
+            maxDate={maxDate}
+            onShowDate={nav.goToDate}
+            weeks={week}
+            showOutsideDays
+            hasRangeEnd={false}
+            dayHeight={dayHeight}
+            locale={locale}
+            renderDay={renderDay}
+            onDayPress={select}
+            theme={theme}
+            slots={slots}
+          />
+        </FeelView>
+      </View>
     </View>
   );
 };

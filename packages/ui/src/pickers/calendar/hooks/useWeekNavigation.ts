@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { type SpringShape, useSpringSlide } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
+import { useSpringSlide } from '@/core/animation/hooks/useSpringSlide';
 import { useSwipe } from '@/core/hooks/useSwipe';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { addDays, isSameDay, toDateKey } from '@/core/utils/date.utils';
@@ -32,8 +33,7 @@ export const useWeekNavigation = ({
   const rtl = useDirection() === 'rtl';
   const [weekStart, setWeekStart] = useState(() => getWeekStart(anchor, firstDayOfWeek));
   const slide = useSpringSlide(spring);
-  const canPrev = canGoToWeek(weekStart, -1, minDate, maxDate);
-  const canNext = canGoToWeek(weekStart, 1, minDate, maxDate);
+  const canGo = useCallback((delta: number) => canGoToWeek(weekStart, delta < 0 ? -1 : 1, minDate, maxDate), [maxDate, minDate, weekStart]);
 
   const followKey = followDate ? toDateKey(followDate) : '';
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new date from outside should move the strip, not paging.
@@ -45,20 +45,20 @@ export const useWeekNavigation = ({
 
   const goWeek = useCallback(
     (delta: number) => {
-      if ((delta < 0 && !canPrev) || (delta > 0 && !canNext)) return;
+      if (delta && !canGo(delta)) return;
       const next = addDays(weekStart, delta * DAYS_PER_WEEK);
       setWeekStart(next);
       onWeekChange?.(next);
       slide.from(delta);
     },
-    [canNext, canPrev, onWeekChange, slide, weekStart]
+    [canGo, onWeekChange, slide, weekStart]
   );
 
   /** Turns to `date`'s week, as the arrows do. Rounded, since a week with a clock change isn't 7 × 24 hours. */
   const goToDate = (date: Date) =>
     goWeek(Math.round((getWeekStart(date, firstDayOfWeek).getTime() - weekStart.getTime()) / (DAYS_PER_WEEK * DAY_MS)));
 
-  const panHandlers = useSwipe(goWeek);
+  const panHandlers = useSwipe({ canGo, go: goWeek, slide });
 
   return {
     weekStart,
@@ -68,7 +68,7 @@ export const useWeekNavigation = ({
     rtl,
     slideStyle: slide.style,
     panHandlers,
-    isArrowDisabled: (direction: ArrowDirection) => (direction === ARROW_DIRECTION.prev ? !canPrev : !canNext),
+    isArrowDisabled: (direction: ArrowDirection) => !canGo(direction === ARROW_DIRECTION.prev ? -1 : 1),
     onArrowPress: (direction: ArrowDirection) => goWeek(direction === ARROW_DIRECTION.prev ? -1 : 1),
   };
 };
