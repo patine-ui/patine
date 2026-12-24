@@ -360,7 +360,7 @@
     "gesture-handler"
   ],
   "scripts": {
-    "build": "rm -rf lib && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "build": "rm -rf lib && tsc -p tsconfig.build.json --emitDeclarationOnly && tsc -p tsconfig.build.json --declaration false --declarationMap false --removeComments && tsc-alias -p tsconfig.build.json",
     "sync:exports": "node scripts/sync-exports.js",
     "gen:emoji": "node scripts/build-emoji-data.js",
     "gen:countries": "node scripts/build-country-data.js",

@@ -19,10 +19,10 @@ const ALLOWED = [
 // patine-ui's budgets in kB, about 10% over what they were when set. Raise one in the PR that needs it, and say why there.
 // Raised for 1.0: what a hand presses or drags carries the sound and haptics layer (11 kB; a Text only its switch), and the motion that runs on the UI thread is more code
 // than React Native's Animated was. Library code imports each motion hook from its own file, never the `core/animation` barrel.
+// The JavaScript is built without its comments, which the types and the source both carry: 292 kB that shipped three times.
 const MAX_UNPACKED_KB = 5800;
-// The JavaScript one subpath's import reads, comments included: a stray import of a big folder shows up here.
-// The button's from 175 to 185: the ring of ink it waits with and lands with is 17 kB more than the border that turned.
-const MAX_REACH_KB = { './text': 50, './button': 185, './select': 360, './date': 440 };
+// The JavaScript one subpath's import reads: a stray import of a big folder shows up here.
+const MAX_REACH_KB = { './text': 37, './button': 152, './select': 308, './date': 366 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(
