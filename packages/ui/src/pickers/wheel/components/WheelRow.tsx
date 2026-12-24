@@ -1,5 +1,6 @@
 import { memo, useMemo, useSyncExternalStore } from 'react';
 
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
 import { cs } from '@/core/core.styles';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
@@ -29,6 +30,9 @@ const WheelRowImpl = <T,>({
 }: WheelRowProps<T>) => {
   const isActive = () => activeRow.get() === dataIndex;
   const selected = useSyncExternalStore(activeRow.subscribe, isActive, isActive);
+  const isUp = () => activeRow.isUp(dataIndex);
+  const up = useSyncExternalStore(activeRow.subscribe, isUp, isUp);
+  const ease = useHoverTransition(theme.animation.duration, 'transform');
   const animatedStyle = useMemo(() => {
     const frames = getRowFrames({ dataIndex, itemHeight, visibleItems, variant, rotation, fadeTo });
     const interpolate = <V extends number | string>(outputRange: V[]) =>
@@ -64,7 +68,7 @@ const WheelRowImpl = <T,>({
       onPress={pressable ? () => onSelect?.(dataIndex) : undefined}
       accessible={false}
       tabIndex={-1}
-      style={pressable && cs.grab}
+      style={[pressable && cs.grab, ease, up && styles.up]}
     >
       {/* Hover only, no dim: the hover tint lives inside the animated row, so it rotates and fades with it */}
       <AnimatedView style={[styles.row, getItemHeight(itemHeight), themed(theme).row, animatedStyle, slots?.item]}>

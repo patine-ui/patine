@@ -180,6 +180,8 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
         ref={wheelRef}
         style={[styles.clip, cs.noOutline, getItemHeight(itemHeight * visibleItems), style, slots?.container]}
         onLayout={wheel.onLayout}
+        onPointerEnter={(e) => activeRow.hover(!disabled && e.nativeEvent.pointerType === 'mouse')}
+        onPointerLeave={() => activeRow.hover(false)}
         onFocus={focus.onFocus}
         onBlur={focus.onBlur}
         accessible
