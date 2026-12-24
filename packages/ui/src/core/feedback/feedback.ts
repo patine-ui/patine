@@ -1,6 +1,6 @@
 import { clamp01 } from '@/core/utils/track.utils';
 import { EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
-import type { FeedbackEvent, HapticName, PlayOptions, SoundName } from './feedback.types';
+import type { CustomSound, FeedbackEvent, HapticName, PlayOptions, SoundName, SoundVoice } from './feedback.types';
 import { defaultPlayers } from './player';
 import { getFeedback } from './settings';
 import { MIN_GAP_MS, SOUNDS } from './sound.constants';
@@ -11,11 +11,11 @@ export { getFeedback, setFeedback } from './settings';
 let given = 0;
 let hapticAt = 0;
 let tickedAt = 0;
-const last = new Map<SoundName, number>();
-const samples = new Map<SoundName, Float32Array>();
+const last = new Map<string, number>();
+const samples = new Map<string, Float32Array>();
 
-const samplesOf = (name: SoundName) => {
-  const made = samples.get(name) ?? synth(SOUNDS[name]);
+const samplesOf = (name: string, voices: SoundVoice[]) => {
+  const made = samples.get(name) ?? synth(voices);
   samples.set(name, made);
   return made;
 };
@@ -23,17 +23,18 @@ const samplesOf = (name: SoundName) => {
 /** How many times something has answered so far: a press compares it before and after, and stays quiet when its handler spoke. */
 export const feedbackCount = () => given;
 
-/** Plays one of the library's sounds by name, if sounds are on. Safe to call from anywhere, as often as a gesture likes. */
-export const playSound = (name: SoundName, { volume = 1, rate = 1 }: PlayOptions = {}) => {
+/** Plays one of the library's sounds by name, or one of your own, if sounds are on. Safe to call from anywhere, as often as a gesture likes. */
+export const playSound = (sound: SoundName | CustomSound, { volume = 1, rate = 1 }: PlayOptions = {}) => {
   given += 1;
   const options = getFeedback();
   const player = options.playSound ?? defaultPlayers.playSound;
   const loud = volume * clamp01(options.volume ?? 1);
   if (options.sound === false || !player || loud === 0) return;
+  const name = typeof sound === 'string' ? sound : sound.name;
   const now = Date.now();
   if (now - (last.get(name) ?? 0) < MIN_GAP_MS) return;
   last.set(name, now);
-  player(name, () => samplesOf(name), { volume: loud, rate });
+  player(name, () => samplesOf(name, typeof sound === 'string' ? SOUNDS[sound] : sound.voices), { volume: loud, rate });
 };
 
 /** Does one of the library's haptics by name, if haptics are on and there is something to do them with. */

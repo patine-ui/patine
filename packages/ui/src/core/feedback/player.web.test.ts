@@ -55,6 +55,9 @@ const setUp = ({ allowed = true } = {}) => {
       userActivation.hasBeenActive = true;
       heard.get('pointerdown')?.();
     },
+    pressAround: () => {
+      userActivation.hasBeenActive = true;
+    },
     tap: () => player.defaultPlayers.playSound?.('tap', () => new Float32Array(4), {}),
   };
 };
@@ -81,6 +84,16 @@ describe('the browser mixer', () => {
     page.move();
     page.tap();
     expect(page.started).not.toHaveBeenCalled();
+  });
+
+  it('sounds in a frame once the page around it was pressed, which no event in the frame says', async () => {
+    const page = setUp();
+    page.player.prepare();
+    page.speaker.answer();
+    await settled();
+    page.pressAround();
+    page.tap();
+    expect(page.started).toHaveBeenCalledTimes(1);
   });
 
   it('waits a little for the speaker, and drops a sound that would come late', async () => {

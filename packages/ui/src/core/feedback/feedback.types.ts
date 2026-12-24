@@ -34,6 +34,13 @@ export type SoundName =
   | 'coin'
   | 'send';
 
+/** A sound of your own, beside the library's: `playSound(sound)`. Keep it outside the component: it is made once and kept by its name. */
+export interface CustomSound {
+  /** A player may keep it by this, so no two sounds share one: `'receipt-tear'` */
+  name: string;
+  voices: SoundVoice[];
+}
+
 export interface PlayOptions {
   /** 0 to 1. Default 1 */
   volume?: number;
@@ -41,8 +48,11 @@ export interface PlayOptions {
   rate?: number;
 }
 
-/** What plays a sound on this platform: the samples are mono, between -1 and 1, at `SAMPLE_RATE`. */
-export type SoundPlayer = (name: SoundName, samples: () => Float32Array, options: PlayOptions) => void;
+/**
+ * What plays a sound on this platform: the samples are mono, between -1 and 1, at `SAMPLE_RATE`. The name is a `SoundName`, or that of a
+ * `CustomSound`.
+ */
+export type SoundPlayer = (name: string, samples: () => Float32Array, options: PlayOptions) => void;
 
 /** What a phone can do under a finger. The names match expo-haptics, so an app's adapter is one line each. */
 export type HapticName = 'selection' | 'light' | 'medium' | 'success' | 'error';

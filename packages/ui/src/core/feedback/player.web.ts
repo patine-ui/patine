@@ -1,6 +1,6 @@
 import { isReducedMotion } from '@/core/animation/motion.utils';
 import { SAMPLE_RATE, VIBRATIONS } from './feedback.constants';
-import type { FeedbackOptions, PlayOptions, SoundName } from './feedback.types';
+import type { FeedbackOptions, PlayOptions } from './feedback.types';
 import type { WebBuffer, WebMixer, WebPage } from './web.types';
 
 const MASTER = 0.6;
@@ -17,7 +17,7 @@ let speaker: Promise<unknown> | undefined;
 /** Set by the first tap or key: from then on the browser lets the mixer play. */
 let awake = false;
 let listening = false;
-const buffers = new Map<SoundName, WebBuffer>();
+const buffers = new Map<string, WebBuffer>();
 
 /** A press on a mouse is a gesture at once; on a touch screen the browser counts it only when the finger lifts. */
 const GESTURES = ['pointerdown', 'pointerup', 'keydown'] as const;
@@ -52,11 +52,16 @@ const makeMixer = (Mixer: NonNullable<WebPage['AudioContext']>) => {
   });
 };
 
+/** A press on the page around a frame counts for the frame too, but no event in it says so. */
+const wakeIfPressed = () => {
+  if (page.navigator?.userActivation?.hasBeenActive) wake();
+};
+
 const open = () => {
   if (context || !page.AudioContext) return;
   makeMixer(page.AudioContext);
   for (const type of GESTURES) page.document?.addEventListener(type, wake, true);
-  if (page.navigator?.userActivation?.hasBeenActive) wake();
+  wakeIfPressed();
 };
 
 const openWhenQuiet = () => {
@@ -87,7 +92,7 @@ export const prepare = () => {
   else for (const type of SIGNS) page.document.addEventListener(type, onSign, { capture: true, passive: true });
 };
 
-const sound = (name: SoundName, samples: () => Float32Array, { volume = 1, rate = 1 }: PlayOptions) => {
+const sound = (name: string, samples: () => Float32Array, { volume = 1, rate = 1 }: PlayOptions) => {
   if (!context) return;
   let buffer = buffers.get(name);
   if (!buffer) {
@@ -108,6 +113,7 @@ const sound = (name: SoundName, samples: () => Float32Array, { volume = 1, rate 
 /** The browser's own mixer, and its vibration where it has one (Android). */
 export const defaultPlayers: Pick<FeedbackOptions, 'playSound' | 'playHaptic'> = {
   playSound: (name, samples, options) => {
+    wakeIfPressed();
     if (!context || !awake) return;
     if (!speaker) {
       sound(name, samples, options);

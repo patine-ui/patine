@@ -65,6 +65,20 @@ describe('giveFeedback', () => {
     expect(haptic).toHaveBeenCalledTimes(1);
   });
 
+  it('plays a sound of your own by its name, made once, under the same switch', () => {
+    const own = { name: 'own-click', voices: SOUNDS.tap };
+    playSound(own, { rate: 1.1 });
+    pass(100);
+    playSound(own);
+    setFeedback({ sound: false });
+    pass(100);
+    playSound(own);
+    expect(heard()).toEqual(['own-click', 'own-click']);
+    const [first, again] = sound.mock.calls.map(([, samples]) => samples());
+    expect(first).toEqual(synth(SOUNDS.tap));
+    expect(again).toBe(first);
+  });
+
   it('is turned down by the app’s volume, and off one at a time', () => {
     setFeedback({ playSound: sound, playHaptic: haptic, volume: 0.5 });
     playSound('tap', { volume: 0.8 });

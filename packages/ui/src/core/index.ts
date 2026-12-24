@@ -79,6 +79,7 @@ export type {
 export { getFeedback, giveFeedback, giveStep, giveTick, playHaptic, playSound, setFeedback } from './feedback/feedback';
 export { SAMPLE_RATE } from './feedback/feedback.constants';
 export type {
+  CustomSound,
   FeedbackEvent,
   FeedbackOptions,
   HapticName,
