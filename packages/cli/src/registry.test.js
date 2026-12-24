@@ -74,7 +74,7 @@ const slow = Object.assign(new Error('aborted'), { name: 'TimeoutError' });
 
 it.each([
   ['401', [answer(401, { message: 'x' })], 'got no license key it can read'],
-  ['403, in its words', [answer(403, { message: 'It ended.' })], /It ended\.\nTo use another key, run `patine login`/],
+  ['403, in its words', [answer(403, { message: 'It ended.' })], /It ended\.\nTo use another key, run `npx @patine-ui\/cli login`/],
   ['429, with the wait', [answer(429, '', { 'Retry-After': '60' })], 'Try again in 60 seconds'],
   ['two 5xx', [answer(502, ''), answer(502, { message: "Couldn't check the key." })], "Couldn't check the key."],
   ['a sign-in page', [answer(200, '<html>')], 'sign-in page'],

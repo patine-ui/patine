@@ -17,7 +17,7 @@ describe('pro', () => {
 
   it('finds Pro pages with a description and a link, tagged Pro', () => {
     const [receipt] = searchProPages('receipt');
-    expect(receipt).toMatch(/^- \[Pro signature piece\] Receipt: .+ `npx patine add receipt`$/);
+    expect(receipt).toMatch(/^- \[Pro signature piece\] Receipt: .+ `npx @patine-ui\/cli add receipt`$/);
     expect(searchProPages('receipt', 3, ['Receipt']).some((line) => line.includes('] Receipt:'))).toBe(false);
   });
 
@@ -33,7 +33,7 @@ describe('pro', () => {
   it('gives every item a command, an import and its packages', () => {
     for (const page of PRO.pages) {
       expect(page.exports.length).toBeGreaterThan(0);
-      expect(proHeader(page)).toContain(`npx patine add ${page.item}`);
+      expect(proHeader(page)).toContain(`npx @patine-ui/cli add ${page.item}`);
     }
     const receipt = proHeader(proPageOf('Receipt'));
     expect(receipt).toContain("import { Receipt } from '@/components/patine/receipt'");

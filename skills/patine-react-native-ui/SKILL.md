@@ -105,7 +105,7 @@ In your own styles, `const { colors, spacing } = useTheme()`. Change the look on
 Signature pieces, blocks, whole apps and more icons are Pro: [references/pro.md](references/pro.md) lists them. They aren't in `patine-ui`, and there's no `@patine-ui/pro` package.
 
 - If `components/patine/<item>.tsx` is in the project, import from `@/components/patine/<item>`.
-- If it isn't and the list marks it free, `npx patine add <item> --yes` is all it takes.
-- If it isn't and it's any other, say it needs a license. The user runs `npx patine login` once, in their own terminal: never ask for the key in the chat, and never write it to a file. Then `npx patine add <item> --yes` writes the source and installs its packages.
+- If it isn't and the list marks it free, `npx @patine-ui/cli add <item> --yes` is all it takes.
+- If it isn't and it's any other, say it needs a license. The user runs `npx @patine-ui/cli login` once, in their own terminal: never ask for the key in the chat, and never write it to a file. Then `npx @patine-ui/cli add <item> --yes` writes the source and installs its packages.
 - Without a license, build with the closest free component and say so.
 - A piece that needs `@shopify/react-native-skia` also needs `npx setup-skia-web public` once, on the web.

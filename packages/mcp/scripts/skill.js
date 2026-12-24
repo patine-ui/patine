@@ -186,7 +186,7 @@ const proOf = ({ pages }) => {
   return [
     HEAD,
     '# Patine Pro items',
-    `None of these is in \`patine-ui\`. \`npx patine add <item>\` writes \`components/patine/<item>.tsx\`, and the import is \`import { WalletStack } from '@/components/patine/wallet-stack'\`. An item's props and rules: \`get_component_docs\`, or https://patine.dev/signature/<slug>.md.`,
+    `None of these is in \`patine-ui\`. \`npx @patine-ui/cli add <item>\` writes \`components/patine/<item>.tsx\`, and the import is \`import { WalletStack } from '@/components/patine/wallet-stack'\`. An item's props and rules: \`get_component_docs\`, or https://patine.dev/signature/<slug>.md.`,
     ...['signature piece', 'block', 'app'].map((kind) =>
       group(
         { 'signature piece': 'Signature pieces', block: 'Blocks', app: 'Apps' }[kind],

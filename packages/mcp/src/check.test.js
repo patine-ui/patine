@@ -106,7 +106,7 @@ const PLANTED = {
     "import { Receipt } from '@patine-ui/pro';\nexport const Screen = () => <Receipt />;\n",
     'pro-not-installed',
     1,
-    'npx patine add receipt',
+    'npx @patine-ui/cli add receipt',
   ],
   'Pro item not installed': [
     "import { Receipt } from '@/components/patine/receipt';\nexport const Screen = () => <Receipt />;\n",

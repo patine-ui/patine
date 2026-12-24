@@ -24,7 +24,7 @@ const INSTRUCTIONS = `Patine UI (patine-ui): React Native components for iOS, An
 - It is not Tailwind and not the DOM: onPress, style and theme tokens; text goes inside <Text>.
 - Wrap the app once in <PatineProvider>, and mount one <Toaster /> last in the root if you call toast().
 - Everything is a named export of 'patine-ui'. Icons are in '@patine-ui/icons': search_icons gives the names.
-- Results tagged Pro (signature pieces, blocks, apps, more icons) are not in patine-ui. The user needs a license and runs \`npx patine login\` in their own terminal: never ask for the key in the chat. Then \`npx patine add <item>\` writes the source into the project. Without a license, offer the closest free component. The pieces tagged Free take the same command and need no license.`;
+- Results tagged Pro (signature pieces, blocks, apps, more icons) are not in patine-ui. The user needs a license and runs \`npx @patine-ui/cli login\` in their own terminal: never ask for the key in the chat. Then \`npx @patine-ui/cli add <item>\` writes the source into the project. Without a license, offer the closest free component. The pieces tagged Free take the same command and need no license.`;
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -177,7 +177,7 @@ const searchDocs = (pages, query, limit) => {
   const pro = [
     ...proDocs.map((result) => {
       const item = proPageOf(result.page.name);
-      return `- ${item ? tagOf(item) : '[Pro]'} ${result.page.name}: ${lineOf(result)}${item ? `\n  \`npx patine add ${item.item}\`` : ''}`;
+      return `- ${item ? tagOf(item) : '[Pro]'} ${result.page.name}: ${lineOf(result)}${item ? `\n  \`npx @patine-ui/cli add ${item.item}\`` : ''}`;
     }),
     ...searchProPages(
       query,

@@ -195,7 +195,7 @@ virtualization, CSV export.
 ### AI and agents (free)
 
 ✅ llms.txt, llms-full.txt (in the npm package), per-page Markdown, AI cheat sheet, `@patine-ui/mcp` (stdio MCP server:
-list, read and search the docs offline) · ⬜ `npx patine add <screen>` CLI and registry, Cursor/Claude rules file
+list, read and search the docs offline) · ⬜ `npx @patine-ui/cli add <screen>` CLI and registry, Cursor/Claude rules file
 generator.
 
 ## Phases
@@ -217,7 +217,7 @@ Effort is one developer's working days. Tier: F free (`patine-ui`), I free icons
 | Item | Tier | Scope | Effort | Done when |
 |---|---|---|---|---|
 | Templates: SaaS admin, Commerce | P | Expo Router apps from the Admin and Commerce suites, `npx create-patine-app --template` | 10 | Runs in Expo Go and the browser, a typed data layer stub, renamed in one command |
-| `npx patine add` + registry | D | MIT CLI, shadcn-compatible registry JSON; Pro items need the licence key | 8 | `npx shadcn add` also works against it; MCP tool `add_component` |
+| `npx @patine-ui/cli add` + registry | D | MIT CLI, shadcn-compatible registry JSON; Pro items need the licence key | 8 | `npx shadcn add` also works against it; MCP tool `add_component` |
 | Data grid | P | Phones: list plus detail sheet; web and tablets: virtualized grid with sort, filter, pin, resize, select, inline edit, CSV | 20 | 10,000 rows scroll smoothly on a mid-range Android; keyboard grid navigation on the web |
 | ContextMenu | F | Long-press menu on phones, right-click on the web, DropdownMenu's item API | 4 | Same items as DropdownMenu, no native code |
 | Sidebar | F | Persistent on tablets and the web, a Drawer on phones, collapses to a rail | 5 | Pro's `AppShell` uses it |
@@ -244,4 +244,4 @@ Effort is one developer's working days. Tier: F free (`patine-ui`), I free icons
 | `@patine-ui/pro` (private repo) | Commercial | Screens, charts, and the Pro list above |
 | `packages/mcp` → `@patine-ui/mcp` | MIT | MCP server that serves the docs to coding agents |
 | `packages/icons` → `@patine-ui/icons` | MIT | The 227 starter icons, `react-native-svg` and `patine-ui` as peers |
-| `packages/cli` (planned) | MIT | `npx patine add` |
+| `packages/cli` (planned) | MIT | `npx @patine-ui/cli add` |

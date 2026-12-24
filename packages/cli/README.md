@@ -1,4 +1,4 @@
-# patine
+# @patine-ui/cli
 
 Adds [Patine Pro](https://patine.dev/pricing) pieces and apps to a React Native or Expo project, as plain source you own.
 It writes the files and installs the packages they need with your project's own package manager. Zero dependencies; needs
@@ -9,17 +9,17 @@ Looking for the component library? That is [`patine-ui`](https://www.npmjs.com/p
 ## Use it
 
 ```sh
-npx patine login
-npx patine add receipt swipe-deck
+npx @patine-ui/cli login
+npx @patine-ui/cli add receipt swipe-deck
 ```
 
-The registry gives the free pieces without a key; everything else needs `patine login` first.
+The registry gives the free pieces without a key; everything else needs `npx @patine-ui/cli login` first.
 
 | Command | Does |
 |---|---|
-| `patine login` | Checks your license key and saves it for this computer |
-| `patine add <item...>` | Writes the items and what they need, then installs their packages |
-| `patine list` | Lists the items |
+| `npx @patine-ui/cli login` | Checks your license key and saves it for this computer |
+| `npx @patine-ui/cli add <item...>` | Writes the items and what they need, then installs their packages |
+| `npx @patine-ui/cli list` | Lists the items |
 
 | Flag | Does |
 |---|---|
@@ -34,8 +34,8 @@ Exit codes: 0 done, 1 failed, 2 used wrongly.
 
 ## With a coding agent
 
-Run `npx patine login` yourself, once, in your own terminal: an agent never needs your key, so don't paste it into a chat. After
-that the agent runs `npx patine add receipt --dry-run` to see what it would write, then `npx patine add receipt --yes`. Without a
+Run `npx @patine-ui/cli login` yourself, once, in your own terminal: an agent never needs your key, so don't paste it into a chat. After
+that the agent runs `npx @patine-ui/cli add receipt --dry-run` to see what it would write, then `npx @patine-ui/cli add receipt --yes`. Without a
 terminal, in CI, or started by an agent, the command asks nothing: it stops with exit code 2 and says which flag to pass.
 
 ## Where files go

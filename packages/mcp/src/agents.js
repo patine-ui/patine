@@ -38,7 +38,7 @@ const blockOf = (pages) =>
       .filter((page) => kindOf(page) === 'component')
       .flatMap(indexLine)
       .join('\n')}`,
-    `### Only in Patine Pro\n\nNot in \`patine-ui\`. With a license, \`npx patine add <item>\` writes components/patine/<item>.tsx. Never ask for the key in the chat: the user runs \`npx patine login\`. Items: ${PRO.pages.map(({ item }) => item).join(', ')}.`,
+    `### Only in Patine Pro\n\nNot in \`patine-ui\`. With a license, \`npx @patine-ui/cli add <item>\` writes components/patine/<item>.tsx. Never ask for the key in the chat: the user runs \`npx @patine-ui/cli login\`. Items: ${PRO.pages.map(({ item }) => item).join(', ')}.`,
     END,
   ].join('\n\n');
 

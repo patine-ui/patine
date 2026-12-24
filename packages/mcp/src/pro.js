@@ -10,10 +10,10 @@ const FOLDER = '@/components/patine';
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** How to get a Pro item, under every Pro result. */
-const PRO_NOTE = `Pro items are source files behind a license (${PRICING}). The user runs \`npx patine login\` once with their key; then \`npx patine add <item>\` writes components/patine/<item>.tsx and installs its packages. Import from '${FOLDER}/<item>'. There is no @patine-ui/pro package. The ones tagged Free take the same command, with no license and no login.`;
+const PRO_NOTE = `Pro items are source files behind a license (${PRICING}). The user runs \`npx @patine-ui/cli login\` once with their key; then \`npx @patine-ui/cli add <item>\` writes components/patine/<item>.tsx and installs its packages. Import from '${FOLDER}/<item>'. There is no @patine-ui/pro package. The ones tagged Free take the same command, with no license and no login.`;
 
 /** The command that adds an item, and the import once it's there. */
-const addCommand = ({ item }) => `npx patine add ${item}`;
+const addCommand = ({ item }) => `npx @patine-ui/cli add ${item}`;
 const importOf = ({ item, exports: [main] }) => `import { ${main} } from '${FOLDER}/${item}'`;
 
 /** A page of the docs that is a Pro item's, by its title, its item name or a component it exports. */
@@ -32,7 +32,7 @@ const proHeader = (page) => {
   const needs = page.needs.join(' ');
   return [
     `Patine ${page.free ? '' : 'Pro '}${page.category}, not part of patine-ui.${page.free ? " It's free and MIT." : ''}`,
-    `Add: \`${addCommand(page)}\` (${page.free ? 'no license needed' : `needs a license: ${PRICING}; the user runs \`npx patine login\` first`})`,
+    `Add: \`${addCommand(page)}\` (${page.free ? 'no license needed' : `needs a license: ${PRICING}; the user runs \`npx @patine-ui/cli login\` first`})`,
     `Import: \`${importOf(page)}\``,
     `Exports: ${page.exports.join(', ')}`,
     ...(needs
@@ -65,7 +65,7 @@ const searchProPages = (query, limit = 3, exclude = []) =>
 const searchProIcons = (query, limit = 10) =>
   searchIcons(query, limit, PRO.icons).map((icon) => `- [Pro] ${icon.name} (${icon.category}): ${icon.tags}`);
 
-const PRO_ICON_USAGE = `Pro icons: \`npx patine add icons\` (needs a license: ${PRICING}), then \`import { Icon } from '${FOLDER}/icons'\`. It has the free names too.`;
+const PRO_ICON_USAGE = `Pro icons: \`npx @patine-ui/cli add icons\` (needs a license: ${PRICING}), then \`import { Icon } from '${FOLDER}/icons'\`. It has the free names too.`;
 
 module.exports = {
   PRO,

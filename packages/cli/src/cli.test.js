@@ -180,7 +180,7 @@ describe('add', () => {
   it.each([
     ['an unknown item among good ones', 'add receipt kitt --yes', 1, 'Did you mean kit?'],
     ['a target outside the project', 'add escape --yes', 1, "isn't a place in your project"],
-    ['a private package before login', 'add core --yes', 1, 'Run `patine login`'],
+    ['a private package before login', 'add core --yes', 1, 'Run `npx @patine-ui/cli login`'],
     ['the folder question with no one to ask', 'add receipt', 2, 'Pass --yes'],
     ['no item', 'add', 2, 'Say which items'],
     ['a bad name', 'add ../x', 2, 'not an item name'],
@@ -226,14 +226,14 @@ describe('add', () => {
       expect(await cli(line, { env })).toBe(1);
       expect(output()).toContain(message);
       expect(output()).toContain('https://patine.dev/pricing');
-      expect(output()).toContain('run `patine login` in your own terminal');
+      expect(output()).toContain('run `npx @patine-ui/cli login` in your own terminal');
       expect(files()).toEqual(['package.json']);
       expect(installs).toEqual([]);
     });
 
     it('offers the login to a person', async () => {
       expect(await cli('add receipt', { env, answers: [] })).toBe(1);
-      expect(output()).toContain('If you have one, run `patine login`, or set PATINE_KEY.');
+      expect(output()).toContain('If you have one, run `npx @patine-ui/cli login`, or set PATINE_KEY.');
     });
   });
 });
@@ -291,7 +291,7 @@ describe('login', () => {
     expect(output()).toContain('npmRegistryServer: "https://registry.patine.dev/npm"');
     said = [];
     expect(await cli('add core --yes')).toBe(1);
-    expect(output()).toContain('Add the lines `patine login` prints to .yarnrc.yml');
+    expect(output()).toContain('Add the lines `npx @patine-ui/cli login` prints to .yarnrc.yml');
   });
 
   it('saves nothing when the registry refuses the key', async () => {
@@ -310,8 +310,8 @@ describe('login', () => {
 it.each([
   ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nticker\ndial\nescape'],
   ['--version', 0, require('../package.json').version],
-  ['--help', 0, 'patine add <item...>'],
-  ['', 2, 'patine add <item...>'],
+  ['--help', 0, 'npx @patine-ui/cli add <item...>'],
+  ['', 2, 'npx @patine-ui/cli add <item...>'],
 ])('answers %p', async (line, code, text) => {
   expect(await cli(line)).toBe(code);
   expect(output()).toContain(text);

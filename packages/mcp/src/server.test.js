@@ -120,7 +120,7 @@ describe('handle', () => {
     const listed = call('tools/call', { name: 'list_components' }).result.content[0].text;
     expect(listed).toContain('## Free components (patine-ui)\n- Button: A pressable button.');
     expect(listed).toContain('## Guides\n- Theming: Colors and dark mode.');
-    expect(listed).toContain('`npx patine add receipt`');
+    expect(listed).toContain('`npx @patine-ui/cli add receipt`');
     const guides = call('tools/call', { name: 'list_components', arguments: { kind: 'guides' } }).result.content[0].text;
     expect(guides).toBe('## Guides\n- Theming: Colors and dark mode.');
     expect(call('tools/call', { name: 'search_docs', arguments: { query: 'dark mode' } }).result.content[0].text).toContain('## Theming');
@@ -148,7 +148,7 @@ describe('handle', () => {
   it("opens a Pro item with its command and import, even when the docs don't have its page", () => {
     const { content, isError } = call('tools/call', { name: 'get_component_docs', arguments: { name: 'Banking' } }).result;
     expect(isError).toBe(false);
-    expect(content[0].text).toContain('`npx patine add bank`');
+    expect(content[0].text).toContain('`npx @patine-ui/cli add bank`');
     expect(content[0].text).toContain("import { BankScreen } from '@/components/patine/bank'");
   });
 

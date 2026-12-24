@@ -1,10 +1,11 @@
 // Reads the registry: shadcn registry items at <registry>/r/<name>.json and the index at <registry>/registry.json.
 const { setTimeout: wait } = require('node:timers/promises');
 
-const { bin } = require('../package.json');
+const { name } = require('../package.json');
 const { Failure, UsageError } = require('./errors');
 
-const [BIN] = Object.keys(bin);
+/** What a person types: nothing is installed first, so every message can be pasted as it is. */
+const BIN = `npx ${name}`;
 const REGISTRY = 'https://registry.patine.dev';
 const SCOPE = '@patine-pro';
 const PRICING = 'https://patine.dev/pricing';
