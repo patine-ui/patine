@@ -439,7 +439,7 @@
       "item": "ai-composer",
       "category": "block",
       "tags": "AI Composer",
-      "description": "The box an assistant is asked in: files, commands, models, and a line for what comes next.",
+      "description": "The box an assistant is asked in: files, commands, tools, models, and a line for what comes next.",
       "exports": ["AiComposer"],
       "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/ai-composer"
@@ -490,8 +490,8 @@
       "category": "block",
       "tags": "AI History",
       "description": "Every conversation, by day, found as you type.",
-      "exports": ["AiHistory"],
-      "needs": ["react-native-reanimated", "react-native-svg"],
+      "exports": ["AiHistory", "AiHistoryPanel"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/ai-history"
     },
     {
@@ -634,6 +634,105 @@
         "react-native-worklets"
       ],
       "url": "https://patine.dev/apps/fitness"
+    },
+    {
+      "name": "Music",
+      "item": "music",
+      "category": "app",
+      "tags": "React Native Music Player App Template with a Queue",
+      "description": "Pull up a player in the colour of the record, and put the queue in your own order.",
+      "exports": [
+        "MusicScreen",
+        "MusicProvider",
+        "MusicPlayer",
+        "MusicSheets",
+        "AlbumView",
+        "LibraryView",
+        "PlaylistsView",
+        "PlaylistView",
+        "SearchView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "expo-audio",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/apps/music-player"
+    },
+    {
+      "name": "Stock trading",
+      "item": "stocks",
+      "category": "app",
+      "tags": "React Native Stock Trading App Template: Live Chart",
+      "description": "Run a finger along the price, slide to buy, and keep the receipt.",
+      "exports": [
+        "StocksScreen",
+        "StocksProvider",
+        "StocksRefusal",
+        "ActivityView",
+        "AlertsView",
+        "EntryView",
+        "MarketsView",
+        "OrderView",
+        "PortfolioView",
+        "ReceiptView",
+        "ReviewView",
+        "StockView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/apps/stock-trading"
+    },
+    {
+      "name": "Smart home",
+      "item": "home",
+      "category": "app",
+      "tags": "React Native Smart Home App Template: Lamps and Scenes",
+      "description": "Dim a lamp and watch its tile dim, run a scene, and see who is at the door.",
+      "exports": [
+        "HomeScreen",
+        "HomeProvider",
+        "ActivityView",
+        "AutomationView",
+        "CarView",
+        "DeviceView",
+        "DoorView",
+        "ScenesView",
+        "SceneView"
+      ],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/apps/smart-home"
+    },
+    {
+      "name": "Chat",
+      "item": "chat",
+      "category": "app",
+      "tags": "React Native Chat App Template with Voice Messages",
+      "description": "Hold to record, let go to send, and answer a story in the chat.",
+      "exports": ["ChatScreen", "ChatProvider", "Bell", "Stories", "ArchivedView", "ChatsView", "PeopleView", "SettingsView", "ThreadView"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "expo-audio",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/apps/chat"
     }
   ],
   "icons": [
