@@ -26,7 +26,7 @@ const ITEMS = {
     files: [{ target: '@components/patine/half-free.tsx', content: 'half-free\n' }],
   },
   ticker: {
-    meta: { native: ['react-native-svg'], next: ['Wrap the root.', 'Rebuild.'] },
+    meta: { native: ['react-native-svg'], next: ['Wrap the root.', 'Rebuild.', 'Without Expo, pods.'] },
     docs: 'Install it all.',
     files: [{ target: '@components/patine/ticker.tsx', content: '' }],
   },
@@ -122,6 +122,16 @@ describe('add', () => {
     expect(output()).toContain('  - Rebuild.');
     expect(output()).not.toContain('Install it all.');
     expect(installs.map(({ command }) => command)).toEqual(['npm install react-native-svg']);
+  });
+
+  it('keeps the steps for an app without Expo out of an Expo app', async () => {
+    await cli('add ticker --yes');
+    expect(output()).toContain('Without Expo');
+    write(path.join(app, 'package.json'), '{"dependencies":{"expo":"~58.0.0"}}');
+    said = [];
+    await cli('add ticker --yes');
+    expect(output()).toContain('Rebuild.');
+    expect(output()).not.toContain('Without Expo');
   });
 
   it('says so when the project has no path for the imports in our examples', async () => {

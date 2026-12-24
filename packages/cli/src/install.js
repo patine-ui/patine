@@ -45,6 +45,8 @@ const missing = (dependencies, manifest) => {
   });
 };
 
+const usesExpo = ({ dependencies, devDependencies }) => 'expo' in { ...devDependencies, ...dependencies };
+
 /** The packages the project's Expo SDK has a version for, from Expo's own list. */
 const expoPackages = (root, home) => {
   const file = foldersUp(root, home)
@@ -63,8 +65,7 @@ const rootFlag = ({ name, berry, workspaceRoot }, root, manifest) => {
 /** The commands to run in the project, as lists of arguments. */
 const installCommands = ({ dependencies, manifest, manager, root, home }) => {
   const needed = missing(dependencies, manifest);
-  const hasExpo = 'expo' in { ...manifest.devDependencies, ...manifest.dependencies };
-  const known = hasExpo ? expoPackages(root, home) : new Set();
+  const known = usesExpo(manifest) ? expoPackages(root, home) : new Set();
   const byExpo = needed.filter(({ name }) => known.has(name)).map(({ name }) => name);
   const others = needed.filter(({ name }) => !known.has(name)).map(({ name, range }) => (range ? `${name}@${range}` : name));
   const add = [manager.name, manager.name === 'npm' ? 'install' : 'add', ...rootFlag(manager, root, manifest)];
@@ -96,4 +97,4 @@ const runInstall = (command, root, io) => {
   throw new Failure(`${reason}, so some packages are missing. The files are in place; when it's fixed, run:\n  ${command.join(' ')}`);
 };
 
-module.exports = { installCommands, missing, parseDependency, runInstall, toSpawn };
+module.exports = { installCommands, missing, parseDependency, runInstall, toSpawn, usesExpo };

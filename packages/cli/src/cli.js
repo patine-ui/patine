@@ -5,7 +5,7 @@ const { parseArgs } = require('node:util');
 const { version } = require('../package.json');
 const { Failure, UsageError } = require('./errors');
 const { planFiles, writeFiles } = require('./files');
-const { installCommands, runInstall } = require('./install');
+const { installCommands, runInstall, usesExpo } = require('./install');
 const { findKey, knowsScope, npmAddress, parseKey, saveKey } = require('./npmrc');
 const {
   findComponents,
@@ -186,7 +186,9 @@ const add = async (context) => {
   const counts = [`${writing.length} written`, same && `${same} already there`, !overwrite && `${differing.length} kept as yours`];
   io.out(`${items.map(({ name }) => name).join(', ')}: ${counts.filter(Boolean).join(', ')}.`);
   for (const command of commands) runInstall(command, root, io);
-  const steps = new Set(items.flatMap(({ docs, meta }) => meta?.next ?? docs ?? []));
+  const isExpo = usesExpo(readJson(path.join(root, 'package.json')));
+  const asked = items.flatMap(({ docs, meta }) => meta?.next ?? docs ?? []);
+  const steps = new Set(asked.filter((step) => !(isExpo && step.startsWith('Without Expo'))));
   if (!resolveAlias(root, '@/components'))
     steps.add(
       'tsconfig.json has no path for "@/", which our examples import from: add "@/*" to its "paths", or import the files by their own path.'
