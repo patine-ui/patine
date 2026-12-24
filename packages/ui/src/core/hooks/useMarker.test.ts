@@ -34,4 +34,28 @@ describe('useMarker', () => {
     expect(JSON.stringify((result.current.style as { top: unknown }).top)).toBe('40');
     expect(JSON.stringify((result.current.style as { height: unknown }).height)).toBe('44');
   });
+
+  it('stays in the hand that holds it when the selected item is laid out again', async () => {
+    const { result, rerender } = await renderHook(() => useMarker('a', false, lightTheme, { onPick: jest.fn() }));
+    const left = async () => {
+      await rerender(undefined);
+      return JSON.stringify((result.current.style as { left: unknown }).left);
+    };
+    await act(() => {
+      result.current.onItemLayout('a', box(0));
+      result.current.onItemLayout('b', box(80));
+    });
+    const send = (name: string, translationX: number) =>
+      act(() => {
+        const { handlers } = result.current.drag.gesture as unknown as { handlers: Record<string, (e: object) => void> };
+        handlers[name]?.({ x: 10, y: 5, translationX, translationY: 0 });
+      });
+    await send('onBegin', 0);
+    await send('onStart', 0);
+    await send('onUpdate', 40);
+    const held = await left();
+    await act(() => result.current.onItemLayout('a', box(0)));
+    expect(await left()).toBe(held);
+    expect(held).not.toBe('0');
+  });
 });

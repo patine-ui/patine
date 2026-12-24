@@ -92,7 +92,8 @@ export const useMarker = (
     else layouts.current.delete(value);
     slots.set(toSlots(inOrder()));
     if (!layout || value !== selected) return;
-    glide.jumpTo(startOf(layout), lengthOf(layout));
+    // A hand that holds the marker keeps it; it settles here once it's let go.
+    if (!busy.current) glide.jumpTo(startOf(layout), lengthOf(layout));
     setPlaced(true);
   };
 

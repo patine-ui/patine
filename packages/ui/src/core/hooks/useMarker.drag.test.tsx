@@ -3,6 +3,7 @@ import { Gesture, PointerType } from 'react-native-gesture-handler';
 
 import { setFeedback } from '@/core/feedback/feedback';
 import { SegmentedControl } from '@/inputs/segmented/SegmentedControl';
+import { BottomTabBar } from '@/navigation/tabbar/BottomTabBar';
 import { Tabs } from '@/navigation/tabs/Tabs';
 import { TabsList } from '@/navigation/tabs/TabsList';
 import { TabsTrigger } from '@/navigation/tabs/TabsTrigger';
@@ -104,6 +105,21 @@ describe('sliding the marker by hand', () => {
       </Tabs>
     );
     await drag(tabs, layoutTabs, 50, 100);
+    expect(onValueChange.mock.calls).toEqual([['Week']]);
+  });
+
+  it('never lands on a tab that has gone from a tab bar', async () => {
+    const onValueChange = jest.fn();
+    const items = NAMES.map((name) => ({
+      value: name,
+      label: name,
+    }));
+    const bar = (count: number) => <BottomTabBar items={items.slice(0, count)} defaultValue="Day" onValueChange={onValueChange} />;
+    const layoutThenRemove = async () => {
+      for (const [index, name] of NAMES.entries()) await fireEvent(screen.getByRole('tab', { name }), 'layout', box(index));
+      await screen.rerender(bar(2));
+    };
+    await drag(bar(3), layoutThenRemove, 50, 190);
     expect(onValueChange.mock.calls).toEqual([['Week']]);
   });
 });

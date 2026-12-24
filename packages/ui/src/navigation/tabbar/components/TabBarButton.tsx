@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { currentProps } from '@/core/a11y/a11y.utils';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
@@ -30,6 +30,8 @@ export const TabBarButton = ({ item, selected, tab, roving, marker, onPress, rai
   const tone = lit ? sheet.selected : sheet.unselected;
   const { snap, bounce } = theme.motion.springs;
   const { ref, itemProps } = useRovingItem(roving, item.value, !!item.disabled);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only an item that goes gives up its place
+  useEffect(() => () => marker.onItemLayout(item.value, null), [item.value]);
   const feel = usePressFeel(theme, !!item.disabled);
   const on = useSpringTo(lit ? 1 : 0, snap);
   const warmed = useGlowStyle(feel.hover, { from: slots?.label ? 1 : ITEM_REST, or: on });
