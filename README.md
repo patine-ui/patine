@@ -7,7 +7,7 @@
 
 [![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](LICENSE)
 
-**Looks finished. Feels native.** Refined React Native components and ready screens for iOS, Android and the web from one codebase, in one crafted design that behaves like each platform. No native code of its own, two peers that Expo already ships, and an API that follows shadcn/ui.
+**Make your app feel alive.** React Native components for iOS, Android and the web from one codebase, in one design that behaves like each platform. No native code of its own, two peers that Expo already ships, and an API that follows shadcn/ui.
 
 <p align="center">
   <a href="https://patine.dev/docs/intro"><b>Documentation</b></a> ·
@@ -38,7 +38,7 @@ export default function BookingCard() {
 - **One element for the common case.** Titles, descriptions, icons, actions and triggers are props: `<Alert title="Saved" description="…" />`, `<Card title="Pro plan" footer={…} />`, `<Dialog trigger={…} title="Edit profile" actions={[…]} />`, `<Tabs items={[…]} />`.
 - **Familiar API.** shadcn/ui and Radix names: `variant`, `size`, `checked` + `onCheckedChange`, `value` + `onValueChange`, `open` + `onOpenChange` on every overlay. The shadcn parts (`CardHeader`, `DialogContent`…) are there too, for layouts the props don't cover.
 - **It answers the hand.** Springs that can be caught half way, markers and thumbs you can drag, and quiet sound and haptics on every control, in the free components as in Pro.
-- **Finished on day one.** The Patine design looks the same, considered and calm, on every platform, while sheets, insets, gestures and focus follow each platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
+- **Finished on day one.** The Patine design looks the same on every platform, while sheets, insets, gestures and focus follow each platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
 - **Accessible by default.** Roles, labels and states on every component, 44pt touch targets, a focus ring on the web, and animations that respect reduced motion.
 - **Typed.** Generic value types, and `mode="range"` gives you a typed `{ start, end }`.
 
@@ -62,7 +62,7 @@ Expo Go carries them too, so there's nothing to rebuild there. A bare React Nati
 
 ## Quick start
 
-Wrap your app in `PatineProvider` once. It sets the theme and the color scheme for every component below it.
+Wrap your app in `PatineProvider` once. It sets the theme and the colour scheme for every component below it.
 
 ```tsx
 import { PatineProvider, Switch, VStack, Heading } from 'patine-ui';
@@ -103,7 +103,7 @@ export default function App() {
 [`@patine-ui/icons`](packages/icons) (MIT) has 227 outline icons drawn for Patine that follow your theme and flip in
 right-to-left layouts: `<Icon name="bell" />`. It's a separate package because it needs `react-native-svg` (which runs in
 Expo Go and on the web); `patine-ui` itself doesn't. Patine Pro takes the same names and adds 443 more
-icons, and solid, duotone and color variants.
+icons, and solid, duotone and colour variants.
 
 ```sh
 npx expo install @patine-ui/icons react-native-svg
@@ -113,7 +113,7 @@ npx expo install @patine-ui/icons react-native-svg
 
 Patine is one design: the same finished look on every platform, with each platform's behaviour. The look is yours to change through the theme.
 
-Theme tokens cover colors, radius, spacing and typography. Light and dark themes follow the OS, and you can override any token for the whole app or for one component:
+Theme tokens cover colours, radius, spacing and typography. Light and dark themes follow the OS, and you can override any token for the whole app or for one component:
 
 ```tsx
 <PatineProvider
@@ -279,4 +279,4 @@ Emoji data comes from [emojibase](https://emojibase.dev) (MIT).
 
 ## License
 
-MIT © Patine UI
+MIT © Patine
