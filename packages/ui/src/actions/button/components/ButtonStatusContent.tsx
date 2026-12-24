@@ -17,10 +17,20 @@ import { StatusMark } from './StatusMark';
 
 const STATES = [BUTTON_STATUS.pending, BUTTON_STATUS.success, BUTTON_STATUS.error] as const;
 
+interface LayerProps {
+  on: boolean;
+  /** The button's own content, which gives it its height */
+  resting?: boolean;
+  /** Its mark stands where the others' do, and its label comes to it */
+  anchored?: boolean;
+  delay?: number;
+  children: ReactNode;
+}
+
 /** One state's content, crossfading with the others in the same place. */
-const Layer = ({ on, resting, delay = 0, children }: { on: boolean; resting?: boolean; delay?: number; children: ReactNode }) => {
+const Layer = ({ on, resting, anchored, delay = 0, children }: LayerProps) => {
   const fade = useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast, delay));
-  const row = [styles.statusRow, buttonStyles(useTheme()).content];
+  const row = [styles.statusRow, buttonStyles(useTheme()).content, anchored && styles.anchored];
   return (
     <FeelView aria-hidden={!on && !resting} pointerEvents="none" style={[row, !resting && cs.fill, fade]}>
       {children}
@@ -28,7 +38,7 @@ const Layer = ({ on, resting, delay = 0, children }: { on: boolean; resting?: bo
   );
 };
 
-/** The label, spinner, check and cross of a button with a `status`, in one place that's as wide as the widest of them. */
+/** The label, spinner, check and cross of a button with a `status`, in one place that's as wide as the widest of them. The marks with labels share one spot, so a check is drawn where its ring closed. */
 export const ButtonStatusContent = ({
   status,
   seen,
@@ -53,29 +63,37 @@ export const ButtonStatusContent = ({
     success: <StatusMark mark="success" on={shown === BUTTON_STATUS.success} delay={after} color={markColors.success} />,
     error: <StatusMark mark="error" on={shown === BUTTON_STATUS.error} color={markColors.error} />,
   };
+  const labelled = STATES.filter((state) => labels?.[state]);
+  const sizers = labelled.map((state) => (
+    <View key={state} aria-hidden style={[row, styles.sizer]}>
+      <View style={styles.mark} />
+      {renderLabel(labels?.[state] ?? '')}
+    </View>
+  ));
+  const layerOf = (state: (typeof STATES)[number]) => {
+    const label = labels?.[state];
+    return (
+      <Layer key={`${state}-on`} on={shown === state} anchored={!!label} delay={after}>
+        {markOf[state]}
+        {label ? renderLabel(label) : null}
+      </Layer>
+    );
+  };
   return (
     <View style={styles.status}>
       <Layer resting on={shown === BUTTON_STATUS.idle}>
         {children}
       </Layer>
-      {STATES.map((state) => {
-        const label = labels?.[state];
-        return label ? (
-          <View key={state} aria-hidden style={[row, styles.sizer]}>
-            <View style={styles.mark} />
-            {renderLabel(label)}
+      {sizers}
+      {labelled.length > 0 ? (
+        <View pointerEvents="none" style={[cs.fill, styles.anchorBox]}>
+          <View style={styles.anchor}>
+            {sizers}
+            {labelled.map(layerOf)}
           </View>
-        ) : null;
-      })}
-      {STATES.map((state) => {
-        const label = labels?.[state];
-        return (
-          <Layer key={state} on={shown === state} delay={after}>
-            {markOf[state]}
-            {label ? renderLabel(label) : null}
-          </Layer>
-        );
-      })}
+        </View>
+      ) : null}
+      {STATES.filter((state) => !labels?.[state]).map(layerOf)}
     </View>
   );
 };

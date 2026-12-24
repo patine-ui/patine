@@ -23,6 +23,10 @@ export const styles = StyleSheet.create({
   status: { flexShrink: 1, alignItems: 'center', justifyContent: 'center', minWidth: MARK_SIZE },
   statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', maxWidth: '100%' },
   sizer: { height: 0, overflow: 'hidden' },
+  /** As wide as the widest state with a label, in the middle: their marks all stand at its start. */
+  anchorBox: { alignItems: 'center' },
+  anchor: { flexGrow: 1, maxWidth: '100%' },
+  anchored: { justifyContent: 'flex-start' },
   /** Its strokes are placed from the left, and a check isn't mirrored right to left. The browser never swaps `left`. */
   mark: {
     width: MARK_SIZE,
