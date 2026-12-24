@@ -26,7 +26,7 @@ const ITEMS = {
     files: [{ target: '@components/patine/half-free.tsx', content: 'half-free\n' }],
   },
   ticker: {
-    meta: { next: ['Wrap the root.', 'Rebuild.'] },
+    meta: { native: ['react-native-svg'], next: ['Wrap the root.', 'Rebuild.'] },
     docs: 'Install it all.',
     files: [{ target: '@components/patine/ticker.tsx', content: '' }],
   },
@@ -121,6 +121,16 @@ describe('add', () => {
     expect(output().match(/Wrap the root\./g)).toHaveLength(1);
     expect(output()).toContain('  - Rebuild.');
     expect(output()).not.toContain('Install it all.');
+    expect(installs.map(({ command }) => command)).toEqual(['npm install react-native-svg']);
+  });
+
+  it('says so when the project has no path for the imports in our examples', async () => {
+    await cli('add ticket --yes');
+    expect(output()).toContain('tsconfig.json has no path for "@/"');
+    write(path.join(app, 'tsconfig.json'), '{"compilerOptions":{"paths":{"@/*":["./*"]}}}');
+    said = [];
+    await cli('add ticket --yes');
+    expect(output()).not.toContain('tsconfig.json');
   });
 
   describe('over a file that was changed', () => {

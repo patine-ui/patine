@@ -13,6 +13,7 @@ const {
   findRoot,
   parseFolder,
   readJson,
+  resolveAlias,
   resolveTarget,
   saveComponents,
   toPosix,
@@ -137,7 +138,7 @@ const add = async (context) => {
 
   // Everything that can be refused is refused before the first question and the first write.
   const commands = installCommands({
-    dependencies: items.flatMap((item) => item.dependencies),
+    dependencies: items.flatMap(({ dependencies, meta }) => [...(meta?.native ?? []), ...dependencies]),
     manifest: readJson(path.join(root, 'package.json')),
     manager,
     root,
@@ -186,6 +187,10 @@ const add = async (context) => {
   io.out(`${items.map(({ name }) => name).join(', ')}: ${counts.filter(Boolean).join(', ')}.`);
   for (const command of commands) runInstall(command, root, io);
   const steps = new Set(items.flatMap(({ docs, meta }) => meta?.next ?? docs ?? []));
+  if (!resolveAlias(root, '@/components'))
+    steps.add(
+      'tsconfig.json has no path for "@/", which our examples import from: add "@/*" to its "paths", or import the files by their own path.'
+    );
   if (steps.size) io.out(["\nWhat is left to do, if you haven't yet:", ...[...steps].map((step) => `  - ${step}`)].join('\n'));
 };
 
