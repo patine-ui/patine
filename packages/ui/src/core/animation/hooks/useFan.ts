@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useReducer, useRef } from 'react';
+import { startTransition, useLayoutEffect, useMemo, useReducer, useRef } from 'react';
 import type { ViewStyle } from 'react-native';
 
 import { Gesture, PointerType } from 'react-native-gesture-handler';
@@ -39,6 +39,17 @@ const aim = (open: SharedValue<number>, goal: SharedValue<FanGoal>, next: FanGoa
   settle(open, next.to, springOf(next.to), { velocity: next.velocity, still });
 };
 
+/** Fades the one that is free, and tells the app once it can't be seen. */
+const leave = (gone: SharedValue<number>, onGone: (index: number) => void, index: number) => {
+  'worklet';
+  gone.set(
+    withTiming(1, { duration: FAN.goneMs, easing: Easing.linear }, (finished) => {
+      'worklet';
+      if (finished) onJS(onGone)(index);
+    })
+  );
+};
+
 /**
  * Any cards pinned at one point: fan them with a sideways drag, or pull one free along its own length against a hold. It all runs on
  * the UI thread, and a finger can take any of it mid-way.
@@ -59,23 +70,30 @@ export const useFan = (options: FanOptions): Fan => {
   const gone = useSharedValue(0);
   const click = useRef<{ hold: () => void; release: () => void } | null>(null);
 
-  const layout: FanLayout = {
-    count,
-    open: fanned,
-    start: options.start ?? FAN.start,
-    step: fanStep(count, options.spread ?? FAN.spread, options.step ?? FAN.step),
-    edge: options.edge ?? 0,
-    rests,
-    hangs,
-    pullable: options.pullable ?? count,
-    pullAt: options.pullAt ?? FAN.pullAt,
-    resist: options.resist ?? FAN.resist,
-    pivot,
-    sign: rtl ? -1 : 1,
-    still,
-  };
+  const { x: pivotX, y: pivotY } = pivot;
+  const { start = FAN.start, spread = FAN.spread, edge = 0, pullable = count, pullAt = FAN.pullAt, resist = FAN.resist } = options;
+  const step = fanStep(count, spread, options.step ?? FAN.step);
+  // The same object until something in it changes, so a memoised item isn't drawn again.
+  const layout = useMemo<FanLayout>(
+    () => ({
+      count,
+      open: fanned,
+      start,
+      step,
+      edge,
+      rests,
+      hangs,
+      pullable,
+      pullAt,
+      resist,
+      pivot: { x: pivotX, y: pivotY },
+      sign: rtl ? -1 : 1,
+      still,
+    }),
+    [count, fanned, start, step, edge, rests, hangs, pullable, pullAt, resist, pivotX, pivotY, rtl, still]
+  );
   const plan = useSharedValue(layout);
-  useLayoutEffect(() => plan.set(layout));
+  useLayoutEffect(() => plan.set(layout), [plan, layout]);
 
   const latest = useRef(options);
   latest.current = options;
@@ -108,15 +126,20 @@ export const useFan = (options: FanOptions): Fan => {
       drag: () => click.current?.hold(),
       land: (to: boolean) => {
         sent.current = to;
-        if (to !== latest.current.open) latest.current.onOpenChange?.(to);
-        again();
+        // The items are on their way already, so what the app draws for it can wait for them.
+        startTransition(() => {
+          if (to !== latest.current.open) latest.current.onOpenChange?.(to);
+          again();
+        });
       },
       slip: (index: number) => latest.current.onSlip?.(index),
       back: (index: number) => latest.current.onReturn?.(index),
       pull: (index: number) => {
-        left.current = true;
-        latest.current.onPull?.(index);
-        again();
+        startTransition(() => {
+          left.current = true;
+          latest.current.onPull?.(index);
+          again();
+        });
       },
       tap: (index: number) => latest.current.onTap?.(index),
     }),
@@ -261,12 +284,7 @@ export const useFan = (options: FanOptions): Fan => {
             pullX.set(withDecay({ velocity: vx * 1000 }));
             pullY.set(withDecay({ velocity: vy * 1000 }));
           }
-          gone.set(
-            withTiming(1, { duration: FAN.goneMs, easing: Easing.linear }, (finished) => {
-              'worklet';
-              if (finished) onJS(pull)(item);
-            })
-          );
+          leave(gone, pull, item);
         } else {
           for (const value of [pullX, pullY, slack, strain]) settle(value, 0, snap, { still: now.still });
           onJS(back)(item);
@@ -277,32 +295,40 @@ export const useFan = (options: FanOptions): Fan => {
     return fanned ? pan.minDistance(FAN.slop) : pan.activeOffsetX([-FAN.slop, FAN.slop]).failOffsetY([-FAN.slop * 2, FAN.slop * 2]);
   }, [fanned, tell]);
 
-  const peek = useMemo(
-    () => (degrees: number) => {
-      if (latest.current.open || isReducedMotion()) return;
-      const { count: many, spread = FAN.spread, step = FAN.step } = latest.current;
-      aim(open, goal, { to: fanShare(degrees, { count: many, step: fanStep(many, spread, step) }), stagger: 0 }, false);
-    },
-    [open, goal]
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the shared values are the same for the hook's life
+  return useMemo(
+    () => ({
+      open,
+      pulled,
+      pullX,
+      pullY,
+      strain,
+      gesture,
+      peek: (degrees) => {
+        if (latest.current.open || isReducedMotion()) return;
+        aim(open, goal, { to: fanShare(degrees, layout), stagger: 0 }, false);
+      },
+      drop: (index) => {
+        // Another is on its way out, and would never be told of.
+        if (gone.get() > 0) return;
+        const angle = fanAngle(index, layout);
+        pulled.set(index);
+        for (const value of [pullX, pullY, slack, strain]) value.set(0);
+        settle(pullX, Math.sin(angle) * FAN.pullAt, snap, { still: layout.still });
+        settle(pullY, -Math.cos(angle) * FAN.pullAt, snap, { still: layout.still });
+        leave(gone, tell.pull, index);
+      },
+      layout,
+      goal,
+      held,
+      slackX,
+      slackY,
+      slack,
+      gone,
+      click,
+    }),
+    [gesture, layout, tell]
   );
-
-  return {
-    open,
-    pulled,
-    pullX,
-    pullY,
-    strain,
-    gesture,
-    peek,
-    layout,
-    goal,
-    held,
-    slackX,
-    slackY,
-    slack,
-    gone,
-    click,
-  };
 };
 
 /** Where one item of a fan is: turned about the pivot, and off its place while it is pulled. For a view that fills the `FanView`. */

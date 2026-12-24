@@ -85,6 +85,8 @@ export interface Fan {
   gesture: DragGesture;
   /** Parts a shut fan by so many degrees in all, for a mouse over it. 0 puts it back */
   peek: (degrees: number) => void;
+  /** Lets one go without a finger, for a button or a key that removes it: it leaves as a pulled one does, and `onPull` follows */
+  drop: (index: number) => void;
   layout: FanLayout;
   goal: SharedValue<FanGoal>;
   /** A finger is fanning it */

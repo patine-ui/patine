@@ -165,6 +165,16 @@ describe('useFan', () => {
     expect(row.result.current.style.transform).toEqual([{ translateX: -44 }, { translateY: 0 }, { rotate: '0deg' }]);
   });
 
+  it('lets one go for a button, and is the same fan until something in it changes', async () => {
+    const { onPull, rerender, result } = await setup({ open: true });
+    const { fan } = result.current;
+    await act(() => fan.drop(2));
+    expect(onPull).toHaveBeenCalledWith(2);
+    expect(fan.pulled.get()).toBe(-1);
+    await rerender({ open: true });
+    expect(result.current.fan).toBe(fan);
+  });
+
   it('parts a little for a mouse, only while shut', async () => {
     const { rerender, result } = await setup();
     await act(() => result.current.fan.peek(4));
