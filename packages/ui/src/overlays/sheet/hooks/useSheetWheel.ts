@@ -10,7 +10,7 @@ import { canScrollWithin } from '@/overlays/sheet/sheet.utils';
 export const overflowOf = (node: ScrollNode) =>
   (globalThis as unknown as { getComputedStyle: (node: ScrollNode) => { overflowY: string } }).getComputedStyle(node).overflowY;
 
-/** The web's wheel over the sheet: one step for each flick, once the content under the pointer has no more to scroll that way. */
+/** The web's wheel over the sheet: one step for each flick that starts where the content has no more to scroll that way. */
 export const useSheetWheel = (sheetRef: RefObject<HostInstance | null>, active: boolean, onStep: (deltaY: number) => void) => {
   const latest = useRef(onStep);
   latest.current = onStep;
@@ -27,7 +27,11 @@ export const useSheetWheel = (sheetRef: RefObject<HostInstance | null>, active: 
         locked = false;
         total = 0;
       }, WHEEL_IDLE_MS);
-      if (canScrollWithin(e.target, node, e.deltaY, overflowOf)) return;
+      if (canScrollWithin(e.target, node, e.deltaY, overflowOf)) {
+        // This flick is the content's to its end: what's left of it there doesn't close the sheet.
+        locked = true;
+        return;
+      }
       // The sheet owns this wheel: don't let the page behind it scroll too.
       e.preventDefault();
       if (locked) return;
