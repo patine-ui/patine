@@ -15,9 +15,6 @@ export const TOOL_LOOK = {
   tile: 28,
   tileRadius: 8,
   mark: 18,
-  ring: 1.5,
-  /** One turn of the ring, in ms */
-  turn: 800,
   name: { fontSize: 12, lineHeight: 1.3 },
   result: { fontSize: 11, lineHeight: 1.4, above: 5, lines: 2 },
   /** How far under its place a result starts */
