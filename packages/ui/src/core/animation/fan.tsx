@@ -1,9 +1,36 @@
+import { useLayoutEffect, useRef } from 'react';
+import { type HostInstance, StyleSheet } from 'react-native';
+
+import { DragArea } from './drag';
 import type { FanItemProps, FanViewProps } from './fan.types';
 import { FeelView } from './feel';
+import { useDragClick } from './hooks/useDragClick';
 import { useFanItem } from './hooks/useFan';
 
-/** Holds the items `useFan` turns about one pivot. Not moving yet: they stand in the order they are given. */
-export const FanView = ({ children }: FanViewProps) => <FeelView>{children}</FeelView>;
+const styles = StyleSheet.create({
+  view: { pointerEvents: 'box-none' },
+  item: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
+});
+
+/** Holds the items `useFan` turns about one pivot, and takes the finger that fans them or pulls one free. */
+export const FanView = ({ fan, style, children }: FanViewProps) => {
+  const node = useRef<HostInstance>(null);
+  const click = useDragClick(node, true);
+  const { click: slot } = fan;
+  useLayoutEffect(() => {
+    slot.current = click;
+  }, [slot, click]);
+  return (
+    // Shut, a finger going up or down still scrolls the page.
+    <DragArea gesture={fan.gesture} touchAction={fan.layout.open ? 'none' : 'pan-y'}>
+      <FeelView ref={node} style={[styles.view, style]}>
+        {children}
+      </FeelView>
+    </DragArea>
+  );
+};
 
 /** One item of a `FanView`. */
-export const FanItem = ({ fan, index, children }: FanItemProps) => <FeelView style={useFanItem(fan, index)}>{children}</FeelView>;
+export const FanItem = ({ fan, index, children }: FanItemProps) => (
+  <FeelView style={[styles.item, useFanItem(fan, index)]}>{children}</FeelView>
+);
