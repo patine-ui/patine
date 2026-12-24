@@ -3,6 +3,7 @@ import type { GestureResponderEvent, GestureResponderHandlers } from 'react-nati
 import { PanResponder } from 'react-native';
 
 import type { SpringShape } from '@/core/animation/animation.types';
+import { giveTick } from '@/core/feedback/feedback';
 import { getDayPeriods } from '@/core/utils/date.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { CLOCK_MODE, DIAL_SIZE, TIME_FORMAT } from '@/pickers/time/time.constants';
@@ -55,6 +56,9 @@ export const useClockDial = (
 
   const set = (patch: Partial<TimeParts>) => onValueChange(clampTimeOfDay(buildTime(date, parts, patch, false), bounds, false));
 
+  const now = buildTime(date, parts, {}, false).getTime();
+  /** The last time the hand was over, so each one ticks once however many moves it takes to cross it. */
+  const passed = useRef(now);
   const pickAt = (x: number, y: number) => {
     const dx = x - DIAL_SIZE / 2;
     const dy = y - DIAL_SIZE / 2;
@@ -67,7 +71,14 @@ export const useClockDial = (
         : { minutes: pickDialMinute(angle, minuteInterval) },
       false
     );
-    if (next.getTime() !== buildTime(date, parts, {}, false).getTime()) onValueChange(clampTimeOfDay(next, bounds, false));
+    const landed = clampTimeOfDay(next, bounds, false);
+    if (landed.getTime() !== passed.current) {
+      passed.current = landed.getTime();
+      const { hours, minutes } = getTimeParts(landed, minuteInterval, 1);
+      const turn = is12 ? 12 : 24;
+      giveTick(mode === CLOCK_MODE.hour ? (hours % turn) / turn : minutes / 60);
+    }
+    if (next.getTime() !== now) onValueChange(landed);
   };
   // Lifting the finger after choosing the hour moves on to the minutes.
   const finish = () => {
@@ -75,8 +86,8 @@ export const useClockDial = (
     if (mode === CLOCK_MODE.hour) setMode(CLOCK_MODE.minute);
   };
   // The responder is created once, so it calls the latest handlers, and reads touches against where the dial was on the page.
-  const latest = useRef({ pickAt, finish });
-  latest.current = { pickAt, finish };
+  const latest = useRef({ pickAt, finish, now });
+  latest.current = { pickAt, finish, now };
   // Touches in a zoomed region of a web page come in screen pixels; the dial's size is in its own.
   const origin = useRef({ x: 0, y: 0, scale: 1 });
   const pick = (e: GestureResponderEvent) =>
@@ -93,6 +104,7 @@ export const useClockDial = (
         const { pageX, pageY, locationX, locationY } = e.nativeEvent;
         origin.current = { x: pageX - locationX, y: pageY - locationY, scale: toLayoutScale(e.currentTarget) };
         dragging.current = false;
+        passed.current = latest.current.now;
         pick(e);
       },
       onPanResponderMove: (e) => {

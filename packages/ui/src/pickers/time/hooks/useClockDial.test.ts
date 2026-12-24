@@ -1,11 +1,31 @@
+import type { GestureResponderEvent } from 'react-native';
+
 import { act, renderHook } from '@testing-library/react-native';
 
+import { setFeedback } from '@/core/feedback/feedback';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { useClockDial } from './useClockDial';
 
 const { snap } = lightTheme.motion.springs;
 const at = (h: number, m = 0) => new Date(2026, 9, 25, h, m);
 const hhmm = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+
+const history = (time: number) => ({
+  touchBank: [
+    {
+      touchActive: true,
+      currentTimeStamp: time,
+      previousTimeStamp: time - 1,
+      currentPageX: 0,
+      currentPageY: time,
+      previousPageX: 0,
+      previousPageY: time - 1,
+    },
+  ],
+  numberActiveTouches: 1,
+  indexOfSingleActiveTouch: 0,
+  mostRecentTimeStamp: time,
+});
 
 const setup = (date: Date, options = {}, inputOnly = false) => {
   const onValueChange = jest.fn();
@@ -90,5 +110,30 @@ describe('useClockDial', () => {
     expect(result.current.typing).toBe(true);
     await rerender({ inputOnly: false });
     expect(result.current.typing).toBe(false);
+  });
+
+  it('ticks once for each hour the hand is dragged over', async () => {
+    const heard: string[] = [];
+    let clock = Date.now();
+    const time = jest.spyOn(Date, 'now').mockImplementation(() => {
+      clock += 50;
+      return clock;
+    });
+    setFeedback({ playSound: (name) => heard.push(name) });
+    const { hook } = setup(at(3));
+    const { result } = await hook;
+    const { panHandlers } = result.current;
+    // The dial is 256 wide with its middle at 128: 3 is to the right, 6 at the bottom.
+    const touch = (x: number, y: number) =>
+      ({
+        nativeEvent: { pageX: x, pageY: y, locationX: x, locationY: y },
+        touchHistory: history(y),
+      }) as unknown as GestureResponderEvent;
+    await act(() => panHandlers.onResponderGrant?.(touch(232, 128)));
+    expect(heard).toEqual([]);
+    for (const y of [228, 230, 232]) await act(() => panHandlers.onResponderMove?.(touch(128, y)));
+    expect(heard).toEqual(['tick']);
+    setFeedback({ playSound: undefined });
+    time.mockRestore();
   });
 });
