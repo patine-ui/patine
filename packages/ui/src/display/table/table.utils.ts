@@ -1,11 +1,11 @@
-import type { ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 import { endAlign, startAlign } from '@/core/core.styles';
 import type { CheckedState } from '@/core/core.types';
-import type { FontRole, LayoutDirection } from '@/core/theme/theme.types';
+import type { FontRole, LayoutDirection, Theme } from '@/core/theme/theme.types';
 import { SORT_ARROW } from './table.constants';
-import { styles } from './table.styles';
+import { styles, themed } from './table.styles';
 import type { TableAlign, TableColumn, TableSort } from './table.types';
 
 /** A cell's value: the column's accessor, or the row's field named by the column's key. */
@@ -68,6 +68,14 @@ export const getSortLabel = <T>(sort: TableSort | null | undefined, column: Pick
 
 /** A column's share of the row: its fixed width, or its flex (1 by default). */
 export const getColumnBox = <T>(column: TableColumn<T>): ViewStyle => (column.width ? { width: column.width } : { flex: column.flex ?? 1 });
+
+/** A cell's box, in the header, a row and the footer alike. */
+export const cellBox = <T>(column: TableColumn<T>, theme: Theme): StyleProp<ViewStyle> => [
+  getColumnBox(column),
+  styles.cell,
+  themed(theme).cell,
+  styles[column.align ?? 'start'],
+];
 
 /** The text alignment for a column's align, in the reading direction (the web doesn't flip `textAlign` by itself). */
 export const getTextAlign = (align: TableAlign | undefined, dir: LayoutDirection) =>

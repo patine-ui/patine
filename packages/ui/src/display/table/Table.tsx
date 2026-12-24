@@ -1,41 +1,25 @@
 import { Fragment } from 'react';
 
-import { ROW_FEEL } from '@/core/animation/animation.constants';
 import { FeelView } from '@/core/animation/feel';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
-import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
-import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { Skeleton } from '@/feedback/skeleton/Skeleton';
 import { Heading } from '@/foundations/text/Heading';
-import { HeaderTitle } from './components/HeaderTitle';
-import { SelectCell } from './components/SelectCell';
 import { SortedRow } from './components/SortedRow';
-import { TableText } from './components/TableText';
+import { TableFooter } from './components/TableFooter';
+import { TableHeader } from './components/TableHeader';
+import { TablePlaceholder } from './components/TablePlaceholder';
+import { TableRow } from './components/TableRow';
 import { useRowShifts } from './hooks/useRowShifts';
 import { useTableSelection } from './hooks/useTableSelection';
-import { SKELETON_ROWS, STALE_OPACITY, STICKY_HEADER, TABLE_LOOK } from './table.constants';
+import { STALE_OPACITY, STICKY_HEADER, TABLE_LOOK } from './table.constants';
 import { styles, themed } from './table.styles';
-import type { TableColumn, TableProps, TableSort } from './table.types';
-import {
-  getAriaSort,
-  getCellValue,
-  getColumnBox,
-  getMaxHeight,
-  getRowKey,
-  getRowName,
-  getSortLabel,
-  getTableWidth,
-  groupRows,
-  nextSort,
-  sortRows,
-  spanProps,
-} from './table.utils';
+import type { TableProps, TableSort } from './table.types';
+import { getMaxHeight, getRowKey, getRowName, getTableWidth, groupRows, sortRows, spanProps } from './table.utils';
 
 /**
  * Rows and columns of data: orders, invoices, users. Columns come as data, cells draw as text or any node, headers sort
@@ -83,103 +67,36 @@ export const Table = <T,>({
   const { shifts, onRowHeight } = useRowShifts(keys);
   // The old rows dim while new ones load.
   const stale = useGlowStyle(useSpringTo(loading && rows.length > 0 ? 1 : 0, theme.motion.springs.snap), { from: 1, to: STALE_OPACITY });
-  const cellBox = (column: TableColumn<T>) => [getColumnBox(column), styles.cell, sheet.cell, styles[column.align ?? 'start']];
 
-  const headerTitle = (column: TableColumn<T>) => (
-    <HeaderTitle
-      title={column.title}
-      align={column.align}
-      sortable={column.sortable}
-      sort={column.sortable && sort?.key === column.key ? sort : null}
-      style={slots?.headerCell}
+  const header = (
+    <TableHeader
+      columns={columns}
+      sort={sort}
+      onSort={setSort}
+      selection={selectable ? selection : undefined}
+      empty={rows.length === 0}
+      pinned={!!maxHeight}
+      theme={theme}
+      slots={slots}
     />
   );
 
-  const header = (
-    <View role="row" style={[styles.row, sheet.header, sheet.hairline, !!maxHeight && sheet.pinned, slots?.header]}>
-      {selectable ? (
-        <SelectCell
-          role="columnheader"
-          checked={selection.all}
-          label={words.table.selectAll}
-          disabled={rows.length === 0}
-          onToggle={selection.toggleAll}
-        />
-      ) : null}
-      {columns.map((column) =>
-        column.sortable ? (
-          <Touchable
-            key={column.key}
-            role="columnheader"
-            aria-sort={getAriaSort(sort, column.key)}
-            // Phones have no word for a sorted column, so the arrow is read with its title.
-            aria-label={IS_WEB ? undefined : getSortLabel(sort, column)}
-            focusRing="inset"
-            onPress={() => setSort(nextSort(sort, column.key))}
-            style={cellBox(column)}
-          >
-            {headerTitle(column)}
-          </Touchable>
-        ) : (
-          <View key={column.key} role="columnheader" accessible style={cellBox(column)}>
-            {headerTitle(column)}
-          </View>
-        )
-      )}
-    </View>
-  );
-
   const drawRow = (row: T, index: number) => {
-    const cells = columns.map((column) => {
-      const value = getCellValue(row, column);
-      return (
-        <View key={column.key} role={column.rowHeader ? 'rowheader' : 'cell'} accessible={!onRowPress} style={cellBox(column)}>
-          {column.render ? column.render(row, index) : <TableText value={value} align={column.align} style={slots?.cell} />}
-        </View>
-      );
-    });
     const key = keys[index] as string;
-    const selected = selectable && selection.isSelected(key);
-    const rowStyle = [
-      styles.row,
-      sheet.row,
-      index < rows.length - 1 && sheet.hairline,
-      striped && index % 2 === 1 && sheet.stripe,
-      selected && sheet.selected,
-      slots?.row,
-    ];
-    if (selectable)
-      return (
-        <View role="row" aria-selected={selected} style={rowStyle}>
-          <SelectCell
-            role="cell"
-            checked={selected}
-            label={words.table.selectRow.replace('{row}', () => getRowName(row, columns, key))}
-            onToggle={() => selection.toggle(key)}
-          />
-          {onRowPress ? (
-            <Touchable
-              role="button"
-              pressFeel={ROW_FEEL}
-              focusRing="inset"
-              onPress={() => onRowPress(row, index)}
-              style={[styles.pressable, sheet.pressable]}
-            >
-              {cells}
-            </Touchable>
-          ) : (
-            cells
-          )}
-        </View>
-      );
-    return onRowPress ? (
-      <Touchable role="row" pressFeel={ROW_FEEL} focusRing="inset" onPress={() => onRowPress(row, index)} style={rowStyle}>
-        {cells}
-      </Touchable>
-    ) : (
-      <View role="row" style={rowStyle}>
-        {cells}
-      </View>
+    return (
+      <TableRow
+        row={row}
+        index={index}
+        columns={columns}
+        selected={selectable ? selection.isSelected(key) : undefined}
+        name={getRowName(row, columns, key)}
+        onToggle={() => selection.toggle(key)}
+        onPress={onRowPress}
+        last={index === rows.length - 1}
+        striped={striped && index % 2 === 1}
+        theme={theme}
+        slots={slots}
+      />
     );
   };
 
@@ -206,17 +123,6 @@ export const Table = <T,>({
     </Fragment>
   ));
 
-  const placeholder = SKELETON_ROWS.map((width, index) => (
-    <View key={width} aria-hidden style={[styles.row, sheet.row, index < SKELETON_ROWS.length - 1 && sheet.hairline]}>
-      {selectable ? <View style={styles.selectCell} /> : null}
-      {columns.map((column) => (
-        <View key={column.key} style={cellBox(column)}>
-          <Skeleton width={width} height={12} />
-        </View>
-      ))}
-    </View>
-  ));
-
   const empty = (
     <View style={[styles.empty, sheet.empty]}>
       {typeof emptyText === 'string' ? (
@@ -229,25 +135,10 @@ export const Table = <T,>({
     </View>
   );
 
-  const footer =
-    rows.length > 0 && columns.some((column) => column.footer !== undefined) ? (
-      <View role="row" style={[styles.row, sheet.row, sheet.footer, slots?.footer]}>
-        {selectable ? <View role="cell" style={styles.selectCell} /> : null}
-        {columns.map((column) => {
-          const total = typeof column.footer === 'function' ? column.footer(rows) : column.footer;
-          return (
-            <View key={column.key} role="cell" accessible={total !== undefined} style={cellBox(column)}>
-              {typeof total === 'string' || typeof total === 'number' ? <TableText value={total} align={column.align} strong /> : total}
-            </View>
-          );
-        })}
-      </View>
-    ) : null;
-
   const content = (
     <FeelView role="rowgroup" pointerEvents={loading ? 'none' : 'auto'} style={stale}>
-      {rows.length > 0 ? body : loading ? placeholder : empty}
-      {footer}
+      {rows.length > 0 ? body : loading ? <TablePlaceholder columns={columns} selectable={selectable} theme={theme} /> : empty}
+      {rows.length > 0 ? <TableFooter columns={columns} rows={rows} selectable={selectable} theme={theme} slots={slots} /> : null}
     </FeelView>
   );
 
