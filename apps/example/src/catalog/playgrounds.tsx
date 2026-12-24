@@ -418,8 +418,11 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     name: 'Spinner',
     component: Spinner,
     controls: [
-      { prop: 'size', options: ['small', 'large', 32], default: 'small' },
+      { prop: 'size', options: ['small', 'large', 64], default: 'small' },
+      { prop: 'animating', options: [true, false], default: true },
+      { prop: 'hidesWhenStopped', options: [true, false], default: true },
       { prop: 'color', options: ['primary', 'textSecondary', 'success', 'danger'], default: 'primary' },
+      { prop: 'delay', options: [0, 300], default: 0 },
       { prop: 'aria-label', options: ['Loading', 'Syncing'], default: 'Loading' },
     ],
   },

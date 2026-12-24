@@ -4,6 +4,7 @@ import type { Gesture } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { SIGNATURE_SPRINGS, SPRING } from './animation.constants';
+import type { Ink } from './ink.utils';
 
 // React Native 0.88's types can't be named from outside the package, so a hook returning `Animated.Value` couldn't
 // emit its declaration. These are the same types under names of our own.
@@ -365,4 +366,37 @@ export interface CarryOptions {
   /** Its size while carried */
   scale: number;
   spring: SpringShape;
+}
+
+/** What a ring of ink is doing. See `useInkRing`. */
+export type InkRingState = 'off' | 'orbit' | 'closed' | 'drained' | 'value' | 'held';
+
+export interface InkRingOptions {
+  /** Across, and how thick its stroke is, in points */
+  size: number;
+  stroke: number;
+  /** The theme's. `value` is the one an amount moves on, in place of `heavy` */
+  springs: Record<'snap' | 'heavy', SpringShape> & { value?: SpringShape };
+  /** How much of the ring `value` fills, 0 to 1 */
+  at?: number;
+  /** How long closing or draining takes, in ms */
+  duration?: number;
+  /** How long it waits before it closes or goes under what lands on it, in ms */
+  delay?: number;
+  /** It comes and goes on its orbit, at its own size, where the orbit itself stays drawn */
+  dissolves?: boolean;
+  /** It mounts closed: drawn so, still */
+  settled?: boolean;
+}
+
+/** What `useInkRing` drives an `InkRing` with. */
+export interface InkRing {
+  ink: Ink;
+  /** 0 on its orbit → 1 fallen to the middle */
+  drop: SharedValue<number>;
+  rotor: ViewStyle;
+  right: ViewStyle;
+  left: ViewStyle;
+  /** Swells it a touch, once, as something lands */
+  knock: () => void;
 }

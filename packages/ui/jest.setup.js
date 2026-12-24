@@ -9,6 +9,7 @@ jest.mock('react-native-reanimated', () => {
       if (onEnd) setTimeout(() => onEnd(true), 0);
       return target;
     },
+    makeMutable: mock.useSharedValue,
     useSharedValue: (initial) => useState(() => mock.useSharedValue(initial))[0],
   };
 });

@@ -1,17 +1,11 @@
 import type { ViewStyle } from 'react-native';
 
-/** One turn, in ms. */
-export const SPIN_MS = 800;
+import { clamp } from '@/core/utils/track.utils';
 
-/** Three quarters of a ring. The gap comes after the colour, so it wins on the web, where the shorthand would cover it. */
-export const spinRing = (size: number, color: string): ViewStyle => ({
-  width: size,
-  height: size,
-  borderRadius: size / 2,
-  borderWidth: Math.max(2, size / 10),
-  borderColor: color,
-  borderTopColor: 'transparent',
-});
+/** The stroke as a share of the size, within these points; and how faint the orbit it leaves behind is. */
+export const SPIN_LOOK = { strokeShare: 1 / 9, strokeMin: 2, strokeMax: 6, restOpacity: 0.28 } as const;
+
+export const spinStroke = (size: number) => clamp(Math.round(size * SPIN_LOOK.strokeShare), SPIN_LOOK.strokeMin, SPIN_LOOK.strokeMax);
 
 /** The still dots' row, as large as the ring, and one of them. */
 export const spinDots = (size: number): ViewStyle => ({

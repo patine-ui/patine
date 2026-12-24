@@ -5,6 +5,7 @@
 **Spinner**
 ```ts
 color?: keyof Theme['colors']
+delay?: number
 'aria-label'?: string
 ```
 

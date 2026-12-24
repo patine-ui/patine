@@ -21,6 +21,10 @@ export const styles = StyleSheet.create({
   closeBar_md: { position: 'absolute', width: CLOSE_MARK.md * Math.SQRT2, height: CLOSE_MARK.stroke, borderRadius: 1 },
   closeBarDown: { transform: [{ rotate: '45deg' }] },
   closeBarUp: { transform: [{ rotate: '-45deg' }] },
+  /** One half of a ring of ink: a window half as wide, and a half circle that turns behind it. A ring with two sides coloured is one, a quarter turn askew. */
+  inkHalf: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
+  inkArc: { position: 'absolute', top: 0, borderLeftColor: 'transparent', borderBottomColor: 'transparent' },
+  inkCap: { position: 'absolute' },
   gridMarker: { position: 'absolute' },
   hidden: { opacity: 0 },
   checkMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },

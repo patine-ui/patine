@@ -17,7 +17,10 @@ export const EASE_STANDARD = Easing.bezier(...STANDARD_CURVE);
 /** Things arriving, or let go by a finger, decelerate into place. */
 export const EASE_OUT = Easing.out(Easing.cubic);
 /** Things leaving speed up as they go, without the slow start of a cubic ease-in that reads as lag. */
-export const EASE_IN = Easing.bezier(0.4, 0, 1, 1);
+export const LEAVE_CURVE = [0.4, 0, 1, 1] as const;
+export const EASE_IN = Easing.bezier(...LEAVE_CURVE);
+/** An orbit closing: it surges at once, then slows into the join. */
+export const CLOSE_CURVE = [0.3, 0.7, 0.2, 1] as const;
 
 /**
  * The library's springs, at mass 1. `snap`: small and immediate, a press letting go. `glide`: whatever a finger let go of
@@ -54,6 +57,15 @@ export const BLINK_MS = 500;
 
 /** One sweep of an indeterminate progress bar, in ms. */
 export const SWEEP_MS = 1400;
+
+/** One lap of the ink a wait is drawn with, in ms: see `orbit.utils.ts`. */
+export const ORBIT_MS = 1200;
+
+/** Ink this thick, in points, has round ends; on a thinner one nobody would see them. */
+export const INK_CAPS_FROM = 3;
+
+/** How long ink takes to join the shared clock again from wherever it stood, in ms. */
+export const REJOIN_MS = 280;
 
 /** How long the `heavy` spring takes to look landed. */
 export const ARRIVED_MS = 320;

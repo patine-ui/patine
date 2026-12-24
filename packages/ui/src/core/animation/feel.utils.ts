@@ -1,4 +1,4 @@
-import { cancelAnimation, Easing, runOnJS, type SharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import { cancelAnimation, Easing, runOnJS, runOnUI, type SharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 
 import { IS_WEB } from '@/core/core.constants';
 import { STANDARD_CURVE } from './animation.constants';
@@ -55,6 +55,9 @@ export const onJS = <A extends unknown[]>(fn: (...args: A) => void) => {
   'worklet';
   return runOnJS(fn) as (...args: A) => void;
 };
+
+/** Runs a worklet that reads values and sets them in one step, on the thread they live on. A browser has one thread, so it runs at once. */
+export const onUI = <A extends unknown[]>(fn: (...args: A) => void): ((...args: A) => void) => (IS_WEB ? fn : runOnUI(fn));
 
 /**
  * The dependency list of a Reanimated hook. A bundler without the worklets plugin (Vite, webpack) needs it to know what a

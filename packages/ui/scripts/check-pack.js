@@ -21,7 +21,8 @@ const ALLOWED = [
 // than React Native's Animated was. Library code imports each motion hook from its own file, never the `core/animation` barrel.
 const MAX_UNPACKED_KB = 5800;
 // The JavaScript one subpath's import reads, comments included: a stray import of a big folder shows up here.
-const MAX_REACH_KB = { './text': 50, './button': 175, './select': 360, './date': 440 };
+// The button's from 175 to 185: the ring of ink it waits with and lands with is 17 kB more than the border that turned.
+const MAX_REACH_KB = { './text': 50, './button': 185, './select': 360, './date': 440 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(

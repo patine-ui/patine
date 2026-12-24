@@ -1,33 +1,58 @@
+import { DURATION } from '@/core/animation/animation.constants';
 import { FeelView } from '@/core/animation/feel';
+import { useEaseTo } from '@/core/animation/hooks/useEaseTo';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useInkRing } from '@/core/animation/hooks/useInkRing';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
-import { useSpinStyle } from '@/core/animation/hooks/useSpinStyle';
 import { View } from '@/core/primitives/View';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { styles } from './components.styles';
-import { SPIN_MS, spinDot, spinDots, spinRing } from './spin.utils';
+import { InkRing } from './InkRing';
+import { ringShape } from './ring.utils';
+import { SPIN_LOOK, spinDot, spinDots, spinStroke } from './spin.utils';
 
 const DOTS = [0, 1, 2];
+
+/** The trail is drawn in first, in ms. */
+const REST_AFTER_MS = 120;
 
 interface SpinRingProps {
   /** In points. Default: 20 */
   size?: number;
   color: string;
-  /** Turning. Default: true */
+  /** Running. Default: true */
   active?: boolean;
-  /** Drawn; it keeps its room either way. Default: while it's turning */
+  /** Leaves its empty orbit there while it's stopped; it keeps its room either way. Default: false */
   shown?: boolean;
 }
 
-/** The library's one spinner: three quarters of a ring that turns, or three still dots when reducing motion. Purely a drawing; what's around it says it's busy. */
-export const SpinRing = ({ size = 20, color, active = true, shown = active }: SpinRingProps) => {
+/** The orbit with nothing on it. */
+const Rest = ({ on, size, color }: { on: boolean; size: number; color: string }) => {
+  const fade = useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast, on ? REST_AFTER_MS : 0), { to: SPIN_LOOK.restOpacity });
+  return <FeelView aria-hidden style={[styles.inkCap, ringShape(size, spinStroke(size), color).ring, fade]} />;
+};
+
+/**
+ * The library's one spinner: a dot of ink that gets going, slow over the top and fast through the bottom, with a trail as long as it
+ * is fast, and draws it back in to stop. Three still dots when reducing motion. Purely a drawing; what's around it says it's busy.
+ */
+export const SpinRing = ({ size = 20, color, active = true, shown = false }: SpinRingProps) => {
   const reduced = useReducedMotion();
-  const spin = useSpinStyle(active, SPIN_MS);
+  const { springs } = useTheme().motion;
+  const stroke = spinStroke(size);
+  const ring = useInkRing(active && !reduced ? 'orbit' : 'off', { size, stroke, springs, dissolves: shown });
   if (reduced)
     return (
-      <View aria-hidden style={[spinDots(size), !shown && styles.hidden]}>
+      <View aria-hidden style={[spinDots(size), !active && !shown && styles.hidden]}>
         {DOTS.map((dot) => (
           <View key={dot} style={spinDot(size, color)} />
         ))}
       </View>
     );
-  return <FeelView aria-hidden style={[spinRing(size, color), !shown && styles.hidden, spin]} />;
+  return (
+    <>
+      {shown ? <Rest on={!active} size={size} color={color} /> : null}
+      <InkRing ring={ring} size={size} stroke={stroke} color={color} />
+    </>
+  );
 };
