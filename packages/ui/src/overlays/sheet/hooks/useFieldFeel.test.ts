@@ -27,6 +27,17 @@ describe('useFieldFeel', () => {
     expect(result.current).toMatchObject({ focus: { opacity: 1 }, halo: { opacity: HALO_STRENGTH }, label: { opacity: 1 } });
   });
 
+  it('lights the edge under a press, before the picker it opens has come', async () => {
+    const props = { focused: false, editable: true };
+    const { result, rerender } = await setup(props);
+    await act(() => result.current.onPressIn());
+    await rerender(props);
+    expect(result.current.focus).toEqual({ opacity: 1 });
+    await act(() => result.current.onPressOut());
+    await rerender(props);
+    expect(result.current.focus).toEqual({ opacity: 0 });
+  });
+
   it('stays still under a mouse when it can’t be typed in', async () => {
     const props = { focused: false, editable: false };
     const { result, rerender } = await setup(props);
