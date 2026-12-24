@@ -46,6 +46,7 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **AI Answer** `ai-answer`: Thinking, tools, tables and code, written at the pace you read. Exports AiAnswer. Needs react-native-reanimated, react-native-svg.
 - **Agent Ask** `agent-ask`: What an agent may do, and what it can’t know. Exports AgentApproval, AgentQuestions. Needs react-native-reanimated, react-native-svg.
 - **Agent Run** `agent-run`: What an agent is doing, step by step, however many there are. Exports AgentRun. Needs react-native-reanimated, react-native-svg.
+- **AI History** `ai-history`: Every conversation, by day, found as you type. Exports AiHistory. Needs react-native-reanimated, react-native-svg.
 
 ## Screens
 
