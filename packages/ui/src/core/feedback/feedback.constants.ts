@@ -12,7 +12,7 @@ export const EVENTS: Record<FeedbackEvent, { sound: SoundName; volume: number; h
   lift: { sound: 'lift', volume: 0.6, haptic: 'light' },
   drop: { sound: 'drop', volume: 0.6, haptic: 'light' },
   dismiss: { sound: 'swipe', volume: 0.6, haptic: 'light' },
-  delete: { sound: 'delete', volume: 0.5, haptic: 'medium' },
+  delete: { sound: 'delete', volume: 0.3, haptic: 'medium' },
   send: { sound: 'send', volume: 0.7, haptic: 'light' },
   success: { sound: 'success', volume: 0.7, haptic: 'success' },
   error: { sound: 'error', volume: 0.7, haptic: 'error' },
