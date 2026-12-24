@@ -15,7 +15,9 @@ import { Skeleton } from '@/feedback/skeleton/Skeleton';
 import { Heading } from '@/foundations/text/Heading';
 import { HeaderTitle } from './components/HeaderTitle';
 import { SelectCell } from './components/SelectCell';
+import { SortedRow } from './components/SortedRow';
 import { TableText } from './components/TableText';
+import { useRowShifts } from './hooks/useRowShifts';
 import { useTableSelection } from './hooks/useTableSelection';
 import { SKELETON_ROWS, STALE_OPACITY, STICKY_HEADER, TABLE_LOOK } from './table.constants';
 import { styles, themed } from './table.styles';
@@ -78,6 +80,7 @@ export const Table = <T,>({
     defaultSelectedKeys,
     onSelectedKeysChange,
   });
+  const { shifts, onRowHeight } = useRowShifts(keys);
   // The old rows dim while new ones load.
   const stale = useGlowStyle(useSpringTo(loading && rows.length > 0 ? 1 : 0, theme.motion.springs.snap), { from: 1, to: STALE_OPACITY });
   const cellBox = (column: TableColumn<T>) => [getColumnBox(column), styles.cell, sheet.cell, styles[column.align ?? 'start']];
@@ -147,7 +150,7 @@ export const Table = <T,>({
     ];
     if (selectable)
       return (
-        <View key={key} role="row" aria-selected={selected} style={rowStyle}>
+        <View role="row" aria-selected={selected} style={rowStyle}>
           <SelectCell
             role="cell"
             checked={selected}
@@ -170,11 +173,11 @@ export const Table = <T,>({
         </View>
       );
     return onRowPress ? (
-      <Touchable key={key} role="row" pressFeel={ROW_FEEL} focusRing="inset" onPress={() => onRowPress(row, index)} style={rowStyle}>
+      <Touchable role="row" pressFeel={ROW_FEEL} focusRing="inset" onPress={() => onRowPress(row, index)} style={rowStyle}>
         {cells}
       </Touchable>
     ) : (
-      <View key={key} role="row" style={rowStyle}>
+      <View role="row" style={rowStyle}>
         {cells}
       </View>
     );
@@ -192,7 +195,14 @@ export const Table = <T,>({
           </View>
         </View>
       )}
-      {own.map((row) => drawRow(row, shown++))}
+      {own.map((row) => {
+        const key = keys[shown] as string;
+        return (
+          <SortedRow key={key} id={key} shifts={shifts} onHeight={onRowHeight}>
+            {drawRow(row, shown++)}
+          </SortedRow>
+        );
+      })}
     </Fragment>
   ));
 

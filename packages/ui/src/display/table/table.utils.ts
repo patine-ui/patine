@@ -124,3 +124,20 @@ export const getRowName = <T>(row: T, columns: readonly TableColumn<T>[], key: s
   const column = columns.find((c) => c.rowHeader) ?? columns[0];
   return String((column && getCellValue(row, column)) ?? key);
 };
+
+/** How far above (negative) or below each row was before a sort. Empty when rows came or went: that isn't a sort. */
+export const getRowShifts = (before: string[], after: string[], heights: ReadonlyMap<string, number>): ReadonlyMap<string, number> => {
+  const tops = (keys: string[]) => {
+    let top = 0;
+    return new Map(
+      keys.map((key) => {
+        const place = [key, top] as const;
+        top += heights.get(key) ?? 0;
+        return place;
+      })
+    );
+  };
+  const was = tops(before);
+  if (before.length !== after.length || after.some((key) => !was.has(key))) return new Map();
+  return new Map([...tops(after)].map(([key, top]) => [key, (was.get(key) ?? top) - top]));
+};
