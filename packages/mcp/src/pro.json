@@ -375,6 +375,16 @@
       "url": "https://patine.dev/blocks/timeline"
     },
     {
+      "name": "Order Tracker",
+      "item": "order-tracker",
+      "category": "block",
+      "tags": "Order Tracker",
+      "description": "A parcel that opens, is taped and travels, and a journey the user can pull back.",
+      "exports": ["OrderTracker"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/order-tracker"
+    },
+    {
       "name": "AI Composer",
       "item": "ai-composer",
       "category": "block",

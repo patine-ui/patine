@@ -43,6 +43,7 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Kanban** `kanban`: A board of cards the user carries from column to column, and the others make room. Exports Kanban. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Event Calendar** `event-calendar`: Days, weeks and months of events the user moves by hand, and the others make room. Exports EventCalendar. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Timeline** `timeline`: Years of entries the user winds back by hand, and the date counts through the days. Exports Timeline. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
+- **Order Tracker** `order-tracker`: A parcel that opens, is taped and travels, and a journey the user can pull back. Exports OrderTracker. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **AI Composer** `ai-composer`: The box an assistant is asked in: files, commands, models, and a line for what comes next. Exports AiComposer. Needs react-native-reanimated, react-native-svg, react-native-worklets.
 - **AI Thread** `ai-thread`: What you ask rises to the top, and the answer grows into the room under it. Exports AiThread. Needs react-native-reanimated, react-native-svg.
 - **AI Answer** `ai-answer`: Thinking, tools, tables and code, written at the pace you read. Exports AiAnswer. Needs react-native-reanimated, react-native-svg.
