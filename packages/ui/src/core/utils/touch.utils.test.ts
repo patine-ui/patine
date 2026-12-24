@@ -10,6 +10,11 @@ describe('touchSize', () => {
     expect(touchSize({ width: '100%' })).toEqual([undefined, undefined]);
     expect(touchSize(undefined)).toEqual([undefined, undefined]);
   });
+
+  it('does not take a minimum of 0 for the size', () => {
+    expect(touchSize({ minWidth: 0, minHeight: 0 })).toEqual([undefined, undefined]);
+    expect(touchSize({ minWidth: 0, height: 32 })).toEqual([undefined, 32]);
+  });
 });
 
 describe('toLayoutScale', () => {

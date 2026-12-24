@@ -2,10 +2,13 @@ import type { PanResponderGestureState, ViewStyle } from 'react-native';
 
 const numeric = (value: unknown) => (typeof value === 'number' ? value : undefined);
 
-/** A control's drawn size from its flattened style: its width and height, or their minimums; undefined when not a number. */
+/**
+ * A control's drawn size from its flattened style: its width and height, or their minimums; undefined when not a number. A minimum
+ * of 0 only lets it shrink: taken for its size, a touch area would reach 22pt over the control beside it.
+ */
 export const touchSize = (style: ViewStyle | undefined): [number | undefined, number | undefined] => [
-  numeric(style?.width) ?? numeric(style?.minWidth),
-  numeric(style?.height) ?? numeric(style?.minHeight),
+  numeric(style?.width) ?? (numeric(style?.minWidth) || undefined),
+  numeric(style?.height) ?? (numeric(style?.minHeight) || undefined),
 ];
 
 /** Corners that follow the pressable's own. */
