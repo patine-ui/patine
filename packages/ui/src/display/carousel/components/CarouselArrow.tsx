@@ -14,12 +14,14 @@ interface Props {
   label: string;
   disabled: boolean;
   onPress: () => void;
+  /** A mouse came over it, or left */
+  onHover: (on: boolean) => void;
   theme: Theme;
   style?: StyleProp<TextStyle>;
 }
 
 /** A round previous or next button over the carousel's edge, at least 44pt to touch. */
-export const CarouselArrow = ({ forward, vertical, label, disabled, onPress, theme, style }: Props) => {
+export const CarouselArrow = ({ forward, vertical, label, disabled, onPress, onHover, theme, style }: Props) => {
   const look = CAROUSEL_LOOK.arrow;
   return (
     <Touchable
@@ -29,6 +31,8 @@ export const CarouselArrow = ({ forward, vertical, label, disabled, onPress, the
       disabled={disabled}
       pressFeel
       onPress={onPress}
+      onHoverIn={() => onHover(true)}
+      onHoverOut={() => onHover(false)}
       style={[styles.arrow, getArrowPlace(vertical, forward, look.size, theme.spacing.sm), themed(theme).arrow, style as object]}
     >
       <View style={vertical && styles.vertical}>

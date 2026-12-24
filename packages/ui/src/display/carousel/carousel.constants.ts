@@ -20,6 +20,7 @@ export const SETTLE_MS = 120;
 export const CAROUSEL_LOOK: CarouselLook = {
   indicator: { dot: 8, slot: 16, activeWidth: 16, activeColor: 'primary', inactiveColor: 'border' },
   arrow: { size: 44, fill: 'background', radius: 'full', shadow: 'sm' },
+  lean: 6,
 };
 
 /** A dot swells under a mouse, since a tint would draw the box around it. */

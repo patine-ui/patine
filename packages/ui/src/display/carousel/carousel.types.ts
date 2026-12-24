@@ -89,6 +89,8 @@ export interface ArrowLook {
 export interface CarouselLook {
   indicator: IndicatorLook;
   arrow: ArrowLook;
+  /** The slides lean this much toward the arrow under a mouse */
+  lean: number;
 }
 
 /** What the drawn dots need: the page as a shared value (fractional mid-swipe), and how to step. */
