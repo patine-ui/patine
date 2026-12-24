@@ -1,7 +1,13 @@
-const { PRO, PRO_ICON_USAGE, PRO_NOTE, proHeader, proPageOf, searchProIcons, searchProPages } = require('./pro');
+const { PRO, PRO_ICON_USAGE, PRO_NOTE, proHeader, proPageOf, searchProIcons, searchProPages, toLine } = require('./pro');
 const { ICONS } = require('./icons');
 
 describe('pro', () => {
+  it('tags a free piece Free, so nobody is sent to buy it', () => {
+    const lineOf = (item) => toLine(PRO.pages.find((page) => page.item === item));
+    expect(lineOf('ticket')).toMatch(/^- \[Free signature piece\] Ticket: /);
+    expect(lineOf('receipt')).toMatch(/^- \[Pro signature piece\] Receipt: /);
+  });
+
   it('lists only what the free packages lack', () => {
     const free = new Set(ICONS.map((i) => i.name));
     expect(PRO.icons.length).toBeGreaterThan(0);
