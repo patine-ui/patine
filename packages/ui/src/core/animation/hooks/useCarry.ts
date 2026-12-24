@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ScrollViewInstance, ViewStyle } from 'react-native';
 
-import { type SharedValue, scrollTo, useAnimatedRef, useAnimatedStyle, useFrameCallback, useSharedValue } from 'react-native-reanimated';
+import { type SharedValue, scrollTo, useAnimatedRef, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import type { CarriedRow, Carry, CarryList, CarryOptions, CarryPhase, RowLayout } from '@/core/animation/carry.types';
 import { AUTO_SCROLL, autoScrollSpeed, CARRY, dropIndex, rowAt, settleOffset, stackRows, tiltOf } from '@/core/animation/carry.utils';
@@ -86,6 +86,8 @@ export const useCarry = ({
   const slotY = useSharedValue(0);
   const slotHeight = useSharedValue(0);
   const slotOn = useSharedValue(0);
+  /** Which lift the frames run for; a newer one, or -1 as the list leaves, stops them. */
+  const turn = useSharedValue(0);
   /** Where the row in the air comes down, from its own place. */
   const landing = useSharedValue(0);
 
@@ -124,7 +126,6 @@ export const useCarry = ({
     lift: (index: number) => {
       seen.carrying = true;
       seen.over = -1;
-      frame.current?.setActive(true);
       latest.current.onLift(index);
     },
     pass: (index: number) => latest.current.onPass(index),
@@ -133,7 +134,6 @@ export const useCarry = ({
       const key = carried.get();
       if (key === null || !seen.carrying) return;
       seen.carrying = false;
-      frame.current?.setActive(false);
       latest.current.onLand(from.get(), to.get(), back.get());
       setLanded(key);
     },
@@ -150,64 +150,6 @@ export const useCarry = ({
     if (row) settle(slotY, row.y + settleOffset(layouts.get(), from.get(), next), snap, { still });
     onJS(calls.pass)(next);
   }, [offset, hand, scroll, scrollFrom, layouts, from, to, slotY, snap, still, calls]);
-
-  const lift = useCallback(
-    (key: string, index: number, x: number, y: number) => {
-      'worklet';
-      const row = layouts.get()[index];
-      if (!row || phase.get() === 'carry' || phase.get() === 'landing') return;
-      phase.set('carry');
-      carried.set(key);
-      from.set(index);
-      to.set(index);
-      offset.set(0);
-      back.set(false);
-      over.set(-1);
-      scrollFrom.set(scroll.get());
-      hand.set({ distance: 0, speed: 0, at: Date.now(), lever: x * 2 - 1, y: y * row.height, tilt: 0, stretch: 0 });
-      slotY.set(row.y);
-      slotHeight.set(row.height);
-      settle(slotOn, 1, snap, { still });
-      onJS(calls.lift)(index);
-    },
-    [layouts, phase, carried, from, to, offset, back, over, scrollFrom, scroll, hand, slotY, slotHeight, slotOn, snap, still, calls]
-  );
-
-  const move = useCallback(
-    (distance: number) => {
-      'worklet';
-      if (phase.get() !== 'carry') return;
-      const now = Date.now();
-      const was = hand.get();
-      const pace = ((distance - was.distance) / Math.max(1, now - was.at)) * 1000;
-      hand.set({ ...was, distance, at: now, speed: was.speed + (pace - was.speed) * PACE.blend });
-      follow();
-    },
-    [phase, hand, follow]
-  );
-
-  const drop = useCallback(
-    (speed: number, returned: boolean) => {
-      'worklet';
-      if (phase.get() !== 'carry') return;
-      phase.set('landing');
-      back.set(returned);
-      const a = from.get();
-      const b = returned ? a : to.get();
-      to.set(b);
-      const spring = returned ? heavy : snap;
-      const end = settleOffset(layouts.get(), a, b);
-      const row = layouts.get()[a];
-      if (row) settle(slotY, row.y + end, spring, { still });
-      settle(tilt, 0, snap, { still });
-      settle(stretch, 0, snap, { still });
-      landing.set(end);
-      if (returned) onJS(calls.comeBack)();
-      const velocity = returned ? 0 : Math.min(CARRY.throw, Math.max(-CARRY.throw, speed));
-      settle(offset, end, spring, { velocity, clamp: true, still, onEnd: calls.land });
-    },
-    [phase, back, from, to, heavy, snap, layouts, slotY, tilt, stretch, offset, landing, still, calls]
-  );
 
   // While a row is in the air: the scroll near an edge, and the ends that trail its speed.
   const tick = useCallback(() => {
@@ -264,6 +206,79 @@ export const useCarry = ({
     scrollRef,
     follow,
   ]);
+
+  // The list's own frames, not `useFrameCallback`: a second copy of Reanimated on a page replaces the registry it runs from.
+  const run = useCallback(() => {
+    'worklet';
+    const mine = turn.get() + 1;
+    turn.set(mine);
+    const step = () => {
+      if (turn.get() !== mine || phase.get() === 'idle') return;
+      tick();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [turn, phase, tick]);
+
+  const lift = useCallback(
+    (key: string, index: number, x: number, y: number) => {
+      'worklet';
+      const row = layouts.get()[index];
+      if (!row || phase.get() === 'carry' || phase.get() === 'landing') return;
+      phase.set('carry');
+      carried.set(key);
+      from.set(index);
+      to.set(index);
+      offset.set(0);
+      back.set(false);
+      over.set(-1);
+      scrollFrom.set(scroll.get());
+      hand.set({ distance: 0, speed: 0, at: Date.now(), lever: x * 2 - 1, y: y * row.height, tilt: 0, stretch: 0 });
+      slotY.set(row.y);
+      slotHeight.set(row.height);
+      settle(slotOn, 1, snap, { still });
+      onJS(calls.lift)(index);
+      run();
+    },
+    [layouts, phase, carried, from, to, offset, back, over, scrollFrom, scroll, hand, slotY, slotHeight, slotOn, snap, still, calls, run]
+  );
+
+  const move = useCallback(
+    (distance: number) => {
+      'worklet';
+      if (phase.get() !== 'carry') return;
+      const now = Date.now();
+      const was = hand.get();
+      const pace = ((distance - was.distance) / Math.max(1, now - was.at)) * 1000;
+      hand.set({ ...was, distance, at: now, speed: was.speed + (pace - was.speed) * PACE.blend });
+      follow();
+    },
+    [phase, hand, follow]
+  );
+
+  const drop = useCallback(
+    (speed: number, returned: boolean) => {
+      'worklet';
+      if (phase.get() !== 'carry') return;
+      phase.set('landing');
+      back.set(returned);
+      const a = from.get();
+      const b = returned ? a : to.get();
+      to.set(b);
+      const spring = returned ? heavy : snap;
+      const end = settleOffset(layouts.get(), a, b);
+      const row = layouts.get()[a];
+      if (row) settle(slotY, row.y + end, spring, { still });
+      settle(tilt, 0, snap, { still });
+      settle(stretch, 0, snap, { still });
+      landing.set(end);
+      if (returned) onJS(calls.comeBack)();
+      const velocity = returned ? 0 : Math.min(CARRY.throw, Math.max(-CARRY.throw, speed));
+      settle(offset, end, spring, { velocity, clamp: true, still, onEnd: calls.land });
+    },
+    [phase, back, from, to, heavy, snap, layouts, slotY, tilt, stretch, offset, landing, still, calls]
+  );
+
   /** Someone scrolled the list under the row in the air. Its own scroll is a frame ahead of what's reported. */
   const scrolled = useCallback(
     (y: number) => {
@@ -274,8 +289,6 @@ export const useCarry = ({
     },
     [scrolling, phase, scroll, follow]
   );
-  const frame = useRef<ReturnType<typeof useFrameCallback> | null>(null);
-  frame.current = useFrameCallback(tick, false);
 
   const order = keys.join('\n');
   const lastOrder = useRef(order);
@@ -317,7 +330,6 @@ export const useCarry = ({
     } else if (changed && phase.get() !== 'idle') {
       // The app changed the list under the hand.
       seen.carrying = false;
-      frame.current?.setActive(false);
       onUI(settleRows)({ phase, carried, from, to, offset, tilt, stretch, back, slotOn, landing }, inOrder, -1, { snap, bounce }, true);
       for (const row of inOrder) row.up.set(0);
     }
@@ -327,7 +339,7 @@ export const useCarry = ({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the room between rows
   useLayoutEffect(() => layouts.set(stacked()), [start, gap]);
   useLayoutEffect(() => kept.set(grabbed === null ? -1 : latest.current.keys.indexOf(grabbed)));
-  useEffect(() => () => frame.current?.setActive(false), []);
+  useEffect(() => () => turn.set(-1), [turn]);
 
   const slotStyle = useAnimatedStyle(
     () => ({
