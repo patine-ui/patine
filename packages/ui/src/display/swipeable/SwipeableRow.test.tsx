@@ -37,15 +37,20 @@ const settled = () =>
     await new Promise((done) => setTimeout(() => done(null), 5));
   });
 
+// The hand takes 200 ms: on the real clock the move takes 0 or 1 ms, and 1 is a flick.
 const swipe = async (id: string, dx: number, velocity = 0) => {
+  const start = Date.now();
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
   await act(async () => {
     const { handlers } = mockGestures.get(id) as Pan;
     handlers.onBegin?.(event(0));
     handlers.onStart?.(event(0));
+    clock.mockReturnValue(start + 200);
     handlers.onUpdate?.(event(dx));
     handlers.onEnd?.(event(dx, velocity), true);
     handlers.onFinalize?.(event(dx, velocity), true);
   });
+  clock.mockRestore();
   await settled();
 };
 
