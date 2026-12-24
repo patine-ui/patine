@@ -1,6 +1,7 @@
 import { Platform, StyleSheet } from 'react-native';
 
 import { FOCUS_RING, MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
+import { cs } from '@/core/core.styles';
 import { createStyles } from '@/core/theme/theme.utils';
 import { DIALOG_MARGIN, DROPDOWN_PADDING, FIELD_HEIGHT, FOCUS_EDGE, HALO_WIDTH, SHEET_MAX_WIDTH } from './sheet.constants';
 
@@ -73,7 +74,15 @@ export const styles = StyleSheet.create({
   triggerIcon: { marginEnd: 8 },
   clearButton: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },
   chevron: { width: 20, height: 20, alignItems: 'center', justifyContent: 'center', marginStart: 4 },
-  chevronMark: { width: 8, height: 8, borderRightWidth: 1.75, borderBottomWidth: 1.75, marginTop: -4, transform: [{ rotate: '45deg' }] },
+  chevronMark: {
+    ...cs.ltr,
+    width: 8,
+    height: 8,
+    borderRightWidth: 1.75,
+    borderBottomWidth: 1.75,
+    marginTop: -4,
+    transform: [{ rotate: '45deg' }],
+  },
 });
 
 /**

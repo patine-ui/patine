@@ -1,8 +1,9 @@
 import { StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
+import { cs } from '@/core/core.styles';
 
-/** The chevron drawn with views: two sides of a turned square. */
+/** The chevron drawn with views: two sides of a turned square. Marks like it take `cs.ltr`, as a phone swaps a left and a right border right to left. */
 export const CHEVRON_SIZE = 8;
 
 import { CLOSE_MARK, DISCLOSURE_CHEVRON, SEARCH_HEIGHT, SEARCH_ICON_SIZE } from '@/core/core.constants';
@@ -12,7 +13,7 @@ export const styles = StyleSheet.create({
   searchContainer: { justifyContent: 'center' },
   searchInput: { borderWidth: 1 },
   searchIconBox: { position: 'absolute' },
-  chevronMark: { width: CHEVRON_SIZE, height: CHEVRON_SIZE, borderTopWidth: 2, borderRightWidth: 2, borderRadius: 1 },
+  chevronMark: { ...cs.ltr, width: CHEVRON_SIZE, height: CHEVRON_SIZE, borderTopWidth: 2, borderRightWidth: 2, borderRadius: 1 },
   chevronForward: { transform: [{ rotate: '45deg' }] },
   chevronBack: { transform: [{ rotate: '-135deg' }] },
   closeMark_sm: { width: CLOSE_MARK.sm, height: CLOSE_MARK.sm, alignItems: 'center', justifyContent: 'center' },
@@ -29,7 +30,15 @@ export const styles = StyleSheet.create({
   hidden: { opacity: 0 },
   checkMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
   /** The Checkbox's check: two sides of a turned box. */
-  checkArms: { width: 7, height: 12, borderRightWidth: 2.2, borderBottomWidth: 2.2, marginTop: -3, transform: [{ rotate: '42deg' }] },
+  checkArms: {
+    ...cs.ltr,
+    width: 7,
+    height: 12,
+    borderRightWidth: 2.2,
+    borderBottomWidth: 2.2,
+    marginTop: -3,
+    transform: [{ rotate: '42deg' }],
+  },
   searchIcon: { width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE },
   searchLens: { width: 11, height: 11, borderRadius: 6, borderWidth: 1.6 },
   searchHandle: { position: 'absolute', left: 10.4, top: 8.7, width: 1.6, height: 5, borderRadius: 1, transform: [{ rotate: '-45deg' }] },
@@ -40,6 +49,7 @@ export const styles = StyleSheet.create({
   disclosureIcon: { minWidth: 20, minHeight: 20, alignItems: 'center', justifyContent: 'center' },
   /** Two sides of a square turned 45°: a chevron pointing down, nudged up to sit centred. */
   disclosureChevron: {
+    ...cs.ltr,
     width: DISCLOSURE_CHEVRON.size,
     height: DISCLOSURE_CHEVRON.size,
     borderRightWidth: DISCLOSURE_CHEVRON.stroke,

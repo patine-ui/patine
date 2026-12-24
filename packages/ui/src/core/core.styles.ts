@@ -22,7 +22,7 @@ export const cs = StyleSheet.create({
    * For drawings placed by the point (a QR code, a clock face, ink), which aren't mirrored right to left: everything inside
    * lays out from the left. React Native Web spells CSS `direction` as `writingDirection`.
    */
-  ltr: (IS_WEB ? { writingDirection: 'ltr' } : { direction: 'ltr' }) as ViewStyle,
+  ltr: (IS_WEB ? { writingDirection: 'ltr' } : { direction: 'ltr' }) as Pick<ViewStyle, 'direction'>,
   /** Drops the browser's focus ring; inputs show focus with a theme-colored border instead. */
   noOutline: Platform.select({ web: { outlineStyle: 'solid', outlineWidth: 0 }, default: {} }),
   /** What a mouse can pick up and drag. */

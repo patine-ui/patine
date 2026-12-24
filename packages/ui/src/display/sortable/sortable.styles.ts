@@ -2,6 +2,7 @@ import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { ROW_BAR } from '@/core/components/softRow.constants';
+import { cs } from '@/core/core.styles';
 import { createStyles } from '@/core/theme/theme.utils';
 import { GRIP_LOOK } from './sortable.constants';
 
@@ -28,7 +29,7 @@ export const styles = StyleSheet.create({
   dotMiddle: { top: step },
   dotBottom: { top: step * 2 },
   bar: { position: 'absolute', top: 0 },
-  chevron: { position: 'absolute', width: chevron, height: chevron, borderTopWidth: stroke, borderLeftWidth: stroke },
+  chevron: { ...cs.ltr, position: 'absolute', width: chevron, height: chevron, borderTopWidth: stroke, borderLeftWidth: stroke },
   chevronUp: { top: away - 2, transform: [{ rotate: '45deg' }] },
   chevronDown: { bottom: away - 2, transform: [{ rotate: '225deg' }] },
 });

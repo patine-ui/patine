@@ -1,5 +1,6 @@
 import { StyleSheet, type ViewStyle } from 'react-native';
 
+import { cs } from '@/core/core.styles';
 import { createStyles } from '@/core/theme/theme.utils';
 import { APPSHELL_LOOK } from './appshell.constants';
 
@@ -127,6 +128,7 @@ export const styles = StyleSheet.create({
   glyphPanel: { width: 16.5, height: 16.5, borderRadius: 3.5, borderWidth: GLYPH_STROKE },
   glyphRule: { position: 'absolute', top: 0, bottom: 0, start: 4, width: GLYPH_STROKE },
   glyphArrow: {
+    ...cs.ltr,
     position: 'absolute',
     top: 4.5,
     start: 7.8,
@@ -141,6 +143,7 @@ export const styles = StyleSheet.create({
   glyphBar: { height: 1.6, borderRadius: 1 },
   chevron: { width: LOOK.group.chevron, height: LOOK.group.chevron, alignItems: 'center', justifyContent: 'center' },
   chevronArms: {
+    ...cs.ltr,
     width: 6,
     height: 6,
     borderRightWidth: GLYPH_STROKE,
@@ -149,8 +152,15 @@ export const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   upDown: { width: 16, height: 16, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  upArms: { width: 5, height: 5, borderTopWidth: GLYPH_STROKE, borderLeftWidth: GLYPH_STROKE, transform: [{ rotate: '45deg' }] },
-  downArms: { width: 5, height: 5, borderRightWidth: GLYPH_STROKE, borderBottomWidth: GLYPH_STROKE, transform: [{ rotate: '45deg' }] },
+  upArms: { ...cs.ltr, width: 5, height: 5, borderTopWidth: GLYPH_STROKE, borderLeftWidth: GLYPH_STROKE, transform: [{ rotate: '45deg' }] },
+  downArms: {
+    ...cs.ltr,
+    width: 5,
+    height: 5,
+    borderRightWidth: GLYPH_STROKE,
+    borderBottomWidth: GLYPH_STROKE,
+    transform: [{ rotate: '45deg' }],
+  },
 });
 
 export const themed = createStyles((t) => {
