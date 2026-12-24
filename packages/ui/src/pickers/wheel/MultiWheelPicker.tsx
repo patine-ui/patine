@@ -9,7 +9,7 @@ import { heightOf } from '@/core/utils/style.utils';
 import { WheelIndicator } from './components/WheelIndicator';
 import { WheelPicker } from './WheelPicker';
 import { DEFAULT_ITEM_HEIGHT, DEFAULT_VISIBLE_ITEMS, WHEEL_VARIANT } from './wheel.constants';
-import { styles } from './wheel.styles';
+import { styles, themed } from './wheel.styles';
 import type { MultiWheelPickerProps } from './wheel.types';
 import { getColumnBox, resolveSeparator, toOddCount } from './wheel.utils';
 
@@ -32,7 +32,7 @@ export const MultiWheelPicker = ({
     <ThemeScope theme={themeProp}>
       <View style={[heightOf(itemHeight * visible), style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
         <WheelIndicator itemHeight={itemHeight} theme={theme} style={slots?.indicator} tickStyle={band.style} />
-        <View style={styles.columns}>
+        <View style={[styles.columns, !!columns[columns.length - 1]?.suffix && themed(theme).lastUnit]}>
           {columns.map(({ key, flex, width, suffix, styles: columnSlots, ...column }, i) => {
             const sep = resolveSeparator(separator, i);
             return (

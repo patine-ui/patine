@@ -3,13 +3,16 @@ import { useCallback, useMemo, useRef } from 'react';
 import type { AccessibilityActionEvent, FlatList } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
+import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
 import { useTick } from '@/core/animation/hooks/useTick';
+import { cs } from '@/core/core.styles';
 import type { HostRef } from '@/core/core.types';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { View } from '@/core/primitives/View';
 import { AnimatedVirtualList } from '@/core/primitives/VirtualList';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { BandRing } from './components/BandRing';
 import { WheelIndicator } from './components/WheelIndicator';
 import { WheelRow } from './components/WheelRow';
 import { WheelTypingInput } from './components/WheelTypingInput';
@@ -56,6 +59,7 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
   const padding = ((visibleItems - 1) / 2) * itemHeight;
 
   const band = useTick(theme.motion.springs.snap);
+  const focus = useFocusVisible();
   const wheelRef = useRef<HostRef>(null);
   const typeToSelect = useTypeToSelect(items, (logicalIndex) => wheel.scrollToLogical(logicalIndex, true));
   const wheel = useWheelScroll({
@@ -174,8 +178,10 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
     <ThemeScope theme={themeProp}>
       <View
         ref={wheelRef}
-        style={[styles.clip, getItemHeight(itemHeight * visibleItems), style, slots?.container]}
+        style={[styles.clip, cs.noOutline, getItemHeight(itemHeight * visibleItems), style, slots?.container]}
         onLayout={wheel.onLayout}
+        onFocus={focus.onFocus}
+        onBlur={focus.onBlur}
         accessible
         role="slider"
         aria-label={accessibilityLabel}
@@ -205,6 +211,8 @@ export const WheelPicker = <T,>(props: WheelPickerProps<T>) => {
           />
         )}
         <OwnScroll>{list}</OwnScroll>
+        {/* The wheel clips what is around it, so its focus ring goes on the chosen row */}
+        {focus.focusVisible && !typeToSelect.typing ? <BandRing itemHeight={itemHeight} theme={theme} /> : null}
         {typeToSelect.typing && (
           <WheelTypingInput
             wheelRef={wheelRef}

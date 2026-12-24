@@ -1,4 +1,5 @@
 import { KEY } from '@/core/a11y/a11y.constants';
+import { useFocusRing } from '@/core/a11y/hooks/useFocusRing';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
 import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
@@ -13,6 +14,7 @@ import { getHandBox, getNumberPlace, getSelectorPlace } from '@/pickers/time/tim
 export const DialFace = ({ dial, theme, testID }: ClockPartProps) => {
   const words = useLabels();
   const radius = dial.handRadius;
+  const ring = useFocusRing(theme);
   return (
     <View
       {...dial.panHandlers}
@@ -28,7 +30,8 @@ export const DialFace = ({ dial, theme, testID }: ClockPartProps) => {
         [KEY.down]: () => dial.step(-1),
         [KEY.left]: () => dial.step(-1),
       })}
-      style={[styles.dial, cs.ltr, themed(theme).dial]}
+      style={[styles.dial, cs.ltr, themed(theme).dial, ring.style]}
+      {...ring.handlers}
       testID={testID}
     >
       <FeelView pointerEvents="none" style={[styles.fillArea, dial.handStyle]}>
