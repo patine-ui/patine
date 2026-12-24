@@ -5,6 +5,13 @@ import { cs } from '@/core/core.styles';
 
 export interface Held {
   currentTarget: unknown;
+  target?: unknown;
+  nativeEvent?: object;
+}
+
+interface Holder {
+  getAttribute?: (name: string) => string | null;
+  setPointerCapture?: (pointerId: number) => void;
 }
 
 const ENDS = ['pointerup', 'pointercancel'];
@@ -14,8 +21,20 @@ const setCursor = (target: unknown, cursor: string) => {
   if (style) style.cursor = cursor;
 };
 
+/**
+ * Gesture Handler doesn't capture a mouse pressed on a `role="button"`, so a drag that ends off it, or off the frame it's in, would never
+ * hear the mouse let go.
+ */
+const capture = ({ currentTarget, target, nativeEvent }: Held) => {
+  const { pointerId } = (nativeEvent ?? {}) as { pointerId?: number };
+  if (pointerId === undefined || (currentTarget as Holder).getAttribute?.('role') !== 'button') return;
+  (target as Holder | undefined)?.setPointerCapture?.(pointerId);
+};
+
 /** The hand closes while the mouse holds the surface, and opens wherever the button comes up, even off it, or when a scroll takes the touch. */
-const onPointerDown = ({ currentTarget }: Held) => {
+const onPointerDown = (event: Held) => {
+  capture(event);
+  const { currentTarget } = event;
   const before = (currentTarget as { style?: { cursor: string } }).style?.cursor ?? '';
   // Held already, by another button or finger: the first one to end opens the hand.
   if (before === 'grabbing') return;

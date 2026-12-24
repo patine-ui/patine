@@ -35,4 +35,14 @@ describe('GRAB_HAND', () => {
     listeners.get('pointerup')?.();
     expect(currentTarget.style.cursor).toBe('grab');
   });
+
+  it.each([
+    ['button', 1],
+    ['slider', 0],
+  ])('holds the mouse of a surface that is a %s', (role, times) => {
+    const target = { setPointerCapture: jest.fn() };
+    const currentTarget = { style: { cursor: '' }, getAttribute: () => role };
+    GRAB_SURFACE.onPointerDown?.({ currentTarget, target, nativeEvent: { pointerId: 7 } });
+    expect(target.setPointerCapture.mock.calls).toEqual(Array(times).fill([7]));
+  });
 });
