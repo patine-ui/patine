@@ -31,97 +31,99 @@ import {
 
 const ACCESSIBLE_DATE: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
 
-export const DayCell = memo(({ grid, state, hidden, marked, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
-  const touch = useTouchFeedback(theme, state.disabled);
-  const feel = usePressFeel(theme, state.disabled);
-  const lifted = useLiftStyle(feel, DAY_FEEL);
-  // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's square.
-  const focus = useFocusVisible();
-  const cell = useGridCell(grid, { value: toDateKey(state.date), rank: getDayRank(state) });
-  const select = (day: Date) => {
-    giveFeedback('select');
-    onSelect(day);
-  };
-  if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
-  const { date, selected, disabled, outside, today, marking } = state;
-  const c = theme.colors;
-  const sheet = themed(theme);
-  const size = getDaySize(height);
-  const look = getDayLook(state);
-  const radius = theme.radius.sm;
+export const DayCell = memo(
+  ({ grid, state, hidden, marked, multiple, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
+    const touch = useTouchFeedback(theme, state.disabled);
+    const feel = usePressFeel(theme, state.disabled);
+    const lifted = useLiftStyle(feel, DAY_FEEL);
+    // ponytail: not on Touchable, whose feedback fills the whole cell; here it fills the day's square.
+    const focus = useFocusVisible();
+    const cell = useGridCell(grid, { value: toDateKey(state.date), rank: getDayRank(state) });
+    const select = (day: Date) => {
+      giveFeedback(state.selected && !multiple ? 'stay' : 'select');
+      onSelect(day);
+    };
+    if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
+    const { date, selected, disabled, outside, today, marking } = state;
+    const c = theme.colors;
+    const sheet = themed(theme);
+    const size = getDaySize(height);
+    const look = getDayLook(state);
+    const radius = theme.radius.sm;
 
-  return (
-    <Pressable
-      ref={cell.ref}
-      {...withFeel(feel, touch.handlers)}
-      // Said this way too: React Native Web's Pressable writes `aria-disabled` from it, over the one given.
-      disabled={disabled}
-      onPress={disabled ? undefined : () => select(date)}
-      onKeyDown={IS_WEB ? pressWithKeys : undefined}
-      onFocus={() => {
-        focus.onFocus();
-        cell.onFocus?.();
-      }}
-      onBlur={focus.onBlur}
-      style={[styles.cell, getCellHeight(height), focus.focusVisible && focusRing(c.primary), slots?.day]}
-      // A day that can't be picked is still read with the arrow keys, so it can be the Tab stop.
-      tabIndex={cell.focusable === false ? -1 : 0}
-      role={GRID_ROLE.cell}
-      aria-label={formatDate(date, locale, ACCESSIBLE_DATE)}
-      aria-selected={selected}
-      aria-current={IS_WEB && today ? 'date' : undefined}
-      aria-disabled={disabled}
-    >
-      {() => (
-        <>
-          {renderDay ? <TouchFeedback {...touch.feedback} /> : null}
-          {renderDay ? (
-            renderDay(state, theme)
-          ) : (
-            <FeelView
-              style={[
-                styles.dayInner,
-                getDayBox(size, radius),
-                look.filled && !marked && sheet.filled,
-                look.todaySurface && sheet.todaySurface,
-                slots?.dayInner,
-                today && slots?.todayDay,
-                selected && !marked && slots?.selectedDay,
-                lifted,
-              ]}
-            >
-              <TouchFeedback {...touch.feedback} borderRadius={radius} />
-              <Text
-                theme={theme}
-                weight={selected || today ? 'semibold' : 'regular'}
+    return (
+      <Pressable
+        ref={cell.ref}
+        {...withFeel(feel, touch.handlers)}
+        // Said this way too: React Native Web's Pressable writes `aria-disabled` from it, over the one given.
+        disabled={disabled}
+        onPress={disabled ? undefined : () => select(date)}
+        onKeyDown={IS_WEB ? pressWithKeys : undefined}
+        onFocus={() => {
+          focus.onFocus();
+          cell.onFocus?.();
+        }}
+        onBlur={focus.onBlur}
+        style={[styles.cell, getCellHeight(height), focus.focusVisible && focusRing(c.primary), slots?.day]}
+        // A day that can't be picked is still read with the arrow keys, so it can be the Tab stop.
+        tabIndex={cell.focusable === false ? -1 : 0}
+        role={GRID_ROLE.cell}
+        aria-label={formatDate(date, locale, ACCESSIBLE_DATE)}
+        aria-selected={selected}
+        aria-current={IS_WEB && today ? 'date' : undefined}
+        aria-disabled={disabled}
+      >
+        {() => (
+          <>
+            {renderDay ? <TouchFeedback {...touch.feedback} /> : null}
+            {renderDay ? (
+              renderDay(state, theme)
+            ) : (
+              <FeelView
                 style={[
-                  getDayTextStyle(state, c),
-                  slots?.dayText,
-                  outside && slots?.outsideDayText,
-                  disabled && slots?.disabledDayText,
-                  today && slots?.todayDayText,
-                  selected && slots?.selectedDayText,
+                  styles.dayInner,
+                  getDayBox(size, radius),
+                  look.filled && !marked && sheet.filled,
+                  look.todaySurface && sheet.todaySurface,
+                  slots?.dayInner,
+                  today && slots?.todayDay,
+                  selected && !marked && slots?.selectedDay,
+                  lifted,
                 ]}
               >
-                {date.getDate()}
-              </Text>
-              {marking?.label ? (
-                <Text style={[styles.dayLabel, look.filled ? sheet.labelOnFill : sheet.label, slots?.dayLabel]} numberOfLines={1}>
-                  {marking.label}
+                <TouchFeedback {...touch.feedback} borderRadius={radius} />
+                <Text
+                  theme={theme}
+                  weight={selected || today ? 'semibold' : 'regular'}
+                  style={[
+                    getDayTextStyle(state, c),
+                    slots?.dayText,
+                    outside && slots?.outsideDayText,
+                    disabled && slots?.disabledDayText,
+                    today && slots?.todayDayText,
+                    selected && slots?.selectedDayText,
+                  ]}
+                >
+                  {date.getDate()}
                 </Text>
-              ) : null}
-              {marking?.dots?.length ? (
-                <View style={styles.dots}>
-                  {marking.dots.slice(0, MAX_MARKING_DOTS).map((color, i) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: dots are positional and may repeat a colour.
-                    <View key={i} style={[styles.dot, look.filled ? sheet.dotOnFill : getDotColor(color), slots?.dot]} />
-                  ))}
-                </View>
-              ) : null}
-            </FeelView>
-          )}
-        </>
-      )}
-    </Pressable>
-  );
-});
+                {marking?.label ? (
+                  <Text style={[styles.dayLabel, look.filled ? sheet.labelOnFill : sheet.label, slots?.dayLabel]} numberOfLines={1}>
+                    {marking.label}
+                  </Text>
+                ) : null}
+                {marking?.dots?.length ? (
+                  <View style={styles.dots}>
+                    {marking.dots.slice(0, MAX_MARKING_DOTS).map((color, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: dots are positional and may repeat a colour.
+                      <View key={i} style={[styles.dot, look.filled ? sheet.dotOnFill : getDotColor(color), slots?.dot]} />
+                    ))}
+                  </View>
+                ) : null}
+              </FeelView>
+            )}
+          </>
+        )}
+      </Pressable>
+    );
+  }
+);

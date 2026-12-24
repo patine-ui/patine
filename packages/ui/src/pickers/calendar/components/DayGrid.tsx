@@ -54,6 +54,7 @@ export const DayGrid = (props: DayGridProps) => {
               state={state}
               hidden={state.outside && !showOutsideDays}
               marked={marked}
+              multiple={!!multiple}
               height={dayHeight}
               locale={locale}
               renderDay={renderDay}

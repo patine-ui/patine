@@ -4,7 +4,7 @@ import { BUILT_IN_LIST_SHEET_HEIGHT, SEARCH_THRESHOLD, SELECT_ROW_TYPE } from '.
 import type { SelectOption, SelectProps, SelectRow } from './select.types';
 
 /** What a pressed row answers with: only a row of a multiple select turns off. */
-export const rowFeedback = (selected: boolean, multiple: boolean): FeedbackEvent => (!selected ? 'select' : multiple ? 'off' : 'press');
+export const rowFeedback = (selected: boolean, multiple: boolean): FeedbackEvent => (!selected ? 'select' : multiple ? 'off' : 'stay');
 
 /** Lowercase and strip Latin diacritics and Hebrew niqqud. */
 const fold = (s: string) =>

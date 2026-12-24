@@ -23,7 +23,7 @@ describe('what a select answers with', () => {
   it('turns off only a row of a multiple select', () => {
     expect(rowFeedback(false, false)).toBe('select');
     expect(rowFeedback(true, true)).toBe('off');
-    expect(rowFeedback(true, false)).toBe('press');
+    expect(rowFeedback(true, false)).toBe('stay');
   });
 
   it('sounds a row picked with Enter', async () => {

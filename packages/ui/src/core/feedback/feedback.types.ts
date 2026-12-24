@@ -24,6 +24,7 @@ export type SoundName =
   | 'on'
   | 'off'
   | 'select'
+  | 'dull'
   | 'success'
   | 'error'
   | 'delete'
@@ -79,6 +80,8 @@ export type FeedbackEvent =
   | 'off'
   /** One of several was picked */
   | 'select'
+  /** The picked one was pressed again: nothing changes */
+  | 'stay'
   /** Something appeared: a chip was added, a pull is far enough */
   | 'pop'
   /** Something opened or was picked up, or closed or was put down */

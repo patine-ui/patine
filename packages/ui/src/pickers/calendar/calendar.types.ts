@@ -296,6 +296,8 @@ export interface DayCellProps {
   hidden: boolean;
   /** One marker glides behind the chosen day, so the day itself isn't filled */
   marked: boolean;
+  /** More than one day can be chosen, so pressing a chosen one does something */
+  multiple: boolean;
   height: number;
   locale?: Locale;
   renderDay?: CalendarBaseProps['renderDay'];

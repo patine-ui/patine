@@ -8,6 +8,7 @@ export const EVENTS: Record<FeedbackEvent, { sound: SoundName; volume: number; h
   on: { sound: 'on', volume: 0.8, haptic: 'light' },
   off: { sound: 'off', volume: 0.8, haptic: 'light' },
   select: { sound: 'select', volume: 0.6, haptic: 'selection' },
+  stay: { sound: 'dull', volume: 0.6, haptic: 'selection' },
   pop: { sound: 'pop', volume: 0.6, haptic: 'light' },
   lift: { sound: 'lift', volume: 0.6, haptic: 'light' },
   drop: { sound: 'drop', volume: 0.6, haptic: 'light' },

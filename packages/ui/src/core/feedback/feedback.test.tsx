@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Touchable } from '@/core/primitives/Touchable';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
+import { SegmentedControl } from '@/inputs/segmented/SegmentedControl';
 import { feedbackCount, getFeedback, giveFeedback, giveTick, playSound, setFeedback } from './feedback';
 import { EVENTS, FAST_TICK_VOLUME, SAMPLE_RATE } from './feedback.constants';
 import type { FeedbackEvent, SoundName } from './feedback.types';
@@ -136,10 +137,45 @@ describe('a press', () => {
     expect(heard()).toEqual(['tap', 'send']);
   });
 
+  it('says that the picked one of several is picked already', async () => {
+    const tree = (picked: boolean) => (
+      <>
+        <Touchable role="radio" aria-checked={picked} aria-label="Flat" onPress={() => {}} />
+        <Touchable role="tab" aria-selected={picked} aria-label="Home" onPress={() => {}} />
+        <Touchable role="checkbox" aria-checked={picked} aria-label="Wi-Fi" onPress={() => {}} />
+      </>
+    );
+    const pressAll = async () => {
+      for (const name of ['Flat', 'Home', 'Wi-Fi']) {
+        pass(100);
+        await fireEvent.press(screen.getByLabelText(name));
+      }
+    };
+    await render(tree(false));
+    await pressAll();
+    await screen.rerender(tree(true));
+    await pressAll();
+    expect(heard()).toEqual(['tap', 'tap', 'tap', 'dull', 'dull', 'tap']);
+  });
+
   it('stays quiet when what it did had an answer of its own', async () => {
     await render(<Touchable role="button" aria-label="Wi-Fi" onPress={() => giveFeedback('on')} />);
     await fireEvent.press(screen.getByRole('button'));
     expect(heard()).toEqual(['on']);
+  });
+});
+
+describe('a segmented control', () => {
+  it('picks with one sound, and answers the picked one with another', async () => {
+    const items = ['3D', 'Flat'].map((label) => ({
+      label,
+      value: label,
+    }));
+    await render(<SegmentedControl items={items} defaultValue="3D" />);
+    await fireEvent.press(screen.getByLabelText('Flat'));
+    pass(100);
+    await fireEvent.press(screen.getByLabelText('Flat'));
+    expect(heard()).toEqual(['select', 'dull']);
   });
 });
 

@@ -98,7 +98,7 @@ describe('what each component answers a hand with', () => {
     await press('radio', 'B');
     await press('radio', 'B');
     await press('radio', 'Week');
-    expect(heard).toEqual(['select', 'tap', 'select']);
+    expect(heard).toEqual(['select', 'dull', 'select']);
   });
 
   it('a slider and a stepper: a tick a step, higher on the way up', async () => {

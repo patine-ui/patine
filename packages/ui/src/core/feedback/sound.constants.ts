@@ -20,6 +20,11 @@ export const SOUNDS: Record<SoundName, SoundVoice[]> = {
     { wave: 'sine', from: 1180, decay: 40, gain: 0.35 },
     { wave: 'sine', from: 1770, at: 28, decay: 60, gain: 0.3 },
   ],
+  // A knuckle on wood: low, short and with no pitch to it, beside `select`, which rings.
+  dull: [
+    { wave: 'sine', from: 210, to: 150, decay: 55, gain: 0.55, attack: 1 },
+    { wave: 'noise', from: 900, decay: 14, gain: 0.3, attack: 0.5 },
+  ],
   success: [
     { wave: 'sine', from: 659, decay: 130, gain: 0.4 },
     { wave: 'sine', from: 880, at: 85, decay: 150, gain: 0.4 },

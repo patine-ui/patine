@@ -19,6 +19,10 @@ import { ScalePressable } from './ScalePressable';
 import { useSpokenHint } from './SpokenHint';
 import { TouchFeedback } from './TouchFeedback';
 
+/** The one of several that is picked already. Pressing it changes nothing, and says so. */
+const isPicked = (role: TouchableProps['role'], props: Pick<TouchableProps, 'aria-checked' | 'aria-selected'>) =>
+  (role === 'radio' && props['aria-checked'] === true) || (role === 'tab' && props['aria-selected'] === true);
+
 /**
  * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim, clipped to its own corners; with
  * `pressFeel` it rises under a mouse and gives under a press; a focus ring on keyboard focus; the disabled state, announced and dimmed; and on
@@ -33,7 +37,7 @@ export const Touchable = ({
   pressScale = false,
   pressFeel = false,
   focusRing = true,
-  feedback = 'press',
+  feedback: feedbackProp,
   minTarget = true,
   href,
   external = false,
@@ -56,6 +60,7 @@ export const Touchable = ({
   const theme = useTheme(themeProp);
   // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
   const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
+  const feedback = feedbackProp ?? (isPicked(role, rest) ? 'stay' : 'press');
   const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';

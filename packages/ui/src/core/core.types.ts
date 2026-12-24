@@ -221,7 +221,8 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children' | 'role'>
   pressFeel?: boolean | PressFeelOptions;
   /** Draw the theme's ring on keyboard focus; `inset` draws it inside, for controls in a clipping container. Default: true */
   focusRing?: boolean | 'inset';
-  /** The sound and haptic a press answers with, when what it does gives none of its own; `false` for none. Default: 'press' */
+  /** The sound and haptic a press answers with, when what it does gives none of its own; `false` for none. Default: 'press', or 'stay' for a radio or a tab that is
+   *  picked already */
   feedback?: FeedbackEvent | false;
   /** On phones, grow the touch area to 44pt around a smaller `width`/`height` in `style`. Default: true */
   minTarget?: boolean;

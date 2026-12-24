@@ -19,7 +19,8 @@ export const useChoiceSelection = <T>({
   const select = (item: ChoiceItem<T>) => {
     const next = multiple ? toggleChoice(values, item.value, isEqual) : item.value;
     const on = values.some((v) => isEqual(v, item.value));
-    giveFeedback(multiple ? (on ? 'off' : 'on') : 'select');
+    const same = selectedIndex >= 0 && items[selectedIndex] === item;
+    giveFeedback(multiple ? (on ? 'off' : 'on') : same ? 'stay' : 'select');
     setSelected(next);
     onValueChange?.(next as never, item);
   };

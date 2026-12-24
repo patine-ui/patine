@@ -106,6 +106,6 @@ Import these types from `patine-ui`, not from this path: FeedbackEvent.
 Types
 ```ts
 type ButtonStatus = 'idle' | 'pending' | 'success' | 'error';
-type FeedbackEvent = 'press' | 'tick' | 'detent' | 'on' | 'off' | 'select' | 'pop' | 'lift' | 'drop' | 'dismiss' | 'delete' | 'send' | 'success' | 'error';
+type FeedbackEvent = 'press' | 'tick' | 'detent' | 'on' | 'off' | 'select' | 'stay' | 'pop' | 'lift' | 'drop' | 'dismiss' | 'delete' | 'send' | 'success' | 'error';
 interface ToggleGroupItemData<T extends string = string> { value: T; label?: React.ReactNode; icon?: React.ReactNode; 'aria-label'?: string; disabled?: boolean }
 ```
