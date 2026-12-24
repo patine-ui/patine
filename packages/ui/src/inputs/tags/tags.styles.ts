@@ -4,7 +4,8 @@ import { createStyles } from '@/core/theme/theme.utils';
 import { MIN_INPUT_WIDTH, TAG_GAP } from './tags.constants';
 
 export const styles = StyleSheet.create({
-  wrap: { flexWrap: 'wrap', alignContent: 'center' },
+  /** One line sits in the middle, as with `center`, which a phone would push a second line out over the label with. */
+  wrap: { flexWrap: 'wrap', alignContent: 'space-around' },
   input: { minWidth: MIN_INPUT_WIDTH },
   /** With tags that can't change there's nothing to type, so the text takes no line of its own. */
   inputIdle: { minWidth: 1 },
