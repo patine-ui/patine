@@ -38,7 +38,7 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Pay Slider** `pay-slider`: Slide to pay: copper while the payment runs, then a check. Exports PaySlider. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Patina Card** `patina-card`: A metal card that turns green with age and polishes under a finger. Exports PatinaCard. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-worklets.
 - **Guarded Switch** `guarded-switch`: A cover the user has to lift before the button that cannot be undone. Exports GuardedSwitch. Needs react-native-reanimated, react-native-svg.
-- **Flip Status** `flip-status`: Says what an assistant is doing, on a flap you can thumb back through. Exports FlipStatus. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg.
+- **Countdown** `countdown`: The numbers stand in front of what you are waiting for. Pull them open, or wait. Exports Countdown. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Peel** `peel`: An answer whose corner you peel back to see its sources. Exports Peel, SourceRow. Needs @shopify/react-native-skia, react-native-reanimated, react-native-svg.
 - **File Clip** `file-clip`: The files of a prompt under a clip: fan them open, pull one out. Exports FileClip. Needs react-native-reanimated, react-native-svg.
 

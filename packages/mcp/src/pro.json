@@ -355,14 +355,14 @@
       "url": "https://patine.dev/signature/guarded-switch"
     },
     {
-      "name": "Flip Status",
-      "item": "flip-status",
+      "name": "Countdown",
+      "item": "countdown",
       "category": "signature piece",
-      "tags": "react native ai agent status",
-      "description": "Says what an assistant is doing, on a flap you can thumb back through.",
-      "exports": ["FlipStatus"],
-      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg"],
-      "url": "https://patine.dev/signature/flip-status"
+      "tags": "react native countdown timer",
+      "description": "The numbers stand in front of what you are waiting for. Pull them open, or wait.",
+      "exports": ["Countdown"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/signature/countdown"
     },
     {
       "name": "Peel",
