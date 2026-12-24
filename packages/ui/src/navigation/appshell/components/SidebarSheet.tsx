@@ -1,29 +1,15 @@
-import { useEffect, useMemo, useRef } from 'react';
-import type { HostInstance } from 'react-native';
-
-import { useEscape } from '@/core/a11y/hooks/useEscape';
-import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { focusInside } from '@/core/a11y/keyboard.utils';
-import { SPRING } from '@/core/animation/animation.constants';
 import { DragArea, DragRoot } from '@/core/animation/drag';
 import { FeelView } from '@/core/animation/feel';
-import { useSidePanel } from '@/core/animation/hooks/useSidePanel';
 import { cs } from '@/core/core.styles';
-import { useFinePointer } from '@/core/hooks/useFinePointer';
-import { useScrollLock } from '@/core/hooks/useScrollLock';
 import { InertView } from '@/core/primitives/InertView';
-import { useBackButton } from '@/core/primitives/useBackButton';
 import { Pressable, View } from '@/core/primitives/View';
-import { useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { extentOf } from '@/core/utils/style.utils';
-import { APPSHELL_FORM, APPSHELL_LOOK } from '@/navigation/appshell/appshell.constants';
 import { styles, themed } from '@/navigation/appshell/appshell.styles';
-import type { PanelInfo } from '@/navigation/appshell/appshell.types';
-import { getColumnPadding, getPanelInner, getSheetWidth } from '@/navigation/appshell/appshell.utils';
+import { getColumnPadding } from '@/navigation/appshell/appshell.utils';
 import { PanelContext, useAppShell, useShellInfo } from '@/navigation/appshell/hooks/useAppShell';
+import { useSidebarSheet } from '@/navigation/appshell/hooks/useSidebarSheet';
 import { NavEntries } from './NavEntries';
-
-const GLIDE = { mass: 1, ...SPRING.glide };
 
 /**
  * The whole sidebar over the content: a phone's drawer, a tablet's rail opened out. It follows a finger back out, and while it's
@@ -33,42 +19,9 @@ export const SidebarSheet = ({ shellWidth }: { shellWidth: number }) => {
   const theme = useTheme();
   const sheet = themed(theme);
   const words = useLabels();
-  const fine = useFinePointer();
-  const rtl = useDirection() === 'rtl';
   const { side, label, controls, slots } = useShellInfo();
-  const { form, open, setOpen, insets } = useAppShell();
-  const drawer = form === APPSHELL_FORM.bar;
-  const start = side === 'start';
-  const notch = start ? insets.start : insets.end;
-  const own = getSheetWidth(shellWidth, drawer);
-  const width = own + notch;
-  const close = () => setOpen(false);
-  const motion = useSidePanel({
-    open,
-    width,
-    from: start === rtl ? 1 : -1,
-    spring: GLIDE,
-    dim: drawer ? 1 : APPSHELL_LOOK.overlay.dim,
-    draggable: !fine,
-    onClose: close,
-  });
-  const panel = useMemo<PanelInfo>(
-    () => ({
-      mode: 'full',
-      density: drawer ? 'drawer' : fine ? 'mouse' : 'touch',
-      inner: getPanelInner(own, !drawer),
-    }),
-    [drawer, fine, own]
-  );
-  const column = useRef<HostInstance>(null);
-  const shown = open && motion.mounted;
-  useReturnFocus(open);
-  useScrollLock(open);
-  useEscape(open ? close : undefined);
-  useBackButton(open ? close : undefined);
-  useEffect(() => {
-    if (shown) focusInside(column.current);
-  }, [shown]);
+  const { open, insets } = useAppShell();
+  const { drawer, start, width, close, motion, panel, column } = useSidebarSheet(shellWidth);
   if (!motion.mounted) return null;
 
   return (

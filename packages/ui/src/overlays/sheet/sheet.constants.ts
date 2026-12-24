@@ -89,6 +89,8 @@ export const DROPDOWN_MAX_HEIGHT = 320;
 export const DROPDOWN_PADDING = 6;
 /** How far a dropdown comes down from its field as it opens. */
 export const DROPDOWN_DROP = 8;
+/** Its size as it starts to open. */
+export const DROPDOWN_SCALE = 0.96;
 /** Space between the field and the dropdown. */
 export const DROPDOWN_GAP = 6;
 /** Space kept between the dropdown and the window edge. */

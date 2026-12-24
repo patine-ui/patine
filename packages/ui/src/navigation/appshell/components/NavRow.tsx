@@ -1,7 +1,5 @@
-import { useCallback, useContext, useState } from 'react';
-import type { HostInstance, KeyDownEvent } from 'react-native';
+import { useContext } from 'react';
 
-import { KEY } from '@/core/a11y/a11y.constants';
 import { currentProps } from '@/core/a11y/a11y.utils';
 import { ROW_FEEL } from '@/core/animation/animation.constants';
 import { FeelView } from '@/core/animation/feel';
@@ -11,13 +9,14 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
-import { useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { extentOf } from '@/core/utils/style.utils';
 import { APPSHELL_LOOK } from '@/navigation/appshell/appshell.constants';
 import { styles, themed } from '@/navigation/appshell/appshell.styles';
 import type { NavRowProps } from '@/navigation/appshell/appshell.types';
 import { getRowName } from '@/navigation/appshell/appshell.utils';
-import { MarkerContext, SubContext, usePanel, useShellInfo } from '@/navigation/appshell/hooks/useAppShell';
+import { SubContext, usePanel, useShellInfo } from '@/navigation/appshell/hooks/useAppShell';
+import { useNavRow } from '@/navigation/appshell/hooks/useNavRow';
 import { formatBadge } from '@/navigation/tabbar/tabbar.utils';
 import { RailTip } from './RailTip';
 
@@ -42,15 +41,11 @@ export const NavRow = ({
   const theme = useTheme();
   const sheet = themed(theme);
   const words = useLabels();
-  const rtl = useDirection() === 'rtl';
   const fine = useFinePointer();
   const panel = usePanel();
   const { slots } = useShellInfo();
-  const marker = useContext(MarkerContext);
+  const { ref, rests, hovered, hover, onKeyDown } = useNavRow({ rowKey, onForward, onBackward });
   const sub = useContext(SubContext);
-  const [hovered, setHovered] = useState(false);
-  const register = marker?.register;
-  const ref = useCallback((node: HostInstance | null) => register?.(rowKey, node), [register, rowKey]);
 
   const look = APPSHELL_LOOK.row[panel.density];
   const lit = marked || (hovered && fine);
@@ -72,18 +67,10 @@ export const NavRow = ({
         style={[styles.badgeDot, named ? styles.cornerNamed : styles.cornerRail, sheet.badge, sheet.corner, slots?.badge]}
       />
     );
-  const onKeyDown = (e: KeyDownEvent) => {
-    const { key } = e.nativeEvent;
-    const go = key === (rtl ? KEY.left : KEY.right) ? onForward : key === (rtl ? KEY.right : KEY.left) ? onBackward : undefined;
-    if (!go) return;
-    e.preventDefault();
-    e.stopPropagation();
-    go();
-  };
 
   return (
     <View ref={ref} collapsable={false}>
-      {marked && (!marker || marker.restsAt === rowKey) ? <View style={[cs.fill, sheet.marker, slots?.marker]} /> : null}
+      {marked && rests ? <View style={[cs.fill, sheet.marker, slots?.marker]} /> : null}
       <RailTip label={label} count={count}>
         <Touchable
           role="button"
@@ -94,9 +81,8 @@ export const NavRow = ({
           href={href}
           external={external}
           onPress={onPress}
-          onKeyDown={onForward || onBackward ? onKeyDown : undefined}
-          onHoverIn={() => setHovered(true)}
-          onHoverOut={() => setHovered(false)}
+          onKeyDown={onKeyDown}
+          {...hover}
           hover={fine && !marked}
           pressFeel={ROW_FEEL}
           focusRing="inset"

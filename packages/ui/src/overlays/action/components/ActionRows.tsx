@@ -1,14 +1,14 @@
-import { Fragment, useEffect, useRef } from 'react';
-import type { HostInstance } from 'react-native';
+import { Fragment } from 'react';
 
-import { focusInside, menuKeys } from '@/core/a11y/keyboard.utils';
+import { menuKeys } from '@/core/a11y/keyboard.utils';
 import { FeelView } from '@/core/animation/feel';
 import { Scroll } from '@/core/primitives/Scroll';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { groupHeadingAt } from '@/core/utils/group.utils';
 import { styles } from '@/overlays/action/action.styles';
 import type { ActionRowsProps } from '@/overlays/action/action.types';
-import { getMenuProps, getRowLabel } from '@/overlays/action/action.utils';
+import { getMenuProps } from '@/overlays/action/action.utils';
+import { useLevelFocus } from '@/overlays/action/hooks/useLevelFocus';
 import { ActionBackRow } from './ActionBackRow';
 import { ActionGroupHeading } from './ActionGroupHeading';
 import { ActionSheetRow } from './ActionSheetRow';
@@ -27,18 +27,8 @@ export const ActionRows = ({
   slots,
 }: ActionRowsProps) => {
   const rtl = useDirection() === 'rtl';
-  const list = useRef<HostInstance>(null);
-  const { rows, parent, left } = level;
-  const shown = useRef(parent);
-  const target = rows.find((row) => row.label === left) ?? rows[0];
-  const targetLabel = target && getRowLabel(target, compact ? target.shortcut : undefined);
-  // The pressed row is gone with its level, and focus with it: on to the first row, or back to the submenu's own.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: moves focus when the level changes only.
-  useEffect(() => {
-    if (shown.current === parent) return;
-    shown.current = parent;
-    focusInside(list.current, targetLabel);
-  }, [parent]);
+  const { rows, parent } = level;
+  const list = useLevelFocus(level, compact);
 
   return (
     <Scroll style={styles.list} bounces={false} onContentSizeChange={onContentSizeChange}>

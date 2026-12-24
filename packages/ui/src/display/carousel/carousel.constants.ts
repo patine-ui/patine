@@ -28,3 +28,6 @@ export const DOT_FEEL = { rise: 0, lift: 0.3, give: 0.15 } as const;
 
 /** Faster than this, in points per ms, a slide let go of goes on to the next one, however far it was dragged. */
 export const FLING_SPEED = 0.3;
+
+/** Outer loop copies are only there to scroll into: screen readers skip them. */
+export const HIDDEN_COPY = { 'aria-hidden': true };

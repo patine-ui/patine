@@ -1,15 +1,15 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { useFinePointer } from '@/core/hooks/useFinePointer';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { APPSHELL_LOOK } from '@/navigation/appshell/appshell.constants';
 import { styles, themed } from '@/navigation/appshell/appshell.styles';
-import type { AppShellIcon, PanelInfo, ShellInfo } from '@/navigation/appshell/appshell.types';
-import { MarkerContext, PanelContext, ShellContext, SubContext, useShellInfo } from '@/navigation/appshell/hooks/useAppShell';
+import type { AppShellIcon } from '@/navigation/appshell/appshell.types';
+import { MarkerContext, PanelContext, ShellContext, SubContext } from '@/navigation/appshell/hooks/useAppShell';
+import { useRailMenu } from '@/navigation/appshell/hooks/useRailMenu';
 import { Popover, PopoverContent, PopoverTrigger } from '@/overlays/popover/Popover';
 import { NavRow } from './NavRow';
 
@@ -30,37 +30,16 @@ interface RailMenuProps {
 export const RailMenu = ({ children, current = false, ...row }: RailMenuProps) => {
   const theme = useTheme();
   const rtl = useDirection() === 'rtl';
-  const fine = useFinePointer();
-  const shell = useShellInfo();
-  const [open, setOpen] = useState(false);
-  const { width, padding, offset } = APPSHELL_LOOK.menu;
-  const panel = useMemo<PanelInfo>(
-    () => ({
-      mode: 'full',
-      density: fine ? 'mouse' : 'touch',
-      inner: width - 2 * padding,
-    }),
-    [fine, padding, width]
-  );
-  const inside = useMemo<ShellInfo>(
-    () => ({
-      ...shell,
-      select: (value) => {
-        setOpen(false);
-        shell.select(value);
-      },
-    }),
-    [shell]
-  );
+  const { open, setOpen, panel, inside } = useRailMenu();
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger>
         <NavRow {...row} current={current} onForward={() => setOpen(true)} />
       </PopoverTrigger>
       <PopoverContent
-        side={(shell.side === 'start') === rtl ? 'left' : 'right'}
+        side={(inside.side === 'start') === rtl ? 'left' : 'right'}
         align="start"
-        sideOffset={offset}
+        sideOffset={APPSHELL_LOOK.menu.offset}
         aria-label={row.label}
         style={themed(theme).menu}
       >
