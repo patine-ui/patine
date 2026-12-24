@@ -1,6 +1,8 @@
 import type { StyleProp, TextStyle } from 'react-native';
 
-import { FeelView, useSpringPop, useTurnStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
+import { useTurnStyle } from '@/core/animation/hooks/useTurnStyle';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';

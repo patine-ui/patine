@@ -1,6 +1,9 @@
 import { Fragment } from 'react';
 
-import { FeelView, ROW_FEEL, useGlowStyle, useSpringTo } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Scroll } from '@/core/primitives/Scroll';

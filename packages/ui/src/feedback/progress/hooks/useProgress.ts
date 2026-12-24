@@ -1,4 +1,7 @@
-import { useFillStyle, useReducedMotion, useSpringTo, useSweepStyle } from '@/core/animation';
+import { useFillStyle } from '@/core/animation/hooks/useFillStyle';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
+import { useSweepStyle } from '@/core/animation/hooks/useSweepStyle';
 import type { Theme } from '@/core/theme/theme.types';
 import { INDETERMINATE_SHARE } from '@/feedback/progress/progress.constants';
 

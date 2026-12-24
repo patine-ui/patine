@@ -3,14 +3,14 @@ import { PanResponder } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
-import * as animation from '@/core/animation';
+import * as animation from '@/core/animation/feel.utils';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { SWIPE_LOOK } from '@/display/swipeable/swipeable.constants';
 import { useSwipeable } from './useSwipeable';
 
-jest.mock('@/core/animation', () => ({
+jest.mock('@/core/animation/feel.utils', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation'),
+  ...jest.requireActual('@/core/animation/feel.utils'),
 }));
 
 const EVENT = {} as GestureResponderEvent;

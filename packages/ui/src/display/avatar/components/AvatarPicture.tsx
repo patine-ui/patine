@@ -1,6 +1,8 @@
 import type { ImageSourcePropType } from 'react-native';
 
-import { FeelImage, useGlowStyle, useSpringTo } from '@/core/animation';
+import { FeelImage } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { styles } from '@/display/avatar/avatar.styles';
 

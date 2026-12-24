@@ -4,14 +4,14 @@
 
 **LanguagePicker**
 ```ts
-value?: T | null | T[]
-open?: boolean
 disabled?: boolean
 error?: FieldError
 label?: string
 presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
+value?: T | null | T[]
 sheet?: Partial<Omit<SheetChromeProps, 'open' | 'onOpenChange' | 'theme' | 'presentation'>>
 multiple?: false | true
+open?: boolean
 defaultValue?: T | null | T[]
 onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty) => void | (value: NoInferValue<T>[], options: SelectOption<T>[]) => void
 placeholder?: string

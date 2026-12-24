@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
-import { useSpringSlide } from '@/core/animation';
 import type { SpringShape } from '@/core/animation/animation.types';
+import { useSpringSlide } from '@/core/animation/hooks/useSpringSlide';
 import type { ActionLevel, ActionSheetAction } from '@/overlays/action/action.types';
 import { getLevel } from '@/overlays/action/action.utils';
 import { useActionPress } from '@/overlays/action/hooks/useActionPress';

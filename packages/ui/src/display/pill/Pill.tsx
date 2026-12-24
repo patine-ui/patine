@@ -1,4 +1,6 @@
-import { DURATION, useHoverTransition, useReducedMotion } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { COLOR_CHANGES } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';

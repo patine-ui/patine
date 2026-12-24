@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { useReducedMotion } from '@/core/animation';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { AUTOPLAY_MS } from '@/display/carousel/carousel.constants';
 
 /**

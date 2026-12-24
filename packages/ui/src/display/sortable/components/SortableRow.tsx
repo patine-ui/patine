@@ -3,7 +3,8 @@ import type { AccessibilityActionEvent, HostInstance, KeyDownEvent } from 'react
 
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { FeelView, useCarryStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useCarryStyle } from '@/core/animation/hooks/useCarryStyle';
 import { IS_WEB } from '@/core/core.constants';
 import { useSpokenHint } from '@/core/primitives/SpokenHint';
 import { Pressable } from '@/core/primitives/View';

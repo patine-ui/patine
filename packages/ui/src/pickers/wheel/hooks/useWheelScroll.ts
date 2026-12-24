@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
-import { useReducedMotion, useScrollDrag } from '@/core/animation';
 import { animatedEvent } from '@/core/animation/animated';
 import { USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
 import type { ScrollElement } from '@/core/animation/animation.types';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { useScrollDrag } from '@/core/animation/hooks/useScrollDrag';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import { clamp } from '@/core/utils/track.utils';

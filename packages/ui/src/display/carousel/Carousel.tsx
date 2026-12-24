@@ -1,6 +1,7 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { FeelScrollView, useSpringTo } from '@/core/animation';
+import { FeelScrollView } from '@/core/animation/feel';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';

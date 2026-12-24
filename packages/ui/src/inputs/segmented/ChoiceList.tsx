@@ -1,5 +1,6 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
-import { DragArea, DragRoot, FeelView } from '@/core/animation';
+import { DragArea, DragRoot } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { useMarker } from '@/core/hooks/useMarker';
 import { Scroll } from '@/core/primitives/Scroll';

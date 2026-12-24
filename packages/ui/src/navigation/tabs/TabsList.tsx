@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
-import { DragArea, DragRoot, FeelView } from '@/core/animation';
+import { DragArea, DragRoot } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { Scroll } from '@/core/primitives/Scroll';
 import { View } from '@/core/primitives/View';

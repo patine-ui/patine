@@ -21,8 +21,8 @@ variant?: 'flat' | '3d'
 
 **MonthPickerField**
 ```ts
-display?: 'grid' | 'wheel'
 variant?: 'flat' | '3d'
+display?: 'grid' | 'wheel'
 title?: React.ReactNode
 loop?: boolean
 confirmLabel?: string
@@ -66,8 +66,8 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
-display?: 'grid' | 'wheel'
 variant?: 'flat' | '3d'
+display?: 'grid' | 'wheel'
 loop?: boolean
 yearRange?: [number, number]
 locale?: Locale

@@ -1,4 +1,4 @@
-import { useSpringTo } from '@/core/animation';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';

@@ -3,13 +3,13 @@ import { PanResponder } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
-import * as animation from '@/core/animation';
+import * as animation from '@/core/animation/feel.utils';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { useColorThumb } from './useColorThumb';
 
-jest.mock('@/core/animation', () => ({
+jest.mock('@/core/animation/feel.utils', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation'),
+  ...jest.requireActual('@/core/animation/feel.utils'),
 }));
 
 const at = (locationX: number, locationY: number) => ({ nativeEvent: { locationX, locationY } }) as unknown as GestureResponderEvent;
@@ -37,7 +37,8 @@ describe('useColorThumb', () => {
     });
     expect(onMove).toHaveBeenLastCalledWith(0.5, 0.1);
     await rerender({ x: 0.5 });
-    expect(spring).not.toHaveBeenCalled();
+    // Its press grows it on a spring; its place has none.
+    expect(spring).not.toHaveBeenCalledWith(expect.anything(), 0.5, expect.anything());
     await act(() => responder.onPanResponderRelease?.(at(50, 10), moved(30, 10)));
     await rerender({ x: 0.9 });
     expect(spring).toHaveBeenCalledWith(expect.anything(), 0.9, lightTheme.motion.springs.snap);

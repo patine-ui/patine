@@ -2,7 +2,11 @@ import { useRef } from 'react';
 
 import { currentProps } from '@/core/a11y/a11y.utils';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
-import { FeelView, useGlowStyle, usePressFeel, useSpringPop, useSpringTo } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';

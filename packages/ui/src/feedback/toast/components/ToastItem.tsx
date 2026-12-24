@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { Button } from '@/actions/button/Button';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
 import type { WebElement } from '@/core/core.types';

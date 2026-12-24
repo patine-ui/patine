@@ -1,4 +1,5 @@
-import { FeelView, useUnfold } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useUnfold } from '@/core/animation/hooks/useUnfold';
 import { View } from '@/core/primitives/View';
 import { useAccordion, useAccordionItem } from './AccordionContext';
 import { themed } from './accordion.styles';

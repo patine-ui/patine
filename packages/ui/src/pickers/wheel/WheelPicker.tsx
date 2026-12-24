@@ -4,7 +4,7 @@ import type { AccessibilityActionEvent, FlatList } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
-import { useTick } from '@/core/animation';
+import { useTick } from '@/core/animation/hooks/useTick';
 import type { HostRef } from '@/core/core.types';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { View } from '@/core/primitives/View';

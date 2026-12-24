@@ -3,7 +3,10 @@ import type { SharedValue } from 'react-native-reanimated';
 import { MARK_STROKES } from '@/actions/button/button.constants';
 import { styles } from '@/actions/button/button.styles';
 import { strokeStyle } from '@/actions/button/button.utils';
-import { DURATION, FeelView, useEaseTo, useStrokeStyle } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
+import { useEaseTo } from '@/core/animation/hooks/useEaseTo';
+import { useStrokeStyle } from '@/core/animation/hooks/useStrokeStyle';
 import { View } from '@/core/primitives/View';
 
 /** When each stroke is drawn, as shares of the whole. */

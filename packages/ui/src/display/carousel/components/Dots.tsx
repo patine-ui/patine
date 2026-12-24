@@ -1,5 +1,6 @@
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { FeelView, useRideStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useRideStyle } from '@/core/animation/hooks/useRideStyle';
 import { IS_WEB } from '@/core/core.constants';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';

@@ -1,4 +1,6 @@
-import { FeelView, useArriveStyle, useSpringTo } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { AnimatedImage, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { toImageSource } from '@/display/avatar/avatar.utils';

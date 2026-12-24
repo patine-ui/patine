@@ -1,4 +1,4 @@
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { View } from '@/core/primitives/View';
 import { styles, themed } from '@/pickers/wheel/wheel.styles';
 import type { WheelIndicatorProps } from '@/pickers/wheel/wheel.types';

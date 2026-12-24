@@ -1,4 +1,6 @@
-import { FeelView, useArriveStyle, useSpringPresence } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { Pressable } from '@/core/primitives/View';

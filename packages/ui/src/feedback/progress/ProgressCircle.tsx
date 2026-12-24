@@ -1,4 +1,4 @@
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';

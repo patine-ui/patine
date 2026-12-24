@@ -3,8 +3,8 @@ import { act, renderHook } from '@testing-library/react-native';
 import { useAutoplay } from './useAutoplay';
 
 let mockReduced = false;
-jest.mock('@/core/animation', () => ({
-  ...jest.requireActual('@/core/animation'),
+jest.mock('@/core/animation/hooks/useReducedMotion', () => ({
+  ...jest.requireActual('@/core/animation/hooks/useReducedMotion'),
   useReducedMotion: () => mockReduced,
 }));
 

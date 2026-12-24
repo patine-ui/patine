@@ -1,12 +1,12 @@
 import { renderHook } from '@testing-library/react-native';
 
-import * as animation from '@/core/animation';
+import * as animation from '@/core/animation/feel.utils';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { useDialHand } from './useDialHand';
 
-jest.mock('@/core/animation', () => ({
+jest.mock('@/core/animation/feel.utils', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation'),
+  ...jest.requireActual('@/core/animation/feel.utils'),
 }));
 
 const { snap } = lightTheme.motion.springs;

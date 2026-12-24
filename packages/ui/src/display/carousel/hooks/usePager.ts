@@ -3,8 +3,11 @@ import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, Scroll
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
-import { usePagePosition, useReducedMotion, useScrollDrag, useScrollPosition } from '@/core/animation';
 import type { ScrollElement } from '@/core/animation/animation.types';
+import { usePagePosition } from '@/core/animation/hooks/usePagePosition';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { useScrollDrag } from '@/core/animation/hooks/useScrollDrag';
+import { useScrollPosition } from '@/core/animation/hooks/useScrollPosition';
 import { IS_WEB } from '@/core/core.constants';
 import { giveTick } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';

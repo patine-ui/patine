@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
-import { FeelView, useGlowStyle, useSpringPresence } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { cs } from '@/core/core.styles';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import type { SignatureStroke } from '@/inputs/signature/signature.types';

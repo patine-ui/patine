@@ -1,6 +1,13 @@
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
-import { DURATION, FeelView, useGlowStyle, useHoverTransition, useLiftStyle, usePressFeel, useSpringPop, withFeel } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
+import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
 import { COLOR_CHANGES } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';

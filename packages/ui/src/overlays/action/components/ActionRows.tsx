@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { focusInside, menuKeys } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { Scroll } from '@/core/primitives/Scroll';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { groupHeadingAt } from '@/core/utils/group.utils';

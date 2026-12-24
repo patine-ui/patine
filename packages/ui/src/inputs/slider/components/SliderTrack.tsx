@@ -1,4 +1,5 @@
-import { FeelView, useSpanStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useSpanStyle } from '@/core/animation/hooks/useSpanStyle';
 import { View } from '@/core/primitives/View';
 import { styles, themed } from '@/inputs/slider/slider.styles';
 import type { SliderTrackProps } from '@/inputs/slider/slider.types';

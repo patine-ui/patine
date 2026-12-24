@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { holdAt, springTo, useArriveStyle, useReducedMotion, useSpringPresence, useSpringTo } from '@/core/animation';
 import type { SpringShape } from '@/core/animation/animation.types';
+import { holdAt, springTo } from '@/core/animation/feel.utils';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useDrag } from '@/core/hooks/useDrag';

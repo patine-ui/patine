@@ -1,6 +1,7 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { FeelView, useRideStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useRideStyle } from '@/core/animation/hooks/useRideStyle';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { LIST_LOOK } from '@/display/list/list.constants';

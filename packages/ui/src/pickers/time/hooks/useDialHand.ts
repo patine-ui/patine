@@ -4,7 +4,9 @@ import type { ViewStyle } from 'react-native';
 
 import { useSharedValue } from 'react-native-reanimated';
 
-import { type SpringShape, springTo, useAngleStyle } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
+import { springTo } from '@/core/animation/feel.utils';
+import { useAngleStyle } from '@/core/animation/hooks/useAngleStyle';
 import { getNearestAngle } from '@/pickers/time/time.utils';
 
 /** The hand's rotation: it springs the short way to a tapped number, and follows the finger without lag while dragging. */

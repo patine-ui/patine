@@ -28,7 +28,7 @@ fadeTo?: number
 renderItem?: (info: WheelRenderItemInfo<T>) => React.ReactNode
 showIndicator?: boolean
 renderIndicator?: (theme: Theme) => React.ReactNode
-textAlign?: 'end' | 'left' | 'right' | 'start' | 'auto' | 'center' | 'justify'
+textAlign?: 'auto' | 'end' | 'left' | 'right' | 'start' | 'center' | 'justify'
 disabled?: boolean
 isEqual?: (a: T, b: T) => boolean
 'aria-label'?: string
@@ -37,9 +37,9 @@ isEqual?: (a: T, b: T) => boolean
 **WheelPickerField**
 ```ts
 items: ReadonlyArray<WheelItemInput<T>>
-textAlign?: 'end' | 'left' | 'right' | 'start' | 'auto' | 'center' | 'justify'
 'aria-label'?: string
 variant?: 'flat' | '3d'
+textAlign?: 'auto' | 'end' | 'left' | 'right' | 'start' | 'center' | 'justify'
 title?: React.ReactNode
 rotation?: number
 showIndicator?: boolean
@@ -87,10 +87,10 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
-textAlign?: 'end' | 'left' | 'right' | 'start' | 'auto' | 'center' | 'justify'
 'aria-label'?: string
 disabled?: boolean
 variant?: 'flat' | '3d'
+textAlign?: 'auto' | 'end' | 'left' | 'right' | 'start' | 'center' | 'justify'
 rotation?: number
 showIndicator?: boolean
 loop?: boolean

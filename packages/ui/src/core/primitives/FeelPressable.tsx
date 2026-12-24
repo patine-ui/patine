@@ -1,7 +1,10 @@
 import { Pressable, type PressableProps, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
-import { PRESS_FEEL, useLiftStyle, usePressFeel, withFeel } from '@/core/animation';
+import { PRESS_FEEL } from '@/core/animation/animation.constants';
 import { createFeelComponent } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import type { PressFeelOptions } from '@/core/core.types';
 import { useTheme } from '@/core/theme/ThemeProvider';
 

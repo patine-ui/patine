@@ -7,8 +7,8 @@ import { SortableHandle } from './components/SortableHandle';
 import { SortableList } from './SortableList';
 
 // The drop settles at once.
-jest.mock('@/core/animation', () => ({
-  ...jest.requireActual('@/core/animation'),
+jest.mock('@/core/animation/feel.utils', () => ({
+  ...jest.requireActual('@/core/animation/feel.utils'),
   springTo: (value: { set: (v: number) => void }, to: number, _spring: unknown, { onEnd }: { onEnd?: () => void } = {}) => {
     value.set(to);
     onEnd?.();

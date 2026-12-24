@@ -1,4 +1,5 @@
-import { FeelView, useSpringPop } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
 import { CheckMark } from '@/core/components/CheckMark';
 import { SpinRing } from '@/core/components/SpinRing';
 import { Text } from '@/core/primitives/Text';

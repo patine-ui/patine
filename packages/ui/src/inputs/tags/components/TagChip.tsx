@@ -1,5 +1,6 @@
 import { KEEP_FOCUS } from '@/core/a11y/listbox.utils';
-import { FeelView, useItemPresence } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useItemPresence } from '@/core/animation/hooks/useItemPresence';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { Pill } from '@/display/pill/Pill';
 import { TAG_GAP } from '@/inputs/tags/tags.constants';

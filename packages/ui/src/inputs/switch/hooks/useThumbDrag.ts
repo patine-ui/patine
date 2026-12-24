@@ -3,8 +3,12 @@ import type { HostInstance } from 'react-native';
 
 import { type SharedValue, useSharedValue } from 'react-native-reanimated';
 
-import type { SpringShape } from '@/core/animation';
-import { type GlideDrag, holdAt, onJS, settle, springTo, useDragClick, useDragGesture, useReducedMotion } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
+import { holdAt, onJS, settle, springTo } from '@/core/animation/feel.utils';
+import { useDragClick } from '@/core/animation/hooks/useDragClick';
+import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
+import type { GlideDrag } from '@/core/animation/hooks/useGlideDrag';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import { DRAG_SLOP, FLICK_MS } from '@/inputs/switch/switch.constants';
 import { landsOn } from '@/inputs/switch/switch.utils';

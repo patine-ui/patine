@@ -1,4 +1,4 @@
-import { useSpringTo } from '@/core/animation';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import type { PageIndicatorProps } from '@/display/carousel/carousel.types';
 import { Dots } from './Dots';

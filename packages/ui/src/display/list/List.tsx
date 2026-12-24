@@ -1,6 +1,6 @@
 import { Children, createContext, useContext } from 'react';
 
-import { ROW_FEEL } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
 import { ChevronMark } from '@/core/components/ChevronMark';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';

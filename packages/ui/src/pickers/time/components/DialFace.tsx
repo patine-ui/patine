@@ -1,6 +1,6 @@
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';

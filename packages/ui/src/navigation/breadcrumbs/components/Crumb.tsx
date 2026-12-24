@@ -1,7 +1,9 @@
 import type { ReactNode, Ref } from 'react';
 import type { HostInstance, StyleProp, TextStyle } from 'react-native';
 
-import { FeelView, useGlowStyle, usePressFeel } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';

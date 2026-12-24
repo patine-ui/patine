@@ -1,4 +1,6 @@
-import { FeelView, useArriveStyle, useSpringTo } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { useTabs } from './TabsContext';
 import { PANEL_RISE } from './tabs.constants';
 import { styles } from './tabs.styles';

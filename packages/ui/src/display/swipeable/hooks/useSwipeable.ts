@@ -4,7 +4,7 @@ import type { KeyDownEvent, LayoutChangeEvent } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { KEY } from '@/core/a11y/a11y.constants';
-import { holdAt, springTo } from '@/core/animation';
+import { holdAt, springTo } from '@/core/animation/feel.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useDrag } from '@/core/hooks/useDrag';

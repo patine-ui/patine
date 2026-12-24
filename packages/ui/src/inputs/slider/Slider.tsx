@@ -1,4 +1,4 @@
-import { DragArea, DragRoot } from '@/core/animation';
+import { DragArea, DragRoot } from '@/core/animation/drag';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';

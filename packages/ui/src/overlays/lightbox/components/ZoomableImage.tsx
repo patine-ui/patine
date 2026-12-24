@@ -1,4 +1,5 @@
-import { FeelView, useZoomStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useZoomStyle } from '@/core/animation/hooks/useZoomStyle';
 import { AnimatedImage, Pressable, View } from '@/core/primitives/View';
 import { toImageSource } from '@/display/avatar/avatar.utils';
 import { useZoom } from '@/overlays/lightbox/hooks/useZoom';

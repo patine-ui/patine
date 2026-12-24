@@ -1,7 +1,9 @@
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { useArriveStyle, useGlowStyle, useSpringPresence } from '@/core/animation';
 import type { ArriveOptions } from '@/core/animation/animation.types';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useScrollLock } from '@/core/hooks/useScrollLock';

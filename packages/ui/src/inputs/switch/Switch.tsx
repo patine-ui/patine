@@ -1,4 +1,10 @@
-import { DragArea, DragRoot, FeelView, useGlowStyle, usePressFeel, useSlideStyle, useSpringTo, withFeel } from '@/core/animation';
+import { DragArea, DragRoot } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSlideStyle } from '@/core/animation/hooks/useSlideStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
 import { CONTROL_POSITION } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';

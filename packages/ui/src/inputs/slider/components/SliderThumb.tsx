@@ -1,6 +1,7 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { FeelView, useRideStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useRideStyle } from '@/core/animation/hooks/useRideStyle';
 import { cs } from '@/core/core.styles';
 import { THUMB_GROW } from '@/inputs/slider/slider.constants';
 import { styles, themed } from '@/inputs/slider/slider.styles';

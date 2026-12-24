@@ -2,7 +2,9 @@ import { useEffect, useRef } from 'react';
 
 import { useSharedValue } from 'react-native-reanimated';
 
-import { springTo, usePressFeel, useSpotStyle } from '@/core/animation';
+import { springTo } from '@/core/animation/feel.utils';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpotStyle } from '@/core/animation/hooks/useSpotStyle';
 import { giveTick } from '@/core/feedback/feedback';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import type { Theme } from '@/core/theme/theme.types';

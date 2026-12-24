@@ -1,7 +1,7 @@
 import { memo } from 'react';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { KNOB_SIZE } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';

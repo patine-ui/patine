@@ -1,7 +1,7 @@
 import { Button } from '@/actions/button/Button';
 import { currentProps } from '@/core/a11y/a11y.utils';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { ChevronMark } from '@/core/components/ChevronMark';
 import { cs } from '@/core/core.styles';
 import { useControllableState } from '@/core/hooks/useControllableState';

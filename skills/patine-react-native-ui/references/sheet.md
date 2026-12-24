@@ -6,6 +6,7 @@
 ```ts
 trigger?: React.ReactElement<{ onPress?: (...args: never[]) => void }>
 title?: React.ReactNode
+'aria-label'?: string
 headerRight?: React.ReactNode
 headerLeft?: React.ReactNode
 footer?: React.ReactNode

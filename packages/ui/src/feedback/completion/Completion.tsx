@@ -1,5 +1,6 @@
 import { StatusMark } from '@/actions/button/components/StatusMark';
-import { FeelView, useSpringPop } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
 import { SpinRing } from '@/core/components/SpinRing';
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';

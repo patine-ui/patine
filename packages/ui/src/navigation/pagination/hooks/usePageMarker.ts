@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { useGlide } from '@/core/animation';
+import { useGlide } from '@/core/animation/hooks/useGlide';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
 import { leftKey } from '@/core/utils/style.utils';

@@ -24,10 +24,10 @@ variant?: 'flat' | '3d'
 
 **DurationPickerField**
 ```ts
-display?: 'list' | 'input' | 'wheel'
-min?: number
 variant?: 'flat' | '3d'
 max?: number
+min?: number
+display?: 'list' | 'input' | 'wheel'
 labels?: Partial<DurationLabels>
 title?: React.ReactNode
 loop?: boolean
@@ -72,10 +72,10 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
-display?: 'list' | 'input' | 'wheel'
-min?: number
 variant?: 'flat' | '3d'
 max?: number
+min?: number
+display?: 'list' | 'input' | 'wheel'
 labels?: Partial<DurationLabels>
 loop?: boolean
 onValueChanging?: (seconds: number) => void

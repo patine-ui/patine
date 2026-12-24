@@ -2,7 +2,12 @@ import { useEffect } from 'react';
 
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
-import { DURATION, FeelView, useGlowStyle, useHoverTransition, usePressFeel, useSpringTo } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { COLOR_CHANGES } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';

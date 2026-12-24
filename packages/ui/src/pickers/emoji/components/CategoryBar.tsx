@@ -1,6 +1,6 @@
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { useMarker } from '@/core/hooks/useMarker';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';

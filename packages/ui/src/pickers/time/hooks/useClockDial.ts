@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import type { GestureResponderEvent, GestureResponderHandlers } from 'react-native';
 import { PanResponder } from 'react-native';
 
-import type { SpringShape } from '@/core/animation';
+import type { SpringShape } from '@/core/animation/animation.types';
 import { getDayPeriods } from '@/core/utils/date.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { CLOCK_MODE, DIAL_SIZE, TIME_FORMAT } from '@/pickers/time/time.constants';

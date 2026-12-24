@@ -4,7 +4,7 @@ import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, Scroll
 import type { SharedValue } from 'react-native-reanimated';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { springTo } from '@/core/animation';
+import { springTo } from '@/core/animation/feel.utils';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef, PanHandlers } from '@/core/core.types';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';

@@ -28,9 +28,9 @@ variant?: 'flat' | '3d'
 
 **TimePickerField**
 ```ts
-display?: 'list' | 'input' | 'wheel' | 'dial'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
+display?: 'list' | 'input' | 'wheel' | 'dial'
 title?: React.ReactNode
 loop?: boolean
 confirmLabel?: string
@@ -80,9 +80,9 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
-display?: 'list' | 'input' | 'wheel' | 'dial'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
+display?: 'list' | 'input' | 'wheel' | 'dial'
 loop?: boolean
 onValueChanging?: (date: Date) => void
 locale?: Locale
@@ -102,9 +102,9 @@ value?: Date
 
 **TimeRangePicker**
 ```ts
-display?: 'list' | 'input' | 'wheel' | 'dial'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
+display?: 'list' | 'input' | 'wheel' | 'dial'
 loop?: boolean
 locale?: Locale
 itemHeight?: number
@@ -130,9 +130,9 @@ endLabel?: string
 
 **TimeRangePickerField**
 ```ts
-display?: 'list' | 'input' | 'wheel' | 'dial'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
+display?: 'list' | 'input' | 'wheel' | 'dial'
 title?: React.ReactNode
 loop?: boolean
 confirmLabel?: string
@@ -186,9 +186,9 @@ presentation?: 'auto' | 'bottomSheet' | 'modal'
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
 open?: boolean
 onOpenChange?: (open: boolean) => void
-display?: 'list' | 'input' | 'wheel' | 'dial'
 variant?: 'flat' | '3d'
 separator?: React.ReactNode
+display?: 'list' | 'input' | 'wheel' | 'dial'
 loop?: boolean
 locale?: Locale
 itemHeight?: number

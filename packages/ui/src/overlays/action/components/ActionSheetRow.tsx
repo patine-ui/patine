@@ -1,4 +1,4 @@
-import { ROW_FEEL } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
 import { CheckMark } from '@/core/components/CheckMark';
 import { ChevronMark } from '@/core/components/ChevronMark';
 import { Text } from '@/core/primitives/Text';

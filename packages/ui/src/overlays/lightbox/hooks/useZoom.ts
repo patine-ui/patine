@@ -3,7 +3,7 @@ import type { GestureResponderEvent, LayoutChangeEvent, NativeTouchEvent } from 
 
 import { useSharedValue } from 'react-native-reanimated';
 
-import { holdAt, springTo } from '@/core/animation';
+import { holdAt, springTo } from '@/core/animation/feel.utils';
 import type { PanHandlers } from '@/core/core.types';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { isVerticalSwipe } from '@/core/utils/swipe.utils';

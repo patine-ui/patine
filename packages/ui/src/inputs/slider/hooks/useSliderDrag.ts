@@ -3,7 +3,10 @@ import type { HostInstance } from 'react-native';
 
 import { useSharedValue } from 'react-native-reanimated';
 
-import { holdAt, onJS, settle, springTo, useDragGesture, usePressFeel, useReducedMotion } from '@/core/animation';
+import { holdAt, onJS, settle, springTo } from '@/core/animation/feel.utils';
+import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { IS_WEB } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { clamp, clamp01 } from '@/core/utils/track.utils';

@@ -21,8 +21,8 @@ type?: 'single' | 'multiple'
 **SegmentedControl**
 ```ts
 items: ReadonlyArray<ChoiceItem<T>>
-value?: T | null
 'aria-label'?: string
+value?: T | null
 defaultValue?: T | null
 onValueChange?: (value: NoInferValue<T>, item: ChoiceItem<T>) => void
 iconPosition?: 'bottom' | 'left' | 'right' | 'top'

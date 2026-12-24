@@ -1,6 +1,10 @@
 import { cloneElement, isValidElement } from 'react';
 
-import { FeelView, ROW_FEEL, usePressFeel, useUnfold, withFeel } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useUnfold } from '@/core/animation/hooks/useUnfold';
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';

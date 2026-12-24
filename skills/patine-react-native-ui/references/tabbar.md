@@ -17,8 +17,8 @@ bottomInset?: number
 items: ReadonlyArray<TabBarItem<T>>
 header?: React.ReactNode
 topInset?: number
-value?: T
 'aria-label'?: string
+value?: T
 defaultValue?: T
 onValueChange?: (value: T) => void
 ```

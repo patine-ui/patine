@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { PRESS_FEEL } from '@/core/animation';
+import { PRESS_FEEL } from '@/core/animation/animation.constants';
 import type { PressFeelOptions } from '@/core/core.types';
 import type { StepperLook } from './field.types';
 

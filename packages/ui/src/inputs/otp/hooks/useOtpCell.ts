@@ -1,6 +1,8 @@
 import type { SharedValue } from 'react-native-reanimated';
 
-import { useGlowStyle, useSpringPop, useSpringTo } from '@/core/animation';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import type { Theme } from '@/core/theme/theme.types';
 import type { OtpCellState } from '@/inputs/otp/otp.types';
 import { HALO_STRENGTH } from '@/overlays/sheet/sheet.constants';

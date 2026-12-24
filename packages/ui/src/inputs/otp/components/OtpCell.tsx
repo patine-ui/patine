@@ -1,6 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import { FeelView, useBlinkStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useBlinkStyle } from '@/core/animation/hooks/useBlinkStyle';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useOtpCell } from '@/inputs/otp/hooks/useOtpCell';

@@ -1,4 +1,7 @@
-import { useAngleStyle, useArcStyles, useSpringTo, useTurning } from '@/core/animation';
+import { useAngleStyle } from '@/core/animation/hooks/useAngleStyle';
+import { useArcStyles } from '@/core/animation/hooks/useArcStyles';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
+import { useTurning } from '@/core/animation/hooks/useTurning';
 import type { Theme } from '@/core/theme/theme.types';
 import { CIRCLE_SHARE, CIRCLE_TURN_MS } from '@/feedback/progress/progress.constants';
 

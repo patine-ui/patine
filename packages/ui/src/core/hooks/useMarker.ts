@@ -2,8 +2,10 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { useSharedValue } from 'react-native-reanimated';
 
-import { type Slot, useGlide, useGlideDrag } from '@/core/animation';
+import type { Slot } from '@/core/animation/animation.types';
 import { nearestSlot } from '@/core/animation/glide.utils';
+import { useGlide } from '@/core/animation/hooks/useGlide';
+import { useGlideDrag } from '@/core/animation/hooks/useGlideDrag';
 import type { Marker, MarkerLayout } from '@/core/core.types';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import { useDirection } from '@/core/theme/ThemeProvider';

@@ -1,4 +1,5 @@
-import { FeelView, usePulseStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { usePulseStyle } from '@/core/animation/hooks/usePulseStyle';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { SKELETON_LOOK } from './skeleton.constants';
 import { themed } from './skeleton.styles';

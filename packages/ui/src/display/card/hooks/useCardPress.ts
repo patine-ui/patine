@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 
-import { useHoverTransition } from '@/core/animation';
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
 import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 import { stepShadow } from '@/core/theme/theme.utils';
 import type { CardLook, CardPressState } from '@/display/card/card.types';

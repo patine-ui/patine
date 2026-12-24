@@ -15,7 +15,7 @@ searchable?: boolean
 searchPlaceholder?: string
 emptyText?: string
 showCategoryBar?: boolean
-categoryBarPosition?: 'bottom' | 'top' | 'auto'
+categoryBarPosition?: 'auto' | 'bottom' | 'top'
 showSectionHeaders?: boolean
 categoryLabels?: Partial<Record<EmojiSectionKey, string>>
 categoryIcons?: Partial<Record<EmojiTabKey, React.ReactNode>>
@@ -50,7 +50,7 @@ emojiSize?: number
 categories?: EmojiCategory[]
 maxEmojiVersion?: number
 showCategoryBar?: boolean
-categoryBarPosition?: 'bottom' | 'top' | 'auto'
+categoryBarPosition?: 'auto' | 'bottom' | 'top'
 showSectionHeaders?: boolean
 categoryLabels?: Partial<Record<EmojiSectionKey, string>>
 categoryIcons?: Partial<Record<EmojiTabKey, React.ReactNode>>
@@ -105,7 +105,7 @@ emojiSize?: number
 categories?: EmojiCategory[]
 maxEmojiVersion?: number
 showCategoryBar?: boolean
-categoryBarPosition?: 'bottom' | 'top' | 'auto'
+categoryBarPosition?: 'auto' | 'bottom' | 'top'
 showSectionHeaders?: boolean
 categoryLabels?: Partial<Record<EmojiSectionKey, string>>
 categoryIcons?: Partial<Record<EmojiTabKey, React.ReactNode>>

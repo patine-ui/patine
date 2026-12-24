@@ -50,11 +50,11 @@ color?: TextProps['color']
 href?: string
 onPress?: (event: GestureResponderEvent) => void
 external?: boolean
-underline?: 'none' | 'hover' | 'always'
+underline?: 'none' | 'always' | 'hover'
 disabled?: boolean
-size?: 'display' | 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'hero'
+size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'display' | 'heading' | 'body' | 'numeric' | 'mono'
+font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
 ```
 
 **ToggleButton**

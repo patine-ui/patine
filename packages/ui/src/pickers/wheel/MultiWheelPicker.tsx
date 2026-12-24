@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { useTick } from '@/core/animation';
+import { useTick } from '@/core/animation/hooks/useTick';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';

@@ -7,13 +7,13 @@ import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SwipeableRow } from './SwipeableRow';
 
 // Settle at once.
-jest.mock('@/core/animation', () => {
+jest.mock('@/core/animation/feel.utils', () => {
   const settle = (value: { set: (v: number) => void }, to: number, _spring: unknown, options?: { onEnd?: () => void }) => {
     value.set(to);
     options?.onEnd?.();
   };
   return {
-    ...jest.requireActual('@/core/animation'),
+    ...jest.requireActual('@/core/animation/feel.utils'),
     springTo: settle,
   };
 });

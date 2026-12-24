@@ -5,7 +5,7 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { adjustableProps } from '@/core/a11y/adjustable.utils';
-import type { DragGesture } from '@/core/animation';
+import type { DragGesture } from '@/core/animation/animation.types';
 import type { ValueOf } from '@/core/core.types';
 import type { SLIDER_VALUE_LABEL } from './slider.constants';
 

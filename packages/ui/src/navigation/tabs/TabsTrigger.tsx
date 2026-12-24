@@ -1,6 +1,10 @@
 import type { MouseEvent } from 'react-native';
 
-import { FeelView, useGlowStyle, usePressFeel, useSpringTo, withFeel } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';

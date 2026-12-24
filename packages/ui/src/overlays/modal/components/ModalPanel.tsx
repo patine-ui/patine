@@ -1,6 +1,6 @@
 import { KeyboardAvoidingView, StyleSheet } from 'react-native';
 
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { Modal } from '@/core/primitives/Modal';
 import { View } from '@/core/primitives/View';

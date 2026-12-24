@@ -3,14 +3,19 @@ import { PanResponder } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
-import * as animation from '@/core/animation';
-import { SIGNATURE_SPRINGS } from '@/core/animation';
+import { SIGNATURE_SPRINGS } from '@/core/animation/animation.constants';
+import * as animation from '@/core/animation/feel.utils';
+import * as reducedMotion from '@/core/animation/hooks/useReducedMotion';
 import type { ToastData } from '@/feedback/toast/toast.types';
 import { useToastItem } from './useToastItem';
 
-jest.mock('@/core/animation', () => ({
+jest.mock('@/core/animation/feel.utils', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation'),
+  ...jest.requireActual('@/core/animation/feel.utils'),
+}));
+jest.mock('@/core/animation/hooks/useReducedMotion', () => ({
+  __esModule: true,
+  ...jest.requireActual('@/core/animation/hooks/useReducedMotion'),
 }));
 
 const HEAVY = SIGNATURE_SPRINGS.heavy;
@@ -39,7 +44,8 @@ const setup = async () => {
       return (result.current.style.transform as unknown as [{ translateX: number }])[0].translateX;
     },
     responder: create.mock.calls[0]?.[0] as PanResponderCallbacks,
-    spring,
+    /** Where the toast was last sent; 1 is its arrival, which starts on its own time. */
+    sent: () => spring.mock.calls.filter(([, to]) => to !== 1).pop(),
     unmount,
   };
 };
@@ -48,7 +54,7 @@ describe('useToastItem', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('carries on from where it was caught, and springs back at the speed it was let go', async () => {
-    const { pulled, responder, spring, unmount } = await setup();
+    const { pulled, responder, sent, unmount } = await setup();
     // Let go at 20, on a spring that never gets anywhere, and caught there.
     await act(() => {
       responder.onPanResponderGrant?.(EVENT, gesture({}));
@@ -60,28 +66,28 @@ describe('useToastItem', () => {
       responder.onPanResponderRelease?.(EVENT, gesture({ dx: 5, vx: 0.1 }));
     });
     expect(await pulled()).toBe(25);
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 0, HEAVY, { velocity: 0.1 });
+    expect(sent()).toEqual([expect.anything(), 0, HEAVY, { velocity: 0.1 }]);
     await unmount();
   });
 
   it.each([1, -1])('keeps going the way it was thrown (%i)', async (way) => {
-    const { responder, spring, unmount } = await setup();
+    const { responder, sent, unmount } = await setup();
     await act(() => {
       responder.onPanResponderGrant?.(EVENT, gesture({}));
       responder.onPanResponderRelease?.(EVENT, gesture({ dx: 80 * way, vx: 2 * way }));
     });
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 560 * way, HEAVY, { velocity: 2 * way });
+    expect(sent()).toEqual([expect.anything(), 560 * way, HEAVY, { velocity: 2 * way }]);
     await unmount();
   });
 
   it('fades where it is when reducing motion', async () => {
-    jest.spyOn(animation, 'useReducedMotion').mockReturnValue(true);
-    const { responder, spring, unmount } = await setup();
+    jest.spyOn(reducedMotion, 'useReducedMotion').mockReturnValue(true);
+    const { responder, sent, unmount } = await setup();
     await act(() => {
       responder.onPanResponderGrant?.(EVENT, gesture({}));
       responder.onPanResponderRelease?.(EVENT, gesture({ dx: 80, vx: 2 }));
     });
-    expect(spring).not.toHaveBeenCalled();
+    expect(sent()).toBeUndefined();
     await unmount();
   });
 });

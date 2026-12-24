@@ -1,4 +1,5 @@
-import { FeelView, useRideStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useRideStyle } from '@/core/animation/hooks/useRideStyle';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { styles, themed } from '@/inputs/slider/slider.styles';

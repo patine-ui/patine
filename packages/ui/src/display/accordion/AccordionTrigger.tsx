@@ -1,4 +1,6 @@
-import { ROW_FEEL, usePressFeel, withFeel } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
+import { withFeel } from '@/core/animation/feel.utils';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';

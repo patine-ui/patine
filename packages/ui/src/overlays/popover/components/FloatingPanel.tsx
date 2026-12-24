@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { FeelView, useArriveStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';

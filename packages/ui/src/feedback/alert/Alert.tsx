@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';

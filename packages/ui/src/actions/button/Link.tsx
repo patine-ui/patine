@@ -1,5 +1,6 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
-import { DURATION, useHoverTransition } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
 import { Span } from '@/core/primitives/Span';
 import { Text } from '@/core/primitives/Text';
 import { useTheme } from '@/core/theme/ThemeProvider';

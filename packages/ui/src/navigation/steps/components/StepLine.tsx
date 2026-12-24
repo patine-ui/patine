@@ -2,7 +2,8 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SharedValue } from 'react-native-reanimated';
 
-import { FeelView, useReachStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useReachStyle } from '@/core/animation/hooks/useReachStyle';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { lineStyles, styles } from '@/navigation/steps/steps.styles';

@@ -1,4 +1,6 @@
-import { FeelView, usePressFeel, useShake } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useShake } from '@/core/animation/hooks/useShake';
 import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';

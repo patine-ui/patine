@@ -1,4 +1,6 @@
-import { FeelView, useLiftStyle, useSpringTo } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { STAR_LIFT } from '@/inputs/rating/rating.constants';

@@ -20,7 +20,7 @@ gap?: Space
 background?: keyof Theme['colors']
 radius?: 'sm' | 'lg' | 'md' | 'sheet' | 'full'
 border?: boolean
-shadow?: 'none' | 'sm' | 'lg' | 'md' | 'xs' | 'xl'
+shadow?: 'sm' | 'lg' | 'none' | 'md' | 'xs' | 'xl'
 flex?: number
 row?: boolean
 direction?: 'row' | 'column'

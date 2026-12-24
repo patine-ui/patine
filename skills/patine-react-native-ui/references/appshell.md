@@ -14,7 +14,7 @@ onCollapsedChange?: (collapsed: boolean) => void
 open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
-collapsible?: 'none' | 'icon' | 'offcanvas'
+collapsible?: 'icon' | 'none' | 'offcanvas'
 side?: 'end' | 'start'
 sidebarHeader?: AppShellEnd
 sidebarFooter?: AppShellEnd
@@ -88,15 +88,15 @@ controls?: string
 
 **SidebarMenuItem**
 ```ts
-value: T
 label: string
+value: T
 onPress?: () => void
 defaultOpen?: boolean
-count?: number | string
 disabled?: boolean
 icon?: AppShellIcon
 href?: string
 external?: boolean
+count?: number | string
 badge?: number | boolean
 ```
 

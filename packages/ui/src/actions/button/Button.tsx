@@ -1,7 +1,9 @@
 import { Children, type ReactNode, useState } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { DURATION, useHoverTransition, useReducedMotion } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { SpinRing } from '@/core/components/SpinRing';
 import { COLOR_CHANGES } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';

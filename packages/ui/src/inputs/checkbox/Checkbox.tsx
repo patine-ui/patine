@@ -1,4 +1,9 @@
-import { FeelView, useGlowStyle, useLiftStyle, usePressFeel, useSpringPop, withFeel } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
 import { CONTROL_POSITION } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';

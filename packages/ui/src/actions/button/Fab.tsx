@@ -1,4 +1,4 @@
-import { useReducedMotion } from '@/core/animation';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';

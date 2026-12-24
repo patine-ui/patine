@@ -1,7 +1,7 @@
 import { Children, cloneElement, type ReactElement, type Ref, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type HostInstance, useWindowDimensions } from 'react-native';
 
-import { useSpringPresence } from '@/core/animation';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
 import { useMeasure } from '@/core/hooks/useMeasure';
 import { Text } from '@/core/primitives/Text';
