@@ -385,6 +385,16 @@
       "url": "https://patine.dev/blocks/order-tracker"
     },
     {
+      "name": "Wizard",
+      "item": "wizard",
+      "category": "block",
+      "tags": "Wizard",
+      "description": "A long form as a stack of cards, where every answer stays in sight.",
+      "exports": ["Wizard"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/wizard"
+    },
+    {
       "name": "AI Composer",
       "item": "ai-composer",
       "category": "block",
