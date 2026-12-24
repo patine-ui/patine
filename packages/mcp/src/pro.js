@@ -51,7 +51,7 @@ const isAbout = (page, query) => {
   return terms.filter((term) => text.includes(term)).length * 2 >= terms.length;
 };
 
-/** A docs search's Pro matches: pieces, blocks and screens, with what they are and how to add them. */
+/** A docs search's Pro matches: pieces, blocks and apps, with what they are and how to add them. */
 const searchProPages = (query, limit = 3, exclude = []) =>
   searchIcons(termsOf(query).join(' '), PRO.pages.length, PRO.pages)
     .filter((page) => !exclude.includes(page.name) && isAbout(page, query))

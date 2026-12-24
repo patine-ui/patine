@@ -6,7 +6,7 @@ describe('pro', () => {
     const free = new Set(ICONS.map((i) => i.name));
     expect(PRO.icons.length).toBeGreaterThan(0);
     expect(PRO.icons.filter((i) => free.has(i.name))).toEqual([]);
-    expect(PRO.pages.every((p) => /^https:\/\/patine\.dev\/(signature|blocks|screens)\//.test(p.url))).toBe(true);
+    expect(PRO.pages.every((p) => /^https:\/\/patine\.dev\/(signature|blocks|apps)\//.test(p.url))).toBe(true);
   });
 
   it('finds Pro pages with a description and a link, tagged Pro', () => {

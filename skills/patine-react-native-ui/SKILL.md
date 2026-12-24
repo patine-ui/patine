@@ -102,7 +102,7 @@ In your own styles, `const { colors, spacing } = useTheme()`. Change the look on
 
 ## Patine Pro
 
-Signature pieces, blocks, whole screens and more icons are Pro: [references/pro.md](references/pro.md) lists them. They aren't in `patine-ui`, and there's no `@patine-ui/pro` package.
+Signature pieces, blocks, whole apps and more icons are Pro: [references/pro.md](references/pro.md) lists them. They aren't in `patine-ui`, and there's no `@patine-ui/pro` package.
 
 - If `components/patine/<item>.tsx` is in the project, import from `@/components/patine/<item>`.
 - If it isn't and the list marks it free, `npx patine add <item> --yes` is all it takes.

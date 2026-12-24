@@ -497,8 +497,8 @@
     {
       "name": "Banking",
       "item": "bank",
-      "category": "screen",
-      "tags": "Banking app screen for React Native and Expo",
+      "category": "app",
+      "tags": "React Native Banking App Template: Wallet and Passcode",
       "description": "A wallet you fan open, a payment you confirm with a passcode, and a receipt that prints.",
       "exports": [
         "BankScreen",
@@ -522,13 +522,13 @@
         "react-native-svg",
         "react-native-worklets"
       ],
-      "url": "https://patine.dev/screens/banking"
+      "url": "https://patine.dev/apps/banking"
     },
     {
       "name": "Flight booking",
       "item": "flights",
-      "category": "screen",
-      "tags": "Flight booking screen for React Native: seat map and boarding pass",
+      "category": "app",
+      "tags": "React Native Flight Booking App Template with a Seat Map",
       "description": "Search, pick a seat in a cabin with depth, pay, and tear your boarding pass.",
       "exports": [
         "FlightsScreen",
@@ -550,13 +550,13 @@
         "react-native-svg",
         "react-native-worklets"
       ],
-      "url": "https://patine.dev/screens/flight-booking"
+      "url": "https://patine.dev/apps/flight-booking"
     },
     {
       "name": "Shop",
       "item": "shop",
-      "category": "screen",
-      "tags": "E-commerce product and checkout screens for React Native",
+      "category": "app",
+      "tags": "React Native E-commerce App Template: Shop and Checkout",
       "description": "Turn the product in your hand, fill the bag, pay, and keep the receipt.",
       "exports": [
         "ShopScreen",
@@ -578,13 +578,13 @@
         "react-native-svg",
         "react-native-worklets"
       ],
-      "url": "https://patine.dev/screens/shop"
+      "url": "https://patine.dev/apps/shop"
     },
     {
       "name": "Delivery tracking",
       "item": "delivery",
-      "category": "screen",
-      "tags": "Delivery tracking screen for React Native and Expo",
+      "category": "app",
+      "tags": "React Native Delivery App Template: Tracking and Chat",
       "description": "Follow an order along the road, talk to the courier, and rate it when it lands.",
       "exports": [
         "DeliveryScreen",
@@ -605,13 +605,13 @@
         "react-native-svg",
         "react-native-worklets"
       ],
-      "url": "https://patine.dev/screens/delivery-tracking"
+      "url": "https://patine.dev/apps/delivery-tracking"
     },
     {
       "name": "Fitness",
       "item": "training",
-      "category": "screen",
-      "tags": "Fitness tracker screen for React Native: activity rings",
+      "category": "app",
+      "tags": "React Native Fitness App Template with Activity Rings",
       "description": "Log a workout on a dial and watch the day's rings close.",
       "exports": [
         "TrainingScreen",
@@ -633,7 +633,7 @@
         "react-native-svg",
         "react-native-worklets"
       ],
-      "url": "https://patine.dev/screens/fitness"
+      "url": "https://patine.dev/apps/fitness"
     }
   ],
   "icons": [

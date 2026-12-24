@@ -19,7 +19,7 @@ const {
 } = require('./project');
 const { BIN, OWN_TERMINAL, REGISTRY, SCOPE, createRegistry, howToGetKey, parseItemName, parseRegistry } = require('./registry');
 
-const HELP = `Adds Patine Pro pieces and screens to your project, as plain source.
+const HELP = `Adds Patine Pro pieces and apps to your project, as plain source.
 
   ${BIN} login            Check your license key and save it for this computer
   ${BIN} add <item...>    Write the items' files and install the packages they need

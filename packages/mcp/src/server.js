@@ -24,7 +24,7 @@ const INSTRUCTIONS = `Patine UI (patine-ui): React Native components for iOS, An
 - It is not Tailwind and not the DOM: onPress, style and theme tokens; text goes inside <Text>.
 - Wrap the app once in <PatineProvider>, and mount one <Toaster /> last in the root if you call toast().
 - Everything is a named export of 'patine-ui'. Icons are in '@patine-ui/icons': search_icons gives the names.
-- Results tagged Pro (signature pieces, blocks, screens, more icons) are not in patine-ui. The user needs a license and runs \`npx patine login\` in their own terminal: never ask for the key in the chat. Then \`npx patine add <item>\` writes the source into the project. Without a license, offer the closest free component.`;
+- Results tagged Pro (signature pieces, blocks, apps, more icons) are not in patine-ui. The user needs a license and runs \`npx patine login\` in their own terminal: never ask for the key in the chat. Then \`npx patine add <item>\` writes the source into the project. Without a license, offer the closest free component.`;
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -36,7 +36,7 @@ const TOOLS = [
     name: 'list_components',
     title: 'List components',
     description:
-      'Everything Patine has, by kind, one line each: free components, Pro signature pieces, blocks and screens, and the guides. Call it once to plan a screen or when a search finds nothing. About 4,000 tokens; with `kind`, 1,000 to 2,000.',
+      'Everything Patine has, by kind, one line each: free components, Pro signature pieces, blocks and apps, and the guides. Call it once to plan a screen or when a search finds nothing. About 4,000 tokens; with `kind`, 1,000 to 2,000.',
     inputSchema: {
       type: 'object',
       properties: {

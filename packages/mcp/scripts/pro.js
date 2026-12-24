@@ -1,4 +1,4 @@
-// Writes src/pro.json: what only Patine Pro has (its pieces, blocks and screens, and the icons beyond the free set), so search can
+// Writes src/pro.json: what only Patine Pro has (its pieces, blocks and apps, and the icons beyond the free set), so search can
 // point agents at it with the exact item, import and packages. Nothing here imports Pro at runtime. Run it on a machine that has the
 // private repo, then the skill is written again from it:
 //   node scripts/pro.js [path/to/private]   default: ../../private from this package
@@ -22,7 +22,7 @@ const NOT_NEEDED = /^(react|react-native|patine-ui|@patine-ui\/.+)(\/|$)/;
 const KINDS = [
   { category: 'signature piece', folder: 'signature', at: 'signature', list: 'signature/pieces.constants.ts', name: 'PIECES' },
   { category: 'block', folder: 'blocks', at: 'blocks', list: 'blocks/blocks.constants.ts', name: 'BLOCKS' },
-  { category: 'screen', folder: 'screens', at: 'screens', list: 'screens-site/screens.constants.ts', name: 'SCREENS' },
+  { category: 'app', folder: 'screens', at: 'apps', list: 'screens-site/screens.constants.ts', name: 'SCREENS' },
 ];
 
 /** What a constants module of the docs site exports, with the constants it puts together from files beside it. */
@@ -80,7 +80,7 @@ const readPages = (root) => {
       const exported = componentsOf(index);
       const main = (each) => each.toLowerCase() === item.replaceAll('-', '') || /Screen$/.test(each);
       pages.push({
-        name: entry.title && category !== 'screen' ? entry.title : entry.name,
+        name: entry.title && category !== 'app' ? entry.title : entry.name,
         item,
         category,
         ...(entry.free && { free: true }),

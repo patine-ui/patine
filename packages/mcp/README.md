@@ -86,7 +86,7 @@ one planted mistake per file and the example app as code that must stay clean, s
 TypeScript and a render. Without `--agent` it's a dry run on stub answers. The header of `bench/run.js` says what a real run needs.
 
 `src/pro.json`, the list of what only Pro has, is generated: run `pnpm --filter @patine-ui/mcp pro` on a machine with the
-private repo after Pro's pieces, screens or icons change. Don't edit it by hand.
+private repo after Pro's pieces, apps or icons change. Don't edit it by hand.
 
 The skill's references (`skills/patine-react-native-ui/references/`) are generated too, from the library's types: run
 `pnpm --filter @patine-ui/mcp skill` after a component or a prop changes. A test fails until you do. `pro` runs it as well.

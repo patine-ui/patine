@@ -286,7 +286,7 @@ No other dependencies, and no Skia.
 
 ## Open core
 
-The core library is MIT and free for any use. Everything an app needs to look finished and accessible stays in the free core. Patine Pro, a paid add-on, is in preview: see [the signature pieces](https://patine.dev/signature), [the screens](https://patine.dev/screens) and [pricing](https://patine.dev/pricing).
+The core library is MIT and free for any use. Everything an app needs to look finished and accessible stays in the free core. Patine Pro, a paid add-on, is in preview: see [the signature pieces](https://patine.dev/signature), [the apps](https://patine.dev/apps) and [pricing](https://patine.dev/pricing).
 
 ## Contributing
 

@@ -179,7 +179,9 @@ const KINDS = {
   components: 'component',
   signature: 'signature piece',
   blocks: 'block',
-  screens: 'screen',
+  apps: 'app',
+  // Their address before it was /apps, in docs published until then.
+  screens: 'app',
 };
 const kindOf = (page) => KINDS[/^(?:Live demo|Docs): https:\/\/patine\.dev\/(\w+)\//m.exec(page.body)?.[1]] ?? 'guide';
 

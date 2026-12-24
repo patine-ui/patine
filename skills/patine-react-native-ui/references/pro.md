@@ -56,7 +56,7 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Agent Run** `agent-run`: What an agent is doing, step by step, however many there are. Exports AgentRun, RunResult. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **AI History** `ai-history`: Every conversation, by day, found as you type. Exports AiHistory. Needs react-native-reanimated, react-native-svg.
 
-## Screens
+## Apps
 
 - **Banking** `bank`: A wallet you fan open, a payment you confirm with a passcode, and a receipt that prints. Exports BankScreen, BankProvider, BankRefusal, ActivityView, CardView, HomeView, InsightsView, LockView, ReceiptView, SendAmountView, SendReviewView, SendWhoView, TransactionView. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Flight booking** `flights`: Search, pick a seat in a cabin with depth, pay, and tear your boarding pass. Exports FlightsScreen, FlightsProvider, FlightsRefusal, FlightView, PassView, PayView, ResultsView, SearchView, SeatsView, TravellersView, TripsView. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
