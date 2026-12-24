@@ -1,5 +1,7 @@
 import { processColor } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
+
 type Rgba = readonly [red: number, green: number, blue: number, alpha: number];
 
 /** WCAG 2.2 AA for text (1.4.3). */
@@ -33,12 +35,9 @@ const contrast = (color: Rgba, on: Rgba) => {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 };
 
-const toHex = (rgba: Rgba) =>
-  `#${rgba
-    .slice(0, 3)
-    .map((part) => Math.round(part).toString(16).padStart(2, '0'))
-    .join('')
-    .toUpperCase()}`;
+const toHexPart = (part: number) => Math.round(part).toString(16).padStart(2, '0').toUpperCase();
+
+const toHex = (rgba: Rgba) => `#${rgba.slice(0, 3).map(toHexPart).join('')}`;
 
 /**
  * `color` where it reads as text (4.5:1) on every one of `pages`, bare and under the see-through `tint`; otherwise its nearest
@@ -60,6 +59,16 @@ export const readableShade = (color: string, ink: string, pages: readonly string
     if (reads(readColor(hex) ?? to)) return hex;
   }
   return ink;
+};
+
+/**
+ * `color` at `amount` of its opacity, for a tint. Takes any color a style takes; one only the browser can read, such as a CSS
+ * variable, is mixed there, and one only a phone can read comes back transparent.
+ */
+export const fade = (color: string, amount: number) => {
+  const rgba = readColor(color);
+  if (rgba) return `${toHex(rgba)}${toHexPart(rgba[3] * amount * 255)}`;
+  return IS_WEB ? `color-mix(in srgb, ${color} ${amount * 100}%, transparent)` : 'transparent';
 };
 
 /** The ink for text on a `fill`: `ink` where it reads, otherwise whichever of `others` reads best. */
