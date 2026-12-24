@@ -4,11 +4,16 @@ import { IS_WEB } from '@/core/core.constants';
 import type { Peel } from './peel.types';
 import { marginOf } from './peel.utils';
 
+/** How far an open sheet's corner moves back toward flat under a mouse. */
+export const FLAP_GIVE = 10;
+
 export const styles = StyleSheet.create({
   /** The front, folded or not, keeps its own corners. */
   cut: { overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
   above: { zIndex: 1 },
+  /** While a mouse is on it: the flap gives way under the mouse, which must not count as leaving it. */
+  reach: { position: 'absolute', top: -FLAP_GIVE - 2, bottom: -FLAP_GIVE - 2, start: -FLAP_GIVE - 2, end: -FLAP_GIVE - 2 },
   grab: { position: 'absolute', top: 0, start: 0, zIndex: 2 },
 });
 

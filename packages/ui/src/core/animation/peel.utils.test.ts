@@ -1,8 +1,8 @@
 import type { Inward } from './peel.utils';
-import { cornerAtRest, flatOf, foldOf, holdCorner, inwardOf, marginOf, openOf, opensFrom, peeledOf } from './peel.utils';
+import { backFrom, cornerAtRest, flatOf, foldOf, holdCorner, inwardOf, marginOf, openOf, opensFrom, peeledOf } from './peel.utils';
 
 const SHEET = { width: 300, height: 200 };
-const POSES = { ...SHEET, reveal: 90, lean: 5, rest: 14 };
+const POSES = { ...SHEET, reveal: 90, lean: 3, rest: 14 };
 const SIDES = [
   { corner: 'bottom-end', rtl: false },
   { corner: 'bottom-end', rtl: true },
@@ -148,11 +148,19 @@ describe('holdCorner', () => {
 });
 
 describe('where it rests', () => {
-  it('shows `reveal` halfway across when open, higher at the corner', () => {
+  it('shows at least `reveal` when open, and more at the corner', () => {
     const fold = foldOf(openOf(POSES), { ...SHEET, corner: 'bottom-end', rtl: false });
-    expect(above(fold, [150, 110])).toBeCloseTo(0, 6);
+    expect(above(fold, [0, 110])).toBeCloseTo(0, 6);
     expect(above(fold, [300, 110])).toBeLessThan(0);
-    expect((Math.abs(fold.angle) * 180) / Math.PI).toBeCloseTo(5);
+    expect((Math.abs(fold.angle) * 180) / Math.PI).toBeCloseTo(3);
+  });
+
+  it('gives way toward flat by just that much', () => {
+    const open = openOf(POSES);
+    const back = backFrom(open, flatOf(POSES), 10);
+    expect(Math.hypot(back.a - open.a, back.b - open.b)).toBeCloseTo(10);
+    expect(back.b).toBeLessThan(open.b);
+    expect(backFrom(open, open, 10)).toEqual(open);
   });
 
   it('never turns anything with no lean', () => {

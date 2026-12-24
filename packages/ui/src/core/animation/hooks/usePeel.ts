@@ -8,7 +8,18 @@ import { SIGNATURE_SPRINGS } from '@/core/animation/animation.constants';
 import type { SpringShape } from '@/core/animation/animation.types';
 import { FEEL_EASE, holdAt, onJS, onUI, settle, webDeps } from '@/core/animation/feel.utils';
 import type { Peel, PeelOptions } from '@/core/animation/peel.types';
-import { flatOf, foldOf, holdCorner, inwardOf, marginOf, OPEN_AT, openOf, opensFrom, peeledOf } from '@/core/animation/peel.utils';
+import {
+  backFrom,
+  flatOf,
+  foldOf,
+  holdCorner,
+  inwardOf,
+  marginOf,
+  OPEN_AT,
+  openOf,
+  opensFrom,
+  peeledOf,
+} from '@/core/animation/peel.utils';
 import { REST_MS } from '@/core/core.constants';
 import { useDragClick } from './useDragClick';
 import { useReducedMotion } from './useReducedMotion';
@@ -35,7 +46,7 @@ const clampTo = (at: number, size: number, box: number) => {
  * two numbers; `PeelView` draws it.
  */
 export const usePeel = (options: PeelOptions): Peel => {
-  const { width, height, corner, rtl, open, reveal, lean = 5, grab = 64, rest = 0, disabled = false } = options;
+  const { width, height, corner, rtl, open, reveal, lean = 3, grab = 64, rest = 0, disabled = false } = options;
   const still = useReducedMotion();
   const root = useRef<HostInstance>(null);
   const click = useDragClick(root, true);
@@ -321,14 +332,16 @@ export const usePeel = (options: PeelOptions): Peel => {
     if (!latest.current.disabled) says.change(!latest.current.open);
   }, [says]);
   const lift = useCallback(
-    (points = rest, spring: SpringShape = snap) =>
+    (points?: number, spring: SpringShape = snap) =>
       onUI(() => {
         'worklet';
-        if (still || held.get() || goal.get() === 1) return;
-        if (lean !== 0) settle(a, points, spring);
-        settle(b, points, spring);
+        if (still || held.get() || landing.get()) return;
+        const up = points ?? rest;
+        const to = goal.get() === 1 ? backFrom(peeled, flat, points ?? 0) : { a: lean === 0 ? 0 : up, b: up };
+        settle(a, to.a, spring);
+        settle(b, to.b, spring);
       })(),
-    [a, b, goal, held, lean, rest, still]
+    [a, b, flat, goal, held, landing, lean, peeled, rest, still]
   );
   const sheet = useMemo(
     () => ({

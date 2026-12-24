@@ -1,12 +1,33 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import { InertView } from '@/core/primitives/InertView';
 import { Pressable, View } from '@/core/primitives/View';
 import { GRAB_SURFACE } from '@/core/utils/cursor.utils';
 import { DragArea } from './drag';
 import { FeelView } from './feel';
-import { cornersOf, layersOf, styles } from './peel.styles';
-import type { PeelViewProps } from './peel.types';
+import { cornersOf, FLAP_GIVE, layersOf, styles } from './peel.styles';
+import type { Peel, PeelViewProps } from './peel.types';
+
+/** The back of an open sheet, for the hand: a press lays it flat, and a mouse over it is answered. */
+const Flap = ({ peel }: { peel: Peel }) => {
+  const [over, setOver] = useState(false);
+  const hover = (on: boolean) => {
+    setOver(on);
+    peel.lift(on ? FLAP_GIVE : undefined);
+  };
+  return (
+    <Pressable
+      aria-hidden
+      focusable={false}
+      tabIndex={-1}
+      onPress={peel.toggle}
+      onPointerEnter={(event) => event.nativeEvent.pointerType === 'mouse' && hover(true)}
+      onPointerLeave={() => over && hover(false)}
+      {...GRAB_SURFACE}
+      style={[over ? styles.reach : styles.fill, GRAB_SURFACE.style]}
+    />
+  );
+};
 
 /**
  * Draws what `usePeel` folds, with nothing but views. One clipping box is turned to the fold with its edge on it, and holds the front,
@@ -45,15 +66,8 @@ export const PeelView = ({ peel, front, behind, back, handle, shade, radius = 0,
         {live && sheet.open && !sheet.still ? (
           <FeelView pointerEvents="box-none" style={[layers.clipOver, clipStyle]}>
             <DragArea gesture={peel.flapGesture}>
-              <FeelView collapsable={false} style={[layers.inClip, styles.cut, corners, flapStyle]}>
-                <Pressable
-                  aria-hidden
-                  focusable={false}
-                  tabIndex={-1}
-                  onPress={peel.toggle}
-                  {...GRAB_SURFACE}
-                  style={[styles.fill, GRAB_SURFACE.style]}
-                />
+              <FeelView collapsable={false} style={[layers.inClip, flapStyle]}>
+                <Flap peel={peel} />
               </FeelView>
             </DragArea>
           </FeelView>

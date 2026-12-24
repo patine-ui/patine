@@ -12,9 +12,9 @@ export interface PeelOptions {
   corner: 'bottom-end' | 'top-end';
   rtl: boolean;
   open: boolean;
-  /** Points of what is under that show when open, halfway across */
+  /** Points of what is under that show when open, at the low end of the fold */
   reveal: number;
-  /** Degrees the open fold leans. 0 keeps the fold level all the way, so nothing is ever turned. Default 5 */
+  /** Degrees the open fold leans. 0 keeps the fold level all the way, so nothing is ever turned. Default 3 */
   lean?: number;
   /** The corner's hit square. Default 64 */
   grab?: number;
@@ -54,7 +54,10 @@ export interface Peel {
   /** The corner's hit square, which goes with the corner */
   grabStyle: ViewStyle;
   toggle: () => void;
-  /** Turns the corner of a flat sheet up this far, for a mouse over it or a hint. With nothing, back to `rest` */
+  /**
+   * For a mouse over it, or a hint: turns the corner of a flat sheet up this far, or takes an open one this far back toward flat. With
+   * nothing, back to where it rests. A sheet that is held or on its way is left alone
+   */
   lift: (points?: number, spring?: SpringShape) => void;
   /** For the view around it all: a drag that ends on it is not a click */
   root: RefObject<HostInstance | null>;

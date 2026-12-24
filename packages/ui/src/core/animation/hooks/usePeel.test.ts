@@ -142,4 +142,18 @@ describe('usePeel', () => {
     await act(() => off.result.current.toggle());
     expect(off.onOpenChange).not.toHaveBeenCalled();
   });
+
+  it('gives an open corner a little way back toward flat, and returns it', async () => {
+    const { corner, result, send } = await setup({ open: true });
+    const open = await corner();
+    const [x = 0, y = 0] = open;
+    await act(() => result.current.lift(10));
+    const [toX = 0, toY = 0] = await corner();
+    expect(Math.abs(Math.hypot(toX - x, toY - y) - 10)).toBeLessThan(1);
+    await act(() => result.current.lift());
+    expect(await corner()).toEqual(open);
+    await send('onBegin', 0, 0);
+    await act(() => result.current.lift(10));
+    expect(await corner()).toEqual(open);
+  });
 });

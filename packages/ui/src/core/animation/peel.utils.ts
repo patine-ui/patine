@@ -73,11 +73,22 @@ export const flatOf = ({ lean, rest }: Required<Pick<PeelOptions, 'lean' | 'rest
   b: rest,
 });
 
-/** Where the corner rests while it is open: the fold is `reveal` up halfway across, and leans up toward the corner. */
+/** Where the corner rests while it is open: the fold is `reveal` up at its low end, and leans up toward the corner. */
 export const openOf = ({ width, height, reveal, lean }: Size & Required<Pick<PeelOptions, 'reveal' | 'lean'>>) => {
   const turn = (lean * Math.PI) / 180;
-  const far = (width / 2) * Math.sin(turn) + reveal * Math.cos(turn);
+  const far = width * Math.sin(turn) + reveal * Math.cos(turn);
   return holdCorner({ a: 2 * far * Math.sin(turn), b: 2 * far * Math.cos(turn) }, { width, height }, 0);
+};
+
+/** An open corner taken `points` back toward where it lies flat. */
+export const backFrom = (open: Inward, flat: Inward, points: number): Inward => {
+  'worklet';
+  const far = Math.hypot(open.a - flat.a, open.b - flat.b);
+  const part = far > 0 ? Math.min(1, points / far) : 0;
+  return {
+    a: open.a + (flat.a - open.a) * part,
+    b: open.b + (flat.b - open.b) * part,
+  };
 };
 
 /** How far it is peeled, 0 where it rests flat and 1 where it rests open. */
