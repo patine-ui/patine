@@ -8,8 +8,7 @@ import { useDragClick } from './hooks/useDragClick';
 import { useFanItem } from './hooks/useFan';
 
 const styles = StyleSheet.create({
-  view: { pointerEvents: 'box-none' },
-  item: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
+  item: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
 });
 
 /** Holds the items `useFan` turns about one pivot, and takes the finger that fans them or pulls one free. */
@@ -23,14 +22,17 @@ export const FanView = ({ fan, style, children }: FanViewProps) => {
   return (
     // Shut, a finger going up or down still scrolls the page.
     <DragArea gesture={fan.gesture} touchAction={fan.layout.open ? 'none' : 'pan-y'}>
-      <FeelView ref={node} style={[styles.view, style]}>
+      <FeelView ref={node} pointerEvents="box-none" style={style}>
         {children}
       </FeelView>
     </DragArea>
   );
 };
 
+// `box-none` is a prop here, not a style: an animated view on the web writes its style inline, where the browser drops it.
 /** One item of a `FanView`. */
 export const FanItem = ({ fan, index, children }: FanItemProps) => (
-  <FeelView style={[styles.item, useFanItem(fan, index)]}>{children}</FeelView>
+  <FeelView pointerEvents="box-none" style={[styles.item, useFanItem(fan, index)]}>
+    {children}
+  </FeelView>
 );
