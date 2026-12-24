@@ -41,6 +41,12 @@ export const clampDate = (d: Date, min?: Date | null, max?: Date | null) => {
 export const toDateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** The day a `YYYY-MM-DD` key stands for, at local midnight: `new Date(key)` would read it as UTC. */
+export const fromDateKey = (key: string) => {
+  const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
 /**
  * 6x7 (or fewer rows) grid of dates for a month view.
  * `firstDayOfWeek`: 0 = Sunday ... 6 = Saturday.

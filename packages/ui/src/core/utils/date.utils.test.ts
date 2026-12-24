@@ -3,6 +3,7 @@ import {
   buildMonthGrid,
   clampDate,
   daysInMonth,
+  fromDateKey,
   getFirstDayOfWeek,
   getMonthNames,
   isBetweenDays,
@@ -16,6 +17,10 @@ describe('date utils', () => {
     expect(daysInMonth(2024, 1)).toBe(29);
     expect(daysInMonth(2026, 1)).toBe(28);
     expect(daysInMonth(2026, 11)).toBe(31);
+  });
+  test('fromDateKey is the local midnight of the day toDateKey names', () => {
+    expect(fromDateKey('2026-03-09')).toEqual(new Date(2026, 2, 9));
+    expect(toDateKey(fromDateKey('2024-02-29'))).toBe('2024-02-29');
   });
   test('addMonths clamps the day', () => {
     expect(toDateKey(addMonths(new Date(2026, 0, 31), 1))).toBe('2026-02-28');
