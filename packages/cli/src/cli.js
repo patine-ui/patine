@@ -17,7 +17,7 @@ const {
   saveComponents,
   toPosix,
 } = require('./project');
-const { BIN, REGISTRY, SCOPE, createRegistry, parseItemName, parseRegistry } = require('./registry');
+const { BIN, OWN_TERMINAL, REGISTRY, SCOPE, createRegistry, howToGetKey, parseItemName, parseRegistry } = require('./registry');
 
 const HELP = `Adds Patine Pro pieces and screens to your project, as plain source.
 
@@ -43,9 +43,6 @@ const OPTIONS = {
   help: { type: 'boolean', short: 'h' },
   version: { type: 'boolean', short: 'v' },
 };
-
-/** For a script or an agent, which can't be asked for the key and shouldn't be given it. */
-const OWN_TERMINAL = `Run \`${BIN} login\` in your own terminal, or set PATINE_KEY there. Never paste the key into a chat.`;
 
 const parse = (argv) => {
   try {
@@ -96,15 +93,13 @@ const login = async ({ flags, address, project, io }) => {
     );
 };
 
-/** A registry with the saved key, or how to save one. */
-const openRegistry = ({ flags, address, project, io }) => {
-  const key = findKey({ flag: flags.key, registry: address, roots: project.roots, io });
-  if (!key) throw new Failure(`No license key yet. ${io.interactive ? `Run \`${BIN} login\`, or set PATINE_KEY.` : OWN_TERMINAL}`);
-  return createRegistry({ address, key, io });
-};
+const keyOf = ({ flags, address, project, io }) => findKey({ flag: flags.key, registry: address, roots: project.roots, io });
 
 const list = async (context) => {
-  for (const name of await openRegistry(context).names()) context.io.out(name);
+  const { address, io } = context;
+  const key = keyOf(context);
+  if (!key) throw new Failure(`The list needs a license key. ${howToGetKey(io)}`);
+  for (const name of await createRegistry({ address, key, io }).names()) io.out(name);
 };
 
 const chooseFolder = async (root, { flags, io }) => {
@@ -130,12 +125,14 @@ const mayOverwrite = async (differing, { flags, io }) => {
 };
 
 const add = async (context) => {
-  const { flags, names, project, io } = context;
+  const { flags, names, address, project, io } = context;
   const { root, manager, roots } = project;
   if (!names.length) throw new UsageError(`Say which items: \`${BIN} add receipt\`. \`${BIN} list\` shows them all.`);
   const wanted = names.map(parseItemName);
   if (!root) throw new UsageError('There is no package.json here. Run this in your project, or pass --cwd.');
-  const items = await openRegistry(context).itemsWithNeeds(wanted);
+  // Without a key too: the registry gives the free pieces to anyone, and says no to the rest before anything is written.
+  const key = keyOf(context);
+  const items = await createRegistry({ address, key, io }).itemsWithNeeds(wanted);
   const show = (file) => toPosix(path.relative(root, file));
 
   // Everything that can be refused is refused before the first question and the first write.
@@ -155,6 +152,13 @@ const add = async (context) => {
     );
   place(root);
   const isPrivate = commands.flat().some((arg) => arg.startsWith(`${SCOPE}/`));
+  // Its files would land and the install after them fail, in a dry run's plan as well.
+  if (isPrivate && !key) {
+    const their = items.filter(({ dependencies }) => dependencies.some((each) => each.startsWith(`${SCOPE}/`))).map(({ name }) => name);
+    throw new Failure(
+      `${their.join(', ')}: free, but built on a ${SCOPE} package that still needs a license key. Nothing was written. ${howToGetKey(io)}`
+    );
+  }
   if (isPrivate && !flags['dry-run'] && !knowsScope({ roots, berry: manager.berry, io }))
     throw new Failure(`${manager.name} doesn't know where ${SCOPE} packages come from. Run \`${BIN} login\` here once, then add again.`);
 

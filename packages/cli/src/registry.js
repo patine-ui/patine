@@ -7,6 +7,7 @@ const { Failure, UsageError } = require('./errors');
 const [BIN] = Object.keys(bin);
 const REGISTRY = 'https://registry.patine.dev';
 const SCOPE = '@patine-pro';
+const PRICING = 'https://patine.dev/pricing';
 const TIMEOUT_MS = 30_000;
 const RETRY_MS = 500;
 
@@ -27,6 +28,14 @@ const parseItemName = (text) => {
   if (!NAME.test(name)) throw new UsageError(`"${text}" is not an item name. Names look like "swipe-deck" or "${SCOPE}/swipe-deck".`);
   return name;
 };
+
+/** For a script or an agent, which can't be asked for the key and shouldn't be given it. */
+const OWN_TERMINAL = `Run \`${BIN} login\` in your own terminal, or set PATINE_KEY there. Never paste the key into a chat.`;
+const howToGetKey = ({ interactive }) =>
+  `A key comes with Patine Pro: ${PRICING}\n${interactive ? `If you have one, run \`${BIN} login\`, or set PATINE_KEY.` : `If you have one: ${OWN_TERMINAL}`}`;
+
+/** The registry asked for a key and there is none to send. */
+class NoKey extends Failure {}
 
 const distance = (a, b) => {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -50,13 +59,14 @@ const closest = (name, names) =>
     .slice(0, 3)
     .map(({ each }) => each);
 
+/** `key` is undefined before a login: the registry then gives the free items, and answers 401 to the rest. */
 const createRegistry = ({ address, key, io }) => {
   const { host } = new URL(address);
 
   const request = async (path) => {
     try {
       const response = await io.fetch(`${address}${path}`, {
-        headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' },
+        headers: { ...(key && { Authorization: `Bearer ${key}` }), Accept: 'application/json' },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       return {
@@ -88,6 +98,7 @@ const createRegistry = ({ address, key, io }) => {
     const said = typeof body?.message === 'string' ? body.message : '';
     if (status === 200 && body) return body;
     if (status === 404) return undefined;
+    if (status === 401 && !key) throw new NoKey();
     if (status === 401) throw new Failure(`${host} got no license key it can read. Run \`${BIN} login\` to save it again.`);
     if (status === 403)
       throw new Failure(`${said || 'This license key is not active.'}\nTo use another key, run \`${BIN} login\` or set PATINE_KEY.`);
@@ -108,7 +119,10 @@ const createRegistry = ({ address, key, io }) => {
   const names = async () => (await index()).names;
 
   const item = async (name) => {
-    const found = await read(`/r/${name}.json`);
+    const found = await read(`/r/${name}.json`).catch((error) => {
+      if (!(error instanceof NoKey)) throw error;
+      throw new Failure(`"${name}" isn't one of the free pieces, so it needs a license key. ${howToGetKey(io)}`);
+    });
     if (found && Array.isArray(found.files))
       return {
         dependencies: [],
@@ -143,4 +157,4 @@ const createRegistry = ({ address, key, io }) => {
   };
 };
 
-module.exports = { BIN, REGISTRY, SCOPE, closest, createRegistry, parseItemName, parseRegistry };
+module.exports = { BIN, OWN_TERMINAL, REGISTRY, SCOPE, closest, createRegistry, howToGetKey, parseItemName, parseRegistry };

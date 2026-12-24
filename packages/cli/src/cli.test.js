@@ -15,6 +15,16 @@ const ITEMS = {
   },
   kit: { files: [{ target: '@components/patine/kit/index.ts', content: 'kit\n' }] },
   core: { dependencies: ['@patine-pro/core@^1.0.0'], files: [{ target: '@components/patine/core.ts', content: 'core\n' }] },
+  ticket: {
+    meta: { tier: 'free' },
+    dependencies: ['patine-ui@^0.4.5'],
+    files: [{ target: '@components/patine/ticket.tsx', content: 'ticket\n' }],
+  },
+  passcode: {
+    meta: { tier: 'free' },
+    dependencies: ['@patine-pro/core@^1.0.0'],
+    files: [{ target: '@components/patine/passcode.tsx', content: 'passcode\n' }],
+  },
   escape: { files: [{ target: '@components/../../a.ts', content: '' }] },
 };
 
@@ -24,8 +34,11 @@ let home;
 let installs;
 let said;
 
-const fetch = async (url) => {
+/** As the Worker answers: a free item to anyone, and the rest, the list too, only to a key. */
+const fetch = async (url, { headers }) => {
   const { pathname } = new URL(url);
+  const isFree = ITEMS[pathname.slice('/r/'.length, -'.json'.length)]?.meta?.tier === 'free';
+  if (!headers.Authorization && !isFree) return Response.json({ message: 'Set PATINE_KEY.' }, { status: 401 });
   if (pathname === '/registry.json') return Response.json({ items: Object.keys(ITEMS).map((name) => ({ name })) });
   const item = ITEMS[pathname.slice('/r/'.length, -'.json'.length)];
   return item ? Response.json(item) : Response.json({ message: 'none' }, { status: 404 });
@@ -148,9 +161,43 @@ describe('add', () => {
     expect(fs.readdirSync(app)).toEqual(['package.json']);
   });
 
-  it('asks for a login without a key', async () => {
-    expect(await cli('add receipt --yes', { env: {} })).toBe(1);
-    expect(output()).toContain('Run `patine login`');
+  describe('without a key', () => {
+    const env = {};
+    const files = () => fs.readdirSync(app);
+
+    it('adds a free piece and says nothing of a key', async () => {
+      const asked = [];
+      const spy = (url, options) => {
+        asked.push(options.headers);
+        return fetch(url, options);
+      };
+      expect(await cli('add ticket --yes', { env, fetch: spy })).toBe(0);
+      expect(read(app, 'components/patine/ticket.tsx')).toBe('ticket\n');
+      expect(installs.map(({ command }) => command)).toEqual(['npm install patine-ui@^0.4.5']);
+      expect(output()).not.toMatch(/key|login/i);
+      expect(asked).toEqual([{ Accept: 'application/json' }]);
+    });
+
+    it.each([
+      ['a Pro piece', 'add receipt --yes', '"receipt" isn\'t one of the free pieces, so it needs a license key.'],
+      ['a Pro piece beside a free one', 'add ticket receipt --yes', '"receipt" isn\'t one of the free pieces'],
+      ['a name there is nothing under', 'add nothing --yes', '"nothing" isn\'t one of the free pieces'],
+      ['a free piece on a locked package', 'add passcode --yes', 'passcode: free, but built on a @patine-pro package'],
+      ['a dry run of that one', 'add passcode --dry-run', 'passcode: free, but built on a @patine-pro package'],
+      ['the list', 'list', 'The list needs a license key.'],
+    ])('writes nothing for %s, and says where a key comes from', async (_, line, message) => {
+      expect(await cli(line, { env })).toBe(1);
+      expect(output()).toContain(message);
+      expect(output()).toContain('https://patine.dev/pricing');
+      expect(output()).toContain('Run `patine login` in your own terminal');
+      expect(files()).toEqual(['package.json']);
+      expect(installs).toEqual([]);
+    });
+
+    it('offers the login to a person', async () => {
+      expect(await cli('add receipt', { env, answers: [] })).toBe(1);
+      expect(output()).toContain('If you have one, run `patine login`, or set PATINE_KEY.');
+    });
   });
 });
 
@@ -221,7 +268,7 @@ describe('login', () => {
 });
 
 it.each([
-  ['list', 0, 'receipt\nkit\ncore\nescape'],
+  ['list', 0, 'receipt\nkit\ncore\nticket\npasscode\nescape'],
   ['--version', 0, require('../package.json').version],
   ['--help', 0, 'patine add <item...>'],
   ['', 2, 'patine add <item...>'],
