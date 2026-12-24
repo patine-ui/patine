@@ -39,6 +39,12 @@ describe('ColorPicker', () => {
       jest.useRealTimers();
     });
 
+    it('says nothing when the copy was refused', async () => {
+      await render(<ColorPicker value="#E4572E" onCopy={() => Promise.reject(new Error('denied'))} testID="color" />);
+      await fireEvent.press(screen.getByLabelText('Copy'));
+      expect(screen.queryByLabelText('Copied')).toBeNull();
+    });
+
     it('has no copy button on native without onCopy', async () => {
       await render(<ColorPicker value="#E4572E" />);
       expect(screen.queryByLabelText('Copy')).toBeNull();

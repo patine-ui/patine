@@ -21,7 +21,7 @@ describe('useCopy', () => {
 
   it('says nothing when the copy fails', async () => {
     const { result } = await renderHook(() => useCopy({ value: 'key', onCopy: () => Promise.reject(new Error('denied')), timeout: 1000 }));
-    await expect(result.current.copy()).rejects.toThrow('denied');
+    await act(() => result.current.copy());
     expect(result.current.copied).toBe(false);
   });
 });

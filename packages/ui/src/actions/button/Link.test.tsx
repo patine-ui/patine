@@ -84,4 +84,17 @@ describe('CopyButton', () => {
     expect(onCopy).toHaveBeenCalledWith('sk_test_123');
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
   });
+
+  it('says nothing when the copy was refused, or there is no clipboard', async () => {
+    const press = () =>
+      act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Copy' }));
+      });
+    const { rerender } = await render(<CopyButton value="a" onCopy={() => Promise.reject(new Error('denied'))} />);
+    await press();
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+    await rerender(<CopyButton value="a" />);
+    await press();
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+  });
 });

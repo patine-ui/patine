@@ -30,6 +30,7 @@ export const useEmojiGrid = ({
   const [active, setActive] = useState<EmojiSectionKey>(categories[0] ?? EMOJI_CATEGORY.smileys);
   const listRef = useRef<FlatList<EmojiRow>>(null);
   const jumping = useRef(false);
+  const jumpEnd = useRef<ReturnType<typeof setTimeout>>(undefined);
   const cellSize = getCellSize(width, columns);
 
   const pool = useMemo(() => filterEmojis(getAllEmojis(), categories, exclude, maxEmojiVersion), [categories, exclude, maxEmojiVersion]);
@@ -65,7 +66,8 @@ export const useEmojiGrid = ({
       setActive(key);
       jumping.current = true;
       listRef.current?.scrollToOffset({ offset: layout.offsets[index] ?? 0, animated: true });
-      setTimeout(() => {
+      clearTimeout(jumpEnd.current);
+      jumpEnd.current = setTimeout(() => {
         jumping.current = false;
       }, JUMP_LOCK_MS);
     },

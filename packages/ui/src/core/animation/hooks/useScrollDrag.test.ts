@@ -35,8 +35,10 @@ const makeElement = () => {
 const setup = async (draggable = true, within?: (from: number) => readonly [number, number]) => {
   const dom = makeElement();
   const onRelease = jest.fn((_offset: number, _speed: number) => 600);
-  const hook = await renderHook(() =>
-    useScrollDrag({ enabled: true, draggable, horizontal: true, getElement: () => dom.element, within, onRelease })
+  const hook = await renderHook(
+    (props: { draggable: boolean }) =>
+      useScrollDrag({ enabled: true, ...props, horizontal: true, getElement: () => dom.element, within, onRelease }),
+    { initialProps: { draggable } }
   );
   return {
     ...dom,
@@ -154,6 +156,16 @@ describe('useScrollDrag', () => {
     expect(onRelease).not.toHaveBeenCalled();
     expect(fixed.onRelease).not.toHaveBeenCalled();
     expect(element.scrollLeft).toBe(300);
+  });
+
+  it('lets go when dragging is switched off under the mouse', async () => {
+    const { element, send, result, rerender } = await setup();
+    await send('pointerdown', { clientX: 200 });
+    await send('pointermove', { clientX: 190 });
+    expect(element.style.cursor).toBe('grabbing');
+    await rerender({ draggable: false });
+    expect(result.current.isHeld()).toBe(false);
+    expect(element.style).toMatchObject({ cursor: '', userSelect: '', scrollSnapType: 'x mandatory' });
   });
 
   it('lets go of its listeners', async () => {

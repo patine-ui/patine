@@ -229,6 +229,13 @@ export const useScrollDrag = ({ enabled, draggable, horizontal, getElement, with
     for (const [type, listener, capture] of listeners) element.addEventListener(type, listener, capture);
     return () => {
       clearTimeout(timer);
+      // Switched off with the mouse still down: nothing else would let go of it.
+      if (down) {
+        held.current = false;
+        element.style.cursor = '';
+        element.style.userSelect = '';
+        fasten();
+      }
       element.toggleAttribute(DRAGS, false);
       for (const [type, listener, capture] of listeners) element.removeEventListener(type, listener, capture);
     };
