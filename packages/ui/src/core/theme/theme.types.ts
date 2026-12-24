@@ -135,8 +135,8 @@ export interface PatineProviderProps {
   dir?: LayoutDirection;
   /**
    * The sounds and haptics components answer a hand with, for the whole app: `false` for none, `{ sound: false }`, a `volume`, or
-   * `playSound` / `playHaptic` to give iOS and Android theirs. Set it on the app's one root provider, with an object that stays the same.
-   * Default: on in a browser, quiet on a phone until it has a player
+   * `playSound` / `playHaptic` to play them yourself. Set it on the app's one root provider, with an object that stays the same.
+   * Default: on in a browser; on a phone haptics are on where the app has `expo-haptics`, and sounds wait for a `playSound`
    */
   feedback?: FeedbackOptions | false;
 }

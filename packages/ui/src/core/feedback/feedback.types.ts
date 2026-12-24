@@ -47,6 +47,15 @@ export type SoundPlayer = (name: SoundName, samples: () => Float32Array, options
 /** What a phone can do under a finger. The names match expo-haptics, so an app's adapter is one line each. */
 export type HapticName = 'selection' | 'light' | 'medium' | 'success' | 'error';
 
+/** The part of `expo-haptics` the library calls. Written out here: the package is the app's to install, not ours. */
+export interface ExpoHaptics {
+  selectionAsync: () => Promise<void>;
+  impactAsync: (style: string) => Promise<void>;
+  notificationAsync: (type: string) => Promise<void>;
+  ImpactFeedbackStyle: Record<'Light' | 'Medium', string>;
+  NotificationFeedbackType: Record<'Success' | 'Error', string>;
+}
+
 /**
  * What just happened, in a component's own words. Each has one sound and one haptic, so a tick in a wheel and a tick in a
  * slider are the same tick.
@@ -84,6 +93,6 @@ export interface FeedbackOptions {
   haptics?: boolean;
   /** Plays a sound on iOS and Android, where React Native has no mixer: hand it expo-audio, fed by `toWav`. On the web it replaces the browser's own mixer */
   playSound?: SoundPlayer;
-  /** Does a haptic on iOS and Android: hand it expo-haptics. On the web it replaces the browser's vibration */
+  /** Does the haptics in place of the library's own: `expo-haptics` where the app has it, else short pulses on Android and nothing on iOS; the browser's vibration on the web */
   playHaptic?: (name: HapticName) => void;
 }

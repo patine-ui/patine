@@ -372,6 +372,11 @@
     "react-native-gesture-handler": ">=3.3.0 <4",
     "react-native-reanimated": ">=4.7.1 <5"
   },
+  "peerDependenciesMeta": {
+    "expo-haptics": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "react-native-gesture-handler": "~3.3.0",
     "react-native-reanimated": "4.7.1"
