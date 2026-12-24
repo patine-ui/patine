@@ -18,5 +18,5 @@ export const themed = createStyles((t) => ({
     borderRadius: t.radius.sm,
   },
   content: { paddingBottom: t.spacing.lg },
-  item: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border },
+  line: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.colors.border },
 }));

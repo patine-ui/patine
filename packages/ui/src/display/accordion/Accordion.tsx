@@ -3,6 +3,7 @@ import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { AccordionContent } from './AccordionContent';
 import { AccordionContext } from './AccordionContext';
 import { AccordionItem } from './AccordionItem';
+import { AccordionItems } from './AccordionItems';
 import { AccordionTrigger } from './AccordionTrigger';
 import type { AccordionProps } from './accordion.types';
 import { listItemValue } from './accordion.utils';
@@ -32,17 +33,19 @@ export const Accordion = (props: AccordionProps) => {
     <ThemeScope theme={themeProp}>
       <AccordionContext.Provider value={ctx}>
         <View {...viewProps}>
-          {items
-            ? items.map((item, index) => {
-                const value = listItemValue(item, index);
-                return (
-                  <AccordionItem key={value} value={value} disabled={item.disabled}>
-                    <AccordionTrigger>{item.title}</AccordionTrigger>
-                    <AccordionContent>{item.content}</AccordionContent>
-                  </AccordionItem>
-                );
-              })
-            : children}
+          <AccordionItems>
+            {items
+              ? items.map((item, index) => {
+                  const value = listItemValue(item, index);
+                  return (
+                    <AccordionItem key={value} value={value} disabled={item.disabled}>
+                      <AccordionTrigger>{item.title}</AccordionTrigger>
+                      <AccordionContent>{item.content}</AccordionContent>
+                    </AccordionItem>
+                  );
+                })
+              : children}
+          </AccordionItems>
         </View>
       </AccordionContext.Provider>
     </ThemeScope>
