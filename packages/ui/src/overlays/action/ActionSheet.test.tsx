@@ -25,6 +25,17 @@ describe('ActionSheet', () => {
     jest.useRealTimers();
   });
 
+  it.each([
+    [{ title: 'Photo', message: 'Kept for 30 days' }, 'Photo'],
+    [{ message: 'Kept for 30 days' }, 'Kept for 30 days'],
+    [{}, 'Actions'],
+  ])('has a name for screen readers (%j)', async (props, name) => {
+    await render(<Harness {...props} />);
+    let node = screen.getByText('Cancel').parent;
+    while (node && node.props.role !== 'dialog') node = node.parent;
+    expect(node?.props['aria-label']).toBe(name);
+  });
+
   it('opens itself from its trigger, and runs an action after closing, with no state of yours', async () => {
     const onPress = jest.fn();
     await render(

@@ -27,6 +27,7 @@ export const Dropdown = ({
   visible,
   anchor,
   onClose,
+  'aria-label': accessibilityLabel,
   children,
   overlay,
   maxHeight = DROPDOWN_MAX_HEIGHT,
@@ -74,6 +75,8 @@ export const Dropdown = ({
           {overlay ? <FeelView style={[styles.dropdownOverlay, fade, fromLeft(getRectBox(field), rtl)]}>{overlay}</FeelView> : null}
           <FeelView
             ref={list}
+            role={accessibilityLabel ? 'dialog' : undefined}
+            aria-label={accessibilityLabel}
             pointerEvents={visible ? 'auto' : 'none'}
             style={[
               styles.dropdown,

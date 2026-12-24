@@ -4,7 +4,12 @@ import type { KeyDownEvent } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { FeelView, springTo, useArriveStyle, useGlowStyle, usePulledStyle, useSpringPresence } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { springTo } from '@/core/animation/feel.utils';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePulledStyle } from '@/core/animation/hooks/usePulledStyle';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback } from '@/core/feedback/feedback';
@@ -90,7 +95,14 @@ export const ImageViewer = ({
     <ThemeScope theme={themeProp}>
       <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={close} testID={testID}>
         <FeelView style={[styles.backdropFill, sheet.backdrop, slots?.backdrop, backdrop]} />
-        <View style={styles.backdropFill} aria-modal accessibilityViewIsModal {...(IS_WEB ? { onKeyDown } : {})}>
+        <View
+          style={styles.backdropFill}
+          role="dialog"
+          aria-label={counter}
+          aria-modal
+          accessibilityViewIsModal
+          {...(IS_WEB ? { onKeyDown } : {})}
+        >
           <FeelView style={[styles.fill, arrive]}>
             <Pager
               value={index}

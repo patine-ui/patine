@@ -94,6 +94,7 @@ export const DEFAULT_LABELS: Labels = {
   signature: { placeholder: 'Sign here', clear: 'Clear', undo: 'Undo', label: 'Signature', signed: 'Signed', empty: 'Empty' },
   composer: { input: 'Message', send: 'Send', stop: 'Stop' },
   toolCall: { waiting: 'waiting', running: 'running', done: 'done', error: 'failed' },
+  actions: 'Actions',
   typingIndicator: { typing: 'Typing', named: '{name} is typing' },
   qrCode: 'QR code',
   steps: { step: 'Step {page} of {count}', completed: 'completed', error: 'error' },

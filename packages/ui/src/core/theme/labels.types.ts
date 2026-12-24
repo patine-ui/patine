@@ -460,6 +460,8 @@ export interface Labels {
   signature: SignatureLabels;
   composer: ChatComposerLabels;
   toolCall: ToolCallLabels;
+  /** What a screen reader calls an ActionSheet with no title or message. Default: 'Actions' */
+  actions: string;
   typingIndicator: TypingLabels;
   /** What a screen reader calls a QRCode without a label. Default: 'QR code' */
   qrCode: string;

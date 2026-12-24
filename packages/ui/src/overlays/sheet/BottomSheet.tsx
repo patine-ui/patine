@@ -26,7 +26,15 @@ import { useSheetSnap } from './hooks/useSheetSnap';
 import { DEFAULT_MAX_HEIGHT_RATIO, DIALOG_RISE, SHEET_PRESENTATION } from './sheet.constants';
 import { sheetStyles, styles } from './sheet.styles';
 import type { BottomSheetProps } from './sheet.types';
-import { getBottomInset, getHeight, getSheetBox, getSheetDefaults, resolvePresentation, resolveSheetHeight } from './sheet.utils';
+import {
+  getBottomInset,
+  getHeight,
+  getSheetBox,
+  getSheetDefaults,
+  popupProps,
+  resolvePresentation,
+  resolveSheetHeight,
+} from './sheet.utils';
 
 /**
  * A sheet that slides up from the bottom, drags to resize and swipes away; a centered card on wide web windows. Give it a
@@ -37,7 +45,7 @@ export const BottomSheet = ({ open, defaultOpen = false, onOpenChange, trigger, 
   return (
     <>
       {trigger ? (
-        <Slot onPress={() => setVisible(true)} aria-expanded={visible}>
+        <Slot onPress={() => setVisible(true)} aria-expanded={visible} {...popupProps('dialog')}>
           {trigger}
         </Slot>
       ) : null}
@@ -51,6 +59,7 @@ const SheetPanel = ({
   onOpenChange,
   children,
   title,
+  'aria-label': accessibilityLabel,
   headerLeft,
   headerRight,
   footer,
@@ -78,6 +87,7 @@ const SheetPanel = ({
 }: Omit<BottomSheetProps, 'trigger' | 'defaultOpen'>) => {
   const words = useLabels();
   const closeLabel = closeLabelProp ?? words.close;
+  const name = accessibilityLabel ?? (typeof title === 'string' ? title : undefined);
   const theme = useTheme(themeProp);
   const onClose = () => {
     giveFeedback('drop');
@@ -189,6 +199,7 @@ const SheetPanel = ({
                 <SnapSheet
                   snap={snap}
                   title={title}
+                  name={name}
                   headerLeft={headerLeft}
                   headerRight={headerRight}
                   footer={footer}
@@ -216,7 +227,7 @@ const SheetPanel = ({
                     ]}
                     role="dialog"
                     aria-modal
-                    aria-label={typeof title === 'string' ? title : undefined}
+                    aria-label={name}
                     accessibilityViewIsModal
                     onAccessibilityEscape={onClose}
                   >

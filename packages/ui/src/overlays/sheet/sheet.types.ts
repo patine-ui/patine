@@ -41,6 +41,8 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
   trigger?: React.ReactElement<{ onPress?: (...args: never[]) => void }>;
   /** The header's title. A string is also the sheet's name for screen readers */
   title?: React.ReactNode;
+  /** The sheet's name for screen readers, when `title` isn't a string */
+  'aria-label'?: string;
   /** Rendered on the right side of the header (e.g. a Done button) */
   headerRight?: React.ReactNode;
   /** Rendered on the left side of the header (e.g. a Cancel button) */
@@ -287,6 +289,8 @@ export interface SheetSnapState {
 
 export interface SnapSheetProps extends Pick<BottomSheetProps, 'title' | 'headerLeft' | 'headerRight' | 'footer' | 'children'> {
   snap: SheetSnapState;
+  /** What a screen reader calls it */
+  name?: string;
   showHandle: boolean;
   draggable: boolean;
   bottomInset: number;
@@ -341,6 +345,8 @@ export interface DropdownProps extends ThemableProps {
   /** The field the dropdown opens from; nothing renders until it's measured. */
   anchor: AnchorRect | null;
   onClose: () => void;
+  /** Makes it a dialog by this name. Leave it out for a menu or a list, which say what they are themselves */
+  'aria-label'?: string;
   children: React.ReactNode;
   /** Drawn exactly over the anchor field, e.g. an input that stands in for it while open */
   overlay?: React.ReactNode;

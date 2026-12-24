@@ -42,6 +42,7 @@ export const ActionSheet = ({
         presentation={presentation}
         // Its own rows and Cancel close it; a ✕ would only add a header row
         showCloseButton={false}
+        aria-label={title || message || words.actions}
         {...sheetProps}
         trigger={trigger}
         open={visible}

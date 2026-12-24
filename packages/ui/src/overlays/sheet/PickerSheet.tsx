@@ -61,6 +61,7 @@ export const PickerSheet = ({
         minWidth={PICKER_DROPDOWN_MIN_WIDTH}
         maxHeight={fit.height}
         ready={fit.measured}
+        aria-label={typeof title === 'string' ? title : words.select}
         theme={themeProp}
       >
         <Scroll style={styles.dropdownScroll} bounces={false} nestedScrollEnabled onContentSizeChange={fit.onContentSizeChange}>

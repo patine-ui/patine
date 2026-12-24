@@ -182,6 +182,9 @@ describe('PickerSheet in a field', () => {
     );
     expect(screen.getByText('Body')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Due' })).toBeNull();
+    let node = screen.getByText('Body').parent;
+    while (node && node.props.role !== 'dialog') node = node.parent;
+    expect(node?.props['aria-label']).toBe('Due');
     await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
     expect(onConfirm).toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel' }));

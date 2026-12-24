@@ -120,6 +120,8 @@ export interface FloatingModalProps {
   /** False while it fades out: a tap outside then does nothing */
   visible: boolean;
   onClose: () => void;
+  /** Once it's on screen, before focus moves in: focus set here is kept */
+  onShow?: () => void;
   /** Given the modal's own rect in the window, once measured */
   children: (area: FieldAnchor['rect']) => React.ReactNode;
 }

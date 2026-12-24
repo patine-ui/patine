@@ -18,6 +18,7 @@ export const SnapSheet = ({
   headerLeft,
   headerRight,
   footer,
+  name,
   children,
   showHandle,
   draggable,
@@ -48,7 +49,7 @@ export const SnapSheet = ({
         ]}
         role="dialog"
         aria-modal
-        aria-label={typeof title === 'string' ? title : undefined}
+        aria-label={name}
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}
       >
