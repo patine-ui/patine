@@ -169,7 +169,15 @@ Every word a component shows or says by default comes from one place. Translate 
 
 Everything a hand moves answers it: a wheel and a slider tick, higher on the way up, a switch sounds on and off, a sheet clicks into its next stop, a field that turns wrong is heard once. The sounds are made in code, so there is nothing to download, and one press makes one sound. A value your app changes makes none.
 
-In a browser it's on with nothing to set up, starts after the visitor's first press, and vibrates where the browser can. React Native has no haptics or mixer of its own, so on iOS and Android it stays quiet until you hand it yours. With `expo-haptics`:
+In a browser it's on with nothing to set up, starts after the visitor's first press, and vibrates where the browser can. On a phone, haptics need one package and no code:
+
+```bash
+npx expo install expo-haptics
+```
+
+Patine finds it by itself; in a dev build or a bare app, rebuild after installing it. Without it, iOS has no haptics, and Android gives short plain pulses if the app's manifest has the `VIBRATE` permission. In development the console says so once.
+
+To use another haptics package, or to choose each haptic yourself, pass `playHaptic`. It replaces all of the above:
 
 ```tsx
 import * as Haptics from 'expo-haptics';
@@ -185,11 +193,11 @@ const HAPTICS = {
 <PatineProvider feedback={{ playHaptic: (name) => HAPTICS[name]() }}>{/* app */}</PatineProvider>;
 ```
 
-The browser's player is a `.web.js` file: a bundler has to resolve `.web.js` before `.js`, as `react-native-web`, Reanimated and Gesture Handler need too. Metro does; one that doesn't gets the phone's player, which is silent.
+The browser's player is a `.web.js` file: a bundler has to resolve `.web.js` before `.js`, as `react-native-web`, Reanimated and Gesture Handler need too. Metro does; one that doesn't gets the phone's player, which has no sound.
 
 In Chrome the first press is heard, on a touch screen too. Safari, Firefox and phones' browsers haven't been tried yet. On a Chrome page served over plain `http`, or whose `Permissions-Policy` forbids `speaker-selection`, opening the mixer stops the page for a moment, so it happens a second after the first press and the first sounds are missed.
 
-`playSound` takes a mixer the same way: it gets the sound's name, its samples and how loud and fast to play them, and `toWav` from `patine-ui/core` turns samples into a file. `feedback={false}` turns it all off, `{ sound: false }` or `{ haptics: false }` half of it, and `{ volume: 0.5 }` makes it quieter. For one button, `feedback={false}` or another event's name (`feedback="send"`). Your own components play the same events with `giveFeedback('detent')` and `giveTick(0.4)`. Outside React, `setFeedback({ sound: false })` changes only what you name, so a mute button leaves your players in place, and `getFeedback()` reads what is set.
+React Native has no mixer of its own, so on iOS and Android sounds stay off until you pass `playSound`: it gets the sound's name, its samples and how loud and fast to play them, and `toWav` from `patine-ui/core` turns samples into a file. `feedback={false}` turns it all off, `{ sound: false }` or `{ haptics: false }` half of it, and `{ volume: 0.5 }` makes it quieter. For one button, `feedback={false}` or another event's name (`feedback="send"`). Your own components play the same events with `giveFeedback('detent')` and `giveTick(0.4)`. Outside React, `setFeedback({ sound: false })` changes only what you name, so a mute button leaves your players in place, and `getFeedback()` reads what is set.
 
 ## Accessibility
 
