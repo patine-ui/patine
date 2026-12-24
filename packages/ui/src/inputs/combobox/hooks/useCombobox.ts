@@ -4,6 +4,7 @@ import type { TextInputProps } from 'react-native';
 import { swallowKeyUp } from '@/core/a11y/keyboard.utils';
 import { optionElement } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { ComboboxProps } from '@/inputs/combobox/combobox.types';
 import { matchOptions, stepRow } from '@/inputs/combobox/combobox.utils';
@@ -97,8 +98,10 @@ export const useCombobox = <T>({
       },
       onSubmitEditing: (e: EventOf<'onSubmitEditing'>) => {
         const option = visible ? matches[active] : undefined;
-        if (option && !option.disabled) pick(option);
-        else onSubmitEditing?.(e);
+        if (option && !option.disabled) {
+          pick(option);
+          giveFeedback('select');
+        } else onSubmitEditing?.(e);
       },
       onKeyPress: (e: EventOf<'onKeyPress'>) => {
         onKeyPress?.(e);
