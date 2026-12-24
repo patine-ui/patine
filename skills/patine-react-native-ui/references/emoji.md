@@ -134,7 +134,7 @@ Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo,
 Types
 ```ts
 interface Emoji { emoji: string; name: string; keywords: string[]; category: EmojiCategory; version: number; skins?: string[] }
-type EmojiCategory = 'smileys' | 'people' | 'animals' | 'food' | 'travel' | 'activities' | 'objects' | 'symbols' | 'flags';
+type EmojiCategory = 'travel' | 'smileys' | 'people' | 'animals' | 'food' | 'activities' | 'objects' | 'symbols' | 'flags';
 type EmojiSectionKey = 'search' | EmojiTabKey;
 type EmojiTabKey = EmojiCategory | 'recent';
 type SkinTone = 0 | 1 | 2 | 3 | 4 | 5;

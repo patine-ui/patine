@@ -9,7 +9,7 @@ alt?: string
 width?: DimensionValue
 height?: DimensionValue
 aspectRatio?: number
-fit?: 'none' | 'center' | 'stretch' | 'contain' | 'cover'
+fit?: 'none' | 'center' | 'stretch' | 'cover' | 'contain'
 radius?: ImageRadius
 placeholder?: React.ReactNode
 fallback?: React.ReactNode

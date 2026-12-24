@@ -12,11 +12,11 @@ value?: T | null | T[]
 sheet?: Partial<Omit<SheetChromeProps, 'open' | 'onOpenChange' | 'theme' | 'presentation'>>
 multiple?: false | true
 open?: boolean
+onOpenChange?: (open: boolean) => void
 defaultValue?: T | null | T[]
 onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty) => void | (value: NoInferValue<T>[], options: SelectOption<T>[]) => void
 placeholder?: string
 defaultOpen?: boolean
-onOpenChange?: (open: boolean) => void
 emptyText?: string
 clearable?: boolean
 renderTrigger?: (info: SelectTriggerInfo<T>) => React.ReactNode

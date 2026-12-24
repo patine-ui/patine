@@ -37,6 +37,10 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Morph Dock** `morph-dock`: A tab bar whose centre button grows into a panel and folds back. Exports MorphDock. Needs react-native-gesture-handler, react-native-reanimated, react-native-worklets.
 - **Pay Slider** `pay-slider`: Slide to pay: copper while the payment runs, then a check. Exports PaySlider. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Patina Card** `patina-card`: A metal card that turns green with age and polishes under a finger. Exports PatinaCard. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-worklets.
+- **Guarded Switch** `guarded-switch`: A cover the user has to lift before the button that cannot be undone. Exports GuardedSwitch. Needs react-native-reanimated, react-native-svg.
+- **Flip Status** `flip-status`: Says what an assistant is doing, on a flap you can thumb back through. Exports FlipStatus. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg.
+- **Peel** `peel`: An answer whose corner you peel back to see its sources. Exports Peel, SourceRow. Needs @shopify/react-native-skia, react-native-reanimated, react-native-svg.
+- **File Clip** `file-clip`: The files of a prompt under a clip: fan them open, pull one out. Exports FileClip. Needs react-native-reanimated, react-native-svg.
 
 ## Blocks
 
@@ -46,10 +50,10 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Order Tracker** `order-tracker`: A parcel that opens, is taped and travels, and a journey the user can pull back. Exports OrderTracker. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Wizard** `wizard`: A long form as a stack of cards, where every answer stays in sight. Exports Wizard. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **AI Composer** `ai-composer`: The box an assistant is asked in: files, commands, models, and a line for what comes next. Exports AiComposer. Needs react-native-reanimated, react-native-svg, react-native-worklets.
-- **AI Thread** `ai-thread`: What you ask rises to the top, and the answer grows into the room under it. Exports AiThread. Needs react-native-reanimated, react-native-svg.
+- **AI Thread** `ai-thread`: What you ask rises to the top, and the answer grows into the room under it. Exports AiThread. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **AI Answer** `ai-answer`: Thinking, tools, tables and code, written at the pace you read. Exports AiAnswer. Needs react-native-reanimated, react-native-svg.
 - **Agent Ask** `agent-ask`: What an agent may do, and what it can’t know. Exports AgentApproval, AgentQuestions. Needs react-native-reanimated, react-native-svg.
-- **Agent Run** `agent-run`: What an agent is doing, step by step, however many there are. Exports AgentRun. Needs react-native-reanimated, react-native-svg.
+- **Agent Run** `agent-run`: What an agent is doing, step by step, however many there are. Exports AgentRun, RunResult. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **AI History** `ai-history`: Every conversation, by day, found as you type. Exports AiHistory. Needs react-native-reanimated, react-native-svg.
 
 ## Screens

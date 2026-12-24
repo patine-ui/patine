@@ -345,6 +345,46 @@
       "url": "https://patine.dev/signature/patina-card"
     },
     {
+      "name": "Guarded Switch",
+      "item": "guarded-switch",
+      "category": "signature piece",
+      "tags": "react native confirm button",
+      "description": "A cover the user has to lift before the button that cannot be undone.",
+      "exports": ["GuardedSwitch"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/signature/guarded-switch"
+    },
+    {
+      "name": "Flip Status",
+      "item": "flip-status",
+      "category": "signature piece",
+      "tags": "react native ai agent status",
+      "description": "Says what an assistant is doing, on a flap you can thumb back through.",
+      "exports": ["FlipStatus"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/signature/flip-status"
+    },
+    {
+      "name": "Peel",
+      "item": "peel",
+      "category": "signature piece",
+      "tags": "react native ai sources",
+      "description": "An answer whose corner you peel back to see its sources.",
+      "exports": ["Peel", "SourceRow"],
+      "needs": ["@shopify/react-native-skia", "react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/signature/peel"
+    },
+    {
+      "name": "File Clip",
+      "item": "file-clip",
+      "category": "signature piece",
+      "tags": "react native file attachments",
+      "description": "The files of a prompt under a clip: fan them open, pull one out.",
+      "exports": ["FileClip"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/signature/file-clip"
+    },
+    {
       "name": "Kanban",
       "item": "kanban",
       "category": "block",
@@ -411,7 +451,7 @@
       "tags": "AI Thread",
       "description": "What you ask rises to the top, and the answer grows into the room under it.",
       "exports": ["AiThread"],
-      "needs": ["react-native-reanimated", "react-native-svg"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/ai-thread"
     },
     {
@@ -440,8 +480,8 @@
       "category": "block",
       "tags": "Agent Run",
       "description": "What an agent is doing, step by step, however many there are.",
-      "exports": ["AgentRun"],
-      "needs": ["react-native-reanimated", "react-native-svg"],
+      "exports": ["AgentRun", "RunResult"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/agent-run"
     },
     {

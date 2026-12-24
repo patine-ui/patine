@@ -61,8 +61,8 @@ presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
 onConfirm?: () => void
 confirmDisabled?: boolean
 open?: boolean
-title?: React.ReactNode
 onOpenChange?: (open: boolean) => void
+title?: React.ReactNode
 confirmLabel?: string
 cancelLabel?: string
 showCancel?: boolean
