@@ -16,6 +16,7 @@ export {
 } from './animation.constants';
 export type {
   AnimateToOptions,
+  CarryOptions,
   DragGesture,
   LiftOptions,
   Presence,
@@ -45,6 +46,7 @@ export { useBlink } from './hooks/useBlink';
 export { useBlinkStyle } from './hooks/useBlinkStyle';
 export { useBlockPresence } from './hooks/useBlockPresence';
 export { useBreathStyle } from './hooks/useBreathStyle';
+export { useCarryStyle } from './hooks/useCarryStyle';
 export { useCollapse } from './hooks/useCollapse';
 export { useCycle } from './hooks/useCycle';
 export { useDragClick } from './hooks/useDragClick';

@@ -57,7 +57,6 @@ export const SortableList = <T,>({
                 active={active}
                 dragging={!!sortable.active}
                 grabbed={sortable.grabbed === key}
-                drag={sortable.drag}
                 label={getItemLabel?.(item)}
                 labels={labels}
                 activation={activation}

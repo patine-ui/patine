@@ -354,3 +354,15 @@ export interface Slot {
   start: number;
   length: number;
 }
+
+export interface CarryOptions {
+  /** How far it makes way for the row being dragged */
+  shift: number;
+  /** This is the row being dragged */
+  carried: boolean;
+  /** A row of the list is being dragged */
+  moving: boolean;
+  /** Its size while carried */
+  scale: number;
+  spring: SpringShape;
+}

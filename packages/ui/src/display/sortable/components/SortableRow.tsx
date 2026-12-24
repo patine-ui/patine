@@ -3,10 +3,10 @@ import type { AccessibilityActionEvent, HostInstance, KeyDownEvent } from 'react
 
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { useAnimatedTo } from '@/core/animation';
+import { FeelView, useCarryStyle } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useSpokenHint } from '@/core/primitives/SpokenHint';
-import { AnimatedView, Pressable } from '@/core/primitives/View';
+import { Pressable } from '@/core/primitives/View';
 import { SortableRowCtx } from '@/display/sortable/SortableContext';
 import { LIFT_DELAY_MS, MOVE_ACTION, SORT_ACTIVATION, SORTABLE_LOOK } from '@/display/sortable/sortable.constants';
 import { styles, themed } from '@/display/sortable/sortable.styles';
@@ -26,7 +26,6 @@ export const SortableRow = ({
   active,
   dragging,
   grabbed,
-  drag,
   label,
   labels,
   activation,
@@ -43,12 +42,15 @@ export const SortableRow = ({
   const ref = useRef<HostInstance>(null);
   const focus = useFocusVisible();
   const hint = useSpokenHint(disabled ? undefined : labels.keyboardHint);
-  // Rows jump back to rest once the new order renders; while dragging they glide out of the way.
-  const offset = useAnimatedTo(shift, { spring: theme.motion.springs.snap, instant: !dragging });
-  const scale = useAnimatedTo(active ? look.scale : 1, { spring: theme.motion.springs.snap });
+  const { offset, style: carry } = useCarryStyle({
+    shift,
+    carried: active,
+    moving: dragging,
+    scale: look.scale,
+    spring: theme.motion.springs.snap,
+  });
   const raised = active || grabbed;
-  // Animated values: the row follows the drag, or slides to its new place, and grows while held.
-  const motion = { transform: [{ translateY: active ? drag : offset }, { scale }] };
+  const lift = () => onLift(index, offset);
 
   // A keyboard move re-renders the row elsewhere in the list: keep focus on it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: refocus when the index changes.
@@ -98,20 +100,20 @@ export const SortableRow = ({
       };
 
   return (
-    <AnimatedView
+    <FeelView
       ref={ref}
       onLayout={(e) => onLayout(itemKey, { y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height })}
-      style={[raised && [styles.raised, themed(theme).raised], focus.focusVisible && focusRing(theme.colors.primary), motion]}
+      style={[raised && [styles.raised, themed(theme).raised], focus.focusVisible && focusRing(theme.colors.primary), carry]}
       {...a11y}
     >
       {hint?.node}
-      <SortableRowCtx.Provider value={{ theme, active, disabled, lift: () => onLift(index), release: onRelease }}>
+      <SortableRowCtx.Provider value={{ theme, active, disabled, lift, release: onRelease }}>
         {activation === SORT_ACTIVATION.longPress && !disabled ? (
           <Pressable
             accessible={false}
             tabIndex={-1}
             delayLongPress={LIFT_DELAY_MS}
-            onLongPress={() => onLift(index)}
+            onLongPress={lift}
             onPressOut={onRelease}
             style={styles.press}
           >
@@ -121,6 +123,6 @@ export const SortableRow = ({
           children
         )}
       </SortableRowCtx.Provider>
-    </AnimatedView>
+    </FeelView>
   );
 };

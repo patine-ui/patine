@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
 
+import type { SharedValue } from 'react-native-reanimated';
+
 import { announce } from '@/core/a11y/a11y.utils';
-import { spring, useAnimatedValue } from '@/core/animation';
+import { springTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef, PanHandlers } from '@/core/core.types';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';
@@ -31,7 +33,6 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
   const scrollRef = useRef<ScrollViewInstance>(null);
   const rootRef = useRef<HostRef>(null);
   const layouts = useRef(new Map<string, RowLayout>());
-  const drag = useAnimatedValue(0);
   const [active, setActive] = useState<{ key: string; from: number } | null>(null);
   const [hover, setHover] = useState(-1);
   const [grabbed, setGrabbed] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     granted: false,
     dropping: false,
     frame: 0,
+    row: null as SharedValue<number> | null,
   }).current;
   // Gesture callbacks are created once; they read the latest render through this.
   const latest = useRef({ data, keys, active, hover, onReorder });
@@ -57,7 +59,7 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
   const follow = () => {
     const current = latest.current.active;
     if (!current) return;
-    drag.setValue(offset());
+    g.row?.set(offset());
     const to = dropIndex(ordered(), current.from, offset());
     if (to !== latest.current.hover) {
       latest.current.hover = to;
@@ -82,13 +84,13 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     g.frame = requestAnimationFrame(autoScroll);
   };
 
-  const lift = (index: number) => {
+  const lift = (index: number, row: SharedValue<number>) => {
     const key = latest.current.keys[index];
     if (disabled || latest.current.active || g.dropping || key === undefined) return;
     g.dy = 0;
     g.startScroll = g.scroll;
     g.granted = false;
-    drag.setValue(0);
+    g.row = row;
     rootRef.current?.measureInWindow((_x, y, _w, height) => {
       g.viewportTop = y;
       g.viewportHeight = height;
@@ -106,12 +108,12 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
   const drop = (speed = 0) => {
     stopScrolling();
     const current = latest.current.active;
-    if (!current || g.dropping) return;
+    if (!current || !g.row || g.dropping) return;
     g.dropping = true;
     giveFeedback('drop');
     const { from } = current;
     const to = latest.current.hover < 0 ? from : latest.current.hover;
-    spring(drag, settleOffset(ordered(), from, to), { shape: theme.motion.springs.snap, velocity: speed, clamp: true }).start(() => {
+    const land = () => {
       g.dropping = false;
       if (to !== from) {
         latest.current.onReorder(moveItem(latest.current.data, from, to), { from, to });
@@ -120,7 +122,8 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
       latest.current.active = null;
       setActive(null);
       setHover(-1);
-    });
+    };
+    springTo(g.row, settleOffset(ordered(), from, to), theme.motion.springs.snap, { velocity: speed, clamp: true, onEnd: land });
   };
 
   // A long press or handle press that ends without dragging: the list never took the gesture, so drop here. Deferred, as
@@ -165,7 +168,6 @@ export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, dis
     keys,
     rootRef,
     scrollRef,
-    drag,
     active,
     grabbed,
     panHandlers: responder.panHandlers as PanHandlers,

@@ -1,5 +1,7 @@
 import type React from 'react';
-import type { Animated, ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
+import type { ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { ThemableProps, ValueOf } from '@/core/core.types';
 import type { SortableLabels } from '@/core/theme/labels.types';
@@ -78,14 +80,14 @@ export interface SortableRowProps {
   active: boolean;
   dragging: boolean;
   grabbed: boolean;
-  drag: Animated.Value;
   label?: string;
   labels: SortableLabels;
   activation: SortActivation;
   disabled: boolean;
   theme: Theme;
   onLayout: (key: string, layout: RowLayout) => void;
-  onLift: (index: number) => void;
+  /** `offset` is what the drag moves the row by */
+  onLift: (index: number, offset: SharedValue<number>) => void;
   onRelease: () => void;
   onMove: (index: number, delta: number) => void;
   onGrab: (key: string | null) => void;

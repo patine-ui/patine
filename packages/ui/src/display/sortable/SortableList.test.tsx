@@ -9,12 +9,10 @@ import { SortableList } from './SortableList';
 // The drop settles at once.
 jest.mock('@/core/animation', () => ({
   ...jest.requireActual('@/core/animation'),
-  spring: (value: { setValue: (v: number) => void }, to: number) => ({
-    start: (done?: (r: { finished: boolean }) => void) => {
-      value.setValue(to);
-      done?.({ finished: true });
-    },
-  }),
+  springTo: (value: { set: (v: number) => void }, to: number, _spring: unknown, { onEnd }: { onEnd?: () => void } = {}) => {
+    value.set(to);
+    onEnd?.();
+  },
 }));
 
 const ITEMS = ['Milk', 'Eggs', 'Bread'];
