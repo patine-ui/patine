@@ -35,7 +35,6 @@ export const ProgressCircle = ({
 }: ProgressCircleProps) => {
   const theme = useTheme(themeProp);
   const reading = getProgressReading({ value, max, formatValue });
-  const { ring, breath, ends, mark } = useCircle({ ratio: reading.ratio, status, showCompletion, theme, size, thickness });
   const track = ringShape(size, thickness, theme.colors[PROGRESS_LOOK.track]);
   const middle =
     children ??
@@ -44,13 +43,22 @@ export const ProgressCircle = ({
         {reading.text}
       </Text>
     ) : null);
+  const { ring, breath, ends, ended, mark } = useCircle({
+    ratio: reading.ratio,
+    status,
+    showCompletion,
+    theme,
+    size,
+    thickness,
+    written: !!middle,
+  });
   return (
     <View {...reading.a11y} style={[styles.circle, cs.ltr, track.box, style]} {...rest}>
       <View style={[styles.ring, track.ring]} />
       <FeelView style={[styles.ring, breath]}>
         <InkRing ring={ring} size={size} stroke={thickness} color={theme.colors[color]} />
       </FeelView>
-      {middle ? <Amount given={mark !== 'idle'}>{middle}</Amount> : null}
+      {middle ? <Amount given={ended}>{middle}</Amount> : null}
       {ends ? (
         <CompletionMark status={mark} statusLabels={statusLabels} shape={getCoreShape(size, thickness)} theme={theme} style={styles.ring} />
       ) : null}

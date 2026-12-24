@@ -21,5 +21,6 @@ export const CIRCLE_SIZE = 48;
 /** A ring smaller than this has no room for a mark. */
 export const CORE_FROM = 32;
 
-/** The amount gives its place to the mark in this long, in ms. */
+/** The amount is gone in this long before the mark comes in its place, and waits this long for the mark to leave, in ms. */
 export const TEXT_OUT_MS = 120;
+export const MARK_OUT_MS = 220;

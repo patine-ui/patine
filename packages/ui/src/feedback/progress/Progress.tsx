@@ -31,7 +31,7 @@ export const Progress = ({
 }: ProgressProps) => {
   const theme = useTheme(themeProp);
   const reading = getProgressReading({ value, max, formatValue });
-  const bar = useBar({ ratio: reading.ratio, status, showCompletion, theme });
+  const bar = useBar({ ratio: reading.ratio, status, showCompletion, theme, written: showValue });
   const sheet = themed(theme);
   const a11y = { ...reading.a11y, 'aria-label': typeof label === 'string' ? label : undefined };
   const track = { bar, height, theme, indicator: slots?.indicator };
@@ -45,7 +45,7 @@ export const Progress = ({
         {showValue || bar.ends ? (
           <View style={[styles.end, bar.ends && styles.marked]}>
             {showValue ? (
-              <Amount given={bar.mark !== 'idle'}>
+              <Amount given={bar.ended}>
                 <Text theme={theme} size="sm" color="textSecondary" font="numeric" style={slots?.value}>
                   {reading.text}
                 </Text>

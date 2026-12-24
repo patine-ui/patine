@@ -9,12 +9,12 @@ import { useProgressEnd } from './useProgressEnd';
 const THUMP = { swell: PROGRESS_LOOK.thump, axis: 'y' } as const;
 
 /** Everything the bar moves by, and what its mark shows. */
-export const useBar = (options: ProgressOptions) => {
+export const useBar = ({ written, ...options }: ProgressOptions & { written: boolean }) => {
   const { snap, heavy } = options.theme.motion.springs;
   const { state, at, done, failed, ends, spring, breath } = useProgress(options);
   const { window, fill, length } = useInkTrack(state, at, { spring, heavy, rtl: useDirection() === 'rtl' });
   const { style: knocks, tick } = useTick(snap, { ...THUMP, shake: useShakeOffset(failed, snap) });
-  const mark = useProgressEnd({ done, failed, length, onLand: tick });
+  const { ended, mark } = useProgressEnd({ done, failed, written, length, onLand: tick });
   return {
     window,
     fill,
@@ -22,6 +22,7 @@ export const useBar = (options: ProgressOptions) => {
     knocks,
     failed,
     ends,
+    ended,
     mark,
   };
 };

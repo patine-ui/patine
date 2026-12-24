@@ -43,9 +43,9 @@ describe('showCompletion', () => {
     await render(<Progress value={90} label="Uploading" showValue showCompletion />);
     expect(screen.queryByRole('img')).toBeNull();
     await screen.rerender(<Progress value={100} label="Uploading" showValue showCompletion />);
-    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: 'Done' })).toBeTruthy();
     await screen.rerender(<ProgressCircle value={100} showValue showCompletion />);
-    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: 'Done' })).toBeTruthy();
   });
 
   it('leaves a full gauge a gauge', async () => {
@@ -77,12 +77,16 @@ describe('status', () => {
   ])('ends a %s in a check whatever the value, or in a cross where it stood', async (_, Shape) => {
     await render(<Shape value={61} showValue status="pending" />);
     await screen.rerender(<Shape value={61} showValue status="error" statusLabels={{ error: 'Upload failed' }} />);
+    // The amount leaves first: the two are never seen over each other.
+    expect(screen.queryByRole('img')).toBeNull();
+    await wait(120);
     expect(screen.getByRole('img', { name: 'Upload failed' })).toBeTruthy();
     expect(screen.getByRole('progressbar').props['aria-valuenow']).toBe(61);
     expect(played()).toEqual(['error']);
     await screen.rerender(<Shape value={61} showValue status="pending" />);
     expect(screen.queryByRole('img')).toBeNull();
     await screen.rerender(<Shape value={61} showValue status="success" />);
+    await wait(120);
     expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
     await wait(300);
     expect(played()).toEqual(['error', 'success']);

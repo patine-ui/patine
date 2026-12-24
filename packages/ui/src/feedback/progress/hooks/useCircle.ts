@@ -7,7 +7,12 @@ import { useProgressEnd } from './useProgressEnd';
 const RING: Record<InkTrackState, InkRingState> = { known: 'value', unknown: 'orbit', held: 'held' };
 
 /** Everything the ring moves by, and what its mark shows. */
-export const useCircle = ({ size, thickness, ...options }: ProgressOptions & { size: number; thickness: number }) => {
+export const useCircle = ({
+  size,
+  thickness,
+  written,
+  ...options
+}: ProgressOptions & { size: number; thickness: number; written: boolean }) => {
   const { state, at, done, failed, ends, spring, breath } = useProgress(options);
   const ring = useInkRing(RING[state], {
     at,
@@ -16,11 +21,12 @@ export const useCircle = ({ size, thickness, ...options }: ProgressOptions & { s
     springs: { ...options.theme.motion.springs, value: spring },
     settled: true,
   });
-  const mark = useProgressEnd({ done, failed, length: ring.ink.len, onLand: ring.knock });
+  const { ended, mark } = useProgressEnd({ done, failed, written, length: ring.ink.len, onLand: ring.knock });
   return {
     ring,
     breath,
     ends,
+    ended,
     mark,
   };
 };
