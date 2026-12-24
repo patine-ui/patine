@@ -177,6 +177,10 @@ describe('the shortcut', () => {
     expect(matchesShortcut({ ...press, metaKey: true, shiftKey: true }, 'mod+b')).toBe(false);
   });
 
+  it('is not the keydown without a key a browser sends as it fills a form in', () => {
+    expect(matchesShortcut({ ...press, key: undefined, metaKey: true }, 'mod+b')).toBe(false);
+  });
+
   it('is written the way the machine’s keys are', () => {
     expect(shortcutKeys('mod+b', true)).toEqual(['⌘', 'B']);
     expect(shortcutKeys('mod+shift+s', false)).toEqual(['Ctrl', 'Shift', 'S']);

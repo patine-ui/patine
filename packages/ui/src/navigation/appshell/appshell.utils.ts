@@ -145,7 +145,8 @@ export const getMarkedRow = (
 export const getContentWidth = (width: number, column: number) => Math.max(0, Math.round((width - column) / 8) * 8);
 
 interface ShortcutEvent {
-  key: string;
+  /** Missing when a browser fills a form in: Chrome sends a keydown for it */
+  key?: string;
   metaKey: boolean;
   ctrlKey: boolean;
   altKey: boolean;
@@ -157,7 +158,7 @@ export const matchesShortcut = (event: ShortcutEvent, shortcut: string) => {
   const keys = shortcut.toLowerCase().split('+');
   const has = (name: string) => keys.includes(name);
   return (
-    event.key.toLowerCase() === keys[keys.length - 1] &&
+    event.key?.toLowerCase() === keys[keys.length - 1] &&
     (event.metaKey || event.ctrlKey) === has('mod') &&
     event.shiftKey === has('shift') &&
     event.altKey === has('alt')

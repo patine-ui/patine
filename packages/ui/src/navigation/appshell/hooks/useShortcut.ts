@@ -4,7 +4,7 @@ import { IS_WEB } from '@/core/core.constants';
 import { matchesShortcut } from '@/navigation/appshell/appshell.utils';
 
 interface KeyEvent {
-  key: string;
+  key?: string;
   metaKey: boolean;
   ctrlKey: boolean;
   altKey: boolean;
