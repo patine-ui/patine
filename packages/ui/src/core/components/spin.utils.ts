@@ -2,6 +2,9 @@ import type { ViewStyle } from 'react-native';
 
 import { clamp } from '@/core/utils/track.utils';
 
+/** How long the spinner's ring takes to end, in ms. `off` keeps its own time. */
+export const SPIN_ENDS_MS = { off: undefined, closed: 300, drained: 110 } as const;
+
 /** The stroke as a share of the size, within these points; and how faint the orbit it leaves behind is. */
 export const SPIN_LOOK = { strokeShare: 1 / 9, strokeMin: 2, strokeMax: 6, restOpacity: 0.28 } as const;
 

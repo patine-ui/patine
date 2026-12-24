@@ -4,6 +4,7 @@ import { BUTTON_STATUS } from '@/actions/button/button.constants';
 import { buttonStyles, styles } from '@/actions/button/button.styles';
 import type { ButtonStatusProps } from '@/actions/button/button.types';
 import { useStatusEnd } from '@/actions/button/hooks/useStatusEnd';
+import { useStatusTrip } from '@/actions/button/hooks/useStatusTrip';
 import { DURATION } from '@/core/animation/animation.constants';
 import { FeelView } from '@/core/animation/feel';
 import { useEaseTo } from '@/core/animation/hooks/useEaseTo';
@@ -17,8 +18,8 @@ import { StatusMark } from './StatusMark';
 const STATES = [BUTTON_STATUS.pending, BUTTON_STATUS.success, BUTTON_STATUS.error] as const;
 
 /** One state's content, crossfading with the others in the same place. */
-const Layer = ({ on, resting, children }: { on: boolean; resting?: boolean; children: ReactNode }) => {
-  const fade = useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast));
+const Layer = ({ on, resting, delay = 0, children }: { on: boolean; resting?: boolean; delay?: number; children: ReactNode }) => {
+  const fade = useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast, delay));
   const row = [styles.statusRow, buttonStyles(useTheme()).content];
   return (
     <FeelView aria-hidden={!on && !resting} pointerEvents="none" style={[row, !resting && cs.fill, fade]}>
@@ -40,15 +41,16 @@ export const ButtonStatusContent = ({
   renderLabel,
   children,
 }: ButtonStatusProps) => {
-  useStatusEnd({ status, seen, onSeen, words });
+  const { ending, after } = useStatusTrip(shown);
+  useStatusEnd({ status, seen, onSeen, words, landing: { after } });
   const row = [styles.statusRow, buttonStyles(useTheme()).content];
   const markOf = {
     pending: (
       <View style={styles.mark}>
-        <SpinRing color={color} active={shown === BUTTON_STATUS.pending} />
+        <SpinRing color={color} active={shown === BUTTON_STATUS.pending} ending={ending} />
       </View>
     ),
-    success: <StatusMark mark="success" on={shown === BUTTON_STATUS.success} color={markColors.success} />,
+    success: <StatusMark mark="success" on={shown === BUTTON_STATUS.success} delay={after} color={markColors.success} />,
     error: <StatusMark mark="error" on={shown === BUTTON_STATUS.error} color={markColors.error} />,
   };
   return (
@@ -68,7 +70,7 @@ export const ButtonStatusContent = ({
       {STATES.map((state) => {
         const label = labels?.[state];
         return (
-          <Layer key={state} on={shown === state}>
+          <Layer key={state} on={shown === state} delay={after}>
             {markOf[state]}
             {label ? renderLabel(label) : null}
           </Layer>
