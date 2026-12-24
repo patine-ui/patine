@@ -37,7 +37,7 @@ export const Kbd = ({ children, keys, separator, size = 'md', theme: themeProp, 
               </Text>
             ) : null}
             <View style={[styles.key, styles[size], themed(theme).key]}>
-              <Text size={box.text} weight="medium" color="textSecondary" style={[styles.text, slots?.text]}>
+              <Text size={box.text} weight="medium" color="textSecondary" style={[themed(theme).text, slots?.text]}>
                 {key}
               </Text>
             </View>

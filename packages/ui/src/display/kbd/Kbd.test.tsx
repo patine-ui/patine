@@ -24,4 +24,13 @@ describe('Kbd', () => {
     await render(<Kbd>Esc</Kbd>);
     expect(screen.getByLabelText('Esc')).toBeTruthy();
   });
+
+  it('is set in the theme’s mono font when it has one', async () => {
+    await render(
+      <PatineProvider theme={{ typography: { fonts: { body: { regular: 'Inter' }, mono: { regular: 'JetBrainsMono' } } } }}>
+        <Kbd>Esc</Kbd>
+      </PatineProvider>
+    );
+    expect(screen.getByText('Esc')).toHaveStyle({ fontFamily: 'JetBrainsMono' });
+  });
 });
