@@ -64,7 +64,7 @@ export interface EmojiPickerProps extends ThemableProps {
   categories?: EmojiCategory[];
   /** Emoji characters to hide */
   exclude?: string[];
-  /** Hide emojis newer than this Emoji version (older Android can't render them). */
+  /** Hide emojis newer than this Emoji version: a font older than them draws empty boxes. Default: 16 */
   maxEmojiVersion?: number;
   searchable?: boolean;
   searchPlaceholder?: string;

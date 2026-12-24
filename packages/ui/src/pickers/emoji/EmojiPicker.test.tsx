@@ -31,6 +31,15 @@ describe('EmojiPicker', () => {
     expect(onRecentChange).toHaveBeenCalledWith(['😀']);
   });
 
+  it('leaves out emojis newer than most fonts, unless asked for them', async () => {
+    const newest = { categories: ['smileys' as const], onSelect: jest.fn() };
+    await render(<EmojiPicker testID="emoji" {...newest} />);
+    await layoutGrid();
+    expect(screen.queryByLabelText('distorted face')).toBeNull();
+    await screen.rerender(<EmojiPicker testID="emoji" {...newest} maxEmojiVersion={17} />);
+    expect(screen.getByLabelText('distorted face')).toBeTruthy();
+  });
+
   it('shows recent emojis as their own section', async () => {
     await render(<EmojiPicker testID="emoji" onSelect={jest.fn()} defaultRecent={['🍕']} />);
     await layoutGrid();

@@ -76,6 +76,9 @@ export const DEFAULT_COLUMNS = 8;
 export const DEFAULT_HEIGHT = 380;
 export const DEFAULT_SHEET_HEIGHT = 420;
 export const DEFAULT_MAX_RECENT = 24;
+
+/** Fonts take a year or more to draw a new version, and until then its emojis are empty boxes. */
+export const DEFAULT_MAX_EMOJI_VERSION = 16;
 export const SECTION_HEADER_HEIGHT = 32;
 /** Cell size before the grid has been measured. */
 export const FALLBACK_CELL_SIZE = 44;
