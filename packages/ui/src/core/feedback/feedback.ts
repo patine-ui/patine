@@ -2,11 +2,11 @@ import { clamp01 } from '@/core/utils/track.utils';
 import { DEFAULT_VOLUME, EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
 import type { CustomSound, FeedbackEvent, HapticName, PlayOptions, SoundName, SoundVoice } from './feedback.types';
 import { defaultPlayers } from './player';
-import { getFeedback } from './settings';
+import { getFeedback, isSoundOn } from './settings';
 import { MIN_GAP_MS, SOUNDS } from './sound.constants';
 import { synth } from './sound.utils';
 
-export { getFeedback, setFeedback } from './settings';
+export { getFeedback, isSoundOn, setFeedback } from './settings';
 
 let given = 0;
 let hapticAt = 0;
@@ -29,7 +29,7 @@ export const playSound = (sound: SoundName | CustomSound, { volume = 1, rate = 1
   const options = getFeedback();
   const player = options.playSound ?? defaultPlayers.playSound;
   const loud = volume * clamp01(options.volume ?? DEFAULT_VOLUME);
-  if (options.sound === false || !player || loud === 0) return;
+  if (!isSoundOn() || !player || loud === 0) return;
   const name = typeof sound === 'string' ? sound : sound.name;
   const now = Date.now();
   if (now - (last.get(name) ?? 0) < MIN_GAP_MS) return;

@@ -99,7 +99,7 @@ export type {
   TouchableState,
   TriggeredOpenProps,
 } from './core.types';
-export { getFeedback, giveFeedback, giveStep, giveTick, playHaptic, playSound, setFeedback } from './feedback/feedback';
+export { getFeedback, giveFeedback, giveStep, giveTick, isSoundOn, playHaptic, playSound, setFeedback } from './feedback/feedback';
 export { SAMPLE_RATE } from './feedback/feedback.constants';
 export type {
   CustomSound,

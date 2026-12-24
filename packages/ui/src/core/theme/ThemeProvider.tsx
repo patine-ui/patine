@@ -4,7 +4,6 @@ import { Appearance, Platform, useColorScheme, type ViewProps } from 'react-nati
 import { IS_WEB } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
 import { SILENT } from '@/core/feedback/feedback.constants';
-import { prepare } from '@/core/feedback/player';
 import { setFeedback } from '@/core/feedback/settings';
 import { View } from '@/core/primitives/View';
 import { DEFAULT_LABELS } from './labels.constants';
@@ -74,7 +73,7 @@ export const PatineProvider = ({
   );
   useEffect(() => {
     // One mixer for the page: a provider inside another says nothing, unless it was asked to.
-    if (feedback === undefined) return prepare();
+    if (feedback === undefined) return;
     const own = feedback === false ? SILENT : feedback;
     setFeedback(own);
     // Takes back only what it set.

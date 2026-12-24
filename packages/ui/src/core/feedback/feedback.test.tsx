@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Touchable } from '@/core/primitives/Touchable';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SegmentedControl } from '@/inputs/segmented/SegmentedControl';
-import { feedbackCount, getFeedback, giveFeedback, giveTick, playSound, setFeedback } from './feedback';
+import { feedbackCount, getFeedback, giveFeedback, giveTick, isSoundOn, playSound, setFeedback } from './feedback';
 import { EVENTS, FAST_TICK_VOLUME, SAMPLE_RATE } from './feedback.constants';
 import type { FeedbackEvent, SoundName } from './feedback.types';
 import { SOUNDS } from './sound.constants';
@@ -99,6 +99,18 @@ describe('giveFeedback', () => {
     giveFeedback('press');
     expect(sound).toHaveBeenCalledTimes(2);
     expect(haptic).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes no sound until the app asks: with `sound`, or with a player of its own', () => {
+    expect(isSoundOn()).toBe(true);
+    setFeedback({ playSound: undefined });
+    expect(isSoundOn()).toBe(false);
+    setFeedback({ volume: 0.3 });
+    expect(isSoundOn()).toBe(false);
+    setFeedback({ sound: true });
+    expect(isSoundOn()).toBe(true);
+    setFeedback({ sound: false, playSound: sound });
+    expect(isSoundOn()).toBe(false);
   });
 
   it('lets how it went be felt right after the press that asked', () => {
