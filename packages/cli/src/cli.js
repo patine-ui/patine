@@ -183,7 +183,8 @@ const add = async (context) => {
   const counts = [`${writing.length} written`, same && `${same} already there`, !overwrite && `${differing.length} kept as yours`];
   io.out(`${items.map(({ name }) => name).join(', ')}: ${counts.filter(Boolean).join(', ')}.`);
   for (const command of commands) runInstall(command, root, io);
-  for (const { docs } of items) if (docs) io.out(`\n${docs}`);
+  const steps = new Set(items.flatMap(({ docs, meta }) => meta?.next ?? docs ?? []));
+  if (steps.size) io.out(["\nWhat is left to do, if you haven't yet:", ...[...steps].map((step) => `  - ${step}`)].join('\n'));
 };
 
 const COMMANDS = { login, add, list };

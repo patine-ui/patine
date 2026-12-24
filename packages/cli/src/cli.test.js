@@ -25,6 +25,12 @@ const ITEMS = {
     dependencies: ['@patine-pro/core@^1.0.0'],
     files: [{ target: '@components/patine/half-free.tsx', content: 'half-free\n' }],
   },
+  ticker: {
+    meta: { next: ['Wrap the root.', 'Rebuild.'] },
+    docs: 'Install it all.',
+    files: [{ target: '@components/patine/ticker.tsx', content: '' }],
+  },
+  dial: { meta: { next: ['Wrap the root.'] }, files: [{ target: '@components/patine/dial.tsx', content: '' }] },
   escape: { files: [{ target: '@components/../../a.ts', content: '' }] },
 };
 
@@ -110,6 +116,13 @@ describe('add', () => {
     expect(installs).toEqual([]);
   });
 
+  it('says what is left to do once, however many items ask for it', async () => {
+    await cli('add ticker dial --yes');
+    expect(output().match(/Wrap the root\./g)).toHaveLength(1);
+    expect(output()).toContain('  - Rebuild.');
+    expect(output()).not.toContain('Install it all.');
+  });
+
   describe('over a file that was changed', () => {
     const file = () => path.join(app, 'components/patine/receipt.tsx');
     beforeEach(() => {
@@ -179,7 +192,11 @@ describe('add', () => {
     });
 
     it.each([
-      ['a Pro piece', 'add receipt --yes', '"receipt" isn\'t one of the free pieces, so it needs a license key.'],
+      [
+        'a Pro piece',
+        'add receipt --yes',
+        '"receipt" isn\'t one of the free pieces (https://patine.dev/signature marks them), so it needs a license key.',
+      ],
       ['a Pro piece beside a free one', 'add ticket receipt --yes', '"receipt" isn\'t one of the free pieces'],
       ['a name there is nothing under', 'add nothing --yes', '"nothing" isn\'t one of the free pieces'],
       ['a free piece on a locked package', 'add half-free --yes', 'half-free: free, but built on a @patine-pro package'],
@@ -189,7 +206,7 @@ describe('add', () => {
       expect(await cli(line, { env })).toBe(1);
       expect(output()).toContain(message);
       expect(output()).toContain('https://patine.dev/pricing');
-      expect(output()).toContain('Run `patine login` in your own terminal');
+      expect(output()).toContain('run `patine login` in your own terminal');
       expect(files()).toEqual(['package.json']);
       expect(installs).toEqual([]);
     });
@@ -268,7 +285,7 @@ describe('login', () => {
 });
 
 it.each([
-  ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nescape'],
+  ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nticker\ndial\nescape'],
   ['--version', 0, require('../package.json').version],
   ['--help', 0, 'patine add <item...>'],
   ['', 2, 'patine add <item...>'],

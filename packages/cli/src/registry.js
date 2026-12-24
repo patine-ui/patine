@@ -8,6 +8,7 @@ const [BIN] = Object.keys(bin);
 const REGISTRY = 'https://registry.patine.dev';
 const SCOPE = '@patine-pro';
 const PRICING = 'https://patine.dev/pricing';
+const FREE_LIST = 'https://patine.dev/signature';
 const TIMEOUT_MS = 30_000;
 const RETRY_MS = 500;
 
@@ -32,7 +33,7 @@ const parseItemName = (text) => {
 /** For a script or an agent, which can't be asked for the key and shouldn't be given it. */
 const OWN_TERMINAL = `Run \`${BIN} login\` in your own terminal, or set PATINE_KEY there. Never paste the key into a chat.`;
 const howToGetKey = ({ interactive }) =>
-  `A key comes with Patine Pro: ${PRICING}\n${interactive ? `If you have one, run \`${BIN} login\`, or set PATINE_KEY.` : `If you have one: ${OWN_TERMINAL}`}`;
+  `A key comes with Patine Pro: ${PRICING}\n${interactive ? `If you have one, run \`${BIN} login\`, or set PATINE_KEY.` : `If you have one, ${OWN_TERMINAL[0].toLowerCase()}${OWN_TERMINAL.slice(1)}`}`;
 
 /** The registry asked for a key and there is none to send. */
 class NoKey extends Failure {}
@@ -121,7 +122,7 @@ const createRegistry = ({ address, key, io }) => {
   const item = async (name) => {
     const found = await read(`/r/${name}.json`).catch((error) => {
       if (!(error instanceof NoKey)) throw error;
-      throw new Failure(`"${name}" isn't one of the free pieces, so it needs a license key. ${howToGetKey(io)}`);
+      throw new Failure(`"${name}" isn't one of the free pieces (${FREE_LIST} marks them), so it needs a license key. ${howToGetKey(io)}`);
     });
     if (found && Array.isArray(found.files))
       return {
