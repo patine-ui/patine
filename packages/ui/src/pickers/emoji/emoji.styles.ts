@@ -10,6 +10,8 @@ export const styles = StyleSheet.create({
   fillArea: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   popoverPad: { padding: TONE_POPOVER_PADDING },
   flex: { flex: 1 },
+  /** Its height, or what a short screen leaves the sheet: the grid scrolls in less. */
+  inSheet: { flexShrink: 1 },
   row: { flexDirection: 'row' },
   header: { flexDirection: 'row', alignItems: 'center' },
   toneButton: { alignItems: 'center', justifyContent: 'center' },

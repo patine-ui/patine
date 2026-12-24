@@ -1,6 +1,7 @@
 import { PickerSheet } from '@/overlays/sheet';
 import { EmojiPicker } from './EmojiPicker';
 import { DEFAULT_SHEET_HEIGHT } from './emoji.constants';
+import { styles } from './emoji.styles';
 import type { EmojiPickerSheetProps } from './emoji.types';
 import { useSheetRecent } from './hooks/useSheetRecent';
 
@@ -20,6 +21,7 @@ export const EmojiPickerSheet = ({
   recent: recentProp,
   defaultRecent,
   onRecentChange,
+  style,
   ...rest
 }: EmojiPickerSheetProps) => {
   const onClose = () => onOpenChange?.(false);
@@ -32,6 +34,7 @@ export const EmojiPickerSheet = ({
         {...rest}
         {...recent}
         height={height}
+        style={[styles.inSheet, style]}
         theme={theme}
         onSelect={(char, data) => {
           onSelect(char, data);
