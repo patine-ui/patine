@@ -10,6 +10,10 @@ if (Number(process.versions.node.split('.')[0]) < Number(engines.node.slice(2)))
 } else {
   const { run } = require('./cli');
   const { createIo } = require('./io');
+  // `list | head` closes the pipe early. That isn't a fault, and an `add` still has files to write.
+  process.stdout.on('error', (error) => {
+    if (error.code !== 'EPIPE') throw error;
+  });
   run(process.argv.slice(2), createIo()).then((code) => {
     process.exitCode = code;
   });

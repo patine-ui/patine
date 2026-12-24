@@ -316,3 +316,14 @@ it.each([
   expect(await cli(line)).toBe(code);
   expect(output()).toContain(text);
 });
+
+it("doesn't fail when what it's piped to stops reading", () => {
+  const { stderr } = spawnSync(
+    'sh',
+    ['-c', `(sleep 0.2; "${process.execPath}" "${path.join(__dirname, 'index.js')}" --help; echo "exit $?" >&2) | true`],
+    {
+      encoding: 'utf8',
+    }
+  );
+  expect(stderr).toBe('exit 0\n');
+});
