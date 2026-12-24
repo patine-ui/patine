@@ -261,7 +261,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     name: 'Card',
     component: Card,
     props: {
-      style: { width: 320 },
+      style: { width: 320, maxWidth: '100%' },
       title: 'Pro plan',
       description: 'Charts, scheduler and data grid.',
       action: <Badge>Popular</Badge>,
@@ -316,7 +316,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     name: 'Alert',
     component: Alert,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       title: 'Payment failed',
       description: 'Your card was declined. Update it to keep your Pro plan.',
     },
@@ -336,7 +336,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   list: {
     name: 'List',
     component: List,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     children: [
       <ListItem
         key="notifications"
@@ -363,7 +363,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   header: {
     name: 'Header',
     component: Header,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     controls: [
       { prop: 'title', options: ['Settings', 'Ana Ribeiro'], default: null },
       { prop: 'subtitle', options: ['none', 'Last seen 5 min ago'], unset: 'none' },
@@ -390,7 +390,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   progress: {
     name: 'Progress',
     component: Progress,
-    props: { label: 'Uploading 5 photos', style: { width: 280 } },
+    props: { label: 'Uploading 5 photos', style: { width: 280, maxWidth: '100%' } },
     code: 'label="Uploading 5 photos"',
     controls: [
       { prop: 'value', options: ['indeterminate', 0, 25, 60, 100], unset: 'indeterminate', default: null, initial: 60 },
@@ -431,7 +431,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   emptyState: {
     name: 'EmptyState',
     component: EmptyState,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     controls: [
       { prop: 'title', options: ['No messages yet', 'No results for “bluetooth”'], default: null },
       { prop: 'description', options: ['When someone writes to you, it shows up here.', 'none'], unset: 'none', default: null },
@@ -468,7 +468,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   messageBubble: {
     name: 'MessageBubble',
     component: MessageBubble,
-    props: { meta: '9:41', style: { width: 320 } },
+    props: { meta: '9:41', style: { width: 320, maxWidth: '100%' } },
     code: 'meta="9:41"',
     children: 'See you at 7 by the river?',
     controls: [
@@ -1210,7 +1210,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   popover: {
     name: 'PopoverContent',
     component: PopoverDemo,
-    props: { 'aria-label': 'Details', style: { width: 240 } },
+    props: { 'aria-label': 'Details', style: { width: 240, maxWidth: '100%' } },
     code: 'aria-label="Details"',
     controls: [
       { prop: 'side', options: ['bottom', 'top', 'left', 'right'] },
@@ -1250,7 +1250,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     name: 'Tabs',
     component: Tabs,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       'aria-label': 'Settings',
       items: [
         {
@@ -1288,7 +1288,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   collapsible: {
     name: 'Collapsible',
     component: CollapsibleDemo,
-    props: { style: { width: 320 } },
+    props: { style: { width: 320, maxWidth: '100%' } },
     controls: [
       { prop: 'iconPosition', options: ['auto', 'start', 'end', 'none'], unset: 'auto' },
       { prop: 'rotation', options: ['auto', false], unset: 'auto' },
@@ -1331,7 +1331,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       type: 'single',
       collapsible: true,
       defaultValue: 'shipping',
-      style: { width: 340 },
+      style: { width: 340, maxWidth: '100%' },
       items: [
         {
           value: 'shipping',
@@ -1348,7 +1348,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   carousel: {
     name: 'Carousel',
     component: Carousel,
-    props: { 'aria-label': 'Featured', style: { width: 340 } },
+    props: { 'aria-label': 'Featured', style: { width: 340, maxWidth: '100%' } },
     code: 'aria-label="Featured"',
     children: SLIDES.map((slide) => (
       <Stack key={slide.photo} gap="xs">
@@ -1402,7 +1402,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   signaturePad: {
     name: 'SignaturePad',
     component: SignaturePad,
-    props: { style: { width: 340 } },
+    props: { style: { width: 340, maxWidth: '100%' } },
     controls: [
       { prop: 'strokeWidth', options: [3, 2, 5] },
       { prop: 'height', options: [200, 160, 260] },
@@ -1415,7 +1415,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     component: Steps,
     props: {
       steps: [{ title: 'Cart' }, { title: 'Shipping' }, { title: 'Payment' }, { title: 'Review' }],
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
     },
     code: 'steps={steps}',
     controls: [

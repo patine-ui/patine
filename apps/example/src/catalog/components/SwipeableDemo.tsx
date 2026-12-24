@@ -10,7 +10,7 @@ type DemoProps = Pick<SwipeableRowProps, 'fullSwipe' | 'disabled' | 'theme'>;
 
 /** The SwipeableRow playground: a short inbox in a List. */
 export const SwipeableDemo = (props: DemoProps) => (
-  <List style={{ width: 340 }}>
+  <List style={{ width: 340, maxWidth: '100%' }}>
     {MAIL.map(({ from, about, at }) => (
       <SwipeableRow
         key={from}

@@ -78,7 +78,7 @@ export const EXTRA_PLAYGROUNDS = {
   grid: {
     name: 'Grid',
     component: Grid,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     children: CATEGORIES.map(({ label, icon }) => (
       <Box key={label} padding="md" background="primaryMuted" radius="md" align="center" gap="xs">
         <Icon name={icon} color="primary" />
@@ -143,7 +143,7 @@ export const EXTRA_PLAYGROUNDS = {
   numberField: {
     name: 'NumberField',
     component: NumberField,
-    props: { label: 'Quantity', style: { width: 280 } },
+    props: { label: 'Quantity', style: { width: 280, maxWidth: '100%' } },
     value: 1,
     code: 'label="Quantity" value={quantity} onValueChange={setQuantity}',
     controls: [
@@ -165,7 +165,7 @@ export const EXTRA_PLAYGROUNDS = {
   searchField: {
     name: 'SearchField',
     component: SearchField,
-    props: { style: { width: 340 } },
+    props: { style: { width: 340, maxWidth: '100%' } },
     value: '',
     code: 'value={query} onValueChange={setQuery}',
     controls: [
@@ -251,7 +251,7 @@ export const EXTRA_PLAYGROUNDS = {
     name: 'BottomTabBar',
     component: BottomTabBar,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       items: [
         { value: 'home', label: 'Home', icon: tabIcon('home') },
         { value: 'search', label: 'Search', icon: tabIcon('search') },
@@ -287,7 +287,7 @@ export const EXTRA_PLAYGROUNDS = {
     name: 'DescriptionList',
     component: DescriptionList,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       items: [
         { term: 'Model', details: 'iPhone 17 Pro' },
         { term: 'Storage', details: '256 GB' },
@@ -305,7 +305,7 @@ export const EXTRA_PLAYGROUNDS = {
     name: 'Table',
     component: Table,
     props: {
-      style: { width: 440 },
+      style: { width: 440, maxWidth: '100%' },
       columns: [
         { key: 'name', title: 'Name', flex: 2, sortable: true },
         { key: 'role', title: 'Role', flex: 2 },
@@ -375,7 +375,7 @@ export const EXTRA_PLAYGROUNDS = {
   image: {
     name: 'Image',
     component: Image,
-    props: { alt: 'A mountain lake at dawn', style: { width: 320 } },
+    props: { alt: 'A mountain lake at dawn', style: { width: 320, maxWidth: '100%' } },
     code: 'alt="A mountain lake at dawn"',
     controls: [
       {
@@ -401,7 +401,7 @@ export const EXTRA_PLAYGROUNDS = {
   toolCall: {
     name: 'ToolCall',
     component: ToolCall,
-    props: { name: 'search_docs', args: '"qr code"', style: { width: 320 } },
+    props: { name: 'search_docs', args: '"qr code"', style: { width: 320, maxWidth: '100%' } },
     code: 'name="search_docs" args={\'"qr code"\'}',
     controls: [
       { prop: 'status', options: ['running', 'waiting', 'done', 'error'], initial: 'done' },
@@ -412,14 +412,18 @@ export const EXTRA_PLAYGROUNDS = {
   chatStatus: {
     name: 'ChatStatus',
     component: ChatStatus,
-    props: { title: 'Connected to patine', style: { width: 320 } },
+    props: { title: 'Connected to patine', style: { width: 320, maxWidth: '100%' } },
     code: 'title="Connected to patine"',
     controls: [{ prop: 'description', options: ['5 tools', 'none'], unset: 'none', default: null }],
   },
   suggestionChips: {
     name: 'SuggestionChips',
     component: SuggestionChips,
-    props: { suggestions: ['Track my order', 'Change the address', 'Talk to a person'], onPress: () => {}, style: { width: 360 } },
+    props: {
+      suggestions: ['Track my order', 'Change the address', 'Talk to a person'],
+      onPress: () => {},
+      style: { width: 360, maxWidth: '100%' },
+    },
     code: 'suggestions={replies} onPress={send}',
     controls: [DISABLED],
   },

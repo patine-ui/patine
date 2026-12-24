@@ -22,7 +22,7 @@ export const SortableDemo = (props: DemoProps) => {
       keyExtractor={(stop) => stop.name}
       getItemLabel={(stop) => stop.name}
       canDrag={(stop) => stop.name !== 'Home'}
-      style={{ width: 340 }}
+      style={{ width: 340, maxWidth: '100%' }}
       renderItem={({ item }) => <ListItem title={item.name} description={item.note} value={item.stay} trailing={<SortableHandle />} />}
     />
   );
