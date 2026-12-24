@@ -11,6 +11,7 @@ const makeElement = () => {
     scrollTop: 0,
     style: { scrollSnapType: 'x mandatory' } as Record<string, string>,
     setPointerCapture: jest.fn(),
+    toggleAttribute: jest.fn(),
     addEventListener: (type: string, listener: (event: ScrollPointerEvent) => void) => {
       listeners[type] = listener;
     },
@@ -31,11 +32,11 @@ const makeElement = () => {
   };
 };
 
-const setup = async (draggable = true) => {
+const setup = async (draggable = true, within?: (from: number) => readonly [number, number]) => {
   const dom = makeElement();
   const onRelease = jest.fn((_offset: number, _speed: number) => 600);
   const hook = await renderHook(() =>
-    useScrollDrag({ enabled: true, draggable, horizontal: true, getElement: () => dom.element, onRelease })
+    useScrollDrag({ enabled: true, draggable, horizontal: true, getElement: () => dom.element, within, onRelease })
   );
   return {
     ...dom,
@@ -58,12 +59,45 @@ describe('useScrollDrag', () => {
     await send('pointermove', { clientX: 110 });
     expect(element.scrollLeft).toBe(380);
     await send('pointerup');
-    expect(onRelease).toHaveBeenCalledWith(380, expect.any(Number));
+    expect(onRelease).toHaveBeenCalledWith(380, expect.any(Number), 300);
     expect(onRelease.mock.calls[0]?.[1]).toBeGreaterThan(0);
     expect(result.current.isHeld()).toBe(false);
     await act(async () => jest.advanceTimersByTime(3000));
     expect(element.scrollLeft).toBe(600);
     expect(element.style.scrollSnapType).toBe('x mandatory');
+  });
+
+  it('stays inside what the drag may reach, and says it drags itself', async () => {
+    const { element, send } = await setup(true, (from) => [from - 100, from + 100]);
+    expect(element.toggleAttribute).toHaveBeenCalledWith('data-drags', true);
+    await send('pointerdown', { clientX: 400 });
+    await send('pointermove', { clientX: 390 });
+    await send('pointermove', { clientX: 90 });
+    expect(element.scrollLeft).toBe(400);
+    await send('pointermove', { clientX: 700 });
+    expect(element.scrollLeft).toBe(200);
+  });
+
+  it('keeps what the browser scrolls for a finger or a trackpad inside it too, until the swipe is over', async () => {
+    const { element, send } = await setup(true, (from) => [from - 100, from + 100]);
+    const scrollTo = async (offset: number) => {
+      element.scrollLeft = offset;
+      await send('scroll');
+      return element.scrollLeft;
+    };
+    await send('wheel', { deltaX: 120 });
+    expect(await scrollTo(380)).toBe(380);
+    await send('wheel', { deltaX: 130 });
+    expect(await scrollTo(510)).toBe(400);
+    await act(async () => jest.advanceTimersByTime(1000));
+    // Nobody swipes: what has the focus may bring any slide into view.
+    expect(await scrollTo(900)).toBe(900);
+    await send('pointerdown', { pointerType: 'touch' });
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(await scrollTo(1200)).toBe(1000);
+    await send('touchend');
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(await scrollTo(1200)).toBe(1200);
   });
 
   it('leaves a click alone, and stops the one that ends a drag', async () => {
@@ -91,7 +125,7 @@ describe('useScrollDrag', () => {
     await act(async () => jest.advanceTimersByTime(500));
     expect(element.scrollLeft).toBe(scrollLeft);
     await send('pointerup');
-    expect(onRelease).toHaveBeenCalledWith(scrollLeft, 0);
+    expect(onRelease).toHaveBeenCalledWith(scrollLeft, 0, scrollLeft);
   });
 
   it('lets a jump through once its glide is stopped', async () => {

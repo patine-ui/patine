@@ -11,6 +11,8 @@ export const styles = StyleSheet.create({
   snapY: Platform.select({ web: { scrollSnapType: 'y mandatory' } as object, default: {} }),
   snapCenter: Platform.select({ web: { scrollSnapAlign: 'center' } as object, default: {} }),
   snapStart: Platform.select({ web: { scrollSnapAlign: 'start' } as object, default: {} }),
+  /** A finger's or a trackpad's flick stops at the next slide, as `disableIntervalMomentum` does on a phone. */
+  snapEach: Platform.select({ web: { scrollSnapStop: 'always' } as object, default: {} }),
   /** The web's: an open hand over slides the mouse can drag. */
   grab: Platform.select({ web: { cursor: 'grab' } as object, default: {} }),
   // Until it's measured, slides sized in percent are all zero wide and piled up.

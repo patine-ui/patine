@@ -319,6 +319,7 @@ export interface ScrollElement {
   style: Record<string, string>;
   parentElement?: ScrollElement | null;
   setPointerCapture: (pointerId: number) => void;
+  toggleAttribute: (name: string, on: boolean) => void;
   addEventListener: (type: string, listener: (event: ScrollPointerEvent) => void, capture?: boolean) => void;
   removeEventListener: (type: string, listener: (event: ScrollPointerEvent) => void, capture?: boolean) => void;
 }
@@ -330,9 +331,19 @@ export interface ScrollPointerEvent {
   buttons: number;
   clientX: number;
   clientY: number;
+  /** Of a wheel */
+  deltaX?: number;
+  deltaY?: number;
   target: unknown;
   preventDefault: () => void;
   stopPropagation: () => void;
+}
+
+/** A trackpad's swipe as its wheel events tell it: when the last came, how far it went, and the most any has gone. */
+export interface WheelSwipe {
+  time: number;
+  by: number;
+  peak: number;
 }
 
 /** For `useScrollDrag`. */
@@ -344,8 +355,10 @@ export interface ScrollDragOptions {
   horizontal: boolean;
   /** The scroll view's element */
   getElement: () => ScrollElement | null | undefined;
-  /** Let go at `offset`, moving at `speed` points per ms: returns the offset to come to rest at */
-  onRelease: (offset: number, speed: number) => number;
+  /** The offsets a drag, a finger's swipe or a trackpad's that began at `from` can't leave. Default: the whole of it */
+  within?: (from: number) => readonly [least: number, most: number];
+  /** Let go at `offset`, moving at `speed` points per ms, of a drag that began at `from`: returns the offset to come to rest at */
+  onRelease: (offset: number, speed: number, from: number) => number;
 }
 
 export interface ScrollDrag {

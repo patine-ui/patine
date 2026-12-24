@@ -4,9 +4,11 @@ import {
   formatSlideLabel,
   indexAtOffset,
   nearestVirtual,
+  reachOf,
   recenter,
   resolveItemSize,
   restIndex,
+  slidesInView,
   stepIndex,
   toReal,
 } from './carousel.utils';
@@ -36,12 +38,30 @@ describe('carousel utils', () => {
   });
 
   it('rests on the nearest slide, or on the next one along after a throw', () => {
-    expect(restIndex(140, 0, 100, 5)).toBe(1);
-    expect(restIndex(120, 1, 100, 5)).toBe(2);
-    expect(restIndex(180, -1, 100, 5)).toBe(1);
-    expect(restIndex(-20, -1, 100, 5)).toBe(0);
-    expect(restIndex(420, 1, 100, 5)).toBe(4);
-    expect(restIndex(100, 1, 0, 5)).toBe(0);
+    expect(restIndex(140, 0, 100, [0, 4])).toBe(1);
+    expect(restIndex(120, 1, 100, [0, 4])).toBe(2);
+    expect(restIndex(180, -1, 100, [0, 4])).toBe(1);
+    expect(restIndex(-20, -1, 100, [0, 4])).toBe(0);
+    expect(restIndex(420, 1, 100, [0, 4])).toBe(4);
+    expect(restIndex(100, 1, 0, [0, 4])).toBe(0);
+  });
+
+  it('moves by one slide at most from where the drag began, however far and fast it went', () => {
+    const first = reachOf(3, 100, 3, slidesInView(100, 100, 0));
+    expect(first).toEqual([0, 1]);
+    // Just past the second picture and still moving: this went on to the third.
+    expect(restIndex(104, 2, 100, first)).toBe(1);
+    expect(restIndex(190, 0, 100, first)).toBe(1);
+    expect(restIndex(12, 0.1, 100, first)).toBe(0);
+    expect(restIndex(96, -2, 100, reachOf(200, 100, 3, 1))).toBe(1);
+  });
+
+  it('lets a drag go as far as there are slides in view', () => {
+    expect(slidesInView(390, 390, 0)).toBe(1);
+    expect(slidesInView(390, 292, 12)).toBe(1);
+    expect(slidesInView(390, 134, 12)).toBe(3);
+    expect(slidesInView(0, 0, 12)).toBe(1);
+    expect(reachOf(400, 100, 10, 3)).toEqual([1, 7]);
   });
 
   it('maps rendered slides to real ones', () => {

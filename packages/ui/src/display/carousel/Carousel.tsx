@@ -90,7 +90,7 @@ export const Carousel = ({
                   <View
                     // biome-ignore lint/suspicious/noArrayIndexKey: copies of the same children; copy and position identify each.
                     key={`${copy}-${i}`}
-                    style={[extentOf(sizeKey, pager.item), snap, slots?.item]}
+                    style={[extentOf(sizeKey, pager.item), snap, pager.oneByOne && styles.snapEach, slots?.item]}
                     {...(pager.copies > 1 && copy !== 1
                       ? HIDDEN_COPY
                       : IS_WEB

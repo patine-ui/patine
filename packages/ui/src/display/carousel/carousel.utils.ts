@@ -16,12 +16,21 @@ export const edgePadding = (container: number, item: number, center: boolean) =>
 export const indexAtOffset = (offset: number, step: number, total: number) =>
   step > 0 ? clamp(Math.round(offset / step), 0, total - 1) : 0;
 
-/** The slide a drag comes to rest on: the nearest, or the next one along when it was let go of at `speed`. */
-export const restIndex = (offset: number, speed: number, step: number, total: number) => {
+/** How many slides one drag may move by: as many as stand in view, so one at a time when they are as wide as the carousel. */
+export const slidesInView = (size: number, step: number, gap: number) => (step > 0 ? Math.max(1, Math.floor((size + gap) / step)) : 1);
+
+/** The first and the last slide a drag that began at `offset` can reach. */
+export const reachOf = (offset: number, step: number, total: number, most: number): readonly [first: number, last: number] => {
+  const began = indexAtOffset(offset, step, total);
+  return [Math.max(0, began - most), Math.min(Math.max(0, total - 1), began + most)];
+};
+
+/** The slide a drag comes to rest on, within its reach: the nearest, or the next one along when it was let go of at `speed`. */
+export const restIndex = (offset: number, speed: number, step: number, [first, last]: readonly [number, number]) => {
   if (step <= 0) return 0;
   const at = offset / step;
   const slide = Math.abs(speed) < FLING_SPEED ? Math.round(at) : speed > 0 ? Math.ceil(at) : Math.floor(at);
-  return clamp(slide, 0, total - 1);
+  return clamp(slide, first, last);
 };
 
 /** A rendered slide's real index. */

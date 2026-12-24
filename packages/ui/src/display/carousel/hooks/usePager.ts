@@ -21,9 +21,11 @@ import {
   edgePadding,
   indexAtOffset,
   nearestVirtual,
+  reachOf,
   recenter,
   resolveItemSize,
   restIndex,
+  slidesInView,
   stepIndex,
   toReal,
 } from '@/display/carousel/carousel.utils';
@@ -64,6 +66,7 @@ export const usePager = ({
   const item = resolveItemSize(itemWidth, size);
   // None until measured: a step of only the gap would put the first scroll, and the slide it settles on, in the wrong place.
   const step = size > 0 ? item + gap : 0;
+  const most = slidesInView(size, step, gap);
   const center = align === CAROUSEL_ALIGN.center;
   const lead = edgePadding(size, item, center);
   const trail = center ? lead : Math.max(0, size - item);
@@ -84,8 +87,13 @@ export const usePager = ({
     draggable: scrollEnabled && count > 1,
     horizontal,
     getElement: () => scrollRef.current?.getScrollableNode() as unknown as ScrollElement | null | undefined,
-    onRelease: (offset, speed) => {
-      const virtual = restIndex(flip(offset), rtl ? -speed : speed, step, total);
+    within: (from) => {
+      const [first, last] = reachOf(flip(from), step, total, most);
+      const ends = [flip(first * step), flip(last * step)];
+      return [Math.min(...ends), Math.max(...ends)];
+    },
+    onRelease: (offset, speed, from) => {
+      const virtual = restIndex(flip(offset), rtl ? -speed : speed, step, reachOf(flip(from), step, total, most));
       target.current = virtual;
       settleSoon(virtual * step);
       return flip(virtual * step);
@@ -182,6 +190,7 @@ export const usePager = ({
     slides,
     count,
     copies,
+    oneByOne: most === 1,
     index,
     horizontal,
     item,
