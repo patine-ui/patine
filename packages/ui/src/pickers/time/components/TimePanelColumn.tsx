@@ -29,6 +29,7 @@ export const TimePanelColumn = ({ column, visibleRows, theme }: TimePanelColumnP
         getItemLayout={list.getItemLayout}
         initialScrollIndex={list.initialIndex}
         showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
         style={[styles.panelList, getColumnHeight(visibleRows)]}
         testID={column.testID}
         renderItem={({ item }) => {

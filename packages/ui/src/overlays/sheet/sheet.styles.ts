@@ -1,8 +1,11 @@
 import { Platform, StyleSheet } from 'react-native';
 
-import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
+import { FOCUS_RING, MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 import { DIALOG_MARGIN, DROPDOWN_PADDING, FIELD_HEIGHT, FOCUS_EDGE, HALO_WIDTH, SHEET_MAX_WIDTH } from './sheet.constants';
+
+/** Room at the top of a scrolling body for a focus ring, which it would cut. The header's bottom padding is as much. */
+const RING_ROOM = FOCUS_RING.width + FOCUS_RING.offset;
 
 export const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
@@ -50,6 +53,9 @@ export const styles = StyleSheet.create({
   },
   content: { paddingHorizontal: 16, paddingBottom: 8 },
   compactContent: { paddingHorizontal: 8 },
+  /** Gives way to the footer on a short screen and scrolls. */
+  bodyScroll: { flexGrow: 0, flexShrink: 1, marginTop: -RING_ROOM },
+  scrolledContent: { paddingTop: RING_ROOM },
   fieldLabel: { marginBottom: 6 },
   fieldMessage: { marginTop: 4 },
   centeredMessage: { textAlign: 'center' },

@@ -6,7 +6,7 @@ import { InlinePanel } from './components/InlinePanel';
 import { SheetButton } from './components/SheetButton';
 import { Dropdown } from './Dropdown';
 import { useDropdownFit } from './hooks/useDropdownFit';
-import { FieldSheetContext, useFieldSheet } from './hooks/useFieldSheet';
+import { FieldSheetContext, InSheetContext, useFieldSheet } from './hooks/useFieldSheet';
 import { FIELD_PRESENTATION, PICKER_DROPDOWN_MIN_WIDTH } from './sheet.constants';
 import { sheetStyles, styles } from './sheet.styles';
 import type { PickerSheetProps } from './sheet.types';
@@ -42,7 +42,12 @@ export const PickerSheet = ({
     <SheetButton label={confirmLabel} onPress={onConfirm} primary disabled={confirmDisabled} theme={theme} />
   ) : undefined;
   // A sheet opened from inside this one isn't in the field.
-  const content = <FieldSheetContext.Provider value={null}>{children}</FieldSheetContext.Provider>;
+  const inSheet = presentation !== FIELD_PRESENTATION.inline && presentation !== FIELD_PRESENTATION.dropdown;
+  const content = (
+    <FieldSheetContext.Provider value={null}>
+      <InSheetContext.Provider value={inSheet}>{children}</InSheetContext.Provider>
+    </FieldSheetContext.Provider>
+  );
 
   if (presentation === FIELD_PRESENTATION.inline) {
     return (
