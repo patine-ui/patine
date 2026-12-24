@@ -115,6 +115,8 @@ export const SwipeableRow = ({
                   aria-label={actions.map(({ label }) => label).join(', ')}
                   tabIndex={-1}
                   hover={false}
+                  ripple={false}
+                  pressFeel={false}
                   pointerEvents={tab === way ? 'auto' : 'none'}
                   onPress={() => swipe.reveal(way)}
                   style={[styles.tab, way > 0 !== rtl ? styles.tabStart : styles.tabEnd]}
