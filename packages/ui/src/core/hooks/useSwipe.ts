@@ -21,6 +21,8 @@ export const useSwipe = ({ canGo, go, slide }: SwipeOptions): GestureResponderHa
   // From where the page was picked up, so it doesn't jump by the distance that told a drag from a tap.
   const pickedUp = useRef<number | undefined>(undefined);
   return useDrag({
+    // A mouse has the arrows.
+    touchOnly: true,
     onStart: () => {
       pickedUp.current = undefined;
       slide.hold();

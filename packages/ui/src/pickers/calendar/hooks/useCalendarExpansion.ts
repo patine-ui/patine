@@ -4,7 +4,10 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import type { SpringShape } from '@/core/animation/animation.types';
 import { holdAt, springTo } from '@/core/animation/feel.utils';
+import { useDragClick } from '@/core/animation/hooks/useDragClick';
 import { useRevealStyles } from '@/core/animation/hooks/useRevealStyles';
+import { IS_WEB } from '@/core/core.constants';
+import type { HostRef } from '@/core/core.types';
 import { useDrag } from '@/core/hooks/useDrag';
 import { buildMonthGrid } from '@/core/utils/date.utils';
 import type { CalendarExpansion } from '@/pickers/calendar/calendar.types';
@@ -76,19 +79,27 @@ export const useCalendarExpansion = ({
     animateTo(expanded);
   }, [expanded]);
 
+  // A mouse let go on the handle would press it too, and undo the drag.
+  const root = useRef<HostRef>(null);
+  const click = useDragClick(root, IS_WEB);
   const panHandlers = useDrag({
     vertical: true,
     onStart: () => {
+      click.hold();
       dragFrom.current = holdAt(progress);
       if (!expanded) openMonth();
     },
     onMove: ({ dy }) => progress.set(getDragProgress(dragFrom.current, dy, travel)),
     onEnd: ({ dy, vy }) => {
+      click.release();
       const open = shouldExpand(getDragProgress(dragFrom.current, dy, travel), vy, dragFrom.current);
       if (open === expanded) animateTo(open, travel ? vy / travel : 0);
       else setExpanded(open);
     },
-    onCancel: () => animateTo(expanded),
+    onCancel: () => {
+      click.release();
+      animateTo(expanded);
+    },
   });
 
   const styles = useRevealStyles(progress, { from: rowHeight, to: grid.length * rowHeight, offset: row * rowHeight });
@@ -96,6 +107,7 @@ export const useCalendarExpansion = ({
   return {
     showsMonth,
     grid,
+    root,
     panHandlers,
     clipStyle: styles.clip,
     gridStyle: showsMonth ? styles.content : undefined,

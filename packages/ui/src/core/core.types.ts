@@ -342,6 +342,8 @@ export interface AdjustableOptions {
 export interface DragOptions {
   /** Claim drags that are clearly up or down, rather than sideways. Default: false */
   vertical?: boolean;
+  /** Leave a mouse's drags alone, where buttons do the same: nothing would say that it can. Default: false */
+  touchOnly?: boolean;
   /** The drag is claimed */
   onStart?: () => void;
   onMove?: (gesture: PanResponderGestureState) => void;

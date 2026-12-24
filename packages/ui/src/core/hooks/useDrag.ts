@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 
+import { IS_WEB } from '@/core/core.constants';
 import type { DragOptions, PanHandlers } from '@/core/core.types';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { isHorizontalSwipe, isVerticalSwipe } from '@/core/utils/swipe.utils';
@@ -14,7 +15,11 @@ export const useDrag = (options: DragOptions): PanHandlers => {
   const scale = useRef(1);
   return useRef(
     createPanResponder({
-      onMoveShouldSetPanResponder: (_, g) => (latest.current.vertical ? isVerticalSwipe(g.dx, g.dy) : isHorizontalSwipe(g.dx, g.dy)),
+      onMoveShouldSetPanResponder: (e, g) => {
+        const { vertical, touchOnly } = latest.current;
+        if (touchOnly && IS_WEB && (e.nativeEvent as { type?: string }).type?.startsWith('mouse')) return false;
+        return vertical ? isVerticalSwipe(g.dx, g.dy) : isHorizontalSwipe(g.dx, g.dy);
+      },
       onPanResponderGrant: (e) => {
         scale.current = toLayoutScale(e.currentTarget);
         latest.current.onStart?.();

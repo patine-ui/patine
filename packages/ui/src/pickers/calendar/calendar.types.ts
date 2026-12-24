@@ -2,7 +2,7 @@ import type React from 'react';
 import type { GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
 
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DeepPartial, FocusGrid, ValueOf } from '@/core/core.types';
+import type { DeepPartial, FocusGrid, HostRef, ValueOf } from '@/core/core.types';
 import type { ChoiceListProps } from '@/inputs/segmented/segmented.types';
 import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, WEEKDAY_FORMAT } from './calendar.constants';
 
@@ -98,7 +98,7 @@ export interface CalendarBaseProps extends ThemableProps {
   showOutsideDays?: boolean;
   /** Always render 6 weeks to keep the height stable. Default: true */
   fixedWeeks?: boolean;
-  /** Swipe left/right to change months. Default: true */
+  /** Swipe left or right to change months; a mouse has the arrows. Default: true */
   enableSwipe?: boolean;
   /** Tap the title to jump by month / year. Default: true */
   enableQuickJump?: boolean;
@@ -199,6 +199,8 @@ export interface CalendarExpansion {
   /** The month grid is drawn: open, or animating */
   showsMonth: boolean;
   grid: Date[][];
+  /** For the view the handlers are on */
+  root: React.RefObject<HostRef | null>;
   /** Dragging down or up opens or folds the month, which follows the finger */
   panHandlers: GestureResponderHandlers;
   /** Clips the grid to one row folded and all of them open */

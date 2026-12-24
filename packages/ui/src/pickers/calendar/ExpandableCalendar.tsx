@@ -91,7 +91,7 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
           slots={slots}
         />
       ) : null}
-      <View {...(enableSwipe ? expansion.panHandlers : {})}>
+      <View ref={expansion.root} {...(enableSwipe ? expansion.panHandlers : {})}>
         {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
         <FeelView style={[styles.expandClip, expansion.clipStyle]}>
           <FeelView style={expansion.gridStyle}>
