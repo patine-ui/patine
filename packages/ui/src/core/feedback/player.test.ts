@@ -7,8 +7,6 @@ const expo = {
   selectionAsync: jest.fn(async () => {}),
   impactAsync: jest.fn(async (_style: string) => {}),
   notificationAsync: jest.fn(async (_type: string) => {}),
-  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
-  NotificationFeedbackType: { Success: 'success', Error: 'error' },
 };
 const missing = () => {
   throw new Error("Cannot find module 'expo-haptics'");
