@@ -97,7 +97,7 @@ export type FeedbackEvent =
 export interface FeedbackOptions {
   /** Default true */
   sound?: boolean;
-  /** How loud, 0 to 1, on top of each sound's own quietness. Default 1 */
+  /** How loud, 0 to 1, on top of each sound's own quietness. Default 0.5 */
   volume?: number;
   /** Default true, where there is something to do it with */
   haptics?: boolean;

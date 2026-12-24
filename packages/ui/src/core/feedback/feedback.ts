@@ -1,5 +1,5 @@
 import { clamp01 } from '@/core/utils/track.utils';
-import { EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
+import { DEFAULT_VOLUME, EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
 import type { CustomSound, FeedbackEvent, HapticName, PlayOptions, SoundName, SoundVoice } from './feedback.types';
 import { defaultPlayers } from './player';
 import { getFeedback } from './settings';
@@ -28,7 +28,7 @@ export const playSound = (sound: SoundName | CustomSound, { volume = 1, rate = 1
   given += 1;
   const options = getFeedback();
   const player = options.playSound ?? defaultPlayers.playSound;
-  const loud = volume * clamp01(options.volume ?? 1);
+  const loud = volume * clamp01(options.volume ?? DEFAULT_VOLUME);
   if (options.sound === false || !player || loud === 0) return;
   const name = typeof sound === 'string' ? sound : sound.name;
   const now = Date.now();
