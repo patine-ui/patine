@@ -1,18 +1,21 @@
 import { FeelView } from '@/core/animation/feel';
+import { InkRing } from '@/core/components/InkRing';
+import { ringShape } from '@/core/components/ring.utils';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
-import { FullMark } from './components/FullMark';
-import { useProgressCircle } from './hooks/useProgressCircle';
-import { CIRCLE_SIZE } from './progress.constants';
-import { styles, themed } from './progress.styles';
+import { CompletionMark } from '@/feedback/completion/components/CompletionMark';
+import { Amount } from './components/Amount';
+import { useCircle } from './hooks/useCircle';
+import { CIRCLE_SIZE, PROGRESS_LOOK } from './progress.constants';
+import { styles } from './progress.styles';
 import type { ProgressCircleProps } from './progress.types';
-import { getArcShape, getMarkSize, getProgressReading } from './progress.utils';
+import { getCoreShape, getProgressReading } from './progress.utils';
 
 /**
- * Progress as a ring that fills clockwise from the top, with the percentage or anything else in the middle; without a
- * `value`, a quarter of it turns. Drawn with views, so it needs no SVG.
+ * Progress as a ring of ink that fills clockwise from the top, with the percentage or anything else in the middle, where the mark lands
+ * at the end; without a `value` the ink runs round. Drawn with views, so it needs no SVG.
  */
 export const ProgressCircle = ({
   value,
@@ -20,6 +23,8 @@ export const ProgressCircle = ({
   showValue = false,
   formatValue,
   showCompletion = false,
+  status,
+  statusLabels,
   size = CIRCLE_SIZE,
   thickness = Math.max(2, Math.round(size / 10)),
   color = 'primary',
@@ -30,27 +35,25 @@ export const ProgressCircle = ({
 }: ProgressCircleProps) => {
   const theme = useTheme(themeProp);
   const reading = getProgressReading({ value, max, formatValue });
-  const full = showCompletion && reading.ratio === 1;
-  const circle = useProgressCircle(reading.ratio, theme);
-  const shape = getArcShape(size, thickness, theme.colors[color]);
+  const { ring, breath, ends, mark } = useCircle({ ratio: reading.ratio, status, showCompletion, theme, size, thickness });
+  const track = ringShape(size, thickness, theme.colors[PROGRESS_LOOK.track]);
+  const middle =
+    children ??
+    (showValue ? (
+      <Text theme={theme} size={size < 64 ? 'xs' : 'md'} weight="semibold" font="numeric">
+        {reading.text}
+      </Text>
+    ) : null);
   return (
-    <View {...reading.a11y} style={[styles.circle, shape.box, style]} {...rest}>
-      <View style={[styles.ring, shape.ring, themed(theme).ring]} />
-      <FeelView style={[styles.ring, shape.box, circle.ring]}>
-        <View style={[styles.half, shape.rightHalf]}>
-          <FeelView style={[shape.ring, styles.arc, shape.rightArc, circle.right]} />
-        </View>
-        <View style={[styles.half, shape.leftHalf]}>
-          <FeelView style={[shape.ring, styles.arc, shape.leftArc, circle.left]} />
-        </View>
+    <View {...reading.a11y} style={[styles.circle, cs.ltr, track.box, style]} {...rest}>
+      <View style={[styles.ring, track.ring]} />
+      <FeelView style={[styles.ring, breath]}>
+        <InkRing ring={ring} size={size} stroke={thickness} color={theme.colors[color]} />
       </FeelView>
-      {children ??
-        (showValue && !full ? (
-          <Text theme={theme} size={size < 64 ? 'xs' : 'md'} weight="semibold" font="numeric">
-            {reading.text}
-          </Text>
-        ) : null)}
-      {showCompletion ? <FullMark full={full} size={getMarkSize(size, thickness)} theme={theme} style={cs.fill} /> : null}
+      {middle ? <Amount given={mark !== 'idle'}>{middle}</Amount> : null}
+      {ends ? (
+        <CompletionMark status={mark} statusLabels={statusLabels} shape={getCoreShape(size, thickness)} theme={theme} style={styles.ring} />
+      ) : null}
     </View>
   );
 };

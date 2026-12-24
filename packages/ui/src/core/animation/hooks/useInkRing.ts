@@ -67,14 +67,15 @@ const appear = ({ opacity, scale }: Presence, snap: Move['springs']['snap'], dis
   scale.set(withSpring(1, snap));
 };
 
-/** Jumps to the state's last frame: reduce motion is on. */
+/** Jumps to the state's last frame: reduce motion is on. A ring that would run is a whole one, still. */
 const jump = (ink: Ink, { opacity, scale, drop }: Presence, state: InkRingState, at: number) => {
   'worklet';
-  if (state === 'closed' || state === 'value') placeInk(ink, state === 'closed' ? 1 : at);
+  if (state === 'closed' || state === 'value' || state === 'orbit') placeInk(ink, state === 'value' ? at : 1);
   if (state === 'held') holdInk(ink);
   drop.set(0);
   scale.set(1);
-  opacity.set(state === 'closed' || (state === 'value' && at > 0) ? 1 : state === 'held' ? HELD_OPACITY : 0);
+  const seen = state === 'closed' || state === 'orbit' || (state === 'value' && at > 0);
+  opacity.set(state === 'held' ? HELD_OPACITY : seen ? 1 : 0);
 };
 
 /** Takes the ink to a state from wherever it is. Setting a value ends what it was doing, so there's no timeline to undo. */

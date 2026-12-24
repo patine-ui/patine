@@ -409,3 +409,34 @@ export interface LandingOptions {
   /** One that mounts on is there already, still. Default: false */
   settled?: boolean;
 }
+
+/** What ink on a track is doing. See `useInkTrack`. */
+export type InkTrackState = 'known' | 'unknown' | 'held';
+
+export interface InkTrackOptions {
+  /** What an amount moves on; it stops on arriving, whatever the spring */
+  spring: SpringShape;
+  /** The theme's, for the trail to pay out on */
+  heavy: SpringShape;
+  rtl: boolean;
+}
+
+/** For `useTick`. */
+export interface TickOptions {
+  /** How much a tick swells it, as a share of its size. Default: 0.05 */
+  swell?: number;
+  /** Swell its height alone. Default: 'both' */
+  axis?: 'both' | 'y';
+  /** From `useShakeOffset`, for a view that is shaken too: one view takes one animated transform */
+  shake?: SharedValue<number>;
+}
+
+/** For `usePulseStyle`. */
+export interface PulseStyleOptions {
+  /** Breathe while true, and come back up when it's over. Default: true */
+  active?: boolean;
+  /** How far it dims. Default: `PULSE.min` */
+  min?: number;
+  /** What it rests at instead when reducing motion. Default: 1 */
+  still?: number;
+}

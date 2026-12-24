@@ -395,6 +395,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'value', options: ['indeterminate', 0, 25, 60, 100], unset: 'indeterminate', default: null, initial: 60 },
       { prop: 'showValue', options: [false, true], initial: true },
+      { prop: 'status', options: ['none', 'pending', 'success', 'error'], unset: 'none' },
       { prop: 'showCompletion', options: [false, true] },
       { prop: 'max', options: [100, 200], default: 100 },
       { prop: 'height', options: ['auto', 4, 8, 12], unset: 'auto' },
@@ -408,6 +409,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'value', options: ['indeterminate', 0, 25, 60, 100], unset: 'indeterminate', default: null, initial: 60 },
       { prop: 'showValue', options: [false, true], initial: true },
+      { prop: 'status', options: ['none', 'pending', 'success', 'error'], unset: 'none' },
       { prop: 'showCompletion', options: [false, true] },
       { prop: 'size', options: [24, 48, 96], default: 48, initial: 96 },
       { prop: 'thickness', options: ['auto', 3, 6, 12], unset: 'auto' },

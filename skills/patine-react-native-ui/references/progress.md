@@ -18,6 +18,8 @@ max?: number
 showValue?: boolean
 formatValue?: (value: number, max: number) => string
 showCompletion?: boolean
+status?: 'idle' | 'pending' | 'success' | 'error'
+statusLabels?: CompletionProps['statusLabels']
 ```
 
 **ProgressCircle**
@@ -30,4 +32,6 @@ max?: number
 showValue?: boolean
 formatValue?: (value: number, max: number) => string
 showCompletion?: boolean
+status?: 'idle' | 'pending' | 'success' | 'error'
+statusLabels?: CompletionProps['statusLabels']
 ```

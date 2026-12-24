@@ -1,23 +1,36 @@
-import { useFillStyle } from '@/core/animation/hooks/useFillStyle';
-import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
-import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
-import { useSweepStyle } from '@/core/animation/hooks/useSweepStyle';
-import type { Theme } from '@/core/theme/theme.types';
-import { INDETERMINATE_SHARE } from '@/feedback/progress/progress.constants';
+import { useRef } from 'react';
 
-/** The fill's width on a spring, or the sweeping segment's position while the amount is unknown. */
-export const useProgress = (ratio: number | null, theme: Theme) => {
-  const indeterminate = ratio === null;
-  const fill = useFillStyle(useSpringTo(ratio ?? 0, theme.motion.springs.heavy));
-  const sweep = useSweepStyle(indeterminate, INDETERMINATE_SHARE);
-  const reduced = useReducedMotion();
+import { usePulseStyle } from '@/core/animation/hooks/usePulseStyle';
+import { useStall } from '@/core/animation/hooks/useStall';
+import type { Theme } from '@/core/theme/theme.types';
+import type { CompletionStatus } from '@/feedback/completion/completion.types';
+import { PROGRESS_LOOK } from '@/feedback/progress/progress.constants';
+import { getProgressWork } from '@/feedback/progress/progress.utils';
+
+export interface ProgressOptions {
+  ratio: number | null;
+  status: CompletionStatus | undefined;
+  showCompletion: boolean;
+  theme: Theme;
+}
+
+/** What a bar and a ring share: what the ink does, on which spring, and how it breathes when no new amount comes. */
+export const useProgress = ({ ratio, status, showCompletion, theme }: ProgressOptions) => {
+  const work = getProgressWork({ ratio, status, showCompletion });
+  const { state, at, waiting } = work;
+  const stalled = useStall(ratio, waiting, PROGRESS_LOOK.stallMs);
+  const unknown = state === 'unknown';
+  const breath = usePulseStyle({
+    active: stalled,
+    min: PROGRESS_LOOK.stallOpacity,
+    still: unknown ? PROGRESS_LOOK.unknownStill : stalled ? PROGRESS_LOOK.stallStill : 1,
+  });
+  // Going down is a reset, and plainly one.
+  const was = useRef({ at, down: false });
+  if (was.current.at !== at) was.current = { at, down: at < was.current.at };
   return {
-    indeterminate,
-    /** The determinate fill's style */
-    fill,
-    // Reduced motion holds a still, full-width segment instead of one parked off the end.
-    segment: reduced
-      ? { start: '0%' as const, width: '100%' as const, opacity: 0.5 }
-      : [{ width: `${INDETERMINATE_SHARE * 100}%` as const }, sweep],
+    ...work,
+    breath,
+    spring: was.current.down ? theme.motion.springs.snap : PROGRESS_LOOK.spring,
   };
 };

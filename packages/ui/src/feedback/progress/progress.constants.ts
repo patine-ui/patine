@@ -1,14 +1,25 @@
 import type { ProgressLook } from './progress.types';
 
-export const PROGRESS_LOOK: ProgressLook = { height: 8, fill: 'primary', track: 'fill' };
+export const PROGRESS_LOOK: ProgressLook = {
+  height: 8,
+  fill: 'primary',
+  track: 'fill',
+  danger: 'danger',
+  /** Critically damped, and not the theme's: a bar that passes its value has lied. */
+  spring: { mass: 1, stiffness: 120, damping: 22 },
+  stallMs: 2500,
+  stallOpacity: 0.55,
+  /** With reduce motion, in place of the breath and of the stroke that runs. */
+  stallStill: 0.7,
+  unknownStill: 0.5,
+  /** How much taller the track is as the bar lands on its end. */
+  thump: 0.3,
+};
 
-/** How much of the track the moving segment covers while indeterminate. */
-export const INDETERMINATE_SHARE = 0.4;
-
-/** How much of the ring the turning arc covers, and how long a turn takes, while indeterminate. */
-export const CIRCLE_SHARE = 0.25;
-export const CIRCLE_TURN_MS = 1000;
 export const CIRCLE_SIZE = 48;
 
-/** The room between a ring and the check drawn in it, on each side, in points. */
-export const MARK_ROOM = 4;
+/** A ring smaller than this has no room for a mark. */
+export const CORE_FROM = 32;
+
+/** The amount gives its place to the mark in this long, in ms. */
+export const TEXT_OUT_MS = 120;

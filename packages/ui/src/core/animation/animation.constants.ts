@@ -55,9 +55,6 @@ export const PULSE = { min: 0.45, period: 1600 } as const;
 /** A text caret's on and off time, in ms. */
 export const BLINK_MS = 500;
 
-/** One sweep of an indeterminate progress bar, in ms. */
-export const SWEEP_MS = 1400;
-
 /** One lap of the ink a wait is drawn with, in ms: see `orbit.utils.ts`. */
 export const ORBIT_MS = 1200;
 

@@ -11,7 +11,6 @@ export {
   ROW_FEEL,
   SIGNATURE_SPRINGS,
   SPRING,
-  SWEEP_MS,
   USE_NATIVE_DRIVER,
 } from './animation.constants';
 export type {
@@ -38,7 +37,6 @@ export { useAngleStyle } from './hooks/useAngleStyle';
 export { useAnimatedTo } from './hooks/useAnimatedTo';
 export { useAnimatedToggle } from './hooks/useAnimatedToggle';
 export { useAnimatedValue } from './hooks/useAnimatedValue';
-export { useArcStyles } from './hooks/useArcStyles';
 export { useArriveOn } from './hooks/useArriveOn';
 export { useArriveStyle } from './hooks/useArriveStyle';
 export { useAwayStyle } from './hooks/useAwayStyle';
@@ -52,12 +50,12 @@ export { useCycle } from './hooks/useCycle';
 export { useDragClick } from './hooks/useDragClick';
 export { useDragGesture } from './hooks/useDragGesture';
 export { useEaseTo } from './hooks/useEaseTo';
-export { useFillStyle } from './hooks/useFillStyle';
 export { useGlide } from './hooks/useGlide';
 export { type GlideDrag, useGlideDrag } from './hooks/useGlideDrag';
 export { useGlowStyle } from './hooks/useGlowStyle';
 export { useHoverTransition } from './hooks/useHoverTransition';
 export { useInkRing } from './hooks/useInkRing';
+export { useInkTrack } from './hooks/useInkTrack';
 export { useItemPresence } from './hooks/useItemPresence';
 export { useKeyboardHeight } from './hooks/useKeyboardHeight';
 export { useLanding } from './hooks/useLanding';
@@ -70,6 +68,7 @@ export { usePressFeel } from './hooks/usePressFeel';
 export { usePulledStyle } from './hooks/usePulledStyle';
 export { usePulse } from './hooks/usePulse';
 export { usePulseStyle } from './hooks/usePulseStyle';
+export { useReached } from './hooks/useReached';
 export { useReachStyle } from './hooks/useReachStyle';
 export { useReducedMotion } from './hooks/useReducedMotion';
 export { useRevealStyles } from './hooks/useRevealStyles';
@@ -92,7 +91,6 @@ export { useSpringTo } from './hooks/useSpringTo';
 export { useStall } from './hooks/useStall';
 export { useStretchStyle } from './hooks/useStretchStyle';
 export { useStrokeStyle } from './hooks/useStrokeStyle';
-export { useSweepStyle } from './hooks/useSweepStyle';
 export { useTick } from './hooks/useTick';
 export { useTurning } from './hooks/useTurning';
 export { useTurnStyle } from './hooks/useTurnStyle';

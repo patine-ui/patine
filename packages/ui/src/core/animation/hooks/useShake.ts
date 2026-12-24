@@ -10,8 +10,8 @@ import { springTo, webDeps } from '@/core/animation/feel.utils';
 /** Too little to see, in points. */
 const SHAKE_START = 0.01;
 
-/** Knocks a view sideways once when `cause` turns on or becomes another one, and lets the spring bring it back. Not for one it mounts with. */
-export const useShake = (cause: string | boolean | undefined, spring: SpringShape) => {
+/** `useShake`'s own move, in points, for a view that has another animated transform to put it in. */
+export const useShakeOffset = (cause: string | boolean | undefined, spring: SpringShape) => {
   const x = useSharedValue(0);
   const last = useRef(cause);
   useEffect(() => {
@@ -22,5 +22,11 @@ export const useShake = (cause: string | boolean | undefined, spring: SpringShap
     x.set(-SHAKE_START);
     springTo(x, 0, spring, { velocity: SHAKE_SPEED });
   }, [cause, spring, x]);
+  return x;
+};
+
+/** Knocks a view sideways once when `cause` turns on or becomes another one, and lets the spring bring it back. Not for one it mounts with. */
+export const useShake = (cause: string | boolean | undefined, spring: SpringShape) => {
+  const x = useShakeOffset(cause, spring);
   return useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }), webDeps([x])) as unknown as ViewStyle;
 };

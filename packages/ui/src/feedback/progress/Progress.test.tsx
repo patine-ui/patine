@@ -1,5 +1,6 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 
+import { setFeedback } from '@/core/feedback/feedback';
 import { Text } from '@/core/primitives/Text';
 import { Progress } from './Progress';
 import { ProgressCircle } from './ProgressCircle';
@@ -38,14 +39,12 @@ describe('Progress with text', () => {
 });
 
 describe('showCompletion', () => {
-  it('draws the check only once it is full, beside the bar’s value and in place of the ring’s', async () => {
+  it('draws the check only once it is full, in the place of the value', async () => {
     await render(<Progress value={90} label="Uploading" showValue showCompletion />);
     expect(screen.queryByRole('img')).toBeNull();
     await screen.rerender(<Progress value={100} label="Uploading" showValue showCompletion />);
-    expect(screen.getByText('100%')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
     await screen.rerender(<ProgressCircle value={100} showValue showCompletion />);
-    expect(screen.queryByText('100%')).toBeNull();
     expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
   });
 
@@ -53,6 +52,47 @@ describe('showCompletion', () => {
     await render(<ProgressCircle value={100} showValue />);
     expect(screen.getByText('100%')).toBeTruthy();
     expect(screen.queryByRole('img')).toBeNull();
+  });
+});
+
+describe('status', () => {
+  const playSound = jest.fn();
+  const played = () => playSound.mock.calls.map(([name]) => name);
+  const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+  // One clock for them all: the same sound twice in a moment is played once, and a new clock would start before the last sound.
+  beforeAll(() => jest.useFakeTimers());
+  afterAll(() => jest.useRealTimers());
+  beforeEach(() => {
+    jest.advanceTimersByTime(1000);
+    playSound.mockClear();
+    setFeedback({ sound: true, playSound });
+  });
+  afterEach(() => {
+    setFeedback({ sound: undefined, playSound: undefined });
+  });
+
+  it.each([
+    ['bar', Progress],
+    ['ring', ProgressCircle],
+  ])('ends a %s in a check whatever the value, or in a cross where it stood', async (_, Shape) => {
+    await render(<Shape value={61} showValue status="pending" />);
+    await screen.rerender(<Shape value={61} showValue status="error" statusLabels={{ error: 'Upload failed' }} />);
+    expect(screen.getByRole('img', { name: 'Upload failed' })).toBeTruthy();
+    expect(screen.getByRole('progressbar').props['aria-valuenow']).toBe(61);
+    expect(played()).toEqual(['error']);
+    await screen.rerender(<Shape value={61} showValue status="pending" />);
+    expect(screen.queryByRole('img')).toBeNull();
+    await screen.rerender(<Shape value={61} showValue status="success" />);
+    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
+    await wait(300);
+    expect(played()).toEqual(['error', 'success']);
+  });
+
+  it('says nothing for one that mounts full', async () => {
+    await render(<Progress value={100} showValue status="success" />);
+    await wait(3000);
+    expect(screen.getByRole('img', { name: 'Done' })).toBeTruthy();
+    expect(played()).toEqual([]);
   });
 });
 
