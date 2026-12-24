@@ -35,12 +35,16 @@ None of these is in `patine-ui`. `npx patine add <item>` writes `components/pati
 - **Orbit** `orbit`: Integrations that circle a hub and connect in place. Exports Orbit. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Arc Menu** `arc-menu`: Hold anything and its actions spring out in an arc under the finger. Exports ArcMenu. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Morph Dock** `morph-dock`: A tab bar whose centre button grows into a panel and folds back. Exports MorphDock. Needs react-native-gesture-handler, react-native-reanimated, react-native-worklets.
-- **Pay Slider** `pay-slider`: Slide to pay: copper while the payment runs, then a tick. Exports PaySlider. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
+- **Pay Slider** `pay-slider`: Slide to pay: copper while the payment runs, then a check. Exports PaySlider. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
 - **Patina Card** `patina-card`: A metal card that turns green with age and polishes under a finger. Exports PatinaCard. Needs @shopify/react-native-skia, react-native-gesture-handler, react-native-reanimated, react-native-worklets.
 
 ## Blocks
 
 - **Kanban** `kanban`: A board of cards the user carries from column to column, and the others make room. Exports Kanban. Needs react-native-gesture-handler, react-native-reanimated, react-native-svg, react-native-worklets.
+- **AI Composer** `ai-composer`: The box an assistant is asked in: files, commands, models, and a line for what comes next. Exports AiComposer. Needs react-native-reanimated, react-native-svg, react-native-worklets.
+- **AI Thread** `ai-thread`: What you ask rises to the top, and the answer grows into the room under it. Exports AiThread. Needs react-native-reanimated, react-native-svg.
+- **AI Answer** `ai-answer`: Thinking, tools, tables and code, written at the pace you read. Exports AiAnswer. Needs react-native-reanimated, react-native-svg.
+- **Agent Ask** `agent-ask`: What an agent may do, and what it can’t know. Exports AgentApproval, AgentQuestions. Needs react-native-reanimated, react-native-svg.
 
 ## Screens
 

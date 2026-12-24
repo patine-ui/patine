@@ -17,7 +17,7 @@ const NOT_NEEDED = /^(react|react-native|patine-ui|@patine-ui\/.+)(\/|$)/;
 
 /**
  * Where each kind lives: its folder in pro/src, and the constants of the site that list it. A folder without a page there isn't
- * announced yet, so it's left out and named in the output. Blocks have no pages yet: their list is read from the day it's there.
+ * announced yet, so it's left out and named in the output.
  */
 const KINDS = [
   { category: 'signature piece', folder: 'signature', at: 'signature', list: 'signature/pieces.constants.ts', name: 'PIECES' },

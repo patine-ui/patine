@@ -15,6 +15,11 @@ describe('pro', () => {
     expect(searchProPages('receipt', 3, ['Receipt']).some((line) => line.includes('] Receipt:'))).toBe(false);
   });
 
+  it('finds the blocks, by what they are for', () => {
+    expect(searchProPages('approve agent')[0]).toContain('[Pro block] Agent Ask');
+    expect(proPageOf('AgentApproval').item).toBe('agent-ask');
+  });
+
   it('says nothing for a question that only shares small words with it', () => {
     expect(searchProPages('date range with a minimum stay')).toEqual([]);
   });

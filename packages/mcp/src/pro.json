@@ -329,7 +329,7 @@
       "item": "pay-slider",
       "category": "signature piece",
       "tags": "react native slide to pay button",
-      "description": "Slide to pay: copper while the payment runs, then a tick.",
+      "description": "Slide to pay: copper while the payment runs, then a check.",
       "exports": ["PaySlider"],
       "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/pay-slider"
@@ -353,6 +353,46 @@
       "exports": ["Kanban"],
       "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/kanban"
+    },
+    {
+      "name": "AI Composer",
+      "item": "ai-composer",
+      "category": "block",
+      "tags": "AI Composer",
+      "description": "The box an assistant is asked in: files, commands, models, and a line for what comes next.",
+      "exports": ["AiComposer"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/ai-composer"
+    },
+    {
+      "name": "AI Thread",
+      "item": "ai-thread",
+      "category": "block",
+      "tags": "AI Thread",
+      "description": "What you ask rises to the top, and the answer grows into the room under it.",
+      "exports": ["AiThread"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/blocks/ai-thread"
+    },
+    {
+      "name": "AI Answer",
+      "item": "ai-answer",
+      "category": "block",
+      "tags": "AI Answer",
+      "description": "Thinking, tools, tables and code, written at the pace you read.",
+      "exports": ["AiAnswer"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/blocks/ai-answer"
+    },
+    {
+      "name": "Agent Ask",
+      "item": "agent-ask",
+      "category": "block",
+      "tags": "Agent Ask",
+      "description": "What an agent may do, and what it can’t know.",
+      "exports": ["AgentApproval", "AgentQuestions"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/blocks/agent-ask"
     },
     {
       "name": "Banking",
