@@ -24,12 +24,12 @@ describe('sortable utils', () => {
 
   it('finds where a dragged row lands from its middle', () => {
     expect(dropIndex(rows, 0, 0)).toBe(0);
-    expect(dropIndex(rows, 0, 40)).toBe(0);
-    expect(dropIndex(rows, 0, 70)).toBe(1);
+    expect(dropIndex(rows, 0, 30)).toBe(0);
+    expect(dropIndex(rows, 0, 40)).toBe(1);
     expect(dropIndex(rows, 0, 200)).toBe(3);
     expect(dropIndex(rows, 3, -200)).toBe(0);
     expect(dropIndex(rows, 2, -30)).toBe(2);
-    expect(dropIndex(rows, 2, -70)).toBe(1);
+    expect(dropIndex(rows, 2, -40)).toBe(1);
   });
 
   it('shifts the rows between the old and new place', () => {

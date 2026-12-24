@@ -18,14 +18,15 @@ export const rowSpan = (layouts: readonly RowLayout[], from: number) => {
   return row.height;
 };
 
-/** Where the lifted row would land: one place after every other row whose middle is above its own. */
+/** Where the lifted row would land: a neighbour gives way once the edge coming at it passes its middle. */
 export const dropIndex = (layouts: readonly RowLayout[], from: number, offset: number) => {
   const row = layouts[from];
   if (!row) return from;
-  const middle = row.y + row.height / 2 + offset;
+  const top = row.y + offset;
+  const bottom = top + row.height;
   let index = 0;
   layouts.forEach((other, i) => {
-    if (i !== from && other.y + other.height / 2 < middle) index++;
+    if (i !== from && other.y + other.height / 2 < (i < from ? top : bottom)) index++;
   });
   return index;
 };
