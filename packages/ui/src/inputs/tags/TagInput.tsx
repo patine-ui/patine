@@ -75,7 +75,7 @@ export const TagInput = (props: TagInputProps) => {
           styles={{
             label: slots?.label,
             helperText: slots?.helperText,
-            field: [wrap && styles.wrap, styles.field, slots?.field],
+            field: [wrap && drawn.length > 0 && styles.wrap, styles.field, slots?.field],
             input: [editable || tags.length === 0 ? styles.input : styles.inputIdle, slots?.input],
           }}
         />
