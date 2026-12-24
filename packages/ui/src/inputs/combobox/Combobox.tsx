@@ -38,6 +38,8 @@ export const Combobox = <T,>(props: ComboboxProps<T>) => {
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete="off"
+          // Typing over a choice starts a new search instead of adding to its name.
+          selectTextOnFocus
           {...rest}
           {...comboboxProps(open && shown.length > 0, listId, active)}
           {...input}

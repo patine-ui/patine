@@ -13,6 +13,11 @@ const rows = () => screen.queryAllByRole('button').map((row) => row.props['aria-
 const open = () => fireEvent(field(), 'focus');
 
 describe('Combobox', () => {
+  it('selects the chosen text on focus, so typing replaces it', async () => {
+    await render(<Combobox label="City" options={CITIES} defaultValue="Lisbon" />);
+    expect(field().props.selectTextOnFocus).toBe(true);
+  });
+
   it('opens on focus, filters as you type, and keeps what you pick', async () => {
     const onValueChange = jest.fn();
     const onInputChange = jest.fn();
