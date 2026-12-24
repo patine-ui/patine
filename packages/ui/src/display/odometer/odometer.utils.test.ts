@@ -1,4 +1,5 @@
-import { lineOf, toPlaces } from './odometer.utils';
+import { lightTheme } from '@/core/theme/theme.constants';
+import { getOdometerText, lineOf, toPlaces } from './odometer.utils';
 
 describe('toPlaces', () => {
   it('tells digits from the rest', () => {
@@ -27,6 +28,20 @@ describe('toPlaces', () => {
         .map((place) => place.char)
         .join('')
     ).toBe('₪\u00A01,234');
+  });
+});
+
+describe('getOdometerText', () => {
+  const { typography } = lightTheme;
+
+  it('draws a step of the scale as it is', () => {
+    expect(getOdometerText(typography, 'md')).toEqual({ size: 'md', line: { lineHeight: 20 } });
+  });
+
+  it('draws a size in points past the scale, as tight as its largest step', () => {
+    const { line } = getOdometerText(typography, 120);
+    expect(line).toMatchObject({ fontSize: 120, lineHeight: 150 });
+    expect(line.letterSpacing).toBeCloseTo(-3.6);
   });
 });
 

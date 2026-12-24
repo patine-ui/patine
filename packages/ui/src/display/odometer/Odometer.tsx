@@ -13,13 +13,13 @@ import type { OdometerProps } from './odometer.types';
  * label. With reduce motion it changes at once.
  */
 export const Odometer = (props: OdometerProps) => {
-  const { value: _value, format: _format, size = 'md', weight = 'semibold', color = 'text', theme, style, ...rest } = props;
-  const { text, places, height, line } = useOdometer(props);
+  const { value: _value, format: _format, size: _size, weight = 'semibold', color = 'text', theme, style, ...rest } = props;
+  const { text, places, height, look: type } = useOdometer(props);
   const look = {
-    size,
+    size: type.size,
     weight,
     color,
-    style: line,
+    style: type.line,
   };
   return (
     <ThemeScope theme={theme}>

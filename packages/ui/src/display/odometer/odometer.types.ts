@@ -2,11 +2,11 @@ import type { StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
 
 import type { ThemableProps } from '@/core/core.types';
 import type { TextProps } from '@/core/primitives/primitives.types';
+import type { TextSize } from '@/core/theme/theme.types';
 
-export interface OdometerProps
-  extends Omit<ViewProps, 'children' | 'style' | 'role'>,
-    ThemableProps,
-    Pick<TextProps, 'size' | 'weight' | 'color'> {
+export interface OdometerProps extends Omit<ViewProps, 'children' | 'style' | 'role'>, ThemableProps, Pick<TextProps, 'weight' | 'color'> {
+  /** A step of the theme's type scale, or a size in points for a hero number. Default: 'md' */
+  size?: TextSize | number;
   /** The number. Each digit that changes rolls to its new place */
   value: number;
   /** Turns the value into text, such as an `Intl.NumberFormat`'s `format`. Default: the number as is */
