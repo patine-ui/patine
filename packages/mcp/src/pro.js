@@ -31,7 +31,7 @@ const proPageOf = (name) => {
 const proHeader = (page) => {
   const needs = page.needs.join(' ');
   return [
-    `Patine ${page.free ? '' : 'Pro '}${page.category}, not part of patine-ui.${page.free ? " It's a free piece, but it only comes through the Pro registry today, which asks for a license key." : ''}`,
+    `Patine ${page.free ? '' : 'Pro '}${page.category}, not part of patine-ui.${page.free ? " It's a free piece, but the package it's built on only comes through the Pro registry today, which asks for a license key." : ''}`,
     `Add: \`${addCommand(page)}\` (needs a license: ${PRICING}; the user runs \`npx patine login\` first)`,
     `Import: \`${importOf(page)}\``,
     `Exports: ${page.exports.join(', ')}`,
