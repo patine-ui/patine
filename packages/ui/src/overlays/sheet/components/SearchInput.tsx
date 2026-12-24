@@ -1,14 +1,15 @@
-import { useState } from 'react';
-
 import { useFocus } from '@/core/a11y/hooks/useFocus';
 import { SEARCH_FIELD_ARROWS } from '@/core/a11y/keyboard.utils';
+import { styles as shared, themed } from '@/core/components/components.styles';
+import { SearchIcon } from '@/core/components/SearchIcon';
 import type { SearchInputProps } from '@/core/core.types';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
-import { styles as shared, themed } from './components.styles';
-import { SearchIcon } from './SearchIcon';
+import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
+import { styles } from '@/overlays/sheet/sheet.styles';
+import { FieldEdge } from './FieldEdge';
 
-/** An outlined search field with a magnifier, ringed in the primary color while focused. */
+/** An outlined search field with a magnifier. Its edge answers a mouse and the caret as a TextField's does. */
 export const SearchInput = ({
   value,
   onChangeText,
@@ -21,14 +22,14 @@ export const SearchInput = ({
   children,
 }: SearchInputProps) => {
   const { focused, onFocus, onBlur } = useFocus();
-  const [hovered, setHovered] = useState(false);
+  const feel = useFieldFeel(theme, focused, inputProps?.editable !== false);
   const sheet = themed(theme);
   return (
     <View style={[shared.searchContainer, containerStyle]}>
       <Input
         theme={theme}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
+        onPointerEnter={feel.onHoverIn}
+        onPointerLeave={feel.onHoverOut}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
@@ -47,8 +48,11 @@ export const SearchInput = ({
           onBlur();
           inputProps?.onBlur?.(e);
         }}
-        style={[shared.searchInput, sheet.search, focused ? sheet.searchRing : hovered && sheet.searchHover, style]}
+        style={[shared.searchInput, sheet.search, style]}
       />
+      <View pointerEvents="none" style={styles.searchEdge}>
+        <FieldEdge feel={feel} invalid={false} />
+      </View>
       <View pointerEvents="none" style={[shared.searchIconBox, sheet.searchIcon]}>
         <SearchIcon color={theme.colors.textSecondary} />
       </View>

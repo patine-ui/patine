@@ -56,6 +56,8 @@ export const styles = StyleSheet.create({
   trigger: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
   /** Over a field's own 1pt border. */
   fieldEdge: { position: 'absolute', top: -1, right: -1, bottom: -1, left: -1 },
+  /** Inside the search input's own border, where `fieldEdge` expects to be. */
+  searchEdge: { position: 'absolute', top: 1, right: 1, bottom: 1, left: 1 },
   triggerRow: { flexDirection: 'row', alignItems: 'center' },
   triggerIcon: { marginEnd: 8 },
   clearButton: { width: 24, height: 24, alignItems: 'center', justifyContent: 'center' },

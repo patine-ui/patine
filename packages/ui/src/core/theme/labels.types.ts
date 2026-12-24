@@ -25,6 +25,8 @@ export interface TextFieldLabels {
 
 /** What SearchField's buttons say, for translation. */
 export interface SearchFieldLabels {
+  /** What an empty box says. Default: 'Search' */
+  placeholder: string;
   /** The clear button, for screen readers. Default: 'Clear search' */
   clear: string;
   /** Default: 'Cancel' */
@@ -132,6 +134,14 @@ export interface AvatarLabels {
   pair: string;
   /** A group with a "+N". Default: 'Maya, Daniel and 3 others' */
   others: (names: string, count: number) => string;
+}
+
+/** What a screen reader hears while a reply is written, for translation. */
+export interface TypingLabels {
+  /** Default: 'Typing' */
+  typing: string;
+  /** With `{name}`. Default: '{name} is typing' */
+  named: string;
 }
 
 export interface SortableLabels {
@@ -450,6 +460,9 @@ export interface Labels {
   signature: SignatureLabels;
   composer: ChatComposerLabels;
   toolCall: ToolCallLabels;
+  typingIndicator: TypingLabels;
+  /** What a screen reader calls a QRCode without a label. Default: 'QR code' */
+  qrCode: string;
   steps: StepsLabels;
   pagination: PaginationLabels;
   sortable: SortableLabels;

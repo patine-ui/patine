@@ -1,4 +1,7 @@
-import { FeelView, type PressFeel, useGlowStyle, useLiftStyle } from '@/core/animation';
+import type { PressFeel } from '@/core/animation/animation.types';
+import { FeelView } from '@/core/animation/feel';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
 import { View } from '@/core/primitives/View';
 import { HANDLE_FEEL, HANDLE_REST } from '@/overlays/sheet/sheet.constants';
 import { sheetStyles, styles } from '@/overlays/sheet/sheet.styles';

@@ -1,4 +1,4 @@
-import { useSpringPresence } from '@/core/animation';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import type { SheetAnimationOptions } from '@/overlays/sheet/sheet.types';
 
 /** Brings the sheet in on the `heavy` spring when `visible` turns on, and unmounts it once it has left. */

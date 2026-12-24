@@ -4,7 +4,7 @@ import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, Scroll
 import { THREAD_FOLLOW } from '@/ai/chat/chat.constants';
 import type { ChatThreadProps } from '@/ai/chat/chat.types';
 import { followsAfterScroll } from '@/ai/chat/chat.utils';
-import { useReducedMotion } from '@/core/animation';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 
 type Handlers = Pick<ChatThreadProps, 'ref' | 'onScroll' | 'onContentSizeChange' | 'onLayout'>;
 

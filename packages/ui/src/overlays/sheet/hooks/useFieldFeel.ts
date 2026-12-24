@@ -1,4 +1,6 @@
-import { useGlowStyle, usePressFeel, useSpringTo } from '@/core/animation';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import type { Theme } from '@/core/theme/theme.types';
 import { HALO_STRENGTH, LABEL_REST } from '@/overlays/sheet/sheet.constants';
 

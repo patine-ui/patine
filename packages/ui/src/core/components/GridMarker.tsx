@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { FeelView, useSpotStyle, useSpringTo } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useSpotStyle } from '@/core/animation/hooks/useSpotStyle';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';

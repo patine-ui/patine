@@ -1,4 +1,4 @@
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { IS_WEB } from '@/core/core.constants';
 import { cs, startAlign } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
@@ -6,9 +6,11 @@ import { Text } from '@/core/primitives/Text';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { useTextField } from '@/inputs/textfield/hooks/useTextField';
+import { ACTION_HIT_SLOP } from '@/inputs/textfield/textfield.constants';
 import { styles, themed } from '@/inputs/textfield/textfield.styles';
 import type { FieldInputProps } from '@/inputs/textfield/textfield.types';
 import { formatCount, getInputDirection, getNodeText, getTextFieldAccessibility } from '@/inputs/textfield/textfield.utils';
+import { ClearButton } from '@/overlays/sheet/components/ClearButton';
 import { FieldEdge } from '@/overlays/sheet/components/FieldEdge';
 import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
 import { FieldMessage } from '@/overlays/sheet/components/FieldMessage';
@@ -157,8 +159,16 @@ export const FieldInput = (props: FieldInputProps) => {
               {suffix}
             </Text>
           ) : null}
-          {clearable && editable && field.value !== '' ? (
-            <FieldButton spokenLabel={labels.clear} onPress={field.clear} theme={theme} style={slots?.action} />
+          {clearable ? (
+            <ClearButton
+              shown={editable && field.value !== ''}
+              label={labels.clear}
+              onPress={field.clear}
+              hitSlop={ACTION_HIT_SLOP}
+              theme={theme}
+              style={styles.clear}
+              color={slots?.action}
+            />
           ) : null}
           {secureTextEntry && passwordToggle ? (
             <FieldButton

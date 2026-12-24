@@ -17,7 +17,7 @@ export const ChatComposer = ({
   onValueChange,
   onSend,
   onStop,
-  placeholder = 'Message',
+  placeholder,
   disabled = false,
   sending = false,
   leading,
@@ -46,7 +46,7 @@ export const ChatComposer = ({
         {leading}
         <TextArea
           aria-label={labels.input}
-          placeholder={placeholder}
+          placeholder={placeholder ?? labels.input}
           value={composer.text}
           onValueChange={composer.setText}
           onKeyPress={composer.onKeyPress}

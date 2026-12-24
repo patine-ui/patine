@@ -1,5 +1,7 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { DragArea, FeelView, usePressFeel } from '@/core/animation';
+import { DragArea } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { SheetScrollContext } from '@/overlays/sheet/hooks/useSheetScroll';

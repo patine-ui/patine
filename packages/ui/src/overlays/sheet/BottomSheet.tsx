@@ -3,8 +3,11 @@ import { KeyboardAvoidingView, useWindowDimensions } from 'react-native';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { DragArea, DragRoot, FeelView, useGlowStyle, usePressFeel } from '@/core/animation';
+import { DragArea, DragRoot } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { IS_WEB, KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';

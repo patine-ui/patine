@@ -55,6 +55,7 @@ export interface ChatComposerProps extends ThemableProps {
   onValueChange?: (text: string) => void;
   /** Called with the trimmed text when the user sends it; the composer then clears itself */
   onSend: (text: string) => void;
+  /** Default: `labels.input`, 'Message' */
   placeholder?: string;
   /** Blocks typing and sending */
   disabled?: boolean;

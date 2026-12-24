@@ -1,6 +1,3 @@
-import { StyleSheet } from 'react-native';
-
-import { CloseMark } from '@/core/components/CloseMark';
 import { cs, startAlign } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -11,6 +8,7 @@ import { fieldStyles, sheetStyles, styles } from '@/overlays/sheet/sheet.styles'
 import type { FieldTriggerProps } from '@/overlays/sheet/sheet.types';
 import { getFieldAccessibility, popupProps } from '@/overlays/sheet/sheet.utils';
 import { Chevron } from './Chevron';
+import { ClearButton } from './ClearButton';
 import { FieldEdge } from './FieldEdge';
 
 /** The field that opens a picker: placeholder or value (or custom `children`), clear button and chevron. */
@@ -78,19 +76,14 @@ export const FieldTrigger = ({
             </Text>
           ))}
       </View>
-      {clearable && displayValue && !disabled ? (
-        <Touchable
-          theme={theme}
-          onPress={onClear}
-          feedback="delete"
-          role="button"
-          aria-label={words.clear}
-          style={[styles.clearButton, sheet.round, slots?.clear]}
-        >
-          {/* The `clear` slot's color reaches the drawn ✕ too */}
-          <CloseMark size="sm" color={String(StyleSheet.flatten(slots?.clear)?.color ?? theme.colors.textSecondary)} />
-        </Touchable>
-      ) : null}
+      <ClearButton
+        shown={clearable && !!displayValue && !disabled}
+        label={words.clear}
+        onPress={onClear}
+        theme={theme}
+        style={[styles.clearButton, sheet.round, slots?.clear]}
+        color={slots?.clear}
+      />
       <Chevron open={open} hover={feel.over} renderChevron={renderChevron} theme={theme} style={slots?.chevron} />
     </View>
   );

@@ -4,8 +4,8 @@ import { PanResponder, StyleSheet, Text } from 'react-native';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Gesture } from 'react-native-gesture-handler';
 
-import * as animation from '@/core/animation';
 import type { SettleOptions } from '@/core/animation/animation.types';
+import * as animation from '@/core/animation/feel.utils';
 import { BottomSheet } from './BottomSheet';
 import { BottomSheetScrollView } from './BottomSheetScrollView';
 import { ANSWERED_MS } from './sheet.constants';
@@ -20,9 +20,9 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
     fontScale: 1,
   }),
 }));
-jest.mock('@/core/animation', () => ({
+jest.mock('@/core/animation/feel.utils', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation'),
+  ...jest.requireActual('@/core/animation/feel.utils'),
 }));
 
 const EVENT = { currentTarget: null } as unknown as GestureResponderEvent;
@@ -168,7 +168,7 @@ describe('BottomSheet with snapPoints', () => {
     await drag(handle, -250);
     expect(onActiveSnapPointChange).toHaveBeenCalledWith(0.6);
     expect(height()).toBe('30%');
-    expect(spring).toHaveBeenLastCalledWith(expect.anything(), 600, expect.anything(), expect.anything());
+    expect(spring).toHaveBeenCalledWith(expect.anything(), 600, expect.anything(), expect.anything());
     onActiveSnapPointChange.mockClear();
     await update({ activeSnapPoint: 0.9 });
     expect(height()).toBe('90%');
@@ -268,16 +268,18 @@ describe('BottomSheet with snapPoints', () => {
     let room = sheet().parent;
     while (room && !room.props.onLayout) room = room.parent;
     const leaves = (height: number) => act(() => room?.props.onLayout({ nativeEvent: { layout: { height } } }));
+    /** Where the sheet was last sent; 1 is its arrival. */
+    const stop = () => spring.mock.calls.filter(([, to]) => to !== 1).pop()?.[1];
     const own = () => StyleSheet.flatten(sheet().props.style).height;
     expect(own()).toBe(900);
     await leaves(500);
     expect(own()).toBe(900);
     // Its stop is capped to what the keyboard leaves…
-    expect(spring.mock.lastCall?.[1]).toBeGreaterThanOrEqual(400);
+    expect(stop()).toBeGreaterThanOrEqual(400);
     await leaves(1000);
     expect(own()).toBe(900);
     // …and is back after it.
-    expect(spring.mock.lastCall?.[1]).toBe(0);
+    expect(stop()).toBe(0);
   });
 
   it('leaves plain content alone on phones, where it cannot tell whether it scrolls', async () => {

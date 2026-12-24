@@ -523,3 +523,16 @@ export interface FieldAccessibilityOptions extends Omit<FieldStatusProps, 'helpe
   name: string;
   value?: string;
 }
+
+export interface ClearButtonProps {
+  /** There is something to clear */
+  shown: boolean;
+  /** What a screen reader calls it */
+  label: string;
+  onPress?: () => void;
+  hitSlop?: TouchableProps['hitSlop'];
+  theme: Theme;
+  style?: StyleProp<ViewStyle>;
+  /** The caller's slot, whose text color the ✕ takes */
+  color?: StyleProp<TextStyle>;
+}

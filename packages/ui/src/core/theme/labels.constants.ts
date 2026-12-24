@@ -81,7 +81,7 @@ export const DEFAULT_LABELS: Labels = {
   },
   stepper: { decrement: 'Decrease', increment: 'Increase' },
   textField: { clear: 'Clear', show: 'Show', hide: 'Hide', showPassword: 'Show password', hidePassword: 'Hide password' },
-  searchField: { clear: 'Clear search', cancel: 'Cancel' },
+  searchField: { placeholder: 'Search', clear: 'Clear search', cancel: 'Cancel' },
   buttonStatus: { success: 'Done', error: 'Failed' },
   tagInput: {
     added: '{tag} added',
@@ -94,6 +94,8 @@ export const DEFAULT_LABELS: Labels = {
   signature: { placeholder: 'Sign here', clear: 'Clear', undo: 'Undo', label: 'Signature', signed: 'Signed', empty: 'Empty' },
   composer: { input: 'Message', send: 'Send', stop: 'Stop' },
   toolCall: { waiting: 'waiting', running: 'running', done: 'done', error: 'failed' },
+  typingIndicator: { typing: 'Typing', named: '{name} is typing' },
+  qrCode: 'QR code',
   steps: { step: 'Step {page} of {count}', completed: 'completed', error: 'error' },
   pagination: {
     nav: 'Pagination',

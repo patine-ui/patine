@@ -1,4 +1,6 @@
-import { FeelView, useReducedMotion, useSpinStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { useSpinStyle } from '@/core/animation/hooks/useSpinStyle';
 import { View } from '@/core/primitives/View';
 import { styles } from './components.styles';
 import { SPIN_MS, spinDot, spinDots, spinRing } from './spin.utils';

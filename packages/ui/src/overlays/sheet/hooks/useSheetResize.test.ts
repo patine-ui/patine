@@ -3,14 +3,14 @@ import { type LayoutChangeEvent, StyleSheet } from 'react-native';
 import { act, renderHook } from '@testing-library/react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
-import * as animation from '@/core/animation';
-import { SIGNATURE_SPRINGS } from '@/core/animation';
+import { SIGNATURE_SPRINGS } from '@/core/animation/animation.constants';
+import * as animation from '@/core/animation/feel.utils';
 import type { SheetResizeOptions } from '@/overlays/sheet/sheet.types';
 import { useSheetResize } from './useSheetResize';
 
-jest.mock('@/core/animation', () => ({
+jest.mock('@/core/animation/feel.utils', () => ({
   __esModule: true,
-  ...jest.requireActual('@/core/animation'),
+  ...jest.requireActual('@/core/animation/feel.utils'),
 }));
 
 const setup = async (overrides: Partial<SheetResizeOptions> = {}, opening = 1) => {

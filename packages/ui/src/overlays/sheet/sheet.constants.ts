@@ -32,6 +32,8 @@ export const HALO_STRENGTH = 0.16;
 export const FOCUS_EDGE = 1.5;
 export const HALO_WIDTH = 4;
 export const FOCUS_RING_WIDTH = 3;
+/** A field's ✕ grows in from half its size. */
+export const CLEAR_ARRIVE = { scaleFrom: 0.5 };
 /** How far a field's chevron dips under a mouse, in points. */
 export const CHEVRON_DIP = 2;
 

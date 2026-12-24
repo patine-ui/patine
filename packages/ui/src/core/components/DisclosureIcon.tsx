@@ -1,4 +1,5 @@
-import { FeelView, useTurnStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useTurnStyle } from '@/core/animation/hooks/useTurnStyle';
 import { DISCLOSURE_CHEVRON } from '@/core/core.constants';
 import type { DisclosureIconProps } from '@/core/core.types';
 import { View } from '@/core/primitives/View';

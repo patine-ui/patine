@@ -1,4 +1,5 @@
-import { FeelView, useTurnStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useTurnStyle } from '@/core/animation/hooks/useTurnStyle';
 import { View } from '@/core/primitives/View';
 import { CHEVRON_DIP } from '@/overlays/sheet/sheet.constants';
 import { sheetStyles, styles } from '@/overlays/sheet/sheet.styles';

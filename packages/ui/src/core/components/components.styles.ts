@@ -5,7 +5,7 @@ import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 /** The chevron drawn with views: two sides of a turned square. */
 export const CHEVRON_SIZE = 8;
 
-import { CLOSE_MARK, DISCLOSURE_CHEVRON, HOVER_FILL_SPREAD, SEARCH_HEIGHT, SEARCH_ICON_SIZE } from '@/core/core.constants';
+import { CLOSE_MARK, DISCLOSURE_CHEVRON, SEARCH_HEIGHT, SEARCH_ICON_SIZE } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 
 export const styles = StyleSheet.create({
@@ -65,8 +65,6 @@ export const themed = createStyles((t) => {
       paddingStart: iconStart + SEARCH_ICON_SIZE + t.spacing.sm,
       paddingEnd: t.spacing.md,
     },
-    searchRing: { borderColor: t.colors.primary, boxShadow: `0 0 0 1px ${t.colors.primary}` },
-    searchHover: { boxShadow: `inset 0 0 0 ${HOVER_FILL_SPREAD}px ${t.colors.hover}` },
     searchIcon: { start: iconStart },
   };
 });

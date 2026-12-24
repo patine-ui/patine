@@ -4,7 +4,10 @@ import { useWindowDimensions } from 'react-native';
 
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS, focusInside } from '@/core/a11y/keyboard.utils';
-import { FeelView, useArriveStyle, useGlowStyle, useSpringPresence } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { Modal } from '@/core/primitives/Modal';
 import { Pressable, View } from '@/core/primitives/View';

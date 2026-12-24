@@ -1,8 +1,8 @@
-import { SearchInput } from '@/core/components/SearchInput';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
+import { SearchInput } from '@/overlays/sheet/components/SearchInput';
 import { TONE_SWATCHES } from '@/pickers/emoji/emoji.constants';
 import { styles, themed } from '@/pickers/emoji/emoji.styles';
 import type { EmojiHeaderProps } from '@/pickers/emoji/emoji.types';

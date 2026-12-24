@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 
-import { FeelView, useArriveOn } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useArriveOn } from '@/core/animation/hooks/useArriveOn';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { Text } from '@/core/primitives/Text';
 import { useTheme } from '@/core/theme/ThemeProvider';

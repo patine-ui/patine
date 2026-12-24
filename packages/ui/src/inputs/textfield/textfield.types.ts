@@ -75,8 +75,8 @@ export interface TextAreaProps extends TextFieldBaseProps {
 export type FieldInputProps = TextFieldProps & Pick<TextAreaProps, 'rows' | 'minRows' | 'maxRows' | 'onSubmit'> & { multiline?: boolean };
 
 export interface FieldButtonProps {
-  /** A word in the primary color, such as Show. Leave it out for the clear button's drawn ✕ in the secondary color */
-  label?: string;
+  /** A word in the primary color, such as Show */
+  label: string;
   spokenLabel: string;
   onPress: () => void;
   theme: Theme;
@@ -96,7 +96,7 @@ export interface SearchFieldProps
   onSubmit?: (text: string) => void;
   /** Shows a Cancel button beside the field while it has focus, as iOS search bars do. It clears the text, closes the keyboard, then calls this */
   onCancel?: () => void;
-  /** Default: 'Search' */
+  /** Default: the provider's `labels.searchField.placeholder`, 'Search' */
   placeholder?: string;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;

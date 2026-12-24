@@ -1,4 +1,4 @@
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { edgeStyles, styles } from '@/overlays/sheet/sheet.styles';
 import type { FieldEdgeFeel } from '@/overlays/sheet/sheet.types';
