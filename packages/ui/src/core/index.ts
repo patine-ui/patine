@@ -74,6 +74,7 @@ export type {
   TriggeredOpenProps,
 } from './core.types';
 export { getFeedback, giveFeedback, giveStep, giveTick, playHaptic, playSound, setFeedback } from './feedback/feedback';
+export { SAMPLE_RATE } from './feedback/feedback.constants';
 export type {
   FeedbackEvent,
   FeedbackOptions,
@@ -83,7 +84,7 @@ export type {
   SoundPlayer,
   SoundVoice,
 } from './feedback/feedback.types';
-export { SAMPLE_RATE, SOUNDS } from './feedback/sound.constants';
+export { SOUNDS } from './feedback/sound.constants';
 export { synth, toWav } from './feedback/sound.utils';
 export { useControllableState } from './hooks/useControllableState';
 export { hasFinePointer, useFinePointer } from './hooks/useFinePointer';

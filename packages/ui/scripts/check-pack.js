@@ -17,11 +17,11 @@ const ALLOWED = [
   /^src\/.+\.(tsx?|js|json)$/,
 ];
 // patine-ui's budgets in kB, about 10% over what they were when set. Raise one in the PR that needs it, and say why there.
-// Raised for 1.0: every import now carries the sound and haptics layer (11 kB), and the motion that runs on the UI thread is more code
+// Raised for 1.0: what a hand presses or drags carries the sound and haptics layer (11 kB; a Text only its switch), and the motion that runs on the UI thread is more code
 // than React Native's Animated was. Library code imports each motion hook from its own file, never the `core/animation` barrel.
 const MAX_UNPACKED_KB = 5800;
 // The JavaScript one subpath's import reads, comments included: a stray import of a big folder shows up here.
-const MAX_REACH_KB = { './text': 60, './button': 175, './select': 360, './date': 440 };
+const MAX_REACH_KB = { './text': 50, './button': 175, './select': 360, './date': 440 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(

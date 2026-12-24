@@ -18,6 +18,9 @@ export const EVENTS: Record<FeedbackEvent, { sound: SoundName; volume: number; h
   error: { sound: 'error', volume: 0.7, haptic: 'error' },
 };
 
+/** Samples a second in the library's sounds. Here, not beside them: the browser's player is read by every import, the sounds aren't. */
+export const SAMPLE_RATE = 22050;
+
 /** `feedback={false}`. */
 export const SILENT: FeedbackOptions = { sound: false, haptics: false };
 

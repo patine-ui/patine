@@ -1,7 +1,5 @@
 import type { SoundName, SoundVoice } from './feedback.types';
 
-export const SAMPLE_RATE = 22050;
-
 /** The same sound again sooner than this is dropped: a fast drag asks for hundreds of ticks a second. */
 export const MIN_GAP_MS = 28;
 

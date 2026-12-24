@@ -3,9 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Touchable } from '@/core/primitives/Touchable';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { feedbackCount, getFeedback, giveFeedback, giveTick, playSound, setFeedback } from './feedback';
-import { EVENTS, FAST_TICK_VOLUME } from './feedback.constants';
+import { EVENTS, FAST_TICK_VOLUME, SAMPLE_RATE } from './feedback.constants';
 import type { FeedbackEvent, SoundName } from './feedback.types';
-import { SAMPLE_RATE, SOUNDS } from './sound.constants';
+import { SOUNDS } from './sound.constants';
 import { synth, toWav } from './sound.utils';
 
 const NAMES = Object.keys(SOUNDS) as SoundName[];

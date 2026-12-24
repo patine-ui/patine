@@ -3,9 +3,9 @@ import { Appearance, Platform, useColorScheme, type ViewProps } from 'react-nati
 
 import { IS_WEB } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
-import { setFeedback } from '@/core/feedback/feedback';
 import { SILENT } from '@/core/feedback/feedback.constants';
 import { prepare } from '@/core/feedback/player';
+import { setFeedback } from '@/core/feedback/settings';
 import { View } from '@/core/primitives/View';
 import { DEFAULT_LABELS } from './labels.constants';
 import type { Labels } from './labels.types';

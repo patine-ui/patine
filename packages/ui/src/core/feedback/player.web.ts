@@ -1,7 +1,6 @@
 import { isReducedMotion } from '@/core/animation/motion.utils';
-import { VIBRATIONS } from './feedback.constants';
+import { SAMPLE_RATE, VIBRATIONS } from './feedback.constants';
 import type { FeedbackOptions, PlayOptions, SoundName } from './feedback.types';
-import { SAMPLE_RATE } from './sound.constants';
 import type { WebBuffer, WebMixer, WebPage } from './web.types';
 
 const MASTER = 0.6;

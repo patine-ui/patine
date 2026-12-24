@@ -1,5 +1,5 @@
+import { SAMPLE_RATE } from './feedback.constants';
 import type { SoundVoice } from './feedback.types';
-import { SAMPLE_RATE } from './sound.constants';
 
 const TAU = Math.PI * 2;
 /** A voice is taken as gone once it's this quiet: 1/150, about -44 dB. */

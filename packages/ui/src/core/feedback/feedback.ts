@@ -1,11 +1,13 @@
 import { clamp01 } from '@/core/utils/track.utils';
 import { EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
-import type { FeedbackEvent, FeedbackOptions, HapticName, PlayOptions, SoundName } from './feedback.types';
-import { defaultPlayers, prepare } from './player';
+import type { FeedbackEvent, HapticName, PlayOptions, SoundName } from './feedback.types';
+import { defaultPlayers } from './player';
+import { getFeedback } from './settings';
 import { MIN_GAP_MS, SOUNDS } from './sound.constants';
 import { synth } from './sound.utils';
 
-let options: FeedbackOptions = {};
+export { getFeedback, setFeedback } from './settings';
+
 let given = 0;
 let hapticAt = 0;
 let tickedAt = 0;
@@ -18,24 +20,13 @@ const samplesOf = (name: SoundName) => {
   return made;
 };
 
-/**
- * Turns sounds and haptics on or off for the whole app, or hands them their players. Only what you name changes, and `undefined` puts
- * one back to its default, so a mute button never drops the players. `PatineProvider`'s `feedback` calls it.
- */
-export const setFeedback = (next: FeedbackOptions) => {
-  options = { ...options, ...next };
-  if (options.sound !== false) prepare();
-};
-
-/** What sounds and haptics are set to now. */
-export const getFeedback = () => options;
-
 /** How many times something has answered so far: a press compares it before and after, and stays quiet when its handler spoke. */
 export const feedbackCount = () => given;
 
 /** Plays one of the library's sounds by name, if sounds are on. Safe to call from anywhere, as often as a gesture likes. */
 export const playSound = (name: SoundName, { volume = 1, rate = 1 }: PlayOptions = {}) => {
   given += 1;
+  const options = getFeedback();
   const player = options.playSound ?? defaultPlayers.playSound;
   const loud = volume * clamp01(options.volume ?? 1);
   if (options.sound === false || !player || loud === 0) return;
@@ -47,6 +38,7 @@ export const playSound = (name: SoundName, { volume = 1, rate = 1 }: PlayOptions
 
 /** Does one of the library's haptics by name, if haptics are on and there is something to do them with. */
 export const playHaptic = (name: HapticName) => {
+  const options = getFeedback();
   const player = options.playHaptic ?? defaultPlayers.playHaptic;
   if (options.haptics === false || !player) return;
   const now = Date.now();
