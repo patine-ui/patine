@@ -1,41 +1,25 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native';
 
-import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { DragArea, DragRoot } from '@/core/animation/drag';
 import { FeelView } from '@/core/animation/feel';
-import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
-import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { IS_WEB, KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Modal } from '@/core/primitives/Modal';
 import { Slot } from '@/core/primitives/Slot';
 import { Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { CloseStop } from './components/CloseStop';
 import { HandleBar } from './components/HandleBar';
 import { SheetCloseButton } from './components/SheetCloseButton';
 import { SheetHeader } from './components/SheetHeader';
 import { SnapSheet } from './components/SnapSheet';
-import { useSheetAnimation } from './hooks/useSheetAnimation';
-import { useSheetResize } from './hooks/useSheetResize';
-import { useSheetSnap } from './hooks/useSheetSnap';
-import { DEFAULT_MAX_HEIGHT_RATIO, DIALOG_RISE, SHEET_PRESENTATION } from './sheet.constants';
+import { useSheetPanel } from './hooks/useSheetPanel';
 import { sheetStyles, styles } from './sheet.styles';
 import type { BottomSheetProps } from './sheet.types';
-import {
-  getBottomInset,
-  getHeight,
-  getSheetBox,
-  getSheetDefaults,
-  popupProps,
-  resolvePresentation,
-  resolveSheetHeight,
-} from './sheet.utils';
+import { getBottomInset, getHeight, getSheetBox, popupProps, resolveSheetHeight } from './sheet.utils';
 
 /**
  * A sheet that slides up from the bottom, drags to resize and swipes away; a centered card on wide web windows. Give it a
@@ -56,100 +40,32 @@ export const BottomSheet = ({ open, defaultOpen = false, onOpenChange, trigger, 
 };
 
 const SheetPanel = ({
-  open: visible = false,
-  onOpenChange,
   children,
   title,
   'aria-label': accessibilityLabel,
   headerLeft,
   headerRight,
   footer,
-  enableSwipeToClose = true,
-  draggable: draggableProp,
-  expandable = true,
-  expandedHeight,
-  snapPoints,
-  activeSnapPoint,
-  defaultActiveSnapPoint,
-  onActiveSnapPointChange,
   showHandle = true,
   closeOnBackdropPress = true,
-  maxHeightRatio = DEFAULT_MAX_HEIGHT_RATIO,
   height,
-  bottomInset: bottomInsetProp,
-  presentation = SHEET_PRESENTATION.auto,
   closeLabel: closeLabelProp,
   showCloseButton = true,
   styles: slots,
   theme: themeProp,
-  onOpened,
-  onClosed,
   testID,
+  ...behaviour
 }: Omit<BottomSheetProps, 'trigger' | 'defaultOpen'>) => {
   const words = useLabels();
   const closeLabel = closeLabelProp ?? words.close;
   const name = accessibilityLabel ?? (typeof title === 'string' ? title : undefined);
   const theme = useTheme(themeProp);
-  const onClose = () => {
-    giveFeedback('drop');
-    onOpenChange?.(false);
-  };
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  // The room the modal really has: the window on native, but on the web it can be a smaller host (a phone mock-up in a page).
-  const [area, setArea] = useState<number>();
-  /** What the keyboard leaves of it */
-  const [free, setFree] = useState<number>();
-  const areaHeight = area ?? windowHeight;
-  const platform = usePlatform();
-  const defaults = getSheetDefaults(platform);
-  const draggable = draggableProp ?? defaults.draggable;
-  const bottomInset = bottomInsetProp ?? defaults.bottomInset;
-  const dialog = resolvePresentation(presentation, platform, windowWidth) === SHEET_PRESENTATION.modal;
-  const { mounted, progress } = useSheetAnimation({
-    visible,
-    theme,
-    onOpened,
-    onClosed,
-  });
-  const expandedPx = resolveSheetHeight(expandedHeight, areaHeight) ?? areaHeight - defaults.expandedTopInset;
-  const keyboard = areaHeight - (free ?? areaHeight);
-  // Above the keyboard it keeps clear of the top, instead of sliding off it.
-  const maxHeight = Math.min(areaHeight * maxHeightRatio, keyboard > 0 ? areaHeight - keyboard - defaults.expandedTopInset : areaHeight);
-  const snap = useSheetSnap({
-    snapPoints: dialog ? undefined : snapPoints,
-    activeSnapPoint,
-    defaultActiveSnapPoint,
-    onActiveSnapPointChange,
-    mounted,
-    visible,
-    progress,
-    spring: theme.motion.springs.heavy,
-    area: areaHeight,
-    topInset: defaults.expandedTopInset,
-    keyboard,
-    maxContent: areaHeight * DEFAULT_MAX_HEIGHT_RATIO,
-    canClose: enableSwipeToClose,
-    onClose,
-    label: words.sheetHeight,
-  });
-  const resize = useSheetResize({
-    active: mounted && visible && !snap,
-    progress,
-    spring: theme.motion.springs.heavy,
-    distance: dialog ? DIALOG_RISE : undefined,
-    draggable: !dialog,
-    expandable: expandable && !dialog,
-    swipeToClose: enableSwipeToClose && !dialog,
-    expandedHeight: expandedPx,
-    onClose,
-  });
+  const { mounted, dialog, draggable, bottomInset, maxHeight, expandedPx, areaHeight, setArea, setFree, snap, resize, fade, onClose } =
+    useSheetPanel(behaviour, theme);
   const surface = sheetStyles(theme);
   const feel = usePressFeel(theme);
-  const fade = useGlowStyle(progress);
-  useReturnFocus(mounted);
-  useFieldInView(mounted);
-
   if (!mounted) return null;
+
   const resolvedHeight = resolveSheetHeight(height, areaHeight);
   const closeButton =
     dialog && showCloseButton && !headerRight ? <SheetCloseButton label={closeLabel} onPress={onClose} theme={theme} /> : null;
