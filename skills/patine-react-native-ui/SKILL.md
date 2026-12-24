@@ -96,7 +96,7 @@ const [stay, setStay] = useState<DateRange | null>(null); // the type is exporte
 
 In your own styles, `const { colors, spacing } = useTheme()`. Change the look once, with `theme` on `PatineProvider`: there's no `design` prop, and restyling components one by one drifts. Every component also takes `style` (the root), `styles` (its named parts) and `theme`.
 
-**Sound and haptics are built in.** Components tick, click and tap by themselves, so never call `Haptics` in `onValueChange` or `onValueChanging`: it would be felt twice. Browsers need nothing. On a phone, haptics work when the app has `expo-haptics`, and sound needs `feedback={{ playSound }}` on `PatineProvider`. `feedback={false}` on a button or the provider turns them off; your own components call `giveFeedback('press')` from `patine-ui/core`.
+**Sound and haptics are built in.** Components tick, click and tap by themselves, so never call `Haptics` in `onValueChange` or `onValueChanging`: it would be felt twice. Browsers need nothing. A phone stays quiet until `PatineProvider` gets its players: `feedback={{ playHaptic, playSound }}`. `feedback={false}` on a button or the provider turns them off; your own components call `giveFeedback('press')` from `patine-ui/core`.
 
 **Safe areas are the app's.** Patine doesn't add them around a screen: use `useSafeAreaInsets()` from `react-native-safe-area-context` (Expo Router has it; otherwise add the package). Its own sheets, bars and overlays handle theirs.
 
