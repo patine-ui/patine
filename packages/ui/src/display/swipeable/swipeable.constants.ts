@@ -5,10 +5,13 @@ export const SWIPE_SIDE = {
   trailing: 'trailing',
 } as const;
 
-/** A swipe past this share of the row's width runs the outermost action, with `fullSwipe`. */
-export const FULL_SWIPE_SHARE = 0.6;
-
-/** A flick at least this fast (pt/ms) opens or closes whatever the distance. */
-export const FLICK_VELOCITY = 0.3;
-
-export const SWIPE_LOOK: SwipeLook = { actionWidth: 80, labelSize: 'sm', neutral: 'textSecondary', resistance: 0.35 };
+export const SWIPE_LOOK: SwipeLook = {
+  actionWidth: 76,
+  labelWidth: 72,
+  labelSize: 'sm',
+  neutral: 'fill',
+  edge: 40,
+  tab: 44,
+  bar: 6,
+  chip: { width: 5, height: 13, alone: 24, gap: 3, inset: 3 },
+};

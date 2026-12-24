@@ -11,6 +11,7 @@ import { softRow } from '@/core/components/softRow.styles';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useSpokenHint } from '@/core/primitives/SpokenHint';
+import { GROUNDED, ListRowContext } from '@/display/list/ListRowContext';
 import { SortableRowCtx } from '@/display/sortable/SortableContext';
 import { MOVE_ACTION } from '@/display/sortable/sortable.constants';
 import { styles } from '@/display/sortable/sortable.styles';
@@ -114,7 +115,9 @@ export const SortableRow = ({
           {outline ? <RowGround theme={theme} hover={hover} held={held} /> : null}
           <RowFace theme={theme} up={row.up} floats />
           {grabbed ? <RowRing theme={theme} /> : null}
-          <SortableRowCtx.Provider value={context}>{children}</SortableRowCtx.Provider>
+          <SortableRowCtx.Provider value={context}>
+            {outline ? <ListRowContext.Provider value={GROUNDED}>{children}</ListRowContext.Provider> : children}
+          </SortableRowCtx.Provider>
         </FeelView>
         {outline ? <FeelView pointerEvents="none" style={[softRow(theme).line, row.lineStyle]} /> : null}
       </FeelView>

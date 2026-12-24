@@ -1,130 +1,141 @@
-import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
-import { PanResponder, Text } from 'react-native';
+import { Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SwipeableRow } from './SwipeableRow';
+import type { SwipeableRowProps } from './swipeable.types';
 
-// Settle at once.
-jest.mock('@/core/animation/feel.utils', () => {
-  const settle = (value: { set: (v: number) => void }, to: number, _spring: unknown, options?: { onEnd?: () => void }) => {
-    value.set(to);
-    options?.onEnd?.();
-  };
+interface Pan {
+  handlers: Record<string, (event: object, ok?: boolean) => void>;
+  config: { enabled?: boolean };
+}
+const mockGestures = new Map<string, Pan>();
+jest.mock('@/core/animation/drag', () => {
+  const { View } = jest.requireActual('react-native');
   return {
-    ...jest.requireActual('@/core/animation/feel.utils'),
-    springTo: settle,
+    ...jest.requireActual('@/core/animation/drag'),
+    DragArea: ({ children, gesture }: { children: React.ReactElement<{ testID: string }>; gesture: unknown }) => {
+      mockGestures.set(children.props.testID, gesture as Pan);
+      return <View>{children}</View>;
+    },
   };
 });
 
-const EVENT = {} as GestureResponderEvent;
-const gesture = (dx: number, vx = 0) =>
-  ({
-    dx,
-    dy: 0,
-    vx,
-    vy: 0,
-  }) as PanResponderGestureState;
-
-const swipe = async (responder: PanResponderCallbacks, dx: number) => {
-  await act(() => {
-    responder.onPanResponderGrant?.(EVENT, gesture(0));
-    responder.onPanResponderMove?.(EVENT, gesture(dx));
-    responder.onPanResponderRelease?.(EVENT, gesture(dx));
+const event = (translationX: number, velocityX = 0) => ({
+  x: 100,
+  y: 20,
+  absoluteX: 100,
+  absoluteY: 20,
+  translationX,
+  translationY: 0,
+  velocityX,
+  velocityY: 0,
+});
+const settled = () =>
+  act(async () => {
+    await new Promise((done) => setTimeout(() => done(null), 5));
   });
+
+const swipe = async (id: string, dx: number, velocity = 0) => {
+  await act(async () => {
+    const { handlers } = mockGestures.get(id) as Pan;
+    handlers.onBegin?.(event(0));
+    handlers.onStart?.(event(0));
+    handlers.onUpdate?.(event(dx));
+    handlers.onEnd?.(event(dx, velocity), true);
+    handlers.onFinalize?.(event(dx, velocity), true);
+  });
+  await settled();
 };
 
-describe('SwipeableRow', () => {
-  afterEach(() => jest.restoreAllMocks());
+const Row = (props: Partial<SwipeableRowProps>) => (
+  <SwipeableRow testID="row" {...props}>
+    <Text>Message</Text>
+  </SwipeableRow>
+);
+const size = () => fireEvent(screen.getByTestId('row'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 60 } } });
 
-  it('opens on a swipe, runs an action and closes', async () => {
-    const create = jest.spyOn(PanResponder, 'create');
+describe('SwipeableRow', () => {
+  it('opens past half of its actions, runs one and closes', async () => {
     const onDelete = jest.fn();
     const onOpenChange = jest.fn();
-    await render(
-      <SwipeableRow
-        testID="row"
-        trailingActions={[{ label: 'Delete', variant: 'destructive', onPress: onDelete }]}
-        onOpenChange={onOpenChange}
-      >
-        <Text>Message</Text>
-      </SwipeableRow>
-    );
-    const responder = create.mock.calls[0]?.[0] as PanResponderCallbacks;
-    await swipe(responder, -60);
+    await render(<Row trailingActions={[{ label: 'Delete', variant: 'destructive', onPress: onDelete }]} onOpenChange={onOpenChange} />);
+    await size();
+    await swipe('row', -60);
     expect(onOpenChange).toHaveBeenLastCalledWith('trailing');
     await fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
-    expect(onDelete).toHaveBeenCalled();
+    await settled();
+    expect(onDelete).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenLastCalledWith(null);
   });
 
+  it('stays shut when let go before half, and says nothing', async () => {
+    const onOpenChange = jest.fn();
+    await render(<Row trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} onOpenChange={onOpenChange} />);
+    await size();
+    await swipe('row', -20);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it('swaps the sides right to left', async () => {
-    const create = jest.spyOn(PanResponder, 'create');
     const onOpenChange = jest.fn();
     await render(
       <PatineProvider dir="rtl">
-        <SwipeableRow testID="row" trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} onOpenChange={onOpenChange}>
-          <Text>Message</Text>
-        </SwipeableRow>
+        <Row trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} onOpenChange={onOpenChange} />
       </PatineProvider>
     );
-    await swipe(create.mock.calls[0]?.[0] as PanResponderCallbacks, 60);
+    await size();
+    await swipe('row', 60);
     expect(onOpenChange).toHaveBeenLastCalledWith('trailing');
-    expect(screen.getByTestId('row-content')).toHaveStyle({ transform: [{ translateX: 80 }, { scale: 1 }] });
   });
 
-  it('runs the outermost action on a full swipe', async () => {
-    const create = jest.spyOn(PanResponder, 'create');
+  it('runs the outermost action on a long swipe, only with fullSwipe', async () => {
     const onArchive = jest.fn();
-    await render(
-      <SwipeableRow
-        testID="row"
-        fullSwipe
-        trailingActions={[
-          { label: 'Archive', onPress: onArchive },
-          { label: 'More', onPress: jest.fn() },
-        ]}
-      >
-        <Text>Message</Text>
-      </SwipeableRow>
-    );
-    await fireEvent(screen.getByTestId('row'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 60 } } });
-    await swipe(create.mock.calls[0]?.[0] as PanResponderCallbacks, -300);
+    const actions = [
+      { label: 'Archive', onPress: onArchive },
+      { label: 'More', onPress: jest.fn() },
+    ];
+    const view = await render(<Row trailingActions={actions} />);
+    await size();
+    await swipe('row', -300);
+    expect(onArchive).not.toHaveBeenCalled();
+    await view.rerender(<Row fullSwipe trailingActions={actions} />);
+    await swipe('row', -300);
     expect(onArchive).toHaveBeenCalledTimes(1);
   });
 
   it('closes an open row when another opens, and when its content is tapped', async () => {
-    const create = jest.spyOn(PanResponder, 'create');
     const first = jest.fn();
     const second = jest.fn();
     const actions = [{ label: 'Pin', onPress: jest.fn() }];
     await render(
       <>
-        <SwipeableRow testID="a" leadingActions={actions} onOpenChange={first}>
-          <Text>A</Text>
-        </SwipeableRow>
-        <SwipeableRow testID="b" leadingActions={actions} onOpenChange={second}>
-          <Text>B</Text>
-        </SwipeableRow>
+        <Row testID="a" leadingActions={actions} onOpenChange={first} />
+        <Row testID="b" leadingActions={actions} onOpenChange={second} />
       </>
     );
-    await swipe(create.mock.calls[0]?.[0] as PanResponderCallbacks, 60);
+    await swipe('a', 60);
     expect(first).toHaveBeenLastCalledWith('leading');
-    await swipe(create.mock.calls[1]?.[0] as PanResponderCallbacks, 60);
+    await swipe('b', 60);
     expect(first).toHaveBeenLastCalledWith(null);
     expect(second).toHaveBeenLastCalledWith('leading');
     await fireEvent.press(screen.getByTestId('b-close'));
+    await settled();
     expect(second).toHaveBeenLastCalledWith(null);
   });
 
-  it('keeps every action within reach of screen readers', async () => {
-    await render(
-      <SwipeableRow leadingActions={[{ label: 'Pin', onPress: jest.fn() }]} trailingActions={[{ label: 'Delete', onPress: jest.fn() }]}>
-        <Text>Message</Text>
-      </SwipeableRow>
-    );
-    expect(screen.getByRole('button', { name: 'Pin' })).toBeTruthy();
+  it('keeps every action within reach of a screen reader, shut', async () => {
+    const onPin = jest.fn();
+    await render(<Row leadingActions={[{ label: 'Pin', onPress: onPin }]} trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} />);
     expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Pin' }));
+    expect(onPin).toHaveBeenCalledTimes(1);
+  });
+
+  it('is only its content when disabled', async () => {
+    await render(<Row disabled trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} />);
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+    expect(mockGestures.get('row')?.config.enabled).toBe(false);
   });
 });

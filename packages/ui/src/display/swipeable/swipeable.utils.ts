@@ -1,72 +1,41 @@
+import type { ViewStyle } from 'react-native';
+
+import type { SwipeWay } from '@/core/animation/swipe.types';
 import type { Theme } from '@/core/theme/theme.types';
-import { FLICK_VELOCITY, FULL_SWIPE_SHARE, SWIPE_SIDE } from './swipeable.constants';
-import type { SwipeAction, SwipeLook, SwipeRelease } from './swipeable.types';
+import { SWIPE_LOOK, SWIPE_SIDE } from './swipeable.constants';
+import type { SwipeAction, SwipeSide } from './swipeable.types';
 
-interface Bounds {
-  /** How far the leading actions reach, ≥ 0 */
-  leading: number;
-  /** How far the trailing actions reach, ≥ 0 */
-  trailing: number;
-  /** The row's width, for a full swipe */
-  width: number;
-  full: boolean;
-  /** Share of an overshoot that's followed */
-  resistance: number;
-}
+/** The side of the row a reading side is on: 1 the left. */
+export const wayOf = (side: SwipeSide | null, rtl: boolean): SwipeWay | 0 =>
+  side === null ? 0 : (side === SWIPE_SIDE.leading) === rtl ? -1 : 1;
 
-/**
- * Where the row is drawn for a raw offset: free up to the actions, then resisting; pinned at 0 on a side with no actions.
- * A full swipe follows the finger.
- */
-export const clampOffset = (raw: number, b: Bounds) => {
-  const limit = raw > 0 ? b.leading : b.trailing;
-  if (limit === 0) return 0;
-  const size = Math.abs(raw);
-  if (size <= limit || b.full) return raw;
-  return Math.sign(raw) * (limit + (size - limit) * b.resistance);
+/** The reading side at a side of the row. */
+export const sideOf = (way: SwipeWay | 0, rtl: boolean): SwipeSide | null =>
+  way === 0 ? null : way > 0 === rtl ? SWIPE_SIDE.trailing : SWIPE_SIDE.leading;
+
+/** What a mouse `x` points across a row `width` wide is nearer to: a side with something in it, and whether it's on that very edge. */
+export const nearestSide = (x: number, width: number, left: number, right: number): { way: SwipeWay | 0; close: boolean } => {
+  const nearer: SwipeWay = x < width / 2 ? 1 : -1;
+  const holds = (way: SwipeWay) => (way > 0 ? left : right) > 0;
+  const other: SwipeWay = nearer > 0 ? -1 : 1;
+  const way = holds(nearer) ? nearer : holds(other) ? other : 0;
+  return {
+    way,
+    close: way === nearer && Math.min(x, width - x) < SWIPE_LOOK.edge,
+  };
 };
 
-/** The raw offset behind a drawn one, undoing the resistance, so a row caught past its actions carries on from where it is. */
-export const rawOffset = (drawn: number, b: Bounds) => {
-  const limit = drawn > 0 ? b.leading : b.trailing;
-  const size = Math.abs(drawn);
-  if (size <= limit || b.full || limit === 0) return drawn;
-  return Math.sign(drawn) * (limit + (size - limit) / b.resistance);
+/** The action a key leads to from the one at `index` of `count`, as they stand from left to right; null past either end. */
+export const nextAction = (index: number, count: number, step: 1 | -1, way: SwipeWay) => {
+  // The outermost, 0, is at the left of a left side and at the right of a right one.
+  const next = index + step * way;
+  return next >= 0 && next < count ? next : null;
 };
-
-/** Whether an offset is far enough for a full swipe. */
-export const isFullSwipe = (offset: number, b: Bounds) =>
-  b.full && b.width > 0 && (offset > 0 ? b.leading : b.trailing) > 0 && Math.abs(offset) > b.width * FULL_SWIPE_SHARE;
-
-/** What a released swipe does: run the edge action, open a side, or close. */
-export const releaseSwipe = (offset: number, velocity: number, b: Bounds): SwipeRelease => {
-  if (isFullSwipe(offset, b))
-    return {
-      kind: 'full',
-      side: offset > 0 ? SWIPE_SIDE.leading : SWIPE_SIDE.trailing,
-    };
-  if (offset < 0 && b.trailing > 0 && (offset < -b.trailing / 2 || velocity < -FLICK_VELOCITY) && velocity <= FLICK_VELOCITY) {
-    return {
-      kind: 'open',
-      side: SWIPE_SIDE.trailing,
-    };
-  }
-  if (offset > 0 && b.leading > 0 && (offset > b.leading / 2 || velocity > FLICK_VELOCITY) && velocity >= -FLICK_VELOCITY) {
-    return {
-      kind: 'open',
-      side: SWIPE_SIDE.leading,
-    };
-  }
-  return { kind: 'close' };
-};
-
-/** The resting offset of a side. */
-export const openOffset = (side: string | null, b: Pick<Bounds, 'leading' | 'trailing'>) =>
-  side === SWIPE_SIDE.leading ? b.leading : side === SWIPE_SIDE.trailing ? -b.trailing : 0;
 
 /** An action's fill: its own color, or the theme's for its variant. */
-export const getActionFill = (action: SwipeAction, look: SwipeLook, colors: Theme['colors']) =>
-  action.color ?? (action.variant === 'destructive' ? colors.danger : action.variant === 'primary' ? colors.primary : colors[look.neutral]);
+export const getActionFill = (action: SwipeAction, colors: Theme['colors']) =>
+  action.color ??
+  (action.variant === 'destructive' ? colors.danger : action.variant === 'primary' ? colors.primary : colors[SWIPE_LOOK.neutral]);
 
 /**
  * The icon and label colour that reads on an action's fill: the theme's pair for its own fills (light ones in dark mode), white
@@ -79,10 +48,26 @@ export const getActionContent = (action: SwipeAction, colors: Theme['colors']) =
       ? colors.onDanger
       : action.variant === 'primary'
         ? colors.onPrimary
-        : colors.background;
+        : colors.text;
 
-/** An action's box: its width and fill. */
-export const getActionBox = (action: SwipeAction, look: SwipeLook, colors: Theme['colors']) => ({
-  width: look.actionWidth,
-  backgroundColor: getActionFill(action, look, colors),
+/** An action's chip: its colour, or a handle's for a neutral one, whose fill hardly shows on the page. One alone is a longer mark. */
+export const getChip = (action: SwipeAction, alone: boolean, colors: Theme['colors']): ViewStyle => ({
+  height: alone ? SWIPE_LOOK.chip.alone : SWIPE_LOOK.chip.height,
+  backgroundColor: action.color || (action.variant ?? 'default') !== 'default' ? getActionFill(action, colors) : colors.handle,
+});
+
+/** An action's sheet: its colour, over the next one in. */
+export const getSheet = (action: SwipeAction, index: number, count: number, colors: Theme['colors']): ViewStyle => ({
+  backgroundColor: getActionFill(action, colors),
+  zIndex: count - index,
+});
+
+/** The corners the app gives the row, for every layer of it to share. */
+export const cornerOf = (style: ViewStyle | null | undefined): ViewStyle | null =>
+  style?.borderRadius === undefined ? null : { borderRadius: style.borderRadius };
+
+/** A ring in the action's own ink. */
+export const edgeOf = (color: string, theme: Theme): ViewStyle => ({
+  borderColor: color,
+  borderRadius: theme.radius.sm,
 });

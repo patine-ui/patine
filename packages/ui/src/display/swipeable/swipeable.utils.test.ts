@@ -1,53 +1,38 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { clampOffset, getActionContent, isFullSwipe, openOffset, rawOffset, releaseSwipe } from './swipeable.utils';
+import { getActionContent, getActionFill, getChip, nearestSide, nextAction, sideOf, wayOf } from './swipeable.utils';
 
-const b = { leading: 80, trailing: 160, width: 400, full: false, resistance: 0.5 };
+const { colors } = lightTheme;
+const onPress = () => undefined;
 
-describe('swipeable utils', () => {
-  it('follows freely up to the actions, then resists, and stays put with none on that side', () => {
-    expect(clampOffset(-100, b)).toBe(-100);
-    expect(clampOffset(-200, b)).toBe(-180);
-    expect(clampOffset(120, b)).toBe(100);
-    expect(clampOffset(50, { ...b, leading: 0 })).toBe(0);
-    expect(clampOffset(-300, { ...b, full: true })).toBe(-300);
-  });
-
-  it('finds the raw offset a drawn one came from', () => {
-    for (const raw of [-200, -100, 0, 40, 120]) expect(rawOffset(clampOffset(raw, b), b)).toBe(raw);
-    expect(rawOffset(-300, { ...b, full: true })).toBe(-300);
-  });
-
-  it('runs the edge action only on a long swipe with fullSwipe', () => {
-    expect(isFullSwipe(-250, b)).toBe(false);
-    expect(isFullSwipe(-250, { ...b, full: true })).toBe(true);
-    expect(isFullSwipe(-200, { ...b, full: true })).toBe(false);
-    expect(isFullSwipe(250, { ...b, full: true, leading: 0 })).toBe(false);
-    expect(releaseSwipe(-300, 0, { ...b, full: true })).toEqual({ kind: 'full', side: 'trailing' });
-  });
-
-  it('opens past half the actions or on a flick, and closes otherwise', () => {
-    expect(releaseSwipe(-90, 0, b)).toEqual({ kind: 'open', side: 'trailing' });
-    expect(releaseSwipe(-30, -0.8, b)).toEqual({ kind: 'open', side: 'trailing' });
-    expect(releaseSwipe(-90, 0.8, b)).toEqual({ kind: 'close' });
-    expect(releaseSwipe(-30, 0, b)).toEqual({ kind: 'close' });
-    expect(releaseSwipe(50, 0, b)).toEqual({ kind: 'open', side: 'leading' });
-    expect(releaseSwipe(20, 0, b)).toEqual({ kind: 'close' });
-  });
-
-  it('rests each side at its actions', () => {
-    expect(openOffset('leading', b)).toBe(80);
-    expect(openOffset('trailing', b)).toBe(-160);
-    expect(openOffset(null, b)).toBe(0);
-  });
+it('puts the reading sides where the direction has them', () => {
+  expect(wayOf('leading', false)).toBe(1);
+  expect(wayOf('leading', true)).toBe(-1);
+  expect(wayOf(null, true)).toBe(0);
+  for (const rtl of [true, false]) for (const side of ['leading', 'trailing'] as const) expect(sideOf(wayOf(side, rtl), rtl)).toBe(side);
 });
 
-describe('getActionContent', () => {
-  const { colors } = lightTheme;
+it('finds the side a mouse is nearer, or the other when that one is empty', () => {
+  expect(nearestSide(100, 300, 1, 1)).toEqual({ way: 1, close: false });
+  expect(nearestSide(280, 300, 1, 1)).toEqual({ way: -1, close: true });
+  expect(nearestSide(20, 300, 0, 2)).toEqual({ way: -1, close: false });
+  expect(nearestSide(20, 300, 0, 0)).toEqual({ way: 0, close: false });
+});
 
-  it("reads on the theme's fills, and white on the app's own colour", () => {
-    expect(getActionContent({ label: 'Read', variant: 'primary', onPress: () => {} }, colors)).toBe(colors.onPrimary);
-    expect(getActionContent({ label: 'Delete', variant: 'destructive', onPress: () => {} }, colors)).toBe(colors.onDanger);
-    expect(getActionContent({ label: 'Archive', onPress: () => {} }, colors)).toBe(colors.background);
-    expect(getActionContent({ label: 'Flag', color: '#F97316', onPress: () => {} }, colors)).toBe(colors.onMedia);
-  });
+it('walks the actions as they stand on screen, and off either end', () => {
+  // On the right, the outermost (0) is the rightmost.
+  expect(nextAction(1, 2, 1, -1)).toBe(0);
+  expect(nextAction(1, 2, -1, -1)).toBeNull();
+  expect(nextAction(0, 2, 1, 1)).toBe(1);
+});
+
+it('colours an action by its variant, or its own colour', () => {
+  expect(getActionFill({ label: 'a', onPress }, colors)).toBe(colors.fill);
+  expect(getActionContent({ label: 'a', onPress }, colors)).toBe(colors.text);
+  expect(getActionFill({ label: 'a', variant: 'destructive', onPress }, colors)).toBe(colors.danger);
+  expect(getActionContent({ label: 'a', color: 'teal', onPress }, colors)).toBe(colors.onMedia);
+});
+
+it('marks a neutral action with a handle, and one alone with a longer mark', () => {
+  expect(getChip({ label: 'a', onPress }, false, colors)).toEqual({ height: 13, backgroundColor: colors.handle });
+  expect(getChip({ label: 'a', variant: 'primary', onPress }, true, colors)).toEqual({ height: 24, backgroundColor: colors.primary });
 });

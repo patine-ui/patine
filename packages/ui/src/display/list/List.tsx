@@ -1,4 +1,6 @@
-import { Children, createContext, useContext } from 'react';
+import { Children, isValidElement, useContext, useMemo } from 'react';
+
+import { useSharedValue } from 'react-native-reanimated';
 
 import { ROW_FEEL } from '@/core/animation/animation.constants';
 import { ChevronMark } from '@/core/components/ChevronMark';
@@ -12,13 +14,11 @@ import { hasControl } from '@/core/utils/slot.utils';
 import { isTextContent } from '@/core/utils/text.utils';
 import { Heading } from '@/foundations/text/Heading';
 import { ListInsetContext } from './ListInsetContext';
+import { ListRowContext, type ListRowPlace } from './ListRowContext';
 import { LIST_LOOK } from './list.constants';
 import { styles, themed } from './list.styles';
 import type { ListItemProps, ListProps } from './list.types';
 import { showsChevron } from './list.utils';
-
-/** Whether a row is the group's first, which draws no separator above it. */
-const ListRowContext = createContext(true);
 
 /**
  * A group of rows, as in a settings screen: an outlined card with inset dividers. Put ListItem rows inside; give it a `title` for a section heading and a `footer` for a note.
@@ -28,6 +28,21 @@ export const List = ({ title, footer, theme: themeProp, style, styles: slots, ch
   const look = LIST_LOOK;
   const sheet = themed(theme);
   const inset = useContext(ListInsetContext);
+  const loose = useSharedValue<readonly string[]>([]);
+  const rows = Children.toArray(children);
+  const ids = rows.map((row, index) => String((isValidElement(row) && row.key) || index));
+  const order = ids.join('\n');
+  // Made anew with the order only, so a row whose place hasn't changed isn't drawn again.
+  const places = useMemo<ListRowPlace[]>(
+    () =>
+      order.split('\n').map((id, index, all) => ({
+        id,
+        before: all[index - 1] ?? null,
+        last: index === all.length - 1,
+        loose,
+      })),
+    [order, loose]
+  );
   return (
     <ThemeScope theme={themeProp}>
       <View style={[sheet.root, !inset && styles.flush, style]} {...rest}>
@@ -37,10 +52,9 @@ export const List = ({ title, footer, theme: themeProp, style, styles: slots, ch
           </Heading>
         ) : null}
         <View style={[styles.group, sheet.group, slots?.content]}>
-          {Children.toArray(children).map((child, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: Children.toArray already keyed each child; the index only marks the first.
-            <ListRowContext.Provider key={index} value={index === 0}>
-              {child}
+          {rows.map((row, index) => (
+            <ListRowContext.Provider key={ids[index]} value={places[index] as ListRowPlace}>
+              {row}
             </ListRowContext.Provider>
           ))}
         </View>
@@ -77,7 +91,8 @@ export const ListItem = ({
   styles: slots,
   ...rest
 }: ListItemProps) => {
-  const first = useContext(ListRowContext);
+  const { before, grounded = false } = useContext(ListRowContext);
+  const first = before === null;
   const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const pressable = !!(onPress || href);
@@ -91,7 +106,9 @@ export const ListItem = ({
     onPress,
     href,
     external,
-    pressFeel: ROW_FEEL,
+    pressFeel: grounded ? false : ROW_FEEL,
+    hover: !grounded,
+    ripple: !grounded,
     // The group clips its corners, and a ring outside the row with them.
     focusRing: 'inset' as const,
   };
