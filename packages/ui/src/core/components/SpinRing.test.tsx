@@ -16,12 +16,7 @@ describe('SpinRing', () => {
   it('is a stroke of ink in its box', async () => {
     await render(<SpinRing size={16} color="red" />);
     expect(drawn()).toHaveStyle({ width: 16, height: 16 });
-    // Its two halves: a stroke this thin has no round ends to draw.
-    expect(drawn().children).toHaveLength(2);
-  });
-
-  it('has round ends once it is thick enough to show them', async () => {
-    await render(<SpinRing size={64} color="red" />);
+    // Its two halves, and round ends at every size, a button's included.
     expect(drawn().children).toHaveLength(4);
   });
 
