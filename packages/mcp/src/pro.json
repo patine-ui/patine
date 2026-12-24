@@ -365,6 +365,16 @@
       "url": "https://patine.dev/blocks/event-calendar"
     },
     {
+      "name": "Timeline",
+      "item": "timeline",
+      "category": "block",
+      "tags": "Timeline",
+      "description": "Years of entries the user winds back by hand, and the date counts through the days.",
+      "exports": ["Timeline"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/timeline"
+    },
+    {
       "name": "AI Composer",
       "item": "ai-composer",
       "category": "block",
