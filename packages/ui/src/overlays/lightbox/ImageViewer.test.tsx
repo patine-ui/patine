@@ -44,6 +44,15 @@ describe('ImageViewer', () => {
     expect(screen.getByTestId('viewer-pager-scroll').props.scrollEnabled).toBe(false);
   });
 
+  it("zooms in on a mouse's one click, and a double click is one too", async () => {
+    await render(<ImageViewer images={IMAGES} open onOpenChange={jest.fn()} testID="viewer" />);
+    const click = { nativeEvent: { locationX: 200, locationY: 400, pointerType: 'mouse' } };
+    await fireEvent.press(screen.getByLabelText('Beach'), click);
+    expect(screen.getByTestId('viewer-pager-scroll').props.scrollEnabled).toBe(false);
+    await fireEvent.press(screen.getByLabelText('Beach'), click);
+    expect(screen.getByTestId('viewer-pager-scroll').props.scrollEnabled).toBe(false);
+  });
+
   it('pinches to zoom and closes on a drag down', async () => {
     const create = jest.spyOn(PanResponder, 'create');
     const onOpenChange = jest.fn();

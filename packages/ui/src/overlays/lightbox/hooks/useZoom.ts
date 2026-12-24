@@ -4,9 +4,12 @@ import type { GestureResponderEvent, LayoutChangeEvent, NativeTouchEvent } from 
 import { useSharedValue } from 'react-native-reanimated';
 
 import { holdAt, springTo } from '@/core/animation/feel.utils';
-import type { PanHandlers } from '@/core/core.types';
+import { useDragClick } from '@/core/animation/hooks/useDragClick';
+import { IS_WEB } from '@/core/core.constants';
+import type { HostRef, PanHandlers } from '@/core/core.types';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { isVerticalSwipe } from '@/core/utils/swipe.utils';
+import { toLayoutScale } from '@/core/utils/touch.utils';
 import { DOUBLE_TAP_MS } from '@/overlays/lightbox/lightbox.constants';
 import type { ZoomableImageProps, ZoomState } from '@/overlays/lightbox/lightbox.types';
 import { clampPan, doubleTapZoom, shouldDismiss, touchCenter, touchDistance, zoomAround } from '@/overlays/lightbox/lightbox.utils';
@@ -16,6 +19,20 @@ const point = (t: NativeTouchEvent) => ({
   x: t.locationX,
   y: t.locationY,
 });
+
+/** Where on the image a press was. A browser's click doesn't say, only where on the page. */
+const tapPoint = ({ nativeEvent, currentTarget }: GestureResponderEvent) => {
+  const { clientX, clientY } = nativeEvent as unknown as { clientX?: number; clientY?: number };
+  const box = (
+    currentTarget as unknown as { getBoundingClientRect?: () => { left: number; top: number } } | null
+  )?.getBoundingClientRect?.();
+  if (!IS_WEB || clientX === undefined || clientY === undefined || !box) return point(nativeEvent);
+  const scale = toLayoutScale(currentTarget);
+  return {
+    x: (clientX - box.left) * scale,
+    y: (clientY - box.top) * scale,
+  };
+};
 
 type Params = Pick<ZoomableImageProps, 'active' | 'command' | 'swipeToClose' | 'pulled' | 'spring' | 'onZoomChange' | 'onDismiss'>;
 
@@ -82,6 +99,8 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     if (a && b) g.distance = touchDistance(point(a), point(b));
   };
 
+  const root = useRef<HostRef>(null);
+  const click = useDragClick(root, IS_WEB);
   const responder = useRef(
     createPanResponder({
       onStartShouldSetPanResponder: (e) => e.nativeEvent.touches.length === 2,
@@ -91,6 +110,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
         (latest.current.swipeToClose && gesture.dy > 0 && isVerticalSwipe(gesture.dx, gesture.dy)),
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e, gesture) => {
+        click.hold();
         g.mode = e.nativeEvent.touches.length === 2 || state.current.scale > 1 ? 'zoom' : 'dismiss';
         g.caught = holdAt(pulled);
         rebase(e.nativeEvent.touches, gesture.dx, gesture.dy);
@@ -121,8 +141,10 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
           } else springTo(pulled, 0, latest.current.spring, { velocity: gesture.vy });
         }
         g.mode = null;
+        click.release();
       },
       onPanResponderTerminate: () => {
+        click.release();
         g.mode = null;
         springTo(pulled, 0, latest.current.spring);
       },
@@ -130,6 +152,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
   ).current;
 
   return {
+    root,
     scale,
     x,
     y,
@@ -138,13 +161,17 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     onLayout: (e: LayoutChangeEvent) => {
       size.current = { width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height };
     },
-    /** A second tap soon after the first zooms in there, or back out. */
+    /** A mouse's click, or a second tap soon after the first, zooms in there, or back out. */
     onPress: (e: GestureResponderEvent) => {
       const now = Date.now();
-      if (now - g.tap < DOUBLE_TAP_MS) {
-        g.tap = 0;
-        show(doubleTapZoom(state.current, { x: e.nativeEvent.locationX, y: e.nativeEvent.locationY }, size.current), true);
-      } else g.tap = now;
+      const second = now - g.tap < DOUBLE_TAP_MS;
+      g.tap = now;
+      if ((e.nativeEvent as { pointerType?: string }).pointerType === 'mouse') {
+        // The second of a double click.
+        if (second) return;
+      } else if (!second) return;
+      else g.tap = 0;
+      show(doubleTapZoom(state.current, tapPoint(e), size.current), true);
     },
   };
 };
