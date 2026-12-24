@@ -6,6 +6,7 @@ import {
   getDropdownFrame,
   getFieldAccessibility,
   getFieldMessage,
+  getHiddenEdges,
   getReleaseTarget,
   getSheetDefaults,
   getWheelTarget,
@@ -292,5 +293,27 @@ describe('getFieldAccessibility', () => {
     expect(getFieldAccessibility({ name: 'Date', value: 'Oct 31' }).accessibilityHint).toBe('Oct 31');
     expect(getFieldAccessibility({ name: 'Date', value: 'Oct 31', error: 'Too late' }).accessibilityHint).toBe('Oct 31. Too late');
     expect(getFieldAccessibility({ name: 'Date', error: true }).accessibilityHint).toBe('Invalid');
+  });
+});
+
+describe('getHiddenEdges', () => {
+  const both = (above: boolean, below: boolean) => ({
+    above,
+    below,
+  });
+
+  it('marks nothing when the content fits, give or take a rounding', () => {
+    expect(getHiddenEdges(0, 300, 300)).toEqual(both(false, false));
+    expect(getHiddenEdges(0.4, 300, 300.4)).toEqual(both(false, false));
+  });
+
+  it('marks the side the content goes on past', () => {
+    expect(getHiddenEdges(0, 300, 500)).toEqual(both(false, true));
+    expect(getHiddenEdges(100, 300, 500)).toEqual(both(true, true));
+    expect(getHiddenEdges(200, 300, 500)).toEqual(both(true, false));
+  });
+
+  it('drops the top mark when the content shrinks to fit while scrolled', () => {
+    expect(getHiddenEdges(200, 300, 300)).toEqual(both(false, false));
   });
 });

@@ -131,6 +131,12 @@ export interface SheetContentProps {
   compact?: boolean;
 }
 
+export interface BodyEdgeProps {
+  side: 'top' | 'bottom';
+  /** The content goes on past this side */
+  on: boolean;
+}
+
 export interface SheetHeaderProps {
   title?: React.ReactNode;
   headerLeft?: React.ReactNode;

@@ -233,3 +233,12 @@ export const getRectBox = (rect: { x: number; y: number; width: number; height: 
   width: rect.width,
   height: rect.height,
 });
+
+/** Which edges a scroller's content goes on past. Under a point is rounding, and so is a bounce beyond the end. */
+export const getHiddenEdges = (offset: number, box: number, content: number) => {
+  const room = content - box;
+  return {
+    above: Math.min(offset, room) >= 1,
+    below: room - offset >= 1,
+  };
+};

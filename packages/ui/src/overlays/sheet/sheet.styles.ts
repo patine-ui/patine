@@ -54,7 +54,12 @@ export const styles = StyleSheet.create({
   content: { paddingHorizontal: 16, paddingBottom: 8 },
   compactContent: { paddingHorizontal: 8 },
   /** Gives way to the footer on a short screen and scrolls. */
-  bodyScroll: { flexGrow: 0, flexShrink: 1, marginTop: -RING_ROOM },
+  body: { flexShrink: 1, marginTop: -RING_ROOM },
+  bodyScroll: { flexGrow: 0, flexShrink: 1 },
+  /** On the edge the content goes under, over the content. */
+  bodyEdge: { position: 'absolute', left: 0, right: 0 },
+  bodyTop: { top: 0 },
+  bodyBottom: { bottom: 0 },
   scrolledContent: { paddingTop: RING_ROOM },
   fieldLabel: { marginBottom: 6 },
   fieldMessage: { marginTop: 4 },
