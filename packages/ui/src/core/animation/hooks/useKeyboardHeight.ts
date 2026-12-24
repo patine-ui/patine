@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { HostInstance, KeyboardEvent } from 'react-native';
-import { Animated, Keyboard, Platform } from 'react-native';
+import { Animated, Keyboard, NativeModules, Platform, StatusBar } from 'react-native';
 
 import { KEYBOARD_SPRING, USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
 import type { AnimatedInterpolation } from '@/core/animation/animation.types';
@@ -22,6 +22,13 @@ interface KeyboardHeightOptions {
 }
 
 /**
+ * Android gives the keyboard's place from the top of the screen, but a view's from under the status bar, unless the app is
+ * drawn edge to edge. This is the difference.
+ */
+const aboveWindow = () =>
+  Platform.OS === PLATFORM.android && !NativeModules.DeviceInfo?.getConstants?.().isEdgeToEdge ? (StatusBar.currentHeight ?? 0) : 0;
+
+/**
  * How much of `view` the keyboard covers, as an animated value on the native thread. Without `height` it moves on iOS's own
  * keyboard spring as the keyboard sets off. Android says so only once the keyboard is up, so there it follows just after.
  * Always 0 on the web, where browsers move the page themselves.
@@ -40,9 +47,9 @@ export const useKeyboardHeight = ({ view, onChange, height }: KeyboardHeightOpti
       else Animated.spring(own, { toValue: to, ...KEYBOARD_SPRING, useNativeDriver: USE_NATIVE_DRIVER }).start();
     };
     const show = ({ endCoordinates: keyboard }: Pick<KeyboardEvent, 'endCoordinates'>) =>
-      view.current?.measureInWindow((_x, y, _width, tall) => {
+      view.current?.measureInWindow((_x, top, _width, tall) => {
         // iOS reports the top as 0 when the keyboard cross-fades instead of sliding, so there its height says where it is.
-        const covered = keyboard.screenY === 0 ? keyboard.height : Math.max(0, y + tall - keyboard.screenY);
+        const covered = keyboard.screenY === 0 ? keyboard.height : Math.max(0, top + aboveWindow() + tall - keyboard.screenY);
         setUnder(Math.max(0, keyboard.height - covered));
         move(covered);
       });
@@ -50,8 +57,8 @@ export const useKeyboardHeight = ({ view, onChange, height }: KeyboardHeightOpti
     const hide = (event?: Pick<KeyboardEvent, 'endCoordinates'>) => {
       const bar = event?.endCoordinates;
       if (!view.current || !bar?.screenY || !bar.height) return move(0);
-      view.current.measureInWindow((_x, y, width, tall) => {
-        const covered = bar.width >= width ? y + tall - bar.screenY : 0;
+      view.current.measureInWindow((_x, top, width, tall) => {
+        const covered = bar.width >= width ? top + aboveWindow() + tall - bar.screenY : 0;
         if (covered > 0) show({ endCoordinates: bar });
         else move(0);
       });

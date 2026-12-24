@@ -1,4 +1,4 @@
-import { Animated, Keyboard } from 'react-native';
+import { Animated, Keyboard, NativeModules, Platform, StatusBar } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
@@ -41,6 +41,29 @@ describe('useKeyboardHeight', () => {
     expect(onChange).toHaveBeenLastCalledWith(0);
     await act(async () => on.keyboardWillHide?.({ endCoordinates: { screenX: 0, screenY: 800, width: 390, height: 300 } }));
     expect(onChange).toHaveBeenLastCalledWith(0);
+  });
+
+  it('counts the status bar on Android, which leaves it out of where a view is unless the app is edge to edge', async () => {
+    const info = NativeModules.DeviceInfo;
+    const os = Platform.OS;
+    const bar = StatusBar.currentHeight;
+    Platform.OS = 'android';
+    StatusBar.currentHeight = 24;
+    const onChange = jest.fn();
+    await renderHook(() => useKeyboardHeight({ view, onChange }));
+    await act(async () => on.keyboardDidShow?.(open));
+    expect(onChange).toHaveBeenLastCalledWith(274);
+    NativeModules.DeviceInfo = {
+      getConstants: () => ({
+        ...info.getConstants(),
+        isEdgeToEdge: true,
+      }),
+    };
+    await act(async () => on.keyboardDidShow?.(open));
+    expect(onChange).toHaveBeenLastCalledWith(250);
+    NativeModules.DeviceInfo = info;
+    Platform.OS = os;
+    StatusBar.currentHeight = bar;
   });
 
   it('follows the app’s own value, once the keyboard is past what sits under the view', async () => {
