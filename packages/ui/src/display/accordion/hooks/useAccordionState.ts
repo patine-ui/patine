@@ -24,7 +24,7 @@ export const useAccordionState = (props: AccordionProps, theme: Theme): Accordio
     toggle: (item) => {
       const next = toggleOpen(open, item, type, collapsible);
       if (!next) return;
-      giveFeedback(next.length > open.length || !open.includes(item) ? 'lift' : 'drop');
+      giveFeedback(open.includes(item) ? 'drop' : 'lift');
       const shaped = fromOpenList(type, next);
       setValue(shaped);
       onValueChange?.(shaped);

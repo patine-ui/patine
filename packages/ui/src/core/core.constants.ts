@@ -23,9 +23,6 @@ export const PICKER_DISPLAY = {
   wheel: 'wheel',
 } as const;
 
-/** A text field can't hold the hover tint as a child view, so an inset shadow this wide paints it over the background, under the text. */
-export const HOVER_FILL_SPREAD = 999;
-
 /** What eases on the web as a control changes state: a toggle pressed, a button that takes another variant. */
 export const COLOR_CHANGES = 'background-color, border-color, color';
 

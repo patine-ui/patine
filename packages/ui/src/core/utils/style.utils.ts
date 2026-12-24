@@ -23,9 +23,6 @@ export const fontSizeOf = (fontSize: number): TextStyle => ({
   lineHeight: fontSize * 1.2,
 });
 
-/** A runtime opacity. */
-export const opacityOf = (opacity: number): ViewStyle => ({ opacity });
-
 /** The style key that keeps a place measured from the left edge there: see `fromLeft`. */
 export const leftKey = (rtl: boolean) => (rtl && !IS_WEB ? 'end' : 'left');
 

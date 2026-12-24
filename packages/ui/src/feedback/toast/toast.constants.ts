@@ -41,7 +41,7 @@ export const TOAST_ACCENT: Record<ToastType, keyof Theme['colors']> = {
   loading: 'textSecondary',
 };
 
-/** The letter in the status icon. `success` has the drawn check, `loading` a spinner and `default` nothing. */
+/** What a toast sounds and feels like as it comes. */
 export const TOAST_FEEDBACK: Record<ToastType, FeedbackEvent | null> = {
   default: 'pop',
   success: 'success',
@@ -50,6 +50,8 @@ export const TOAST_FEEDBACK: Record<ToastType, FeedbackEvent | null> = {
   info: 'pop',
   loading: null,
 };
+
+/** The letter in the status icon. `success` has the drawn check, `loading` a spinner and `default` nothing. */
 export const TOAST_GLYPH: Partial<Record<ToastType, string>> = { error: '!', warning: '!', info: 'i' };
 
 export const TOAST_LOOK: ToastLook = {
