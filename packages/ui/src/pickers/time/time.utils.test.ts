@@ -49,7 +49,7 @@ describe('basics', () => {
     expect(is12HourFormat('12h')).toBe(true);
     expect(is12HourFormat('24h', 'en-US')).toBe(false);
     expect(is12HourFormat('auto', 'en-US')).toBe(true);
-    expect(is12HourFormat('auto', 'he-IL')).toBe(false);
+    expect(is12HourFormat('auto', 'pt-PT')).toBe(false);
   });
   it('defaults bounds to the whole day', () => {
     expect(ALL_DAY).toEqual([0, 86399]);

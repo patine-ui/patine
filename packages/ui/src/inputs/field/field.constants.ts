@@ -15,7 +15,7 @@ export const STEPPER_ROLE = Platform.select({ ios: 'slider', default: 'spinbutto
 /** The standard give, without the rise: the button is an end of the pill, which would cut it off. */
 export const STEP_FEEL: PressFeelOptions = { rise: 0, lift: PRESS_FEEL.lift, give: PRESS_FEEL.give };
 
-/** Text whose characters can be drawn one by one, so it can roll: not Hebrew, Arabic or anything else that joins or reorders. */
+/** Text whose characters can be drawn one by one, so it can roll: not Arabic or anything else that joins or reorders. */
 export const ROLLING_TEXT = /^[ -\u058F\u2000-\u22FF]*$/;
 
 /** Holding a step button steps once, waits this long, then repeats at the interval, as UIStepper does. */

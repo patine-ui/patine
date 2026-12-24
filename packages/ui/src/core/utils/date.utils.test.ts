@@ -41,7 +41,7 @@ describe('date utils', () => {
   });
   test('locale helpers', () => {
     expect(uses12HourClock('en-US')).toBe(true);
-    expect(uses12HourClock('he-IL')).toBe(false);
+    expect(uses12HourClock('pt-PT')).toBe(false);
     expect(getMonthNames('en-US')[0]).toBe('January');
     expect(getFirstDayOfWeek('de-DE')).toBe(1);
   });
@@ -53,8 +53,8 @@ describe('date utils', () => {
       'en',
       'de',
       'de-DE',
-      'he',
-      'he-IL',
+      'ja',
+      'ja-JP',
       'ar-EG',
       'ar-SA',
       'fa',

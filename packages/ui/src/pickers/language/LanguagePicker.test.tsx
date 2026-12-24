@@ -28,7 +28,7 @@ describe('LanguagePicker', () => {
   });
 
   it('lists preferred languages first under their header', async () => {
-    await render(<LanguagePicker label="Language" locale="en" preferred={['en', 'he']} preferredLabel="On this device" />);
+    await render(<LanguagePicker label="Language" locale="en" preferred={['en', 'ar']} preferredLabel="On this device" />);
     await fireEvent.press(screen.getByRole('button', { name: 'Language' }));
     expect(screen.getByText('On this device')).toBeTruthy();
     expect(screen.getByText('All languages')).toBeTruthy();

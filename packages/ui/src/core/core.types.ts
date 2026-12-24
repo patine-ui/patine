@@ -43,7 +43,7 @@ export type PickerDisplay = ValueOf<typeof PICKER_DISPLAY>;
 /** `Omit` that keeps a union a union, so discriminated props (like a sheet's `mode`) still narrow. */
 export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
-/** A BCP 47 language tag passed to `Intl`, e.g. `'en-US'` or `'he'`. Default: the device locale. */
+/** A BCP 47 language tag passed to `Intl`, e.g. `'en-US'` or `'ar'`. Default: the device locale. */
 export type Locale = string;
 
 /** Where an item sits in its row or column. */

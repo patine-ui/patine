@@ -40,7 +40,7 @@ describe('defaultFilter', () => {
   });
   it('searches description and keywords', () => {
     expect(defaultFilter(option('France', { description: 'République française' }), 'republique')).toBe(true);
-    expect(defaultFilter(option('Israel', { keywords: ['ישראל'] }), 'ישראל')).toBe(true);
+    expect(defaultFilter(option('Egypt', { keywords: ['مصر'] }), 'مصر')).toBe(true);
   });
   it('requires every word to match', () => {
     expect(defaultFilter(option('New York'), 'york new')).toBe(true);
@@ -96,7 +96,7 @@ describe('toValueList / findOptions', () => {
 
 describe('buildRows', () => {
   const options = [
-    option('Israel', { group: 'Middle East' }),
+    option('Egypt', { group: 'Middle East' }),
     option('France', { group: 'Europe' }),
     option('Jordan', { group: 'Middle East' }),
     option('Other'),
@@ -105,14 +105,14 @@ describe('buildRows', () => {
     rows.map((r) => (r.type === 'header' ? `# ${r.group}` : r.type === 'create' ? `+ ${r.text}` : r.option.label));
 
   it('groups options under headers in order of first appearance', () => {
-    expect(labels(buildRows(options, '', defaultFilter))).toEqual(['# Middle East', 'Israel', 'Jordan', '# Europe', 'France', 'Other']);
+    expect(labels(buildRows(options, '', defaultFilter))).toEqual(['# Middle East', 'Egypt', 'Jordan', '# Europe', 'France', 'Other']);
   });
   it('drops groups with no matches', () => {
     expect(labels(buildRows(options, 'fr', defaultFilter))).toEqual(['# Europe', 'France']);
   });
   it('keys headers by group and options by position', () => {
     const rows = buildRows(options, '', defaultFilter);
-    expect(rows.map(getRowKey).slice(0, 2)).toEqual(['h:Middle East', 'o:1:Israel']);
+    expect(rows.map(getRowKey).slice(0, 2)).toEqual(['h:Middle East', 'o:1:Egypt']);
   });
 });
 

@@ -24,10 +24,10 @@ describe('toPlaces', () => {
 
   it('puts a right-to-left amount in the order it is seen, without its marks', () => {
     expect(
-      toPlaces('\u200F1,234\u00A0\u200F₪')
+      toPlaces('\u200F1,234\u00A0\u200F€')
         .map((place) => place.char)
         .join('')
-    ).toBe('₪\u00A01,234');
+    ).toBe('€\u00A01,234');
   });
 });
 

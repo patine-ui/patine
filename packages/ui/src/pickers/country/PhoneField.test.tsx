@@ -7,10 +7,10 @@ const input = () => screen.getByLabelText('Phone');
 describe('PhoneField', () => {
   it('groups the number as the country writes it, drops the trunk 0, and reports E.164', async () => {
     const onValueChange = jest.fn();
-    await render(<PhoneField label="Phone" defaultCountry="IL" onValueChange={onValueChange} />);
-    await fireEvent.changeText(input(), '0541234567');
-    expect(input().props.value).toBe('54-123-4567');
-    expect(onValueChange).toHaveBeenLastCalledWith('+972541234567', { country: 'IL', nationalNumber: '541234567', valid: true });
+    await render(<PhoneField label="Phone" defaultCountry="JP" onValueChange={onValueChange} />);
+    await fireEvent.changeText(input(), '09012345678');
+    expect(input().props.value).toBe('90-1234-5678');
+    expect(onValueChange).toHaveBeenLastCalledWith('+819012345678', { country: 'JP', nationalNumber: '9012345678', valid: true });
   });
 
   it('shows the error message under the field and on the input', async () => {

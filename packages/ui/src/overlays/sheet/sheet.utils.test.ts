@@ -211,7 +211,7 @@ describe('splitFieldProps', () => {
       theme,
       styles,
       title: 'Pick',
-      locale: 'he',
+      locale: 'ar',
     });
     expect(field).toMatchObject({
       label: 'Due',
@@ -225,7 +225,7 @@ describe('splitFieldProps', () => {
       theme,
       styles,
       title: 'Pick',
-      locale: 'he',
+      locale: 'ar',
     });
   });
 });

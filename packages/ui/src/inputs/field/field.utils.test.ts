@@ -33,7 +33,7 @@ describe('canStep', () => {
 describe('canRoll', () => {
   it('takes numbers with Latin words, signs and currency, and leaves joined or reordered scripts whole', () => {
     expect(['2', '−4', '2 guests', '€1,200.50'].map(canRoll)).toEqual([true, true, true, true]);
-    expect(['2 אורחים', '٣', 'None'].map(canRoll)).toEqual([false, false, false]);
+    expect(['2 ضيوف', '2 א', '٣', 'None'].map(canRoll)).toEqual([false, false, false, false]);
   });
 });
 

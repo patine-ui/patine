@@ -16,7 +16,7 @@ describe('getTabLabel', () => {
   it('reads the badge with the label', () => {
     expect(getTabLabel('Inbox', 3, DEFAULT_LABELS.badge)).toBe('Inbox, 3 new');
     expect(getTabLabel('Inbox', true, DEFAULT_LABELS.badge)).toBe('Inbox, new');
-    expect(getTabLabel('דואר', 3, { dot: 'חדש', count: '{count} חדשים' })).toBe('דואר, 3 חדשים');
+    expect(getTabLabel('البريد', 3, { dot: 'جديد', count: '{count} جديدة' })).toBe('البريد, 3 جديدة');
     expect(getTabLabel('Inbox', 0, DEFAULT_LABELS.badge)).toBe('Inbox');
   });
 });

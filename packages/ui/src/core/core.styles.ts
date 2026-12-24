@@ -46,7 +46,7 @@ export const commonStyles = createStyles((t) => ({
 
 /**
  * Text aligned to the start of the line on the web, by `useDirection()`: React Native Web renders Text with dir="auto", so
- * each label would otherwise align by its own script (Hebrew right, English left). Native already aligns to the start.
+ * each label would otherwise align by its own script (Arabic right, English left). Native already aligns to the start.
  */
 export const startAlign = StyleSheet.create({
   ltr: Platform.select({ web: { textAlign: 'left' }, default: {} }),

@@ -13,11 +13,11 @@ describe('Kbd', () => {
 
   it('says the keys in the app’s language', async () => {
     await render(
-      <PatineProvider labels={{ keys: { up: 'חץ למעלה' } }}>
+      <PatineProvider labels={{ keys: { up: 'سهم لأعلى' } }}>
         <Kbd keys={['↑', '↵']} />
       </PatineProvider>
     );
-    expect(screen.getByLabelText('חץ למעלה Enter')).toBeTruthy();
+    expect(screen.getByLabelText('سهم لأعلى Enter')).toBeTruthy();
   });
 
   it('takes one key as children', async () => {

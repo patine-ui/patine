@@ -27,7 +27,7 @@ export const getLanguage = (code: string): Language | undefined => {
   return byCode.get(code.toLowerCase());
 };
 
-/** Whether text in this language runs right to left, for any BCP 47 tag: 'ar', 'he-IL', 'fa_IR'… */
+/** Whether text in this language runs right to left, for any BCP 47 tag: 'ar', 'ar-EG', 'fa_IR'… */
 export const isRtlLanguage = (code: string) => getLanguage(code.split(/[-_]/)[0] ?? '')?.rtl ?? false;
 
 /** The language's name in `locale`, such as 'Spanish' or 'espagnol', or its English name. */

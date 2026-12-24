@@ -7,7 +7,7 @@ import { SelectList } from './SelectList';
 import type { SelectOption } from './select.types';
 
 const countries: SelectOption<string>[] = [
-  { label: 'Israel', value: 'IL', group: 'Middle East', keywords: ['ישראל'] },
+  { label: 'Egypt', value: 'EG', group: 'Middle East', keywords: ['مصر'] },
   { label: 'Jordan', value: 'JO', group: 'Middle East' },
   { label: 'France', value: 'FR', group: 'Europe', description: 'République française' },
   { label: 'Spain', value: 'ES', group: 'Europe', disabled: true },
@@ -40,8 +40,8 @@ describe('SelectList', () => {
 
   it('selects one option', async () => {
     const onValueChange = jest.fn();
-    await render(<SelectList options={countries} value="IL" onValueChange={onValueChange} />);
-    expect(screen.getByLabelText('Israel').props.accessibilityState).toMatchObject({ selected: true });
+    await render(<SelectList options={countries} value="EG" onValueChange={onValueChange} />);
+    expect(screen.getByLabelText('Egypt').props.accessibilityState).toMatchObject({ selected: true });
     await fireEvent.press(screen.getByLabelText('France'));
     expect(onValueChange).toHaveBeenCalledWith('FR', countries[2]);
   });
@@ -147,8 +147,8 @@ describe('SelectList', () => {
 
   it('filters by search and shows the empty text', async () => {
     await render(<SelectList options={countries} searchable emptyText="Nothing here" />);
-    await fireEvent.changeText(screen.getByLabelText('Search'), 'ישראל');
-    expect(screen.getByText('Israel')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Search'), 'مصر');
+    expect(screen.getByText('Egypt')).toBeTruthy();
     expect(screen.queryByText('France')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Search'), 'zzz');
     expect(screen.getByText('Nothing here')).toBeTruthy();

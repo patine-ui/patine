@@ -158,7 +158,7 @@ Each visual part of a component is styled through its `styles` prop (`style` is 
 Every word a component shows or says by default comes from one place. Translate them for the whole app with `labels`; a component's own label props still win. `dir` sets which way text runs, so arrows, swipes, sliders and chevrons follow it (on the web it defaults to the page's `dir`):
 
 ```tsx
-<PatineProvider dir="rtl" labels={{ close: 'סגור', cancel: 'ביטול', pagination: { next: 'הבא', previous: 'הקודם' } }}>
+<PatineProvider dir="rtl" labels={{ close: 'إغلاق', cancel: 'إلغاء', pagination: { next: 'التالي', previous: 'السابق' } }}>
   {/* app */}
 </PatineProvider>
 ```

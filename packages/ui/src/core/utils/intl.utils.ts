@@ -73,7 +73,7 @@ export const formatNumber = (value: number, locale?: Locale, options: Intl.Numbe
   if (!compact && !signed) return numberFormat(locale, options).format(value);
   const write = (n: number) => (compact ? compactNumber(n, locale, plain) : numberFormat(locale, { ...plain, notation }).format(n));
   if (!signed || value < 0 || (value === 0 && signDisplay === 'exceptZero')) return write(value);
-  // The minus shows where the locale puts a sign, with the direction mark that holds it there in Hebrew and Arabic.
+  // The minus shows where the locale puts a sign, with the direction mark that holds it there in right-to-left languages.
   const negative = value > 0 ? write(-value) : '';
   return MINUS.test(negative) ? negative.replace(MINUS, '+') : `+${write(value)}`;
 };
