@@ -98,5 +98,5 @@ export const getSegmentStyle = (s: { left: number; top: number; width: number; h
   transform: [{ rotate: `${s.angle}deg` }],
 });
 
-/** The pad's height, from the prop. */
+/** The drawing's height, from the prop. */
 export const getPadHeight = (height: number) => ({ height });

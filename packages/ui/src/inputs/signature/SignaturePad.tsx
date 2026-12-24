@@ -2,7 +2,7 @@ import type { AccessibilityActionEvent } from 'react-native';
 
 import { Button } from '@/actions/button/Button';
 import { CloseMark } from '@/core/components/CloseMark';
-import { cs } from '@/core/core.styles';
+import { commonStyles, cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -43,56 +43,58 @@ export const SignaturePad = ({
   const sheet = themed(theme);
   return (
     <ThemeScope theme={themeProp}>
-      <View style={[styles.pad, getPadHeight(height), sheet.pad, disabled && cs.disabled, style]} testID={testID}>
-        <View style={[styles.baseline, sheet.baseline]} />
-        <View style={styles.cross}>
-          <CloseMark size="sm" color={theme.colors.textSecondary} />
-        </View>
-        {pad.empty ? (
-          <View style={styles.placeholderBox} pointerEvents="none">
-            <Text color="textSecondary">{labels.placeholder}</Text>
+      <View style={[cs.clip, sheet.pad, disabled && cs.disabled, style]} testID={testID}>
+        <View style={[styles.surface, getPadHeight(height)]}>
+          <View style={[styles.baseline, sheet.baseline]} />
+          <View style={styles.cross}>
+            <CloseMark size="sm" color={theme.colors.textSecondary} />
           </View>
-        ) : null}
-        <View
-          accessible
-          aria-label={labels.label}
-          aria-valuetext={pad.empty ? labels.empty : labels.signed}
-          aria-disabled={disabled}
-          accessibilityActions={
-            pad.empty || disabled
-              ? undefined
-              : [
-                  { name: UNDO_ACTION, label: labels.undo },
-                  { name: CLEAR_ACTION, label: labels.clear },
-                ]
-          }
-          onAccessibilityAction={(e: AccessibilityActionEvent) => {
-            if (e.nativeEvent.actionName === CLEAR_ACTION) pad.clear();
-            if (e.nativeEvent.actionName === UNDO_ACTION) pad.undo();
-          }}
-          role="img"
-          style={[styles.canvas, cs.ltr, !disabled && styles.drawable]}
-          {...pad.panHandlers}
-          testID={testID ? `${testID}-canvas` : undefined}
-        >
-          {pad.gone.strokes.length ? (
-            <FadingInk key={`gone-${pad.gone.id}`} strokes={pad.gone.strokes} color={color} width={strokeWidth} />
+          {pad.empty ? (
+            <View style={styles.placeholderBox} pointerEvents="none">
+              <Text color="textSecondary">{labels.placeholder}</Text>
+            </View>
           ) : null}
-          {pad.strokes.map((stroke, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: strokes only grow at the end, or clear all at once.
-            <Stroke key={i} stroke={stroke} color={color} width={strokeWidth} />
-          ))}
-          <Stroke stroke={pad.current} color={color} width={strokeWidth} />
+          <View
+            accessible
+            aria-label={labels.label}
+            aria-valuetext={pad.empty ? labels.empty : labels.signed}
+            aria-disabled={disabled}
+            accessibilityActions={
+              pad.empty || disabled
+                ? undefined
+                : [
+                    { name: UNDO_ACTION, label: labels.undo },
+                    { name: CLEAR_ACTION, label: labels.clear },
+                  ]
+            }
+            onAccessibilityAction={(e: AccessibilityActionEvent) => {
+              if (e.nativeEvent.actionName === CLEAR_ACTION) pad.clear();
+              if (e.nativeEvent.actionName === UNDO_ACTION) pad.undo();
+            }}
+            role="img"
+            style={[styles.canvas, cs.ltr, !disabled && styles.drawable]}
+            {...pad.panHandlers}
+            testID={testID ? `${testID}-canvas` : undefined}
+          >
+            {pad.gone.strokes.length ? (
+              <FadingInk key={`gone-${pad.gone.id}`} strokes={pad.gone.strokes} color={color} width={strokeWidth} />
+            ) : null}
+            {pad.strokes.map((stroke, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: strokes only grow at the end, or clear all at once.
+              <Stroke key={i} stroke={stroke} color={color} width={strokeWidth} />
+            ))}
+            <Stroke stroke={pad.current} color={color} width={strokeWidth} />
+          </View>
         </View>
-        {(showClear || showUndo) && !pad.empty && !disabled ? (
-          <View style={styles.buttons}>
+        {(showClear || showUndo) && pad.signable ? (
+          <View style={[styles.buttons, commonStyles(theme).hairlineTop]}>
             {showUndo ? (
-              <Button variant="ghost" size="sm" onPress={pad.undo}>
+              <Button variant="ghost" size="sm" disabled={pad.empty || disabled} onPress={pad.undo}>
                 {labels.undo}
               </Button>
             ) : null}
             {showClear ? (
-              <Button variant="ghost" size="sm" onPress={pad.clear}>
+              <Button variant="ghost" size="sm" disabled={pad.empty || disabled} onPress={pad.clear}>
                 {labels.clear}
               </Button>
             ) : null}

@@ -20,6 +20,9 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
   const [current, setCurrent] = useState<SignatureStroke>([]);
   /** What the last undo or clear took away, to fade out. */
   const [gone, setGone] = useState<{ id: number; strokes: readonly SignatureStroke[] }>({ id: 0, strokes: NONE });
+  /** One that opens disabled shows a signature made before. One disabled after signing keeps its buttons' row, so nothing under it jumps. */
+  const [signable, setSignable] = useState(!disabled);
+  if (!disabled && !signable) setSignable(true);
   const g = useRef({ x: 0, y: 0, scale: 1, stroke: [] as SignatureStroke }).current;
   const latest = useRef({ strokes, onValueChange, onBegin, onEnd, disabled, setStrokes });
   latest.current = { strokes, onValueChange, onBegin, onEnd, disabled, setStrokes };
@@ -77,6 +80,7 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
     strokes,
     current,
     empty: isSignatureEmpty(strokes) && current.length === 0,
+    signable,
     panHandlers: responder.panHandlers as PanHandlers,
     gone,
     undo: () => take(latest.current.strokes.length - 1),

@@ -9,7 +9,7 @@ export interface SignaturePoint {
   y: number;
 }
 
-/** One pen-down-to-pen-up line, in points from the pad's top left. */
+/** One pen-down-to-pen-up line, in points from the drawing's top left. */
 export type SignatureStroke = readonly SignaturePoint[];
 
 export interface SignaturePadProps extends ThemableProps {
@@ -27,9 +27,9 @@ export interface SignaturePadProps extends ThemableProps {
   strokeColor?: string;
   /** The line at an easy pace, in points: it's thicker where the pen is slow and thinner where it's fast. Default: 3 */
   strokeWidth?: number;
-  /** Default: 200 */
+  /** The drawing's height; the row of buttons is under it. Default: 200 */
   height?: number;
-  /** A Clear button in the corner once something's drawn. Default: true */
+  /** A Clear button under the drawing, for once something's drawn. Default: true */
   showClear?: boolean;
   /** An Undo button beside it, which takes back the last stroke. Default: true */
   showUndo?: boolean;

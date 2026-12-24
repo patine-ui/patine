@@ -23,3 +23,6 @@ export const SIGNATURE_LOOK: SignatureLook = { fill: 'surface', borderColor: 'bo
 
 /** `signatureToSvg`'s stroke colour when none is given: a saved file is ink on paper, whatever the app's theme. */
 export const DEFAULT_SVG_INK = '#000000';
+
+/** Around the buttons under the drawing, in points: with a small button's 36 it makes a 44 point target. */
+export const BUTTON_GAP = 4;

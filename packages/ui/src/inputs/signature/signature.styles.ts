@@ -1,17 +1,25 @@
 import { Platform, StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { SIGNATURE_LOOK } from './signature.constants';
+import { BUTTON_GAP, SIGNATURE_LOOK } from './signature.constants';
 
 export const styles = StyleSheet.create({
-  pad: { overflow: 'hidden' },
+  surface: { overflow: 'hidden', flexGrow: 1 },
   canvas: { ...StyleSheet.absoluteFill },
   segment: { position: 'absolute' },
   drawable: Platform.select({ web: { cursor: 'crosshair', touchAction: 'none' } as object, default: {} }),
   baseline: { position: 'absolute', left: 24, right: 24, bottom: 40, height: StyleSheet.hairlineWidth },
   cross: { position: 'absolute', start: 24, bottom: 50 },
   placeholderBox: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  buttons: { position: 'absolute', top: 8, end: 8, flexDirection: 'row', gap: 4 },
+  /** Under the drawing, never over it: as tall as a touch target, and taller with larger text. */
+  buttons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: BUTTON_GAP,
+    paddingVertical: BUTTON_GAP,
+    paddingHorizontal: BUTTON_GAP * 2,
+  },
 });
 
 export const themed = createStyles((t) => {

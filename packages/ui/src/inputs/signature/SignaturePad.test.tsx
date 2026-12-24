@@ -1,5 +1,5 @@
 import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
-import { PanResponder } from 'react-native';
+import { PanResponder, StyleSheet } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -59,6 +59,26 @@ describe('SignaturePad', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Clear' }));
     expect(onValueChange).toHaveBeenCalledWith([]);
     expect(screen.getByText('Sign here')).toBeTruthy();
+  });
+
+  it('keeps its buttons off the drawing: a row of their own that is there from the start', async () => {
+    await render(<SignaturePad testID="pad" />);
+    const drawing = screen.getByTestId('pad-canvas').parent;
+    for (const name of ['Undo', 'Clear']) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toBeDisabled();
+      for (let at = button.parent; at; at = at.parent) {
+        expect(at).not.toBe(drawing);
+        expect(StyleSheet.flatten(at.props.style)?.position).not.toBe('absolute');
+      }
+    }
+  });
+
+  it('keeps the row, and stops it, when it is disabled after signing', async () => {
+    const signed = [[{ x: 1, y: 1 }]];
+    const { rerender } = await render(<SignaturePad value={signed} />);
+    await rerender(<SignaturePad value={signed} disabled />);
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeDisabled();
   });
 
   it('takes back the last stroke only', async () => {
