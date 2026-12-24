@@ -151,7 +151,13 @@ export interface SortableLabels {
   moveDown: string;
   /** Announced after a move, with `{position}` and `{count}`. Default: 'Moved to position {position} of {count}' */
   moved: string;
-  /** Read on a row on the web: how to move it with keys. Default: 'Press Space to pick up, arrows to move, Space to drop' */
+  /** Announced as the keyboard picks a row up. Default: 'Picked up, position {position} of {count}' */
+  lifted: string;
+  /** Announced as it is put down. Default: 'Dropped at position {position} of {count}' */
+  dropped: string;
+  /** Announced when Escape takes the move back. Default: 'Put back at position {position} of {count}' */
+  cancelled: string;
+  /** Read on a row on the web: how to move it with keys. Default: 'Press Space to pick up, arrows to move, Space to drop, Escape to put back' */
   keyboardHint: string;
 }
 

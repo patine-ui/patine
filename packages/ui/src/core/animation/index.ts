@@ -15,7 +15,6 @@ export {
 } from './animation.constants';
 export type {
   AnimateToOptions,
-  CarryOptions,
   DragGesture,
   LiftOptions,
   Presence,
@@ -30,11 +29,12 @@ export type {
   TimingOptions,
 } from './animation.types';
 export { blinkLoop, catchValue, cycleLoop, hoverTransition, pulseLoop, spring, timing } from './animation.utils';
+export type { Carry, CarryList, CarryOptions } from './carry.types';
 export { DragArea, DragRoot } from './drag';
 export { FanItem, FanView } from './fan';
 export type { Fan, FanItemProps, FanOptions, FanViewProps } from './fan.types';
 export { FeelImage, FeelScrollView, FeelView } from './feel';
-export { easeTo, holdAt, onJS, settle, springTo, withFeel } from './feel.utils';
+export { easeTo, holdAt, kick, onJS, settle, springTo, withFeel } from './feel.utils';
 export { FlipView } from './flip';
 export type { Flip, FlipOptions, FlipViewProps } from './flip.types';
 export { HingeView } from './hinge';
@@ -50,7 +50,8 @@ export { useBlink } from './hooks/useBlink';
 export { useBlinkStyle } from './hooks/useBlinkStyle';
 export { useBlockPresence } from './hooks/useBlockPresence';
 export { useBreathStyle } from './hooks/useBreathStyle';
-export { useCarryStyle } from './hooks/useCarryStyle';
+export { useCarriedRow } from './hooks/useCarriedRow';
+export { useCarry } from './hooks/useCarry';
 export { useCollapse } from './hooks/useCollapse';
 export { useCycle } from './hooks/useCycle';
 export { useDragClick } from './hooks/useDragClick';

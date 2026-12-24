@@ -1,6 +1,6 @@
 import type { Animated, ViewStyle } from 'react-native';
 
-import type { Gesture } from 'react-native-gesture-handler';
+import type { Gesture, GestureStateChangeEvent, PanGestureHandlerEventPayload } from 'react-native-gesture-handler';
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { SIGNATURE_SPRINGS, SPRING } from './animation.constants';
@@ -179,21 +179,28 @@ export interface SheetMotionOptions {
 /** What `useDragGesture` makes, for a `DragArea`. */
 export type DragGesture = ReturnType<(typeof Gesture)['Pan']>;
 
+export type GrabEvent = GestureStateChangeEvent<PanGestureHandlerEventPayload>;
+
 /** A finger's drag, in layout points and points per ms. Every callback is a worklet. */
 export interface DragGestureOptions {
   axis: 'x' | 'y';
   enabled: boolean;
   /** How far a finger goes before it's a drag and not a tap */
   slop: number;
+  /**
+   * What starts it. 'slop' (default): moving along the axis. 'hold': a finger that waits `SOFT.hold` ms, so a scroll goes by. 'mouse':
+   * as 'slop', for a mouse alone, whatever else it does. 'touch': the touch itself
+   */
+  start?: 'slop' | 'hold' | 'mouse' | 'touch';
   /** Touch down, `at` points from the view's left or top edge: stop what is moving */
-  onGrab: (at: number) => void;
+  onGrab: (at: number, event: GrabEvent) => void;
   /** The drag starts */
   onLift?: () => void;
   onMove: (distance: number) => void;
   /** Let go where it was put down, just before `onRelease`. Not called when a scroll took the finger */
   onTap?: () => void;
-  /** Let go, always after `onGrab`. `moved` is false for a tap */
-  onRelease: (distance: number, speed: number, moved: boolean) => void;
+  /** Let go, always after `onGrab`. `moved` is false for a tap, `taken` true when something else took the finger away */
+  onRelease: (distance: number, speed: number, moved: boolean, taken: boolean) => void;
   /** The web's: layout points per screen pixel, inside a zoomed region */
   scaleOf?: () => number;
 }
@@ -354,18 +361,6 @@ export interface ScrollDrag {
 export interface Slot {
   start: number;
   length: number;
-}
-
-export interface CarryOptions {
-  /** How far it makes way for the row being dragged */
-  shift: number;
-  /** This is the row being dragged */
-  carried: boolean;
-  /** A row of the list is being dragged */
-  moving: boolean;
-  /** Its size while carried */
-  scale: number;
-  spring: SpringShape;
 }
 
 /** What a ring of ink is doing. See `useInkRing`. */

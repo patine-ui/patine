@@ -13,7 +13,9 @@ data: readonly T[]
 keyExtractor: (item: T, index: number) => string
 renderItem: (info: SortableRenderInfo<T>) => React.ReactNode
 onReorder: (data: T[], move: { from: number; to: number }) => void
+variant?: 'outline' | 'plain'
 activation?: 'handle' | 'longPress'
+canDrag?: (item: T) => boolean
 getItemLabel?: (item: T) => string
 disabled?: boolean
 labels?: Partial<SortableLabels>

@@ -1377,8 +1377,9 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   sortableList: {
     name: 'SortableList',
     component: SortableDemo,
-    code: 'data={items} onReorder={setItems} keyExtractor={(item) => item} renderItem={renderRow}',
+    code: 'data={stops} onReorder={setStops} keyExtractor={(stop) => stop.name} canDrag={(stop) => !stop.last} renderItem={renderStop}',
     controls: [
+      { prop: 'variant', options: ['outline', 'plain'] },
       { prop: 'activation', options: ['longPress', 'handle'] },
       { prop: 'disabled', options: [false, true] },
     ],

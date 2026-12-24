@@ -6,7 +6,7 @@ import { useDragGesture } from './useDragGesture';
 
 type Handlers = Record<
   'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize',
-  (e: { x: number; y: number; translationX: number; translationY: number; pointerType: PointerType }) => void
+  (e: { x: number; y: number; translationX: number; translationY: number; pointerType: PointerType }, success?: boolean) => void
 >;
 
 const setup = async (scaleOf?: () => number) => {
@@ -18,7 +18,7 @@ const setup = async (scaleOf?: () => number) => {
   const send = (name: keyof Handlers, translationY: number, passed = 0, pointerType = PointerType.TOUCH) =>
     act(() => {
       time += passed;
-      handlers[name]({ x: 0, y: 30, translationX: 0, translationY, pointerType });
+      handlers[name]({ x: 0, y: 30, translationX: 0, translationY, pointerType }, true);
     });
   return {
     ...calls,
@@ -40,7 +40,7 @@ describe('useDragGesture', () => {
     expect(onMove).toHaveBeenLastCalledWith(20);
     await send('onFinalize', 25);
     // Half of a single move's 2 px/ms.
-    expect(onRelease).toHaveBeenCalledWith(20, 1, true);
+    expect(onRelease).toHaveBeenCalledWith(20, 1, true, false);
   });
 
   it('has no speed after a rest', async () => {
@@ -49,16 +49,16 @@ describe('useDragGesture', () => {
     await send('onStart', 0);
     await send('onUpdate', 20, 10);
     await send('onFinalize', 20, REST_MS + 1);
-    expect(onRelease).toHaveBeenCalledWith(20, 0, true);
+    expect(onRelease).toHaveBeenCalledWith(20, 0, true, false);
   });
 
   it('says when it was only a touch', async () => {
     const { onGrab, onRelease, onTap, send } = await setup();
     await send('onBegin', 0);
     await send('onFinalize', 0);
-    expect(onGrab).toHaveBeenCalledWith(30);
+    expect(onGrab).toHaveBeenCalledWith(30, expect.objectContaining({ y: 30 }));
     expect(onTap).toHaveBeenCalledTimes(1);
-    expect(onRelease).toHaveBeenCalledWith(0, 0, false);
+    expect(onRelease).toHaveBeenCalledWith(0, 0, false, false);
   });
 
   it('is not a tap when something else took the finger', async () => {
@@ -66,7 +66,7 @@ describe('useDragGesture', () => {
     await send('onBegin', 0);
     await send('onFinalize', 40);
     expect(onTap).not.toHaveBeenCalled();
-    expect(onRelease).toHaveBeenCalledWith(0, 0, false);
+    expect(onRelease).toHaveBeenCalledWith(0, 0, false, false);
   });
 
   it('leaves Enter and Space to the button inside', async () => {

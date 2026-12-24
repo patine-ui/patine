@@ -1,192 +1,199 @@
 import { useEffect, useRef, useState } from 'react';
-import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
-
-import type { SharedValue } from 'react-native-reanimated';
+import type { PointerEvent } from 'react-native';
 
 import { announce } from '@/core/a11y/a11y.utils';
-import { springTo } from '@/core/animation/feel.utils';
+import { useCarry } from '@/core/animation/hooks/useCarry';
+import { useDragClick } from '@/core/animation/hooks/useDragClick';
 import { IS_WEB } from '@/core/core.constants';
-import type { HostRef, PanHandlers } from '@/core/core.types';
+import type { HostRef } from '@/core/core.types';
 import { giveFeedback, giveTick } from '@/core/feedback/feedback';
 import type { Theme } from '@/core/theme/theme.types';
-import { createPanResponder } from '@/core/utils/pan.utils';
-import { clamp } from '@/core/utils/track.utils';
-import { AUTO_SCROLL } from '@/display/sortable/sortable.constants';
-import type { RowLayout, SortableLabels, SortableListProps } from '@/display/sortable/sortable.types';
-import { autoScrollSpeed, dropIndex, formatPosition, moveItem, rowSpan, settleOffset, shiftFor } from '@/display/sortable/sortable.utils';
+import { holdCursor } from '@/core/utils/holdCursor';
+import { toLayoutScale } from '@/core/utils/touch.utils';
+import type { RowKeyboard, SortableLabels, SortableListProps } from '@/display/sortable/sortable.types';
+import { formatPosition, moveItem } from '@/display/sortable/sortable.utils';
 
-type Params<T> = Pick<SortableListProps<T>, 'data' | 'keyExtractor' | 'onReorder' | 'onDragStart' | 'disabled'> & {
+type Params<T> = Pick<SortableListProps<T>, 'data' | 'keyExtractor' | 'onReorder' | 'onDragStart' | 'disabled' | 'canDrag'> & {
   theme: Theme;
   labels: SortableLabels;
+  /** The room above the first row, and between two */
+  room: { start: number; gap: number };
 };
 
-/** Gesture page coordinates on the web include the page's scroll; layout ones don't. */
-const pageScroll = () => (IS_WEB ? ((globalThis as { scrollY?: number }).scrollY ?? 0) : 0);
+interface PageEvent {
+  key?: string;
+  preventDefault: () => void;
+}
+interface PageTarget {
+  addEventListener: (type: string, listener: (event: PageEvent) => void, options?: { passive?: boolean; capture?: boolean }) => void;
+  removeEventListener: (type: string, listener: (event: PageEvent) => void, options?: { capture?: boolean }) => void;
+  getBoundingClientRect: () => { top: number };
+}
+const page = IS_WEB ? (globalThis as unknown as PageTarget & { document?: { documentElement: object } }) : undefined;
 
-/**
- * Drag to reorder: a row lifts (a long press or a handle), follows the finger while the others make way, scrolls the list
- * near its edges, and settles in its new place, then `onReorder` gets the new order. Keys and screen-reader actions move a
- * row one place at a time.
- */
-export const useSortable = <T>({ data, keyExtractor, onReorder, onDragStart, disabled = false, theme, labels }: Params<T>) => {
+/** What a SortableList knows: which rows can move, the one in the air, the one the keyboard has, and what each move says and sounds like. */
+export const useSortable = <T>({
+  data,
+  keyExtractor,
+  onReorder,
+  onDragStart,
+  disabled = false,
+  canDrag,
+  theme,
+  labels,
+  room,
+}: Params<T>) => {
   const keys = data.map(keyExtractor);
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const locked = data.map((item) => disabled || canDrag?.(item) === false);
   const rootRef = useRef<HostRef>(null);
-  const layouts = useRef(new Map<string, RowLayout>());
-  const [active, setActive] = useState<{ key: string; from: number } | null>(null);
-  const [hover, setHover] = useState(-1);
+  const [active, setActive] = useState<string | null>(null);
   const [grabbed, setGrabbed] = useState<string | null>(null);
-  const g = useRef({
-    dy: 0,
-    fingerY: 0,
-    scroll: 0,
-    startScroll: 0,
-    viewportTop: 0,
-    viewportHeight: 0,
-    content: 0,
-    granted: false,
-    dropping: false,
-    frame: 0,
-    row: null as SharedValue<number> | null,
-  }).current;
-  // Gesture callbacks are created once; they read the latest render through this.
-  const latest = useRef({ data, keys, active, hover, onReorder });
-  latest.current = { data, keys, active, hover, onReorder };
+  const [fits, setFits] = useState(false);
+  const size = useRef({ content: 0, viewport: 0 });
+  const flying = useRef(false);
+  const click = useDragClick(rootRef, IS_WEB);
 
-  const ordered = () => latest.current.keys.map((key) => layouts.current.get(key) ?? { y: 0, height: 0 });
-  const offset = () => g.dy + g.scroll - g.startScroll;
-
-  const follow = () => {
-    const current = latest.current.active;
-    if (!current) return;
-    g.row?.set(offset());
-    const to = dropIndex(ordered(), current.from, offset());
-    if (to !== latest.current.hover) {
-      latest.current.hover = to;
-      setHover(to);
-      giveTick(1 - to / Math.max(1, latest.current.data.length - 1));
-    }
-  };
-
-  const announceMove = (index: number) => announce(formatPosition(labels.moved, index + 1, latest.current.data.length));
-
-  const stopScrolling = () => cancelAnimationFrame(g.frame);
-  // Near the top or bottom while dragging, scroll a little every frame, and keep the row under the finger.
-  const autoScroll = () => {
-    if (!latest.current.active) return;
-    const speed = g.granted ? autoScrollSpeed(g.fingerY - g.viewportTop, g.viewportHeight, AUTO_SCROLL.edge, AUTO_SCROLL.speed) : 0;
-    const next = clamp(g.scroll + speed, 0, Math.max(0, g.content - g.viewportHeight));
-    if (next !== g.scroll) {
-      g.scroll = next;
-      scrollRef.current?.scrollTo({ y: next, animated: false });
-      follow();
-    }
-    g.frame = requestAnimationFrame(autoScroll);
-  };
-
-  const lift = (index: number, row: SharedValue<number>) => {
-    const key = latest.current.keys[index];
-    if (disabled || latest.current.active || g.dropping || key === undefined) return;
-    g.dy = 0;
-    g.startScroll = g.scroll;
-    g.granted = false;
-    g.row = row;
-    rootRef.current?.measureInWindow((_x, y, _w, height) => {
-      g.viewportTop = y;
-      g.viewportHeight = height;
-    });
-    latest.current.active = { key, from: index };
-    latest.current.hover = index;
-    setActive({ key, from: index });
-    setHover(index);
-    onDragStart?.(index);
-    giveFeedback('lift');
-    g.frame = requestAnimationFrame(autoScroll);
-  };
-
-  /** Let go at `speed`, it lands in its place carrying it. */
-  const drop = (speed = 0) => {
-    stopScrolling();
-    const current = latest.current.active;
-    if (!current || !g.row || g.dropping) return;
-    g.dropping = true;
-    giveFeedback('drop');
-    const { from } = current;
-    const to = latest.current.hover < 0 ? from : latest.current.hover;
-    const land = () => {
-      g.dropping = false;
-      if (to !== from) {
-        latest.current.onReorder(moveItem(latest.current.data, from, to), { from, to });
-        announceMove(to);
-      }
-      latest.current.active = null;
+  const tick = (to: number) => giveTick(1 - to / Math.max(1, data.length - 1));
+  const say = (template: string, index: number) => announce(formatPosition(template, index + 1, data.length));
+  const list = useCarry({
+    keys,
+    locked,
+    ...room,
+    springs: theme.motion.springs,
+    grabbed,
+    onLift: (index) => {
+      flying.current = true;
+      setActive(keys[index] ?? null);
+      click.hold();
+      giveFeedback('lift');
+      onDragStart?.(index);
+    },
+    onPass: tick,
+    onReturn: () => giveFeedback('stay'),
+    onLand: (from, to, back) => {
+      flying.current = false;
       setActive(null);
-      setHover(-1);
+      if (back) return;
+      giveFeedback('drop');
+      if (to === from) return;
+      onReorder(moveItem(data, from, to), { from, to });
+      say(labels.moved, to);
+    },
+    onHold: (on) => {
+      holdCursor(page?.document?.documentElement, on);
+      if (!on) click.release();
+    },
+  });
+
+  /** A key or a screen reader's action: the row goes there in one go, and the others travel round it. */
+  const move = (from: number, to: number, template = labels.moved) => {
+    if (locked[from] || to < 0 || to >= data.length) return;
+    list.travel(from, to);
+    onReorder(moveItem(data, from, to), { from, to });
+    if (template === labels.moved) tick(to);
+    say(template, to);
+  };
+
+  const nodes = useRef(new Map<string, () => { focus?: () => void } | null>()).current;
+  const home = useRef(0);
+  const put = () => {
+    const index = grabbed === null ? -1 : keys.indexOf(grabbed);
+    setGrabbed(null);
+    if (index < 0) return;
+    giveFeedback('drop');
+    say(labels.dropped, index);
+  };
+  const putBack = (index: number) => {
+    setGrabbed(null);
+    giveFeedback('stay');
+    if (index === home.current) say(labels.cancelled, index);
+    else move(index, home.current, labels.cancelled);
+  };
+  const focus = (index: number) =>
+    nodes
+      .get(keys[index] ?? '')?.()
+      ?.focus?.();
+  /** Whether the key meant something to the row. */
+  const press = (key: string, id: string, index: number) => {
+    const holding = grabbed === id;
+    const step = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
+    if (key === ' ' || key === 'Enter') {
+      if (holding) put();
+      else {
+        home.current = index;
+        setGrabbed(id);
+        giveFeedback('lift');
+        say(labels.lifted, index);
+      }
+    } else if (key === 'Escape' && holding) putBack(index);
+    else if (step && holding) move(index, index + step);
+    else if (step) {
+      let next = index + step;
+      while (locked[next]) next += step;
+      focus(next);
+    } else return false;
+    return true;
+  };
+  // Handed down once, so a row's effects don't run again on every render.
+  const latest = useRef({ move, put, press, focus });
+  latest.current = { move, put, press, focus };
+  const [keyboard] = useState<RowKeyboard>(() => ({
+    move: (from, to) => latest.current.move(from, to),
+    put: () => latest.current.put(),
+    press: (...key) => latest.current.press(...key),
+    focus: (index) => latest.current.focus(index),
+    join: (id, node) => {
+      nodes.set(id, node);
+      return () => nodes.delete(id);
+    },
+  }));
+
+  const { cancel } = list;
+  const cancelNow = useRef(cancel);
+  cancelNow.current = cancel;
+  useEffect(() => {
+    const root = rootRef.current as unknown as PageTarget | null;
+    if (!page || !root?.addEventListener) return;
+    const onKey = (e: PageEvent) => {
+      if (e.key === 'Escape' && flying.current && cancelNow.current()) e.preventDefault();
     };
-    springTo(g.row, settleOffset(ordered(), from, to), theme.motion.springs.snap, { velocity: speed, clamp: true, onEnd: land });
+    // A finger that has picked a row up would scroll the page with it: `touch-action` can't change under a touch.
+    const onTouch = (e: PageEvent) => {
+      if (flying.current) e.preventDefault();
+    };
+    page.addEventListener('keydown', onKey, { capture: true });
+    root.addEventListener('touchmove', onTouch, { passive: false });
+    return () => {
+      page.removeEventListener('keydown', onKey, { capture: true });
+      root.removeEventListener('touchmove', onTouch);
+      // Gone with a row in the hand: the page would keep it closed.
+      holdCursor(page.document?.documentElement, false);
+    };
+  }, []);
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (e.nativeEvent.pointerType === 'touch') return;
+    const shown = list.scrollRef() as unknown as PageTarget | null;
+    if (!shown?.getBoundingClientRect) return;
+    list.onPoint((e.nativeEvent.clientY - shown.getBoundingClientRect().top) * toLayoutScale(shown));
   };
-
-  // A long press or handle press that ends without dragging: the list never took the gesture, so drop here. Deferred, as
-  // the press also ends when the list takes over the gesture.
-  const release = () => {
-    setTimeout(() => {
-      if (!g.granted) drop();
-    }, 0);
-  };
-
-  const responder = useRef(
-    createPanResponder({
-      onMoveShouldSetPanResponderCapture: () => !!latest.current.active && !g.dropping,
-      onPanResponderGrant: () => {
-        g.granted = true;
-      },
-      onPanResponderMove: (_, gesture) => {
-        g.dy = gesture.dy;
-        g.fingerY = gesture.moveY - pageScroll();
-        follow();
-      },
-      onPanResponderRelease: (_, gesture) => drop(gesture.vy),
-      onPanResponderTerminate: () => drop(),
-      onPanResponderTerminationRequest: () => false,
-    })
-  ).current;
-
-  useEffect(() => () => cancelAnimationFrame(g.frame), [g]);
-
-  /** A key or screen-reader action: move the row at `index` by one place, at once. */
-  const move = (index: number, delta: number) => {
-    const to = index + delta;
-    if (disabled || to < 0 || to >= latest.current.data.length) return;
-    latest.current.onReorder(moveItem(latest.current.data, index, to), { from: index, to });
-    giveTick(1 - to / Math.max(1, latest.current.data.length - 1));
-    announceMove(to);
-  };
-
-  const span = active ? rowSpan(ordered(), active.from) : 0;
 
   return {
+    ...list,
     keys,
-    rootRef,
-    scrollRef,
+    locked,
     active,
     grabbed,
-    panHandlers: responder.panHandlers as PanHandlers,
-    shiftOf: (index: number) => (active ? shiftFor(index, active.from, hover, span) : 0),
-    lift,
-    release,
-    move,
-    grab: setGrabbed,
-    onRowLayout: (key: string, layout: RowLayout) => {
-      layouts.current.set(key, layout);
-    },
-    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      g.scroll = e.nativeEvent.contentOffset.y;
-    },
-    onContentSizeChange: (_w: number, height: number) => {
-      g.content = height;
-    },
-    onLayout: (e: LayoutChangeEvent) => {
-      g.viewportHeight = e.nativeEvent.layout.height;
+    /** Everything shows at once, so nothing has to be clipped: not a lifted row's shadow, nor its lean over the edge. */
+    fits,
+    keyboard,
+    rootRef,
+    pointerProps: IS_WEB ? { onPointerMove, onPointerLeave: () => list.onPoint(null) } : null,
+    onRoom: (next: { content?: number; viewport?: number }) => {
+      size.current = { ...size.current, ...next };
+      list.onRoom(next);
+      const { content, viewport } = size.current;
+      setFits(viewport > 0 && content > 0 && content <= viewport + 1);
     },
   };
 };

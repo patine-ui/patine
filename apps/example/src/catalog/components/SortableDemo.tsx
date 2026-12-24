@@ -1,29 +1,29 @@
 import { useState } from 'react';
-import { View } from 'react-native';
 
-import { SortableHandle, SortableList, type SortableListProps, Text } from 'patine-ui';
+import { ListItem, SortableHandle, SortableList, type SortableListProps } from 'patine-ui';
 
-import { styles } from '../catalog.styles';
+type DemoProps = Pick<SortableListProps<string>, 'variant' | 'activation' | 'disabled' | 'theme'>;
 
-type DemoProps = Pick<SortableListProps<string>, 'activation' | 'disabled' | 'theme'>;
+const STOPS = [
+  { name: 'Porto', note: 'Ribeira, by the river', stay: '2 nights' },
+  { name: 'Lisbon', stay: '4 nights' },
+  { name: 'Lagos', note: 'Boat on Saturday', stay: '1 night' },
+  { name: 'Home', stay: '3 January' },
+];
 
-/** The SortableList playground: four rows it keeps in order itself. */
+/** The SortableList playground: a trip whose last stop stays last. */
 export const SortableDemo = (props: DemoProps) => {
-  const [items, setItems] = useState(['Inbox', 'Today', 'Upcoming', 'Someday']);
+  const [items, setItems] = useState(STOPS);
   return (
     <SortableList
       {...props}
       data={items}
       onReorder={setItems}
-      keyExtractor={(item) => item}
-      getItemLabel={(item) => item}
-      style={{ width: 320 }}
-      renderItem={({ item }) => (
-        <View style={styles.sortRow}>
-          <Text style={styles.grow}>{item}</Text>
-          <SortableHandle />
-        </View>
-      )}
+      keyExtractor={(stop) => stop.name}
+      getItemLabel={(stop) => stop.name}
+      canDrag={(stop) => stop.name !== 'Home'}
+      style={{ width: 340 }}
+      renderItem={({ item }) => <ListItem title={item.name} description={item.note} value={item.stay} trailing={<SortableHandle />} />}
     />
   );
 };

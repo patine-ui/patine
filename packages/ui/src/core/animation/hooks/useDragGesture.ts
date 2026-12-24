@@ -3,8 +3,9 @@ import { useMemo } from 'react';
 import { Gesture, PointerType } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 
+import { SOFT } from '@/core/animation/animation.constants';
 import type { DragGesture, DragGestureOptions } from '@/core/animation/animation.types';
-import { REST_MS } from '@/core/core.constants';
+import { IS_WEB, REST_MS } from '@/core/core.constants';
 
 /** How much of each move's speed counts, so one jumpy event doesn't throw what's held. */
 const SPEED_BLEND = 0.5;
@@ -17,6 +18,7 @@ export const useDragGesture = ({
   axis,
   enabled,
   slop,
+  start = 'slop',
   onGrab,
   onLift,
   onMove,
@@ -30,7 +32,7 @@ export const useDragGesture = ({
   const speed = useSharedValue(0);
   const scale = useSharedValue(1);
   const moved = useSharedValue(false);
-  /** Gesture Handler takes Enter and Space for a finger on the web; the button inside answers those. */
+  /** Not ours: Gesture Handler takes Enter and Space for a finger on the web, which the button inside answers, and a mouse and a finger may each have a gesture. */
   const keyed = useSharedValue(false);
 
   return useMemo(() => {
@@ -40,16 +42,18 @@ export const useDragGesture = ({
       .maxPointers(1)
       .onBegin((e) => {
         'worklet';
-        keyed.set(e.pointerType === PointerType.KEY);
+        const mouse = e.pointerType === PointerType.MOUSE;
+        keyed.set(e.pointerType === PointerType.KEY || (start === 'mouse' ? !mouse : start === 'hold' && IS_WEB && mouse));
         if (keyed.get()) return;
         moved.set(false);
         speed.set(0);
         last.set(0);
         scale.set(scaleOf ? scaleOf() : 1);
-        onGrab((across ? e.y : e.x) * scale.get());
+        onGrab((across ? e.y : e.x) * scale.get(), e);
       })
       .onStart((e) => {
         'worklet';
+        if (keyed.get()) return;
         moved.set(true);
         // From where it was picked up, so nothing jumps by the slop.
         from.set(across ? e.translationY : e.translationX);
@@ -58,6 +62,7 @@ export const useDragGesture = ({
       })
       .onUpdate((e) => {
         'worklet';
+        if (keyed.get()) return;
         const next = ((across ? e.translationY : e.translationX) - from.get()) * scale.get();
         const now = Date.now();
         const passed = now - movedAt.get();
@@ -68,15 +73,34 @@ export const useDragGesture = ({
         last.set(next);
         onMove(next);
       })
-      .onFinalize((e) => {
+      .onFinalize((e, success) => {
         'worklet';
         if (keyed.get()) return;
         if (!moved.get() && Math.max(Math.abs(e.translationX), Math.abs(e.translationY)) <= slop) onTap?.();
         const rested = Date.now() - movedAt.get() > REST_MS;
-        onRelease(last.get(), rested ? 0 : speed.get(), moved.get());
+        onRelease(last.get(), rested ? 0 : speed.get(), moved.get(), !success);
       });
+    if (start === 'touch')
+      return pan.manualActivation(true).onTouchesDown((_, manager) => {
+        'worklet';
+        manager.begin();
+        manager.activate();
+      });
+    if (start === 'hold' || start === 'mouse') {
+      if (start === 'hold') pan.activateAfterLongPress(SOFT.hold);
+      else if (across) pan.activeOffsetY([-slop, slop]);
+      else pan.activeOffsetX([-slop, slop]);
+      if (!IS_WEB) return pan;
+      // The other one's pointer: begun and failed at once, it can't take the drag from the gesture that is for it.
+      return pan.onTouchesDown((e, manager) => {
+        'worklet';
+        if ((e.pointerType === PointerType.MOUSE) === (start === 'mouse')) return;
+        manager.begin();
+        manager.fail();
+      });
+    }
     return across
       ? pan.activeOffsetY([-slop, slop]).failOffsetX([-slop * 4, slop * 4])
       : pan.activeOffsetX([-slop, slop]).failOffsetY([-slop * 2, slop * 2]);
-  }, [axis, enabled, slop, onGrab, onLift, onMove, onTap, onRelease, scaleOf, from, last, movedAt, speed, scale, moved, keyed]);
+  }, [axis, enabled, slop, start, onGrab, onLift, onMove, onTap, onRelease, scaleOf, from, last, movedAt, speed, scale, moved, keyed]);
 };

@@ -46,6 +46,12 @@ export const PRESS_FEEL = { rise: 2, lift: 0.015, give: 0.035 } as const;
 /** A row or a wide heading in a list: the tint answers the mouse, and it only gives under a press, since rising would open a gap in the list. */
 export const ROW_FEEL = { rise: 0, lift: 0, give: 0.015 } as const;
 
+/**
+ * A row a hand can take hold of gives where it's pressed: this many points off its width and height, never a share, so a tall row
+ * or a tablet's wide one isn't crushed. `slop`: how far a mouse goes before it's a drag. `hold`: how long a finger waits, in ms.
+ */
+export const SOFT = { giveX: 6, giveY: 5, slop: 4, hold: 220 } as const;
+
 /** The spring iOS moves its own keyboard on, so what rides on it arrives with it. */
 export const KEYBOARD_SPRING = { mass: 3, stiffness: 1000, damping: 500 } as const;
 

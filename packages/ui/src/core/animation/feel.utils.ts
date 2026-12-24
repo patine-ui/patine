@@ -30,6 +30,19 @@ export const settle = (
   value.set(delay > 0 ? withDelay(delay, move) : move);
 };
 
+/** Too little to see, in points. */
+const KICK_START = 0.01;
+
+/**
+ * Knocks a value away from 0 at `speed` points per ms, for the spring to bring back. It starts a hair off, on the far side: Reanimated
+ * skips a spring that is already at its target, and drops a speed that leads away from it.
+ */
+export const kick = (value: SharedValue<number>, speed: number, spring: SpringShape) => {
+  'worklet';
+  value.set(speed > 0 ? -KICK_START : KICK_START);
+  settle(value, 0, spring, { velocity: speed });
+};
+
 /** `EASE_STANDARD` for the UI thread, which can't run React Native's own. */
 export const FEEL_EASE = Easing.bezier(...STANDARD_CURVE);
 
