@@ -15,6 +15,7 @@ import { Modal } from '@/core/primitives/Modal';
 import { Slot } from '@/core/primitives/Slot';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
+import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { CloseStop } from './components/CloseStop';
 import { HandleBar } from './components/HandleBar';
 import { SheetCloseButton } from './components/SheetCloseButton';
@@ -164,7 +165,7 @@ const SheetPanel = ({
   // Only a pointer takes hold of it: a keyboard closes the sheet with Escape.
   const grip =
     !dialog && showHandle ? (
-      <Pressable accessible={false} tabIndex={-1} {...feel.handlers} style={[styles.handleArea, styles.dragArea]}>
+      <Pressable accessible={false} tabIndex={-1} {...feel.handlers} {...GRAB_HAND} style={[styles.handleArea, styles.dragArea]}>
         <HandleBar feel={feel} theme={theme} style={slots?.handle} />
       </Pressable>
     ) : null;
@@ -239,7 +240,7 @@ const SheetPanel = ({
                     )}
                     {grip && draggable ? (
                       <DragArea gesture={resize.gesture}>
-                        <View collapsable={false} style={styles.dragArea}>
+                        <View collapsable={false} {...GRAB_HAND} style={styles.dragArea}>
                           {grip}
                           {header}
                         </View>

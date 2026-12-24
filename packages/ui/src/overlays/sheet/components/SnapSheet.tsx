@@ -4,6 +4,7 @@ import { FeelView } from '@/core/animation/feel';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
+import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { SheetScrollContext } from '@/overlays/sheet/hooks/useSheetScroll';
 import { sheetStyles, styles } from '@/overlays/sheet/sheet.styles';
 import type { SnapSheetProps } from '@/overlays/sheet/sheet.types';
@@ -54,7 +55,7 @@ export const SnapSheet = ({
         onAccessibilityEscape={onClose}
       >
         <DragArea gesture={snap.headerGesture}>
-          <View collapsable={false} style={draggable && styles.dragArea}>
+          <View collapsable={false} {...(draggable ? GRAB_HAND : null)} style={draggable && styles.dragArea}>
             {showHandle ? <View style={styles.snapHandleStrip} /> : null}
             {header && draggable ? header : null}
           </View>
@@ -77,6 +78,7 @@ export const SnapSheet = ({
               <Touchable
                 {...snap.handle}
                 {...feel.handlers}
+                {...GRAB_HAND}
                 theme={theme}
                 ripple={false}
                 hover={false}
