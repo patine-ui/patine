@@ -269,6 +269,9 @@ describe('login', () => {
     write(path.join(app, 'package.json'), '{"packageManager":"yarn@4.6.0"}');
     expect(await cli('login')).toBe(0);
     expect(output()).toContain('npmRegistryServer: "https://registry.patine.dev/npm"');
+    said = [];
+    expect(await cli('add core --yes')).toBe(1);
+    expect(output()).toContain('Add the lines `patine login` prints to .yarnrc.yml');
   });
 
   it('saves nothing when the registry refuses the key', async () => {

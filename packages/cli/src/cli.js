@@ -160,7 +160,9 @@ const add = async (context) => {
     );
   }
   if (isPrivate && !flags['dry-run'] && !knowsScope({ roots, berry: manager.berry, io }))
-    throw new Failure(`${manager.name} doesn't know where ${SCOPE} packages come from. Run \`${BIN} login\` here once, then add again.`);
+    throw new Failure(
+      `${manager.name} doesn't know where ${SCOPE} packages come from. ${manager.berry ? `Add the lines \`${BIN} login\` prints to .yarnrc.yml` : `Run \`${BIN} login\` here once`}, then add again.`
+    );
 
   const plan = planFiles(place(await chooseFolder(root, context)));
   const differing = plan.filter(({ state }) => state === 'differs');
