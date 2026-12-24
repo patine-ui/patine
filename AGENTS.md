@@ -57,17 +57,17 @@ Run `pnpm lint && pnpm typecheck && pnpm test` before you finish.
 src/
   core/        primitives (the only place that imports React Native views), a11y (constants, utils, focus hooks),
                theme (provider, ThemeScope, labels, createStyles), animation (every animation and reduce motion),
-               components (internal composites: ChoiceRow, SearchInput…), hooks, utils
+               feedback (sound and haptics by name), components (internal composites: ChoiceRow, SpinRing…), hooks, utils
   foundations/ text (Text, Heading), layout (Box, Grid, Center…), stack (Stack, HStack, VStack), separator
-  display/     accordion, avatar, badge, card, carousel, collapsible, descriptions, image, kbd, list, qrcode, sortable,
-               stat, swipeable, table
-  feedback/    alert, empty, progress, skeleton, toast
-  navigation/  breadcrumbs, header, pagination, steps, tabbar, tabs
-  actions/     button
+  display/     accordion, avatar, badge, card, carousel, collapsible, descriptions, image, kbd, list, odometer, pill,
+               qrcode, sortable, stat, swipeable, table
+  feedback/    alert, completion, empty, progress, skeleton, spinner, toast
+  navigation/  appshell, breadcrumbs, header, pagination, steps, tabbar, tabs
+  actions/     button, iconbutton
   overlays/    sheet (bottom sheets, dropdowns, fields), action (action sheet, menu), dialog, lightbox, modal, popover, tooltip
-  inputs/      checkbox, field, otp, radio, rating, segmented, select, signature, slider, switch, tags, textfield
+  inputs/      checkbox, combobox, field, otp, radio, rating, segmented, select, signature, slider, switch, tags, textfield
   pickers/     wheel, time, duration, date, datetime, month, calendar, color, emoji, country, language, timezone
-  ai/          chat, suggestions, typing
+  ai/          chat, suggestions, toolcall, typing
 ```
 
 Imports flow one way: feature → `overlays/sheet` → `core`. `index.ts` exists only in component folders (the public subpaths); everywhere else, import the file itself (`@/core/primitives/Text`), no barrels.
