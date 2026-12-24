@@ -48,10 +48,10 @@ export const ListItem = <T,>({
   useEffect(() => () => onLayout(null), []);
 
   const eased = useHoverTransition(DURATION.fast, COLOR_CHANGES);
-  const label = segmented ? (selected ? sheet.segmentLabelOn : sheet.segmentLabel) : selected ? sheet.labelOn : sheet.label;
+  const label = segmented ? sheet.segmentLabel : selected ? sheet.labelOn : sheet.label;
   // An icon above or below the label makes the item taller than the fixed segment or chip height.
   const stacked = iconPosition === CHOICE_ICON_POSITION.top || iconPosition === CHOICE_ICON_POSITION.bottom;
-  const icon = typeof item.icon === 'function' ? item.icon({ selected, disabled, color: label.color }) : item.icon;
+  const icon = typeof item.icon === 'function' ? item.icon({ selected: lit, disabled, color: label.color }) : item.icon;
   return (
     <View onLayout={(e) => onLayout(e.nativeEvent.layout)} style={segmented && styles.segmentSlot} testID={testID}>
       <Touchable
@@ -97,7 +97,7 @@ export const ListItem = <T,>({
               size="sm"
               weight={selected && !segmented ? 'semibold' : 'medium'}
               numberOfLines={1}
-              style={[eased, label, slots?.itemLabel, selected && slots?.selectedItemLabel]}
+              style={[eased, label, slots?.itemLabel, lit && slots?.selectedItemLabel]}
             >
               {item.label}
             </Text>

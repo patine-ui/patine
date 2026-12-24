@@ -108,6 +108,20 @@ describe('sliding the marker by hand', () => {
     expect(onValueChange.mock.calls).toEqual([['Week']]);
   });
 
+  it('lights the segment the thumb is over before it is let go', async () => {
+    const icon = jest.fn(() => null);
+    const items = segments().map((item) => (item.value === 'Week' ? { ...item, icon } : item));
+    const seen: boolean[] = [];
+    icon.mockImplementation(((state: { selected: boolean }) => {
+      seen.push(state.selected);
+      return null;
+    }) as never);
+    // It passes Week on its way to Month, which is the one picked.
+    await drag(<SegmentedControl items={items} defaultValue="Day" testID="row" />, layoutSegments, 50, 190);
+    expect(seen).toContain(true);
+    expect(seen.slice(-1)).toEqual([false]);
+  });
+
   it('never lands on a tab that has gone from a tab bar', async () => {
     const onValueChange = jest.fn();
     const items = NAMES.map((name) => ({

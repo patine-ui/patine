@@ -63,7 +63,6 @@ export const themed = createStyles((t) => {
     chipOn: { backgroundColor: t.colors.primaryMuted, borderColor: 'transparent' },
     label: { color: t.colors.text },
     labelOn: { color: t.colors.primaryText },
-    segmentLabelOn: { color: t.colors.text },
     segmentLabel: { color: t.colors.text },
     content: { gap: t.spacing.xs },
     arrow: { backgroundColor: t.colors.background, borderColor: t.colors.border, borderRadius: t.radius.full, boxShadow: t.shadows.xs },
