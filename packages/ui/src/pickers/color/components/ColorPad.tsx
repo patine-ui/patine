@@ -1,4 +1,5 @@
 import { A11Y_ACTION, ADJUSTABLE_ACTIONS, KEY } from '@/core/a11y/a11y.constants';
+import { useFocusRing } from '@/core/a11y/hooks/useFocusRing';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
 import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
@@ -31,11 +32,13 @@ export const ColorPad = ({
   testID,
 }: ColorPadProps) => {
   const thumb = useColorThumb({ x, y, onMove: onValueChange, theme });
+  const ring = useFocusRing(theme);
   const moveX = (by: number) => onValueChange(clamp01(x + by), y);
   const moveY = (by: number) => onValueChange(x, clamp01(y + by));
   return (
     <View
-      style={[styles.pad, styles.grab, cs.ltr, heightOf(height), themed(theme).large, slots?.pad]}
+      style={[styles.pad, styles.grab, cs.ltr, heightOf(height), themed(theme).large, ring.style, slots?.pad]}
+      {...ring.handlers}
       {...thumb.trackProps}
       accessible
       role="slider"

@@ -4,7 +4,7 @@ import {
   getCheckColor,
   getDefaultCopy,
   getEyeDropper,
-  getFade,
+  getGradientFill,
   getHueTrack,
   hexToHsv,
   hsvToHex,
@@ -61,7 +61,8 @@ describe('tracks', () => {
     expect(hue[0]).toBe('#FF0000');
     expect(hue[6]).toBe('#FF0000');
     expect(getAlphaTrack('#336699', 2)).toEqual(['#33669900', '#336699FF']);
-    expect(getFade(3, 1, 0).map((f) => f.opacity)).toEqual([1, 0.5, 0]);
+    expect(getGradientFill(['#000000', '#FFFFFF'], false)).toEqual({ backgroundImage: 'linear-gradient(to right, #000000, #FFFFFF)' });
+    expect(getGradientFill(['#000000', '#FFFFFF'], true)).toEqual({ backgroundImage: 'linear-gradient(to bottom, #000000, #FFFFFF)' });
   });
 });
 

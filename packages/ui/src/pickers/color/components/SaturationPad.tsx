@@ -1,31 +1,14 @@
-import { memo } from 'react';
-
 import { View } from '@/core/primitives/View';
-import { fillOf, opacityOf } from '@/core/utils/style.utils';
-import { PAD_SEGMENTS } from '@/pickers/color/color.constants';
+import { fillOf } from '@/core/utils/style.utils';
+import { PAD_BLACK, PAD_SEGMENTS, PAD_WHITE } from '@/pickers/color/color.constants';
 import { styles } from '@/pickers/color/color.styles';
 import type { ColorLabels, ColorPadProps, ColorPickerState } from '@/pickers/color/color.types';
-import { getFade, percent, pureHue } from '@/pickers/color/color.utils';
+import { getAlphaTrack, percent, pureHue } from '@/pickers/color/color.utils';
 import { ColorPad } from './ColorPad';
+import { Gradient } from './Gradient';
 
-const WHITE_FADE = getFade(PAD_SEGMENTS, 1, 0);
-const BLACK_FADE = getFade(PAD_SEGMENTS, 0, 1);
-
-/** White from the start and black from the bottom: strips that never change, so a drag draws none of them again. */
-const Fades = memo(() => (
-  <>
-    <View style={styles.layerRow}>
-      {WHITE_FADE.map(({ key, opacity }) => (
-        <View key={key} style={[styles.fill, styles.white, opacityOf(opacity)]} />
-      ))}
-    </View>
-    <View style={styles.layerColumn}>
-      {BLACK_FADE.map(({ key, opacity }) => (
-        <View key={key} style={[styles.fill, styles.black, opacityOf(opacity)]} />
-      ))}
-    </View>
-  </>
-));
+const WHITE_FADE = getAlphaTrack(PAD_WHITE, PAD_SEGMENTS).reverse();
+const BLACK_FADE = getAlphaTrack(PAD_BLACK, PAD_SEGMENTS);
 
 /** The square: saturation across, brightness up, over the current hue. */
 export const SaturationPad = ({
@@ -47,7 +30,9 @@ export const SaturationPad = ({
       downLabel={`${labels.brightness} −`}
     >
       <View style={[styles.layer, fillOf(pureHue(hue))]} />
-      <Fades />
+      {/* White from the start and black from the bottom. They never change, so a drag draws neither again */}
+      <Gradient colors={WHITE_FADE} />
+      <Gradient colors={BLACK_FADE} down />
     </ColorPad>
   );
 };

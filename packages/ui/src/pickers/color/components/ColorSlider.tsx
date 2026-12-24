@@ -1,6 +1,5 @@
-import { memo } from 'react';
-
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { useFocusRing } from '@/core/a11y/hooks/useFocusRing';
 import { FeelView } from '@/core/animation/feel';
 import { KNOB_SIZE } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
@@ -10,18 +9,14 @@ import { clamp01 } from '@/core/utils/track.utils';
 import { COLOR_LOOK, COLOR_STEP } from '@/pickers/color/color.constants';
 import { knobStyles, styles, themed } from '@/pickers/color/color.styles';
 import type { ColorSliderProps } from '@/pickers/color/color.types';
-import { getCenteredTop, getRailBox, roundOf, toSlices } from '@/pickers/color/color.utils';
+import { getCenteredTop, getRailBox, roundOf } from '@/pickers/color/color.utils';
 import { useColorThumb } from '@/pickers/color/hooks/useColorThumb';
 import { Checkerboard } from './Checkerboard';
+import { Gradient } from './Gradient';
 
 const INSET = KNOB_SIZE / 2;
 
-/** The gradient, drawn again for other colours only. */
-const Slices = memo(({ colors }: Pick<ColorSliderProps, 'colors'>) =>
-  toSlices(colors).map(({ key, color }) => <View key={key} style={[styles.fill, fillOf(color)]} />)
-);
-
-/** A slider over its own gradient, drawn as slices of solid colour; 44pt to touch however thin the track. */
+/** A slider over its own gradient; 44pt to touch however thin the track. */
 export const ColorSlider = ({
   label,
   value,
@@ -35,10 +30,12 @@ export const ColorSlider = ({
   testID,
 }: ColorSliderProps) => {
   const thumb = useColorThumb({ x: value, onMove: (at) => onValueChange(at), insetX: INSET, theme });
+  const ring = useFocusRing(theme);
   const { trackHeight } = COLOR_LOOK;
   return (
     <View
-      style={[styles.slider, slots?.slider]}
+      style={[styles.slider, cs.noOutline, slots?.slider]}
+      {...ring.handlers}
       {...thumb.trackProps}
       {...adjustableProps({
         label,
@@ -52,7 +49,7 @@ export const ColorSlider = ({
       <View pointerEvents="none" style={[styles.rail, cs.ltr, getRailBox(trackHeight, INSET)]}>
         <View style={[styles.track, roundOf(trackHeight / 2)]}>
           {checkered ? <Checkerboard /> : null}
-          <Slices colors={colors} />
+          <Gradient colors={colors} />
         </View>
         <FeelView
           style={[
@@ -61,6 +58,7 @@ export const ColorSlider = ({
             getCenteredTop(trackHeight, KNOB_SIZE),
             fillOf(thumbColor),
             themed(theme).shadow,
+            ring.style,
             slots?.sliderThumb,
             thumb.style,
           ]}

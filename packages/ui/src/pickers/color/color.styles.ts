@@ -3,7 +3,7 @@ import { Platform, StyleSheet } from 'react-native';
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { KNOB_SIZE } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { CHECKER_DARK, CHECKER_LIGHT, CHECKER_SIZE, PAD_BLACK, PAD_THUMB_SIZE, PAD_WHITE } from './color.constants';
+import { CHECKER_DARK, CHECKER_LIGHT, CHECKER_SIZE, PAD_THUMB_SIZE } from './color.constants';
 
 /** What a mouse can pick up and drag. */
 const GRAB = Platform.select({ web: { cursor: 'grab' } as object, default: {} });
@@ -17,8 +17,6 @@ const thumb = {
 export const styles = StyleSheet.create({
   checkerLight: { backgroundColor: CHECKER_LIGHT },
   checkerDark: { backgroundColor: CHECKER_DARK },
-  white: { backgroundColor: PAD_WHITE },
-  black: { backgroundColor: PAD_BLACK },
   row: { flexDirection: 'row' },
   column: { flexDirection: 'column' },
   center: { alignItems: 'center', justifyContent: 'center' },

@@ -89,6 +89,13 @@ export interface SwatchGridProps {
   slots?: SlotStyles<ColorPickerSlot>;
 }
 
+export interface GradientProps {
+  /** Evenly spaced, in the order they are drawn */
+  colors: string[];
+  /** From the top down. Default: from left to right */
+  down?: boolean;
+}
+
 export interface ColorSliderProps {
   label: string;
   value: number;

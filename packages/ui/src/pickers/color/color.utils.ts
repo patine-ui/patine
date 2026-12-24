@@ -1,3 +1,5 @@
+import type { ViewStyle } from 'react-native';
+
 import { IS_WEB } from '@/core/core.constants';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { clamp01 } from '@/core/utils/track.utils';
@@ -84,12 +86,9 @@ export const toSlices = (colors: string[]) =>
     color,
   }));
 
-/** Opacities from `from` to `to`, keyed by where they sit: the white and black fades over a pad. */
-export const getFade = (count: number, from: number, to: number) =>
-  steps01(count).map((t) => ({
-    key: String(t),
-    opacity: from + (to - from) * t,
-  }));
+/** A gradient as a browser's own fill. */
+export const getGradientFill = (colors: string[], down: boolean) =>
+  ({ backgroundImage: `linear-gradient(to ${down ? 'bottom' : 'right'}, ${colors.join(', ')})` }) as ViewStyle;
 
 /** The colour from clear to solid. */
 export const getAlphaTrack = (rgb: string, count: number) => steps01(count).map((t) => `${rgb}${toHexByte(t)}`);
