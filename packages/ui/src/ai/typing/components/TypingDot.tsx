@@ -3,7 +3,8 @@ import type { SharedValue } from 'react-native-reanimated';
 import { TYPING_DOTS } from '@/ai/typing/typing.constants';
 import { styles } from '@/ai/typing/typing.styles';
 import { dotTurn } from '@/ai/typing/typing.utils';
-import { FeelView, useBreathStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useBreathStyle } from '@/core/animation/hooks/useBreathStyle';
 import { fillOf } from '@/core/utils/style.utils';
 
 /** One dot, lit at its own turn of the loop they share. */

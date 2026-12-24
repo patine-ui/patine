@@ -1,10 +1,13 @@
+import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { dotTurn, typingLabel } from './typing.utils';
+
+const LABELS = DEFAULT_LABELS.typingIndicator;
 
 describe('typingLabel', () => {
   it('names who is typing', () => {
-    expect(typingLabel('Maya')).toBe('Maya is typing');
-    expect(typingLabel('  ')).toBe('Typing');
-    expect(typingLabel()).toBe('Typing');
+    expect(typingLabel(LABELS, 'Maya')).toBe('Maya is typing');
+    expect(typingLabel(LABELS, '  ')).toBe('Typing');
+    expect(typingLabel(LABELS)).toBe('Typing');
   });
 });
 

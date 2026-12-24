@@ -1,9 +1,9 @@
 import { themed } from '@/ai/chat/chat.styles';
-import { useTurning } from '@/core/animation';
+import { useTurning } from '@/core/animation/hooks/useTurning';
 import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { VisuallyHidden } from '@/core/primitives/VisuallyHidden';
-import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TypingDot } from './components/TypingDot';
 import { TYPING_DOTS } from './typing.constants';
 import { styles } from './typing.styles';
@@ -21,7 +21,8 @@ export const TypingIndicator = ({ name, 'aria-label': accessibilityLabel, theme:
   const theme = useTheme(themeProp);
   const turn = useTurning(true, TYPING_DOTS.period);
   const sheet = themed(theme);
-  const words = accessibilityLabel ?? typingLabel(name);
+  const labels = useLabels();
+  const words = accessibilityLabel ?? typingLabel(labels.typingIndicator, name);
   return (
     <ThemeScope theme={themeProp}>
       <View

@@ -1,6 +1,6 @@
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
-import { useTheme } from '@/core/theme/ThemeProvider';
+import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { useQRCode } from './hooks/useQRCode';
 import { DEFAULT_QR_BACKGROUND, DEFAULT_QR_COLOR, QRCODE_LOOK } from './qrcode.constants';
 import { styles } from './qrcode.styles';
@@ -17,12 +17,13 @@ export const QRCode = (props: QRCodeProps) => {
     color = DEFAULT_QR_COLOR,
     backgroundColor = DEFAULT_QR_BACKGROUND,
     logo,
-    'aria-label': accessibilityLabel = 'QR code',
+    'aria-label': accessibilityLabel,
     theme: themeProp,
     style,
     testID,
   } = props;
   const theme = useTheme(themeProp);
+  const words = useLabels();
   const look = QRCODE_LOOK;
   const layout = useQRCode(props);
   if (!layout) return null;
@@ -31,7 +32,7 @@ export const QRCode = (props: QRCodeProps) => {
     <View
       accessible
       role="img"
-      aria-label={accessibilityLabel}
+      aria-label={accessibilityLabel ?? words.qrCode}
       style={[styles.frame, cs.ltr, getQRFrame(size, backgroundColor, theme.radius[look.radius]), style]}
       testID={testID}
     >
