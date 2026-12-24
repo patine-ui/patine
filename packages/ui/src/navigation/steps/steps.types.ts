@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
@@ -13,6 +14,8 @@ export type StepsSlot = 'circle' | 'connector' | 'title' | 'description';
 export interface StepItem {
   title: string;
   description?: string;
+  /** What the step holds, under its text: a form, a command to copy, a button. Drawn when the steps run down (`orientation="vertical"`) */
+  content?: React.ReactNode;
   /** Marks the step as failed, in the danger colour */
   error?: boolean;
   /** Done but can't be gone back to, such as a payment already made: it stays out of `onValueChange`'s buttons */

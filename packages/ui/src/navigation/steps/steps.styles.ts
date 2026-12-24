@@ -20,6 +20,9 @@ export const styles = StyleSheet.create({
   layer: { alignItems: 'center', justifyContent: 'center' },
   text: { alignItems: 'center' },
   textVertical: { flex: 1, paddingBottom: 16 },
+  textOver: { minHeight: STEPS_LOOK.size, justifyContent: 'center' },
+  holder: { flex: 1 },
+  content: { paddingTop: 8, paddingBottom: 24 },
   center: { textAlign: 'center' },
   hidden: { opacity: 0 },
 });

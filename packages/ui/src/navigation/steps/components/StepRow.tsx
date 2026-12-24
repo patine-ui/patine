@@ -33,8 +33,9 @@ export const StepRow = ({ step, index, count, current, reach, vertical, labels, 
   const done = status === STEP_STATUS.complete;
   const suffix = done ? `, ${labels.completed}` : status === STEP_STATUS.error ? `, ${labels.error}` : '';
   const circle = <StepCircle index={index} status={status} style={slots?.circle} />;
+  const holds = vertical && step.content !== undefined && step.content !== null;
   const text = (
-    <View style={vertical ? [styles.textVertical, lines.textDown] : [styles.text, lines.textAcross]}>
+    <View style={vertical ? [holds ? styles.textOver : styles.textVertical, lines.textDown] : [styles.text, lines.textAcross]}>
       <Text
         size="sm"
         weight={status === STEP_STATUS.current ? 'semibold' : 'medium'}
@@ -51,12 +52,15 @@ export const StepRow = ({ step, index, count, current, reach, vertical, labels, 
       ) : null}
     </View>
   );
+  const rail = (
+    <View style={styles.rail}>
+      {circle}
+      {index < count - 1 ? <StepLine index={index} side="down" reach={reach} style={slots?.connector} /> : null}
+    </View>
+  );
   const content = vertical ? (
     <>
-      <View style={styles.rail}>
-        {circle}
-        {index < count - 1 ? <StepLine index={index} side="down" reach={reach} style={slots?.connector} /> : null}
-      </View>
+      {rail}
       {text}
     </>
   ) : (
@@ -71,21 +75,36 @@ export const StepRow = ({ step, index, count, current, reach, vertical, labels, 
   );
   const name = `${formatStep(labels.step, index + 1, count)}: ${step.title}${suffix}`;
   const itemStyle = vertical ? styles.itemVertical : styles.item;
-  return onValueChange && done && !step.disabled ? (
+  const goBack = onValueChange && done && !step.disabled ? () => onValueChange(index) : undefined;
+  const state = currentProps(status === STEP_STATUS.current, 'step');
+  if (holds) {
+    // Its own controls stay beside the step's button, and a phone's screen reader can reach them.
+    return (
+      <View role="listitem" style={styles.itemVertical}>
+        {rail}
+        <View style={styles.holder}>
+          {goBack ? (
+            <Touchable theme={theme} pressFeel={STEP_FEEL} role="button" onPress={goBack} aria-label={name} style={lines.pressable}>
+              {text}
+            </Touchable>
+          ) : (
+            <View accessible aria-label={name} {...state}>
+              {text}
+            </View>
+          )}
+          <View style={[styles.content, lines.textDown]}>{step.content}</View>
+        </View>
+      </View>
+    );
+  }
+  return goBack ? (
     <View role="listitem" style={!vertical && styles.itemSlot}>
-      <Touchable
-        theme={theme}
-        pressFeel={STEP_FEEL}
-        role="button"
-        onPress={() => onValueChange(index)}
-        aria-label={name}
-        style={[itemStyle, lines.pressable]}
-      >
+      <Touchable theme={theme} pressFeel={STEP_FEEL} role="button" onPress={goBack} aria-label={name} style={[itemStyle, lines.pressable]}>
         {content}
       </Touchable>
     </View>
   ) : (
-    <View accessible role="listitem" aria-label={name} {...currentProps(status === STEP_STATUS.current, 'step')} style={itemStyle}>
+    <View accessible role="listitem" aria-label={name} {...state} style={itemStyle}>
       {content}
     </View>
   );

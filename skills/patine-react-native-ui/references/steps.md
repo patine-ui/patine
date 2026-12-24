@@ -14,5 +14,5 @@ labels?: Partial<StepsLabels>
 
 Types
 ```ts
-interface StepItem { title: string; description?: string; error?: boolean; disabled?: boolean }
+interface StepItem { title: string; description?: string; content?: React.ReactNode; error?: boolean; disabled?: boolean }
 ```
