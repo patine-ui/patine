@@ -488,6 +488,8 @@ export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> 
   placeholder: string;
   label?: string;
   open: boolean;
+  /** What it opens, for screen readers on the web. Default: 'dialog' */
+  popup?: 'dialog' | 'listbox';
   disabled: boolean;
   clearable: boolean;
   onOpen: () => void;

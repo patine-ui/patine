@@ -4,6 +4,7 @@ import type { FlatList } from 'react-native';
 import { optionId } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
@@ -21,7 +22,16 @@ import { useSelectValue } from './hooks/useSelectValue';
 import { DEFAULT_SEARCH_PROMPT, NO_OPTIONS, SELECT_ROW_TYPE } from './select.constants';
 import { styles, themed } from './select.styles';
 import type { SelectListProps, SelectRow } from './select.types';
-import { defaultFilter, getEmptyMessage, getListHeight, getRowKey, isOptionDisabled, keepAll, shouldShowSearch } from './select.utils';
+import {
+  defaultFilter,
+  getEmptyMessage,
+  getListHeight,
+  getRowKey,
+  isOptionDisabled,
+  keepAll,
+  rowFeedback,
+  shouldShowSearch,
+} from './select.utils';
 
 export const SelectList = <T,>(listProps: SelectListProps<T>) => {
   const { props } = useSelectValue<T, SelectListProps<T>>(listProps);
@@ -99,6 +109,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
       const row = rows[index];
       if (row?.type === SELECT_ROW_TYPE.option) toggle(row.option);
       if (row?.type === SELECT_ROW_TYPE.create) create(row.text);
+      giveFeedback(rowFeedback(rowState(index).selected, !!props.multiple));
     },
   });
 

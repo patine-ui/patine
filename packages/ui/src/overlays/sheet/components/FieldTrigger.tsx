@@ -9,7 +9,7 @@ import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
 import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { fieldStyles, sheetStyles, styles } from '@/overlays/sheet/sheet.styles';
 import type { FieldTriggerProps } from '@/overlays/sheet/sheet.types';
-import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
+import { getFieldAccessibility, popupProps } from '@/overlays/sheet/sheet.utils';
 import { Chevron } from './Chevron';
 import { FieldEdge } from './FieldEdge';
 
@@ -22,6 +22,7 @@ export const FieldTrigger = ({
   placeholder,
   label,
   open,
+  popup = 'dialog',
   disabled,
   clearable,
   error,
@@ -58,6 +59,7 @@ export const FieldTrigger = ({
         role="button"
         {...getFieldAccessibility({ name: label ?? placeholder, value: displayValue, error, required }, words)}
         aria-expanded={open}
+        {...popupProps(popup)}
       />
       <View style={styles.flex} pointerEvents="box-none">
         {children ??
@@ -78,6 +80,7 @@ export const FieldTrigger = ({
         <Touchable
           theme={theme}
           onPress={onClear}
+          feedback="delete"
           role="button"
           aria-label={words.clear}
           style={[styles.clearButton, sheet.round, slots?.clear]}

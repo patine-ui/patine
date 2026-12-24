@@ -81,6 +81,7 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
                 placeholder={placeholder}
                 label={label}
                 open={picker.open}
+                popup={picker.presentation === SELECT_PRESENTATION.dropdown ? 'listbox' : 'dialog'}
                 disabled={disabled}
                 clearable={clearable}
                 error={error}

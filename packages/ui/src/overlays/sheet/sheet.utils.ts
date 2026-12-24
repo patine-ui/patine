@@ -208,6 +208,9 @@ export const getFieldAccessibility = (
   };
 };
 
+/** Says what a field opens. A React Native Web prop, missing from React Native's types; phones have no word for it. */
+export const popupProps = (popup: 'dialog' | 'listbox') => (IS_WEB ? { 'aria-haspopup': popup } : null);
+
 /** The sheet's height: the expanded height while expanded, else its own height up to `maxHeight`. */
 export const getSheetBox = (expanded: boolean, expandedPx: number, maxHeight: number, height: number | undefined) => ({
   maxHeight: expanded ? expandedPx : maxHeight,

@@ -1,6 +1,10 @@
 import { IS_WEB } from '@/core/core.constants';
+import type { FeedbackEvent } from '@/core/feedback/feedback.types';
 import { BUILT_IN_LIST_SHEET_HEIGHT, SEARCH_THRESHOLD, SELECT_ROW_TYPE } from './select.constants';
 import type { SelectOption, SelectProps, SelectRow } from './select.types';
+
+/** What a pressed row answers with: only a row of a multiple select turns off. */
+export const rowFeedback = (selected: boolean, multiple: boolean): FeedbackEvent => (!selected ? 'select' : multiple ? 'off' : 'press');
 
 /** Lowercase and strip Latin diacritics and Hebrew niqqud. */
 const fold = (s: string) =>

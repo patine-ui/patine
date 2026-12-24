@@ -10,7 +10,7 @@ import { View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { styles, themed } from '@/inputs/select/select.styles';
 import type { OptionRowProps } from '@/inputs/select/select.types';
-import { listRow } from '@/inputs/select/select.utils';
+import { listRow, rowFeedback } from '@/inputs/select/select.utils';
 import { Check } from './Check';
 
 const OptionRowImpl = <T,>({
@@ -31,7 +31,7 @@ const OptionRowImpl = <T,>({
   const sheet = themed(theme);
   return (
     <Touchable
-      feedback={selected ? 'off' : 'select'}
+      feedback={rowFeedback(selected, multiple)}
       theme={theme}
       disabled={disabled}
       onPress={() => onToggle(option)}
