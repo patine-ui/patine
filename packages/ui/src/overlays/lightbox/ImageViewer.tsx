@@ -1,20 +1,9 @@
-import { useEffect, useReducer, useState } from 'react';
-import type { KeyDownEvent } from 'react-native';
+import { useState } from 'react';
 
-import { useSharedValue } from 'react-native-reanimated';
-
-import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { FeelView } from '@/core/animation/feel';
-import { springTo } from '@/core/animation/feel.utils';
-import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
-import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
-import { usePulledStyle } from '@/core/animation/hooks/usePulledStyle';
-import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useScrollLock } from '@/core/hooks/useScrollLock';
 import { Modal } from '@/core/primitives/Modal';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
@@ -24,12 +13,10 @@ import { formatSlideLabel } from '@/display/carousel/carousel.utils';
 import { Pager } from '@/display/carousel/Pager';
 import { EXPANDED_TOP_INSET } from '@/overlays/sheet/sheet.constants';
 import { ZoomableImage } from './components/ZoomableImage';
-import { DISMISS, VIEWER_SCALE, ZOOM } from './lightbox.constants';
+import { useImageViewer } from './hooks/useImageViewer';
 import { styles, themed } from './lightbox.styles';
 import type { ImageViewerProps } from './lightbox.types';
 import { getBarInset, getCounterPlace } from './lightbox.utils';
-
-const ZOOM_KEYS: Record<string, number> = { '+': ZOOM.step, '=': ZOOM.step, '-': 1, '0': 1 };
 
 /**
  * A full-screen photo viewer: swipe between images, pinch or double-tap to zoom, drag a zoomed image around, and drag
@@ -54,39 +41,9 @@ export const ImageViewer = ({
   const labels = { ...words.lightbox, ...labelsProp };
   const [index, setIndex] = useControllableState(value, defaultValue, onValueChange);
   const [zoomed, setZoomed] = useState(false);
-  const [command, setCommand] = useState<{ scale: number; id: number } | null>(null);
-  const { snap, heavy } = theme.motion.springs;
-  const { mounted, progress } = useSpringPresence({ visible: open, spring: heavy });
-  const pulled = useSharedValue(0);
-  const [asked, askAgain] = useReducer((n: number) => n + 1, 0);
-  // Pulled away, but whoever opened it kept it open: the image comes back. Opened anew, it starts in its place.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` only says that a close was asked for
-  useEffect(() => {
-    if (open) springTo(pulled, 0, snap);
-  }, [open, asked, pulled, snap]);
-  const backdrop = usePulledStyle(progress, pulled, DISMISS.fade);
-  const arrive = useArriveStyle(progress, { scaleFrom: VIEWER_SCALE });
-  const shown = useGlowStyle(progress);
-  useReturnFocus(mounted);
-  useScrollLock(mounted);
+  const { mounted, pulled, backdrop, arrive, shown, command, close, onKeyDown } = useImageViewer({ open, onOpenChange, theme });
   if (!mounted) return null;
 
-  const close = () => {
-    if (open) {
-      giveFeedback('drop');
-      onOpenChange(false);
-    }
-    askAgain();
-  };
-  const onKeyDown = (e: KeyDownEvent) => {
-    const scale = ZOOM_KEYS[e.nativeEvent.key];
-    if (scale === undefined) return;
-    e.preventDefault();
-    setCommand((c) => ({
-      scale,
-      id: (c?.id ?? 0) + 1,
-    }));
-  };
   const counter = formatSlideLabel(labels.image, index + 1, images.length);
   const top = EXPANDED_TOP_INSET[platform] ?? 0;
   const sheet = themed(theme);
@@ -124,7 +81,7 @@ export const ImageViewer = ({
                   command={i === index ? command : null}
                   swipeToClose={swipeToClose}
                   pulled={pulled}
-                  spring={snap}
+                  spring={theme.motion.springs.snap}
                   onZoomChange={setZoomed}
                   onDismiss={close}
                 />

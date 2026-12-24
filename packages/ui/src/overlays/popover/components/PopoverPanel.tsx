@@ -1,14 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { type HostInstance, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 
-import { FOCUS_TARGETS } from '@/core/a11y/a11y.constants';
-import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
-import type { WebElement } from '@/core/core.types';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
-import { usePopoverContext } from '@/overlays/popover/hooks/usePopoverContext';
+import { usePopoverPanel } from '@/overlays/popover/hooks/usePopoverPanel';
 import { POPOVER_LOOK } from '@/overlays/popover/popover.constants';
 import { themed } from '@/overlays/popover/popover.styles';
 import type { PopoverContentProps } from '@/overlays/popover/popover.types';
@@ -28,27 +23,14 @@ export const PopoverPanel = ({
   theme: themeProp,
   testID,
 }: Omit<PopoverContentProps, 'presentation'>) => {
-  const { open, setOpen, anchor } = usePopoverContext();
   const theme = useTheme(themeProp);
   const windowSize = useWindowDimensions();
-  const { mounted, progress } = useSpringPresence({ visible: open, spring: theme.motion.springs.snap });
-  useReturnFocus(mounted);
-  const panel = useRef<HostInstance>(null);
-  // With only text in it, focus would go past it to Close, and a screen reader with it.
-  const focusText = () => {
-    const element = panel.current as unknown as WebElement | null;
-    if (IS_WEB && element?.querySelectorAll(FOCUS_TARGETS).length === 0) element.focus();
-  };
-  const { measure, rect: trigger } = anchor;
-  // Measured on every open, also when `open` is set from outside, since the trigger may have scrolled.
-  useEffect(() => {
-    if (open) measure();
-  }, [open, measure]);
+  const { open, close, mounted, progress, panel, trigger, focusText } = usePopoverPanel(theme);
   if (!mounted || !trigger) return null;
 
   return (
     <ThemeScope theme={themeProp}>
-      <FloatingModal visible={open} onClose={() => setOpen(false)} onShow={focusText}>
+      <FloatingModal visible={open} onClose={close} onShow={focusText}>
         {(rect) => {
           const area = rect ?? { x: 0, y: 0, ...windowSize };
           return (

@@ -1,5 +1,4 @@
-import { useEffect, useMemo } from 'react';
-import type { AccessibilityActionEvent, KeyDownEvent } from 'react-native';
+import { useMemo } from 'react';
 
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
@@ -8,12 +7,11 @@ import { FeelView } from '@/core/animation/feel';
 import { useCarriedRow } from '@/core/animation/hooks/useCarriedRow';
 import { RowFace, RowGround, RowRing } from '@/core/components/RowLayers';
 import { softRow } from '@/core/components/softRow.styles';
-import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useSpokenHint } from '@/core/primitives/SpokenHint';
 import { GROUNDED, ListRowContext } from '@/display/list/ListRowContext';
+import { useRowKeys } from '@/display/sortable/hooks/useRowKeys';
 import { SortableRowCtx } from '@/display/sortable/SortableContext';
-import { MOVE_ACTION } from '@/display/sortable/sortable.constants';
 import { styles } from '@/display/sortable/sortable.styles';
 import type { SortableRowProps } from '@/display/sortable/sortable.types';
 
@@ -41,43 +39,7 @@ export const SortableRow = ({
   const hint = useSpokenHint(free ? labels.keyboardHint : undefined);
   const row = useCarriedRow(carry, { id, index, count, free, whole, grabbed });
   const { ref } = row;
-
-  useEffect(() => keyboard.join(id, () => ref.current as unknown as { focus?: () => void } | null), [keyboard, id, ref]);
-  // A keyboard move re-renders the row elsewhere in the list: keep focus on it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus when the index changes.
-  useEffect(() => {
-    if (grabbed) keyboard.focus(index);
-  }, [index, grabbed]);
-
-  const onKeyDown = (e: KeyDownEvent) => {
-    if (!free || e.target !== e.currentTarget || !keyboard.press(e.nativeEvent.key, id, index)) return;
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  const actions = [
-    ...(index > 0 ? [{ name: MOVE_ACTION.up, label: labels.moveUp }] : []),
-    ...(index < count - 1 ? [{ name: MOVE_ACTION.down, label: labels.moveDown }] : []),
-  ];
-  const a11y = IS_WEB
-    ? {
-        role: 'listitem' as const,
-        'aria-label': label,
-        ...hint?.describedBy,
-        focusable: free,
-        onKeyDown,
-        onFocus: focus.onFocus,
-        onBlur: () => {
-          focus.onBlur();
-          if (grabbed) keyboard.put();
-        },
-      }
-    : {
-        accessible: true,
-        'aria-label': label,
-        accessibilityActions: free ? actions : undefined,
-        onAccessibilityAction: (e: AccessibilityActionEvent) =>
-          keyboard.move(index, index + (e.nativeEvent.actionName === MOVE_ACTION.up ? -1 : 1)),
-      };
+  const a11y = useRowKeys({ id, index, count, free, grabbed, label, labels, keyboard, ref, focus, hint });
   const { hover, held, gripGesture } = row;
   const context = useMemo(
     () => ({

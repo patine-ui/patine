@@ -1,9 +1,8 @@
-import { Children, cloneElement, type ReactElement, type Ref, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Children, cloneElement, type ReactElement, type Ref, useCallback, useId } from 'react';
 import { type HostInstance, useWindowDimensions } from 'react-native';
 
 import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
-import { useMeasure } from '@/core/hooks/useMeasure';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
@@ -15,6 +14,7 @@ import { chain, liftToTopLayer, type TopLayerNode } from '@/overlays/popover/pop
 import type { AnchorRect } from '@/overlays/sheet/sheet.types';
 import { toLocalRect } from '@/overlays/sheet/sheet.utils';
 import { useTooltip } from './hooks/useTooltip';
+import { useTriggerRect } from './hooks/useTriggerRect';
 import { TOOLTIP_LOOK } from './tooltip.constants';
 import { styles, themed } from './tooltip.styles';
 import type { TooltipChildProps, TooltipProps } from './tooltip.types';
@@ -45,24 +45,7 @@ export const Tooltip = ({
   const child = Children.only(children) as ReactElement<TooltipChildProps & { ref?: Ref<HostInstance> }>;
   const own = child.props;
   const ours = tooltip.triggerProps;
-  // The trigger itself is measured, not the view around it: a trigger placed on its own (a floating button, absolutely
-  // positioned) leaves that view empty at the parent's edge. The wrapper is the fallback for a child that doesn't pass refs.
-  const wrapper = useRef<HostInstance>(null);
-  const node = useRef<HostInstance | null>(null);
-  const triggerRef = useCallback(
-    (el: HostInstance | null) => {
-      node.current = el;
-      const theirs = own.ref;
-      if (typeof theirs === 'function') theirs(el);
-      else if (theirs) (theirs as { current: HostInstance | null }).current = el;
-    },
-    [own.ref]
-  );
-  const measure = useMeasure();
-  const [rect, setRect] = useState<AnchorRect | null>(null);
-  useEffect(() => {
-    if (tooltip.open) measure(node.current ?? wrapper.current, setRect);
-  }, [measure, tooltip.open]);
+  const { wrapper, triggerRef, rect } = useTriggerRect(own.ref, tooltip.open);
   // On the web the bubble goes to the browser's top layer, so no bar or card it's inside can cover or clip it.
   const lift = useCallback((el: HostInstance | null) => {
     liftToTopLayer(el as unknown as TopLayerNode | null);

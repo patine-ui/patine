@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-
-import { giveFeedback } from '@/core/feedback/feedback';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { Button } from './Button';
 import { CopyMark } from './components/CopyMark';
+import { useCopy } from './hooks/useCopy';
 import { COPY_TIMEOUT } from './link.constants';
 import type { CopyButtonProps } from './link.types';
-import { copyToWebClipboard } from './link.utils';
 
 /**
  * Copies a value, then shows a check for a moment: an API key, a code, a link. Uses the browser clipboard on the web;
@@ -25,21 +22,7 @@ export const CopyButton = ({
 }: CopyButtonProps) => {
   const words = useLabels();
   const copiedLabel = copiedLabelProp ?? words.copied;
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    []
-  );
-  const copy = async () => {
-    await (onCopy ? onCopy(value) : copyToWebClipboard(value));
-    setCopied(true);
-    giveFeedback('select');
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), timeout);
-  };
+  const { copied, copy } = useCopy({ value, onCopy, timeout });
   const name = copied ? copiedLabel : (accessibilityLabel ?? label ?? words.copy);
   const mark = <CopyMark copied={copied} />;
   return (

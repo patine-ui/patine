@@ -1,19 +1,17 @@
-import { useState } from 'react';
 import { Keyboard } from 'react-native';
 
 import { useFocus } from '@/core/a11y/hooks/useFocus';
 import { FeelView } from '@/core/animation/feel';
-import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
-import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { cs } from '@/core/core.styles';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { ClearButton } from '@/overlays/sheet/components/ClearButton';
 import { SearchInput } from '@/overlays/sheet/components/SearchInput';
-import { ACTION_HIT_SLOP, CANCEL_FROM } from './textfield.constants';
+import { useCancel } from './hooks/useCancel';
+import { ACTION_HIT_SLOP } from './textfield.constants';
 import { styles, themed } from './textfield.styles';
 import type { SearchFieldProps } from './textfield.types';
 
@@ -44,11 +42,7 @@ export const SearchField = ({
   const focus = useFocus();
   const words = useLabels();
   const labels = { ...words.searchField, ...labelsProp };
-  // A press on Cancel blurs the field first (on the web, on pointer down), so it stays while held, or it'd vanish mid-press.
-  const [holding, setHolding] = useState(false);
-  const showCancel = !!onCancel && (focus.focused || holding);
-  const cancel = useSpringPresence({ visible: showCancel, spring: theme.motion.springs.snap, appear: false });
-  const arrive = useArriveStyle(cancel.progress, { x: useDirection() === 'rtl' ? -CANCEL_FROM : CANCEL_FROM });
+  const { showCancel, mounted, arrive, hold } = useCancel(!!onCancel && focus.focused, theme);
   return (
     <ThemeScope theme={themeProp}>
       <View style={[styles.searchRow, sheet.searchRow, disabled && cs.disabled, style]}>
@@ -88,13 +82,12 @@ export const SearchField = ({
             />
           </View>
         </SearchInput>
-        {cancel.mounted ? (
+        {mounted ? (
           <FeelView style={arrive} pointerEvents={showCancel ? 'auto' : 'none'} aria-hidden={!showCancel}>
             <Touchable
               theme={theme}
               role="button"
-              onPressIn={() => setHolding(true)}
-              onPressOut={() => setHolding(false)}
+              {...hold}
               onPress={() => {
                 setValue('');
                 Keyboard.dismiss();
