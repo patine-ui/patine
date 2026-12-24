@@ -57,7 +57,7 @@ export const Dialog = ({ children, trigger, title, description, actions, showClo
 export const DialogTrigger = ({ children }: DialogPressSlotProps) => {
   const { open, setOpen } = useDialogContext();
   return (
-    <PressSlot onPress={() => setOpen(true)} aria-expanded={open}>
+    <PressSlot onPress={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog">
       {children}
     </PressSlot>
   );
