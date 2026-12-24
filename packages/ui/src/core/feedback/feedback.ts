@@ -50,7 +50,8 @@ export const playHaptic = (name: HapticName) => {
   const player = options.playHaptic ?? defaultPlayers.playHaptic;
   if (options.haptics === false || !player) return;
   const now = Date.now();
-  if (now - hapticAt < HAPTIC_GAP_MS) return;
+  // How it went is news, even right after the press that asked.
+  if (name !== 'success' && name !== 'error' && now - hapticAt < HAPTIC_GAP_MS) return;
   hapticAt = now;
   player(name);
 };

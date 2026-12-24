@@ -26,8 +26,13 @@ export interface WebBuffer {
 type Listen = (type: string, listener: () => void, options?: boolean | { capture: boolean; passive: boolean }) => void;
 
 export interface WebPage {
-  AudioContext?: new (options?: { sinkId: { type: 'none' } }) => WebMixer;
-  document?: { addEventListener: Listen; removeEventListener: Listen };
+  AudioContext?: { new (options?: { sinkId: { type: 'none' } }): WebMixer; prototype: WebMixer };
+  document?: {
+    addEventListener: Listen;
+    removeEventListener: Listen;
+    /** Chrome's */
+    featurePolicy?: { allowsFeature: (name: string) => boolean };
+  };
   performance: { now: () => number };
   navigator?: {
     userActivation?: { hasBeenActive: boolean };

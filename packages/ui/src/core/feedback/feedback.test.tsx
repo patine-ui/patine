@@ -81,6 +81,12 @@ describe('giveFeedback', () => {
     expect(haptic).toHaveBeenCalledTimes(1);
   });
 
+  it('lets how it went be felt right after the press that asked', () => {
+    giveFeedback('press');
+    giveFeedback('error');
+    expect(haptic.mock.calls).toEqual([['light'], ['error']]);
+  });
+
   it('changes only what it is told, so a mute keeps the players and a player keeps the mute', () => {
     setFeedback({ sound: false });
     giveFeedback('press');

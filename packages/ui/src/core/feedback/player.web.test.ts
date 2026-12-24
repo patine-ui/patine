@@ -1,7 +1,7 @@
 type Player = typeof import('./player.web');
 
 /** A page whose speaker answers, or refuses, when the test says so. */
-const setUp = () => {
+const setUp = ({ allowed = true } = {}) => {
   const heard = new Map<string, () => void>();
   const started = jest.fn();
   const made: (object | undefined)[] = [];
@@ -18,17 +18,19 @@ const setUp = () => {
     createBuffer = () => ({ getChannelData: () => new Float32Array(4) });
     createBufferSource = node;
     createGain = node;
-    setSinkId = () =>
-      new Promise<void>((resolve, reject) => {
+    setSinkId() {
+      return new Promise<void>((resolve, reject) => {
         speaker.answer = resolve;
         speaker.refuse = () => reject(new Error('NotAllowedError'));
       });
+    }
     constructor(options?: object) {
       made.push(options);
     }
   }
   const userActivation = { hasBeenActive: false };
   const document = {
+    featurePolicy: { allowsFeature: () => allowed },
     addEventListener: (type: string, then: () => void) => heard.set(type, then),
     removeEventListener: (type: string, then: () => void) => {
       if (heard.get(type) === then) heard.delete(type);
@@ -36,11 +38,14 @@ const setUp = () => {
   };
   Object.assign(globalThis, { AudioContext: Mixer, document, requestIdleCallback: (run: () => void) => run() });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userActivation } });
+  const clock = { now: 0 };
+  Object.defineProperty(globalThis, 'performance', { configurable: true, value: { now: () => clock.now } });
   let player = {} as Player;
   jest.isolateModules(() => {
     player = require('./player.web');
   });
   return {
+    clock,
     made,
     started,
     speaker,
@@ -57,34 +62,60 @@ const setUp = () => {
 const settled = () => new Promise((resolve) => setTimeout(() => resolve(null), 0));
 
 describe('the browser mixer', () => {
-  it('opens for a visitor who moves, without waiting for a speaker, and plays only after a press', async () => {
+  it('has its speaker before anyone comes, so a first tap on a touch screen is heard', async () => {
     const page = setUp();
     page.player.prepare();
-    expect(page.made).toEqual([]);
-    page.move();
     expect(page.made).toEqual([{ sinkId: { type: 'none' } }]);
     page.speaker.answer();
-    page.tap();
     await settled();
-    expect(page.started).not.toHaveBeenCalled();
     page.press();
     page.tap();
-    await settled();
     expect(page.started).toHaveBeenCalledTimes(1);
-    // With its speaker, at once: a slow handler after the press mustn't cost the sound.
-    page.tap();
-    expect(page.started).toHaveBeenCalledTimes(2);
   });
 
-  it('makes the usual mixer when the page may not choose a speaker', async () => {
+  it('plays nothing before the first press', async () => {
     const page = setUp();
     page.player.prepare();
+    page.speaker.answer();
+    await settled();
     page.move();
-    page.press();
-    page.speaker.refuse();
     page.tap();
+    expect(page.started).not.toHaveBeenCalled();
+  });
+
+  it('waits a little for the speaker, and drops a sound that would come late', async () => {
+    const page = setUp();
+    page.player.prepare();
+    page.press();
+    page.tap();
+    page.clock.now = 50;
+    page.speaker.answer();
+    await settled();
+    expect(page.started).toHaveBeenCalledTimes(1);
+
+    const slow = setUp();
+    slow.player.prepare();
+    slow.press();
+    slow.tap();
+    slow.clock.now = 300;
+    slow.speaker.answer();
+    await settled();
+    expect(slow.started).not.toHaveBeenCalled();
+  });
+
+  it('waits until the first press is over where opening the mixer stops the page', async () => {
+    jest.useFakeTimers();
+    const page = setUp({ allowed: false });
+    page.player.prepare();
+    page.press();
+    page.tap();
+    expect(page.made).toEqual([]);
+    jest.runAllTimers();
+    jest.useRealTimers();
+    page.speaker.refuse();
     await settled();
     expect(page.made).toEqual([{ sinkId: { type: 'none' } }, undefined]);
+    page.tap();
     expect(page.started).toHaveBeenCalledTimes(1);
   });
 });

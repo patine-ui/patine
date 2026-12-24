@@ -185,6 +185,8 @@ const HAPTICS = {
 <PatineProvider feedback={{ playHaptic: (name) => HAPTICS[name]() }}>{/* app */}</PatineProvider>;
 ```
 
+In Chrome the first press is heard, on a touch screen too. Safari, Firefox and phones' browsers haven't been tried yet. On a Chrome page served over plain `http`, or whose `Permissions-Policy` forbids `speaker-selection`, opening the mixer stops the page for a moment, so it happens a second after the first press and the first sounds are missed.
+
 `playSound` takes a mixer the same way: it gets the sound's name, its samples and how loud and fast to play them, and `toWav` from `patine-ui/core` turns samples into a file. `feedback={false}` turns it all off, `{ sound: false }` or `{ haptics: false }` half of it, and `{ volume: 0.5 }` makes it quieter. For one button, `feedback={false}` or another event's name (`feedback="send"`). Your own components play the same events with `giveFeedback('detent')` and `giveTick(0.4)`. Outside React, `setFeedback({ sound: false })` changes only what you name, so a mute button leaves your players in place, and `getFeedback()` reads what is set.
 
 ## Accessibility

@@ -7,6 +7,8 @@ import type { WebBuffer, WebMixer, WebPage } from './web.types';
 const MASTER = 0.6;
 /** A sound that waited longer than this for the speaker is dropped: late, it belongs to nothing on the screen. */
 const LATE_MS = 80;
+/** Long enough for what the first press set moving to come to rest. */
+const SETTLE_MS = 1000;
 
 const page = globalThis as unknown as WebPage;
 
@@ -58,21 +60,32 @@ const open = () => {
   if (page.navigator?.userActivation?.hasBeenActive) wake();
 };
 
-const onSign = () => {
-  for (const type of SIGNS) page.document?.removeEventListener(type, onSign, true);
+const openWhenQuiet = () => {
   if (page.requestIdleCallback) page.requestIdleCallback(open, { timeout: 1000 });
   else setTimeout(open, 200);
 };
 
+const onSign = () => {
+  for (const type of SIGNS) page.document?.removeEventListener(type, onSign, true);
+  setTimeout(openWhenQuiet, SETTLE_MS);
+};
+
+/** Chrome, on a page that isn't secure or whose Permissions-Policy forbids choosing a speaker: only the slow way in is left. */
+const stopsThePage = (Mixer: NonNullable<WebPage['AudioContext']>) => {
+  const policy = page.document?.featurePolicy;
+  return !!policy && !('setSinkId' in Mixer.prototype && policy.allowsFeature('speaker-selection'));
+};
+
 /**
- * Opens the mixer in a quiet moment after someone's first move on the page: opening it costs a long frame, so not while the
- * page loads and not in the middle of the first press. A browser keeps it silent until a tap or a key, so the first of either
- * after that wakes it.
+ * Opens the mixer before anyone presses, so that the first press is heard: the speaker takes a quarter of a second to answer, and on a
+ * touch screen the first tap is also the first sign of a visitor. Where opening it stops the page, it waits for that sign, and
+ * for the first press to be over: the first sounds are missed there. Either way a browser keeps it silent until a tap or a key wakes it.
  */
 export const prepare = () => {
   if (listening || !page.AudioContext || !page.document) return;
   listening = true;
-  for (const type of SIGNS) page.document.addEventListener(type, onSign, { capture: true, passive: true });
+  if (!stopsThePage(page.AudioContext)) openWhenQuiet();
+  else for (const type of SIGNS) page.document.addEventListener(type, onSign, { capture: true, passive: true });
 };
 
 const sound = (name: SoundName, samples: () => Float32Array, { volume = 1, rate = 1 }: PlayOptions) => {
