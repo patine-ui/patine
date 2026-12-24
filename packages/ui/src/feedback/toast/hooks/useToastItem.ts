@@ -1,17 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent } from 'react-native';
 
 import { announce } from '@/core/a11y/a11y.utils';
 import type { SpringShape } from '@/core/animation/animation.types';
 import { holdAt, springTo } from '@/core/animation/feel.utils';
 import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useNudgeStyle } from '@/core/animation/hooks/useNudgeStyle';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useDrag } from '@/core/hooks/useDrag';
+import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
-import { THROW_MS, TOAST_ENTER_OFFSET, TOAST_ENTER_SCALE, TOAST_FEEDBACK, TOAST_POSITION } from '@/feedback/toast/toast.constants';
+import {
+  THROW_MS,
+  TOAST_ENTER_OFFSET,
+  TOAST_ENTER_SCALE,
+  TOAST_FEEDBACK,
+  TOAST_HOVER_RISE,
+  TOAST_POSITION,
+} from '@/feedback/toast/toast.constants';
 import type { ToastData, ToastPosition } from '@/feedback/toast/toast.types';
 import { dismissToast, getToastAnnouncement, getToastDuration, isAssertive, removeToast } from '@/feedback/toast/toast.utils';
 import { useToastTimer } from './useToastTimer';
@@ -92,7 +102,11 @@ export const useToastItem = (t: ToastData, { duration, spring, position }: Optio
     drag,
   });
 
+  const risen = useNudgeStyle(hovered && !pressed ? -TOAST_HOVER_RISE : 0, spring, 'y');
+
   return {
+    hovered,
+    risen,
     mounted: presence.mounted,
     style,
     dismiss,
@@ -102,10 +116,13 @@ export const useToastItem = (t: ToastData, { duration, spring, position }: Optio
     },
     handlers: {
       ...panHandlers,
+      ...GRAB_HAND,
       onTouchStart: () => setPressed(true),
       onTouchEnd: () => setPressed(false),
       onTouchCancel: () => setPressed(false),
-      onPointerEnter: () => setHovered(true),
+      onPointerEnter: (e: PointerEvent) => {
+        if (e.nativeEvent.pointerType !== 'touch') setHovered(true);
+      },
       onPointerLeave: () => setHovered(false),
       onAccessibilityEscape: dismiss,
     },

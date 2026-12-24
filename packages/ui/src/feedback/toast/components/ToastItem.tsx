@@ -44,13 +44,13 @@ export const ToastItem = ({ toast: t, position, duration, focusBefore, closeButt
       ref={(node: HostInstance | null) => {
         root.current = node as unknown as WebElement | null;
       }}
-      style={[styles.item, sheet.item, item.style]}
+      style={[styles.item, sheet.item, styles.drag, item.style]}
       {...item.handlers}
     >
-      <View
+      <FeelView
         role={IS_WEB ? (assertive ? 'alert' : 'status') : undefined}
         aria-live={IS_WEB ? (assertive ? 'assertive' : 'polite') : undefined}
-        style={[styles.card, sheet.card]}
+        style={[styles.card, sheet.card, item.risen]}
       >
         <ToastIcon type={t.type} />
         <View style={styles.body}>
@@ -68,12 +68,12 @@ export const ToastItem = ({ toast: t, position, duration, focusBefore, closeButt
             {t.action.label}
           </Button>
         ) : null}
-        {(closeButton ?? isPersistent(t, duration)) ? (
+        {(closeButton ?? (item.hovered || isPersistent(t, duration))) ? (
           <Button size="sm" variant="ghost" aria-label={closeLabel} onPress={item.dismiss}>
             <CloseMark color={String(sheet.secondary.color)} />
           </Button>
         ) : null}
-      </View>
+      </FeelView>
     </FeelView>
   );
 };

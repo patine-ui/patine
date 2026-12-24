@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
 import { TOAST_ICON_SIZE, TOAST_LOOK, TOAST_MIN_HEIGHT, TOAST_TYPE } from './toast.constants';
@@ -9,6 +9,8 @@ export const styles = StyleSheet.create({
   fromTop: { flexDirection: 'column' },
   fromBottom: { flexDirection: 'column-reverse' },
   item: { width: '100%' },
+  /** A mouse that drags it off would select its words, and the browser would then take the drag away. */
+  drag: Platform.select({ web: { cursor: 'grab', userSelect: 'none' } as object, default: {} }),
   card: { flexDirection: 'row', alignItems: 'center', minHeight: TOAST_MIN_HEIGHT },
   body: { flex: 1, gap: 2 },
   iconBox: { width: TOAST_ICON_SIZE, height: TOAST_ICON_SIZE },

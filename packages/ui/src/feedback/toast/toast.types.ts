@@ -67,7 +67,7 @@ export interface ToasterProps extends ThemableProps {
   duration?: number;
   /** The safe area to keep clear, such as `useSafeAreaInsets()` from react-native-safe-area-context */
   insets?: ToastInsets;
-  /** A close button on every toast. Default: on the web, and on toasts that stay until they're closed */
+  /** A close button on every toast. Default: on the web, under a mouse, and on toasts that stay until they're closed */
   closeButton?: boolean;
   /** The close button's label for screen readers. Default: 'Close notification' */
   closeLabel?: string;

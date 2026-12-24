@@ -60,3 +60,6 @@ export const TOAST_LOOK: ToastLook = {
   align: 'center',
   maxWidth: 420,
 };
+
+/** A toast a mouse is on rises this much, in points. */
+export const TOAST_HOVER_RISE = 2;
