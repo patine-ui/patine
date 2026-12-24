@@ -27,12 +27,18 @@ const proPageOf = (name) => {
   );
 };
 
+/** A free piece needs no license, unless it draws with Skia: the package that waits for Skia only comes to a key. */
+const needsLicense = (page) => !page.free || page.needs.includes('@shopify/react-native-skia');
+
 /** What stands at the top of an item's page: all it takes to have it in the app. */
 const proHeader = (page) => {
   const needs = page.needs.join(' ');
+  const note = needsLicense(page)
+    ? " It's a free piece, but the package it's built on only comes through the Pro registry today, which asks for a license key."
+    : " It's free and MIT.";
   return [
-    `Patine ${page.free ? '' : 'Pro '}${page.category}, not part of patine-ui.${page.free ? " It's a free piece, but the package it's built on only comes through the Pro registry today, which asks for a license key." : ''}`,
-    `Add: \`${addCommand(page)}\` (needs a license: ${PRICING}; the user runs \`npx patine login\` first)`,
+    `Patine ${page.free ? '' : 'Pro '}${page.category}, not part of patine-ui.${page.free ? note : ''}`,
+    `Add: \`${addCommand(page)}\` (${needsLicense(page) ? `needs a license: ${PRICING}; the user runs \`npx patine login\` first` : 'no license needed'})`,
     `Import: \`${importOf(page)}\``,
     `Exports: ${page.exports.join(', ')}`,
     ...(needs

@@ -13,8 +13,8 @@ npx patine login
 npx patine add receipt swipe-deck
 ```
 
-The registry gives the free pieces without a key; everything else needs `patine login` first. Today the free pieces are still built
-on a package that needs a key, and `add` says so before it writes anything.
+The registry gives the free pieces without a key; everything else needs `patine login` first. Two of the free
+pieces, Liquid Tabs and Pull to Refresh, are still built on a package that needs a key, and `add` says so before it writes anything.
 
 | Command | Does |
 |---|---|
