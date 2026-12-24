@@ -355,6 +355,16 @@
       "url": "https://patine.dev/blocks/kanban"
     },
     {
+      "name": "Event Calendar",
+      "item": "event-calendar",
+      "category": "block",
+      "tags": "Event Calendar",
+      "description": "Days, weeks and months of events the user moves by hand, and the others make room.",
+      "exports": ["EventCalendar"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/event-calendar"
+    },
+    {
       "name": "AI Composer",
       "item": "ai-composer",
       "category": "block",
