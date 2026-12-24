@@ -9,7 +9,10 @@ export const lerp = (from: number, to: number, t: number) => {
   return from + (to - from) * t;
 };
 
-export const clamp01 = (n: number) => clamp(n, 0, 1);
+export const clamp01 = (n: number) => {
+  'worklet';
+  return clamp(n, 0, 1);
+};
 
 /** Rounds away float noise, so 0.1 + 0.2 lands on 0.3. */
 export const roundTo = (n: number, decimals: number) => Number(n.toFixed(decimals));

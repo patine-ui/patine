@@ -42,7 +42,7 @@ A component's sizes and tokens live in plain constants in its folder's `*.consta
 | `pnpm test` | Jest + React Native Testing Library |
 | `pnpm lint` | `exports` check + Biome: lint, format and import order |
 | `pnpm format` | Autofix lint and formatting |
-| `pnpm typecheck` | TypeScript, including tests |
+| `pnpm typecheck` | TypeScript, including tests, and `scripts/check-worklets.js`: every function called on the UI thread is a worklet |
 | `pnpm build` | Compile to `lib/` |
 | `pnpm sync:exports` | Regenerate `package.json` `exports` after adding or moving a component folder |
 | `pnpm web` | Example app in the browser |
