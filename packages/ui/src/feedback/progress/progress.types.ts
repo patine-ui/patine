@@ -39,7 +39,7 @@ export interface ProgressProps extends ViewProps, ThemableProps, ProgressValuePr
 export interface ProgressCircleProps extends ViewProps, ThemableProps, ProgressValueProps {
   /** Across, in points. Default: 48 */
   size?: number;
-  /** The ring's width, in points. Default: a tenth of `size` */
+  /** The ring's width, in points. Default: a tenth of `size`, and never under 3 */
   thickness?: number;
   /** In the middle, in place of the `showValue` text: an icon, or a number of your own */
   children?: React.ReactNode;

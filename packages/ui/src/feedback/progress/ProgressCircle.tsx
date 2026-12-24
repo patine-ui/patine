@@ -1,3 +1,4 @@
+import { INK_CAPS_FROM } from '@/core/animation/animation.constants';
 import { FeelView } from '@/core/animation/feel';
 import { InkRing } from '@/core/components/InkRing';
 import { ringShape } from '@/core/components/ring.utils';
@@ -26,7 +27,7 @@ export const ProgressCircle = ({
   status,
   statusLabels,
   size = CIRCLE_SIZE,
-  thickness = Math.max(2, Math.round(size / 10)),
+  thickness = Math.max(INK_CAPS_FROM, Math.round(size / 10)),
   color = 'primary',
   theme: themeProp,
   style,
