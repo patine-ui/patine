@@ -149,5 +149,11 @@ describe('FlipView', () => {
     await screen.rerender(<Board index={1} />);
     await screen.rerender(<Board index={1} />);
     expect(faces()).toEqual(['face 0', 'face 1']);
+    // Back again it is a face that comes, not the one that lay under.
+    const under = screen.getByText('face 0', { includeHiddenElements: true });
+    await screen.rerender(<Board index={0} />);
+    await screen.rerender(<Board index={0} />);
+    expect(faces()).toEqual(['face 1', 'face 0']);
+    expect(screen.getByText('face 0', { includeHiddenElements: true })).not.toBe(under);
   });
 });

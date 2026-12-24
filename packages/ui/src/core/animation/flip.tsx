@@ -52,11 +52,12 @@ const StillFace = ({ fades, ...face }: FaceProps & { fades: boolean }) => (
 
 /** With reduced motion the next face comes over the last, whole. */
 const StillFaces = ({ index, count, ...face }: Omit<FaceProps, 'blank'> & Pick<Flip, 'count'>) => {
-  const [seen, setSeen] = useState({ now: index, before: index });
-  if (seen.now !== index) setSeen({ now: index, before: seen.now });
-  const { now, before } = seen;
-  return (before === now ? [now] : [before, now]).map((each) => (
-    <StillFace key={each} {...face} index={each} blank={each < 0 || each >= count} fades={before !== now} />
+  // Kept by when they came, not by which they are: going back to the last face, it comes over this one as any other.
+  const [pile, setPile] = useState([{ turn: 0, index }]);
+  const top = pile[pile.length - 1];
+  if (top && top.index !== index) setPile([top, { turn: top.turn + 1, index }]);
+  return pile.map((each) => (
+    <StillFace key={each.turn} {...face} index={each.index} blank={each.index < 0 || each.index >= count} fades={each.turn > 0} />
   ));
 };
 
