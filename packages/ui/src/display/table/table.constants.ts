@@ -4,6 +4,7 @@ import type { TableLook } from './table.types';
 export const TABLE_LOOK: TableLook = {
   headerHeight: 44,
   rowHeight: 48,
+  groupHeight: 36,
   headerFill: 'surface',
   cellSize: 'sm',
   radius: 'lg',

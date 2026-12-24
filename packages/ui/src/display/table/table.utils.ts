@@ -1,5 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
+import { IS_WEB } from '@/core/core.constants';
 import { endAlign, startAlign } from '@/core/core.styles';
 import type { CheckedState } from '@/core/core.types';
 import type { FontRole, LayoutDirection } from '@/core/theme/theme.types';
@@ -104,6 +105,22 @@ export const toggleAllKeys = (selected: readonly string[], keys: readonly string
   return getAllChecked(selected, keys) === true ? others : [...others, ...keys];
 };
 
-/** What a row's checkbox calls it: its first column's value, or its key. */
-export const getRowName = <T>(row: T, columns: readonly TableColumn<T>[], key: string) =>
-  String((columns[0] && getCellValue(row, columns[0])) ?? key);
+/** The rows by group, groups in the order `data` first has them, whatever order the rows were sorted in. One nameless group without `groupBy`. */
+export const groupRows = <T>(data: readonly T[], rows: readonly T[], groupBy?: (row: T) => string) => {
+  if (!groupBy) return [{ group: null, rows: [...rows] }];
+  const groups = new Map<string, T[]>(data.map((row) => [groupBy(row), []]));
+  for (const row of rows) groups.get(groupBy(row))?.push(row);
+  return Array.from(groups, ([group, own]) => ({
+    group,
+    rows: own,
+  }));
+};
+
+/** A cell across `count` columns, for a browser's screen reader. A React Native Web prop, missing from React Native's types. */
+export const spanProps = (count: number) => (IS_WEB ? { 'aria-colspan': count } : null);
+
+/** What a row's checkbox calls it: its `rowHeader` column's value, else its first column's, or its key. */
+export const getRowName = <T>(row: T, columns: readonly TableColumn<T>[], key: string) => {
+  const column = columns.find((c) => c.rowHeader) ?? columns[0];
+  return String((column && getCellValue(row, column)) ?? key);
+};

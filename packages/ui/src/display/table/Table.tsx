@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { FeelView, ROW_FEEL, useGlowStyle, useSpringTo } from '@/core/animation';
 import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
@@ -12,7 +14,7 @@ import { HeaderTitle } from './components/HeaderTitle';
 import { SelectCell } from './components/SelectCell';
 import { TableText } from './components/TableText';
 import { useTableSelection } from './hooks/useTableSelection';
-import { SKELETON_ROWS, STALE_OPACITY, STICKY_HEADER } from './table.constants';
+import { SKELETON_ROWS, STALE_OPACITY, STICKY_HEADER, TABLE_LOOK } from './table.constants';
 import { styles, themed } from './table.styles';
 import type { TableColumn, TableProps, TableSort } from './table.types';
 import {
@@ -24,8 +26,10 @@ import {
   getRowName,
   getSortLabel,
   getTableWidth,
+  groupRows,
   nextSort,
   sortRows,
+  spanProps,
 } from './table.utils';
 
 /**
@@ -37,6 +41,7 @@ export const Table = <T,>({
   columns,
   data,
   keyExtractor,
+  groupBy,
   onRowPress,
   caption,
   striped = false,
@@ -62,7 +67,8 @@ export const Table = <T,>({
   const theme = useTheme(themeProp);
   const [sort, setSort] = useControllableState<TableSort | null>(sortProp, defaultSort, onSortChange);
   const sheet = themed(theme);
-  const rows = manualSort ? [...data] : sortRows(data, columns, sort);
+  const groups = groupRows(data, manualSort ? data : sortRows(data, columns, sort), groupBy);
+  const rows = groups.flatMap((group) => group.rows);
   const keys = rows.map((row, index) => getRowKey(row, index, keyExtractor));
   const selection = useTableSelection(keys, {
     selectedKeys,
@@ -117,11 +123,11 @@ export const Table = <T,>({
     </View>
   );
 
-  const body = rows.map((row, index) => {
+  const drawRow = (row: T, index: number) => {
     const cells = columns.map((column) => {
       const value = getCellValue(row, column);
       return (
-        <View key={column.key} role="cell" accessible={!onRowPress} style={cellBox(column)}>
+        <View key={column.key} role={column.rowHeader ? 'rowheader' : 'cell'} accessible={!onRowPress} style={cellBox(column)}>
           {column.render ? column.render(row, index) : <TableText value={value} align={column.align} style={slots?.cell} />}
         </View>
       );
@@ -169,7 +175,23 @@ export const Table = <T,>({
         {cells}
       </View>
     );
-  });
+  };
+
+  let shown = 0;
+  const body = groups.map(({ group, rows: own }) => (
+    <Fragment key={group}>
+      {group === null ? null : (
+        <View role="row" style={[styles.row, sheet.group, sheet.hairline, slots?.group]}>
+          <View role="rowheader" accessible {...spanProps(columns.length + (selectable ? 1 : 0))} style={[styles.group, sheet.cell]}>
+            <Text size={TABLE_LOOK.cellSize} weight="semibold" color="textSecondary">
+              {group}
+            </Text>
+          </View>
+        </View>
+      )}
+      {own.map((row) => drawRow(row, shown++))}
+    </Fragment>
+  ));
 
   const placeholder = SKELETON_ROWS.map((width, index) => (
     <View key={width} aria-hidden style={[styles.row, sheet.row, index < SKELETON_ROWS.length - 1 && sheet.hairline]}>

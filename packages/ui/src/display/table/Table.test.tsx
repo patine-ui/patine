@@ -91,4 +91,37 @@ describe('Table', () => {
     await screen.rerender(<Table columns={columns} data={[]} maxHeight={120} />);
     expect(screen.queryByText('Total')).toBeNull();
   });
+
+  it('groups rows under headings, in their first order, and sorts inside them', async () => {
+    const onRowPress = jest.fn();
+    const orders = [
+      { id: '1', customer: 'Dana', status: 'Paid' },
+      { id: '2', customer: 'Bea', status: 'Late' },
+      { id: '3', customer: 'Ana', status: 'Paid' },
+    ];
+    await render(
+      <Table
+        columns={[
+          { key: 'id', title: 'Order' },
+          { key: 'customer', title: 'Customer', rowHeader: true },
+        ]}
+        data={orders}
+        groupBy={(row) => row.status}
+        sort={{ key: 'customer', direction: 'asc' }}
+        selectable
+        onRowPress={onRowPress}
+      />
+    );
+    expect(screen.getAllByText(/^(Paid|Late|Ana|Bea|Dana)$/).map((t) => t.props.children)).toEqual(['Paid', 'Ana', 'Dana', 'Late', 'Bea']);
+    expect(screen.getByRole('checkbox', { name: 'Select Bea' })).toBeTruthy();
+    await fireEvent.press(screen.getByText('Bea'));
+    expect(onRowPress).toHaveBeenCalledWith(orders[1], 2);
+  });
+
+  it('names each row by its rowHeader column', async () => {
+    const [id, ...others] = COLUMNS;
+    if (!id) throw new Error('no columns');
+    await render(<Table columns={[{ ...id, rowHeader: true }, ...others]} data={DATA} />);
+    expect(screen.getAllByRole('rowheader')).toHaveLength(DATA.length);
+  });
 });

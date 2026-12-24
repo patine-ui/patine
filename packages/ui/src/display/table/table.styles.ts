@@ -8,6 +8,7 @@ export const styles = StyleSheet.create({
   cell: { justifyContent: 'center' },
   // Cells line up their content by the column's align, and the text inside follows.
   start: { alignItems: 'flex-start' },
+  group: { flex: 1, justifyContent: 'center' },
   center: { alignItems: 'center' },
   end: { alignItems: 'flex-end' },
   textCenter: { textAlign: 'center' },
@@ -37,6 +38,7 @@ export const themed = createStyles((t) => {
     selected: { backgroundColor: t.colors.primaryMuted },
     footer: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.colors.border },
     row: { minHeight: look.rowHeight, padding: t.spacing.xs },
+    group: { minHeight: look.groupHeight, paddingHorizontal: t.spacing.xs, backgroundColor: t.colors[look.headerFill] },
     hairline: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.colors.border },
     stripe: { backgroundColor: t.colors.surface },
     sorted: { color: t.colors.text },

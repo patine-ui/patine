@@ -7,6 +7,7 @@
 columns: ReadonlyArray<TableColumn<T>>
 data: ReadonlyArray<T>
 keyExtractor?: (row: T, index: number) => string
+groupBy?: (row: T) => string
 onRowPress?: (row: T, index: number) => void
 caption?: React.ReactNode
 striped?: boolean
@@ -32,7 +33,7 @@ sortRows: <T>(rows: readonly T[], columns: readonly TableColumn<T>[], sort: Tabl
 
 Types
 ```ts
-interface TableColumn<T> { key: string; title: string; align?: TableAlign; width?: number; flex?: number; accessor?: (row: T) => string | number | null | undefined; render?: (row: T, index: number) => React.ReactNode; sortable?: boolean; footer?: React.ReactNode | ((rows: readonly T[]) => React.ReactNode) }
+interface TableColumn<T> { key: string; title: string; align?: TableAlign; width?: number; flex?: number; accessor?: (row: T) => string | number | null | undefined; render?: (row: T, index: number) => React.ReactNode; rowHeader?: boolean; sortable?: boolean; footer?: React.ReactNode | ((rows: readonly T[]) => React.ReactNode) }
 type TableAlign = 'start' | 'center' | 'end';
 interface TableSort { key: string; direction: SortDirection }
 type SortDirection = 'asc' | 'desc';
