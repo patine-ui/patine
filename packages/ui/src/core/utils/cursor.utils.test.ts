@@ -1,4 +1,4 @@
-import { GRAB_HAND } from './cursor.utils';
+import { GRAB_HAND, GRAB_SURFACE } from './cursor.utils';
 
 jest.mock('@/core/core.constants', () => ({
   ...jest.requireActual('@/core/core.constants'),
@@ -26,5 +26,13 @@ describe('GRAB_HAND', () => {
     listeners.get(end)?.();
     expect(currentTarget.style.cursor).toBe('');
     expect(listeners.size).toBe(0);
+  });
+
+  it('gives back the cursor the surface came with, even when it is held twice', () => {
+    const currentTarget = { style: { cursor: 'grab' } };
+    GRAB_SURFACE.onPointerDown?.({ currentTarget });
+    GRAB_SURFACE.onPointerDown?.({ currentTarget });
+    listeners.get('pointerup')?.();
+    expect(currentTarget.style.cursor).toBe('grab');
   });
 });

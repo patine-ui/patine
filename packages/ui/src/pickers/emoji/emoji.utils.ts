@@ -191,12 +191,6 @@ export const getInitialRowCount = (height: number, cellSize: number) => Math.cei
 export const getVisibleTabs = (categories: EmojiCategory[], headerIndex: Map<EmojiSectionKey, number>): EmojiTabKey[] =>
   ([EMOJI_SECTION.recent, ...categories] as EmojiTabKey[]).filter((key) => headerIndex.has(key));
 
-/** A square of the given side. */
-export const squareOf = (side: number) => ({
-  width: side,
-  height: side,
-});
-
 /** The skin-tone popover's place over its cell. */
 export const getPopoverPlace = (left: number, top: number, rtl: boolean) =>
   fromLeft(

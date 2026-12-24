@@ -53,6 +53,7 @@ export { useEaseTo } from './hooks/useEaseTo';
 export { useGlide } from './hooks/useGlide';
 export { type GlideDrag, useGlideDrag } from './hooks/useGlideDrag';
 export { useGlowStyle } from './hooks/useGlowStyle';
+export { type Hover, useHover } from './hooks/useHover';
 export { useHoverTransition } from './hooks/useHoverTransition';
 export { useInkRing } from './hooks/useInkRing';
 export { useInkTrack } from './hooks/useInkTrack';

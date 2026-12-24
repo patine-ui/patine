@@ -2,11 +2,10 @@ import { memo } from 'react';
 
 import { GridCell } from '@/core/components/GridCell';
 import { Text } from '@/core/primitives/Text';
-import { fontSizeOf } from '@/core/utils/style.utils';
+import { fontSizeOf, squareOf } from '@/core/utils/style.utils';
 import { EMOJI_FEEL } from '@/pickers/emoji/emoji.constants';
 import { styles, themed } from '@/pickers/emoji/emoji.styles';
 import type { EmojiCellProps } from '@/pickers/emoji/emoji.types';
-import { squareOf } from '@/pickers/emoji/emoji.utils';
 
 export const EmojiCell = memo(({ grid, emoji, char, size, fontSize, renderEmoji, onSelect, onLongPress, theme, slots }: EmojiCellProps) => (
   <GridCell

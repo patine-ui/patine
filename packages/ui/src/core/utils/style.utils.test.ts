@@ -1,4 +1,4 @@
-import { extentOf, fillOf, fontSizeOf, fromLeft, heightOf, inkOf, strokeOf } from './style.utils';
+import { extentOf, fillOf, fontSizeOf, fromLeft, heightOf, inkOf, squareOf, strokeOf } from './style.utils';
 
 describe('style.utils', () => {
   it('turns runtime values into styles', () => {
@@ -7,6 +7,7 @@ describe('style.utils', () => {
     expect(inkOf('#123')).toEqual({ color: '#123' });
     expect(heightOf(40)).toEqual({ height: 40 });
     expect(extentOf('width', 300)).toEqual({ width: 300 });
+    expect(squareOf(8)).toEqual({ width: 8, height: 8 });
     expect(fontSizeOf(20)).toEqual({ fontSize: 20, lineHeight: 24 });
   });
 

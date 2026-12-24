@@ -17,6 +17,12 @@ export const heightOf = (height: number): ViewStyle => ({ height });
 /** A runtime width or height, by name, such as a carousel slide along its axis. */
 export const extentOf = (axis: 'width' | 'height', size: number): ViewStyle => ({ [axis]: size });
 
+/** A square of the given side. */
+export const squareOf = (side: number) => ({
+  width: side,
+  height: side,
+});
+
 /** Text at a runtime size, with room for tall glyphs such as emoji. */
 export const fontSizeOf = (fontSize: number): TextStyle => ({
   fontSize,

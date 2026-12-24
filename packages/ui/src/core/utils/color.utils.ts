@@ -2,22 +2,25 @@ import { processColor } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 
-type Rgba = readonly [red: number, green: number, blue: number, alpha: number];
+export type Rgba = readonly [red: number, green: number, blue: number, alpha: number];
 
 /** WCAG 2.2 AA for text (1.4.3). */
-const READABLE = 4.5;
+export const READABLE = 4.5;
 /** How many shades to try on the way from a color to the ink. */
 const SHADES = 20;
 
-/** Any color a style takes, as numbers; null for one only the platform can read, such as a CSS variable. */
-const readColor = (color: string): Rgba | null => {
-  const value = processColor(color);
+/**
+ * Any color a style takes, as numbers; null for one only the platform can read, such as a CSS variable.
+ * @internal
+ */
+export const readColor = (color: unknown): Rgba | null => {
+  const value = typeof color === 'string' ? processColor(color) : null;
   if (typeof value !== 'number') return null;
   return [(value >>> 16) & 255, (value >>> 8) & 255, value & 255, (value >>> 24) / 255];
 };
 
 /** `top` painted over an opaque `under`, `amount` of it (its own opacity by default). */
-const paint = (top: Rgba, under: Rgba, amount = top[3]): Rgba => {
+export const paint = (top: Rgba, under: Rgba, amount = top[3]): Rgba => {
   const part = (at: 0 | 1 | 2) => under[at] + (top[at] - under[at]) * amount;
   return [part(0), part(1), part(2), 1];
 };
@@ -30,14 +33,14 @@ const luminance = (rgba: Rgba) => {
   return 0.2126 * part(0) + 0.7152 * part(1) + 0.0722 * part(2);
 };
 
-const contrast = (color: Rgba, on: Rgba) => {
+export const contrast = (color: Rgba, on: Rgba) => {
   const [a, b] = [luminance(paint(color, on)), luminance(on)];
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 };
 
 const toHexPart = (part: number) => Math.round(part).toString(16).padStart(2, '0').toUpperCase();
 
-const toHex = (rgba: Rgba) => `#${rgba.slice(0, 3).map(toHexPart).join('')}`;
+export const toHex = (rgba: Rgba) => `#${rgba.slice(0, 3).map(toHexPart).join('')}`;
 
 /**
  * `color` where it reads as text (4.5:1) on every one of `pages`, bare and under the see-through `tint`; otherwise its nearest

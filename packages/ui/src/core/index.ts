@@ -36,6 +36,8 @@ export {
   DURATION,
   EASE_OUT,
   FeelView,
+  type Hover,
+  SIGNATURE_SPRINGS,
   spring,
   timing,
   useAnimatedTo,
@@ -45,6 +47,7 @@ export {
   useCollapse,
   useCycle,
   useGlowStyle,
+  useHover,
   useKeyboardHeight,
   useLiftStyle,
   usePop,
@@ -89,8 +92,12 @@ export { synth, toWav } from './feedback/sound.utils';
 export { useControllableState } from './hooks/useControllableState';
 export { hasFinePointer, useFinePointer } from './hooks/useFinePointer';
 export { useMeasure } from './hooks/useMeasure';
+export { useOnScreen } from './hooks/useOnScreen';
 export { Touchable } from './primitives/Touchable';
 export { ContentColor, useContentColor } from './theme/ContentColor';
+export { SIGNATURE_ACCENTS, SIGNATURE_INK, SIGNATURE_RADII } from './theme/kit.constants';
+export type { KitAccent, KitColor, KitInk, KitTones } from './theme/kit.types';
+export { contrastOf, mixColors, standOut, toTones, wash } from './theme/kit.utils';
 export { DEFAULT_LABELS } from './theme/labels.constants';
 export type {
   ActivityLabels,
@@ -134,9 +141,14 @@ export type {
   Theme,
 } from './theme/theme.types';
 export { createStyles, createTheme, fontFace, mergeTheme, stepShadow, textStyle } from './theme/theme.utils';
+export { useKit } from './theme/useKit';
 export { toVisualOrder } from './utils/bidi.utils';
+export { readColor } from './utils/color.utils';
+export { GRAB_SURFACE, POINT_SURFACE } from './utils/cursor.utils';
 export * from './utils/date.utils';
+export { holdCursor } from './utils/holdCursor';
 export { getAnchorProps, openHref } from './utils/href.utils';
 export { formatNumber } from './utils/intl.utils';
 export { createPanResponder } from './utils/pan.utils';
-export { fromLeft } from './utils/style.utils';
+export { fillOf, fromLeft, inkOf, squareOf } from './utils/style.utils';
+export { clamp, lerp } from './utils/track.utils';

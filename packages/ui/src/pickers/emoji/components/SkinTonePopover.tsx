@@ -5,11 +5,11 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { Pressable } from '@/core/primitives/View';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
-import { fontSizeOf } from '@/core/utils/style.utils';
+import { fontSizeOf, squareOf } from '@/core/utils/style.utils';
 import { EMOJI_FEEL, SKIN_TONES, TONE_POPOVER_RISE } from '@/pickers/emoji/emoji.constants';
 import { styles, themed } from '@/pickers/emoji/emoji.styles';
 import type { SkinTonePopoverProps } from '@/pickers/emoji/emoji.types';
-import { getPopoverPlace, squareOf, withSkinTone } from '@/pickers/emoji/emoji.utils';
+import { getPopoverPlace, withSkinTone } from '@/pickers/emoji/emoji.utils';
 
 /** One emoji in every skin tone, over the emoji that was long-pressed; a tap outside closes it. */
 export const SkinTonePopover = ({

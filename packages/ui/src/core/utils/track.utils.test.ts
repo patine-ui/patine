@@ -1,4 +1,4 @@
-import { clamp, clamp01, roundTo, stepDecimals, toFraction } from './track.utils';
+import { clamp, clamp01, lerp, roundTo, stepDecimals, toFraction } from './track.utils';
 
 describe('track utils', () => {
   it('clamps into a range', () => {
@@ -6,6 +6,10 @@ describe('track utils', () => {
     expect(clamp(-1, 0, 3)).toBe(0);
     expect(clamp01(0.4)).toBe(0.4);
     expect(clamp01(2)).toBe(1);
+  });
+
+  it('goes a part of the way', () => {
+    expect(lerp(10, 20, 0.25)).toBe(12.5);
   });
 
   it('turns a touch along a length into a fraction, 0 before the length is known', () => {
