@@ -1,4 +1,5 @@
-import { FeelView, useTurnStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useTurnStyle } from '@/core/animation/hooks/useTurnStyle';
 import { View } from '@/core/primitives/View';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { fillOf, strokeOf } from '@/core/utils/style.utils';

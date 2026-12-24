@@ -1,7 +1,7 @@
 import { createContext, useContext, useId } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { FeelView } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
 import { useFinePointer } from '@/core/hooks/useFinePointer';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';

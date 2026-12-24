@@ -3,7 +3,8 @@ import type { HostInstance, KeyDownEvent } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { currentProps } from '@/core/a11y/a11y.utils';
-import { FeelView, ROW_FEEL } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { useFinePointer } from '@/core/hooks/useFinePointer';
 import { Text } from '@/core/primitives/Text';

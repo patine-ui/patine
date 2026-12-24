@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { FeelView, useUnfold } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useUnfold } from '@/core/animation/hooks/useUnfold';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 

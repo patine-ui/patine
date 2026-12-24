@@ -1,4 +1,5 @@
-import { FeelView, PRESS_FEEL } from '@/core/animation';
+import { PRESS_FEEL } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';

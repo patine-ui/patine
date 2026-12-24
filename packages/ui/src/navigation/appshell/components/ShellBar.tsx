@@ -1,7 +1,8 @@
 import type { LayoutChangeEvent } from 'react-native';
 
 import { Fab } from '@/actions/button/Fab';
-import { FeelView, useAwayStyle } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useAwayStyle } from '@/core/animation/hooks/useAwayStyle';
 import { InertView } from '@/core/primitives/InertView';
 import { View } from '@/core/primitives/View';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';

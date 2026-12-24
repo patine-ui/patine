@@ -1,8 +1,9 @@
 import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { HostInstance, ViewStyle } from 'react-native';
 
-import { useGlide, useReducedMotion } from '@/core/animation';
 import { ARRIVED_MS } from '@/core/animation/animation.constants';
+import { useGlide } from '@/core/animation/hooks/useGlide';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useMeasure } from '@/core/hooks/useMeasure';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import type { SidebarMarker } from '@/navigation/appshell/appshell.types';

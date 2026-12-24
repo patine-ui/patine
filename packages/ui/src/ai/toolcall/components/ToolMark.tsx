@@ -1,7 +1,9 @@
 import { TOOL_LOOK, TOOL_STATUS } from '@/ai/toolcall/toolcall.constants';
 import { styles, themed } from '@/ai/toolcall/toolcall.styles';
 import type { ToolStatus } from '@/ai/toolcall/toolcall.types';
-import { FeelView, useSpinStyle, useSpringPop } from '@/core/animation';
+import { FeelView } from '@/core/animation/feel';
+import { useSpinStyle } from '@/core/animation/hooks/useSpinStyle';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
 import { CheckMark } from '@/core/components/CheckMark';
 import { CloseMark } from '@/core/components/CloseMark';
 import { View } from '@/core/primitives/View';

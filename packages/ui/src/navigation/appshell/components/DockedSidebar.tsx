@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 
-import { DURATION, FeelView, useEaseTo, useGlowStyle, useWidthStyle } from '@/core/animation';
+import { DURATION } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
+import { useEaseTo } from '@/core/animation/hooks/useEaseTo';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useWidthStyle } from '@/core/animation/hooks/useWidthStyle';
 import { cs } from '@/core/core.styles';
 import { InertView } from '@/core/primitives/InertView';
 import { useTheme } from '@/core/theme/ThemeProvider';

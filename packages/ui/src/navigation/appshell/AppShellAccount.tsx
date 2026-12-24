@@ -1,4 +1,5 @@
-import { FeelView, ROW_FEEL } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
 import { useFinePointer } from '@/core/hooks/useFinePointer';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
