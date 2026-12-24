@@ -1,6 +1,7 @@
 import { TextInput } from 'react-native';
 
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
@@ -13,6 +14,7 @@ import type { InputProps } from './primitives.types';
  * One line takes no line height: iOS adds the extra space above the letters, so the text would sit low in its field.
  * Right to left, it says it starts at the start: iOS aligns by the app's own language, so an app that switches
  * would start left, and a browser starts an empty field's placeholder left whatever the page's direction.
+ * On the web Enter leaves the caret where it is, as in any browser field; React Native Web alone would drop focus on the page.
  */
 export const Input = ({
   ref,
@@ -23,6 +25,7 @@ export const Input = ({
   selectionColor,
   cursorColor,
   maxFontSizeMultiplier = MAX_FONT_SCALE,
+  submitBehavior,
   ...rest
 }: InputProps) => {
   const theme = useTheme(themeProp);
@@ -34,6 +37,8 @@ export const Input = ({
       selectionColor={selectionColor ?? theme.colors.primary}
       cursorColor={cursorColor ?? theme.colors.primary}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
+      submitBehavior={submitBehavior}
+      blurOnSubmit={IS_WEB && submitBehavior !== 'blurAndSubmit' ? false : undefined}
       {...rest}
       style={[textStyle(theme, size), !rest.multiline && styles.oneLine, rtl && styles.inputRtl, cs.noOutline, style]}
     />
