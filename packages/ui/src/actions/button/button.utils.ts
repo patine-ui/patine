@@ -67,14 +67,25 @@ export const isFinished = (status: ButtonStatus | undefined): status is 'success
 export const getShownStatus = (status: ButtonStatus | undefined, seen: ButtonStatus | undefined): ButtonStatus =>
   !status || (isFinished(status) && seen === status) ? BUTTON_STATUS.idle : status;
 
+/** A mark's stroke at another weight, on the same line: its round ends grow about their own middles, so the check's elbow holds. */
+export const weighStroke = ({ x, y, length, angle }: MarkStroke, weight: number) => {
+  const more = (weight - MARK_STROKE) / 2;
+  const turn = (angle * Math.PI) / 180;
+  return {
+    x: x - more * Math.cos(turn),
+    y: y - more * Math.sin(turn) - weight / 2,
+    length: length + 2 * more,
+  };
+};
+
 /** A mark's stroke as a bar that turns and grows about its start; `useStrokeStyle` takes it to its place. */
-export const strokeStyle = ({ length }: MarkStroke, color: string) => ({
+export const strokeStyle = (length: number, weight: number, color: string) => ({
   position: 'absolute' as const,
   left: 0,
   top: 0,
   width: length,
-  height: MARK_STROKE,
-  borderRadius: MARK_STROKE / 2,
+  height: weight,
+  borderRadius: weight / 2,
   backgroundColor: color,
   transformOrigin: 'left center',
 });

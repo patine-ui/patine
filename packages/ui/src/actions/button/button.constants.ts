@@ -18,23 +18,26 @@ export const BUTTON_STATUS = {
   error: 'error',
 } as const;
 
+/** What was there leaves in this long before what comes next is seen: two words never stand on each other, in ms. */
+export const WORD_OUT_MS = 80;
+
 /** How long a finished button shows its check or cross before it's a button again, in ms. */
 export const STATUS_HOLD_MS = 1800;
 
 /**
- * The drawn check and cross: the box, the stroke, and each stroke's start, length and angle, in the order it's drawn. Lengths are
+ * The drawn check and cross: the box, the stroke, and each stroke's start, length and angle in degrees at that weight, in the order it's drawn. Lengths are
  * whole points: a browser rounds a box to them, and the check's elbow would come apart.
  */
 export const MARK_SIZE = 18;
 export const MARK_STROKE = 2;
 export const MARK_STROKES = {
   success: [
-    { x: 3.3, y: 9.3, length: 6, angle: '45deg' },
-    { x: 6.2, y: 13.6, length: 12, angle: '-49deg' },
+    { x: 3.3, y: 9.3, length: 6, angle: 45 },
+    { x: 6.2, y: 13.6, length: 12, angle: -49 },
   ],
   error: [
-    { x: 4.4, y: 4.4, length: 13, angle: '45deg' },
-    { x: 4.4, y: 13.6, length: 13, angle: '-45deg' },
+    { x: 4.4, y: 4.4, length: 13, angle: 45 },
+    { x: 4.4, y: 13.6, length: 13, angle: -45 },
   ],
 } as const;
 

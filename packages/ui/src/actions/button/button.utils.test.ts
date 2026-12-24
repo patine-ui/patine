@@ -1,6 +1,6 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { BUTTON_LOOK } from './button.constants';
-import { getButtonBox, getButtonColors, isRaisedVariant } from './button.utils';
+import { BUTTON_LOOK, MARK_STROKES } from './button.constants';
+import { getButtonBox, getButtonColors, isRaisedVariant, weighStroke } from './button.utils';
 
 const { colors } = lightTheme;
 
@@ -14,6 +14,22 @@ describe('getButtonColors', () => {
     ['link', 'transparent', colors.text, 'transparent'],
   ] as const)('%s', (variant, background, text, border) => {
     expect(getButtonColors(colors, variant)).toEqual({ background, text, border });
+  });
+});
+
+describe('weighStroke', () => {
+  it('keeps the check whole at its elbow, at every weight', () => {
+    const [short, long] = MARK_STROKES.success;
+    for (const weight of [2, 3, 4]) {
+      const along = (angle: number, by: number) =>
+        [by * Math.cos((angle * Math.PI) / 180), by * Math.sin((angle * Math.PI) / 180)] as const;
+      const a = weighStroke(short, weight);
+      const b = weighStroke(long, weight);
+      const [ax, ay] = along(short.angle, a.length - weight / 2);
+      const [bx, by] = along(long.angle, weight / 2);
+      expect(a.x + ax).toBeCloseTo(b.x + bx, 1);
+      expect(a.y + ay).toBeCloseTo(b.y + by, 1);
+    }
   });
 });
 

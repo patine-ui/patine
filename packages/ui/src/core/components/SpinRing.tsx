@@ -9,7 +9,7 @@ import { useTheme } from '@/core/theme/ThemeProvider';
 import { styles } from './components.styles';
 import { InkRing } from './InkRing';
 import { ringShape } from './ring.utils';
-import { SPIN_ENDS_MS, SPIN_LOOK, spinDot, spinDots, spinStroke } from './spin.utils';
+import { SPIN_ENDS_MS, SPIN_LOOK, SPIN_SIZE, spinDot, spinDots, spinStroke } from './spin.utils';
 
 const DOTS = [0, 1, 2];
 
@@ -47,7 +47,7 @@ const Rest = ({ on, size, color }: { on: boolean; size: number; color: string })
  * The library's one spinner: a dot of ink that gets going, slow over the top and fast through the bottom, with a trail as long as it
  * is fast, and draws it back in to stop. Three still dots when reducing motion. Purely a drawing; what's around it says it's busy.
  */
-export const SpinRing = ({ size = 20, color, active = true, ending = 'off', shown = false }: SpinRingProps) => {
+export const SpinRing = ({ size = SPIN_SIZE, color, active = true, ending = 'off', shown = false }: SpinRingProps) => {
   const reduced = useReducedMotion();
   const { springs } = useTheme().motion;
   const stroke = spinStroke(size);

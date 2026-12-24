@@ -26,6 +26,7 @@ export const styles = StyleSheet.create({
   /** As wide as the widest state with a label, in the middle: their marks all stand at its start. */
   anchorBox: { alignItems: 'center' },
   anchor: { flexGrow: 1, maxWidth: '100%' },
+  word: { flexShrink: 1 },
   anchored: { justifyContent: 'flex-start' },
   /** Its strokes are placed from the left, and a check isn't mirrored right to left. The browser never swaps `left`. */
   mark: {
