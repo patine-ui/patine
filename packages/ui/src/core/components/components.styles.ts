@@ -11,7 +11,8 @@ import { createStyles } from '@/core/theme/theme.utils';
 
 export const styles = StyleSheet.create({
   searchContainer: { justifyContent: 'center' },
-  searchInput: { borderWidth: 1 },
+  /** Android pads an input by itself, which leaves large text no room in a set height. */
+  searchInput: { borderWidth: 1, paddingVertical: 0 },
   searchIconBox: { position: 'absolute' },
   chevronMark: { ...cs.ltr, width: CHEVRON_SIZE, height: CHEVRON_SIZE, borderTopWidth: 2, borderRightWidth: 2, borderRadius: 1 },
   chevronForward: { transform: [{ rotate: '45deg' }] },

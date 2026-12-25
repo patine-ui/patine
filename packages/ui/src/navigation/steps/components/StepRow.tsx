@@ -6,7 +6,7 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import type { Theme } from '@/core/theme/theme.types';
-import { STEP_FEEL, STEP_STATUS } from '@/navigation/steps/steps.constants';
+import { ACROSS_FONT_SCALE, STEP_FEEL, STEP_STATUS } from '@/navigation/steps/steps.constants';
 import { lineStyles, styles } from '@/navigation/steps/steps.styles';
 import type { StepItem, StepsLabels, StepsSlot } from '@/navigation/steps/steps.types';
 import { formatStep, stepStatus } from '@/navigation/steps/steps.utils';
@@ -41,6 +41,8 @@ export const StepRow = ({ step, index, count, current, reach, vertical, labels, 
         weight={status === STEP_STATUS.current ? 'semibold' : 'medium'}
         color={status === STEP_STATUS.upcoming ? 'textSecondary' : status === STEP_STATUS.error ? 'danger' : 'text'}
         numberOfLines={2}
+        // Four side by side on a phone have a quarter of it each: larger, "Shipping" breaks in two.
+        maxFontSizeMultiplier={vertical ? undefined : ACROSS_FONT_SCALE}
         style={[!vertical && styles.center, slots?.title]}
       >
         {step.title}

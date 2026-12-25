@@ -9,5 +9,8 @@ export const RatingIcon = ({ info, renderIcon, slots }: RatingIconProps) =>
   renderIcon ? (
     renderIcon(info)
   ) : (
-    <Text style={[styles.glyph, getGlyphStyle(info.size, info.color), slots?.icon]}>{info.filled ? STAR_GLYPH : EMPTY_STAR_GLYPH}</Text>
+    // A picture, not a word: it keeps to its box whatever the phone's text size.
+    <Text maxFontSizeMultiplier={1} style={[styles.glyph, getGlyphStyle(info.size, info.color), slots?.icon]}>
+      {info.filled ? STAR_GLYPH : EMPTY_STAR_GLYPH}
+    </Text>
   );

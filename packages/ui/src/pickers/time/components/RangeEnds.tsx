@@ -1,6 +1,7 @@
 import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
 import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
 import { ChevronMark } from '@/core/components/ChevronMark';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -31,7 +32,7 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
   const box = (item: RangeEndItem) => {
     const on = item.end === active;
     return (
-      <View style={themed(theme).gapXs}>
+      <View style={[cs.shrink, themed(theme).gapXs]}>
         <Text theme={theme} size="xs" weight="medium" color={on ? 'primaryText' : 'textSecondary'}>
           {item.label}
         </Text>
@@ -41,7 +42,16 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
           {...radio(item)}
           style={[styles.rangeBox, themed(theme).box, on && themed(theme).boxOn]}
         >
-          <Text theme={theme} size="lg" font="numeric" weight="medium" color={on ? 'primaryText' : 'text'}>
+          {/* Large text gets smaller before the two boxes run off a narrow phone. */}
+          <Text
+            theme={theme}
+            size="lg"
+            font="numeric"
+            weight="medium"
+            color={on ? 'primaryText' : 'text'}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             {item.time}
           </Text>
         </Touchable>

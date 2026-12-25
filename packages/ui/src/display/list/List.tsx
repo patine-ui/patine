@@ -145,7 +145,7 @@ export const ListItem = ({
         ) : (
           <View style={[styles.text, sheet.text]}>{text}</View>
         )}
-        <View style={[styles.end, sheet.end, value ? styles.endYields : null]}>
+        <View style={[styles.end, sheet.end, value ? (description ? styles.endKeeps : styles.endYields) : null]}>
           {value ? (
             <Text color="textSecondary" numberOfLines={1} style={styles.value}>
               {value}

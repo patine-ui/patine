@@ -14,6 +14,8 @@ export const styles = StyleSheet.create({
   // With a value, the title keeps its line and the value gives way (truncates) first, as iOS settings rows do. A control
   // (a switch) never shrinks.
   endYields: { flexShrink: 4, minWidth: 0 },
+  // Beside a description, which wraps, a value keeps its words.
+  endKeeps: { maxWidth: '60%' },
   value: { flexShrink: 1 },
   // The row box already dims a disabled row; its button doesn't dim again.
   opaque: { opacity: 1 },

@@ -18,7 +18,7 @@ const CENTER = DIAL_SIZE / 2;
 
 export const styles = StyleSheet.create({
   fillArea: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  rangeBoxes: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', marginBottom: 16 },
+  rangeBoxes: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', maxWidth: '100%', marginBottom: 16 },
   rangeBox: { minWidth: 120, paddingHorizontal: 16, paddingVertical: 10 },
   rangeArrow: { gap: 6, paddingHorizontal: 8, alignItems: 'center', minWidth: 48 },
   panel: { flexDirection: 'row', alignSelf: 'center', padding: 4 },

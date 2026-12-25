@@ -46,7 +46,8 @@ export const styles = StyleSheet.create({
   checker: { ...StyleSheet.absoluteFill, flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' },
   checkerCell: { width: CHECKER_SIZE, height: CHECKER_SIZE },
   hexField: { justifyContent: 'center' },
-  hexInput: { height: MIN_TOUCH_TARGET, borderWidth: 1 },
+  /** Without Android's own padding, which leaves large text no room. */
+  hexInput: { height: MIN_TOUCH_TARGET, borderWidth: 1, paddingVertical: 0 },
   hexButton: { position: 'absolute', end: 4, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   /** Over the copy icon, whose place it takes. */
   copied: { position: 'absolute' },
