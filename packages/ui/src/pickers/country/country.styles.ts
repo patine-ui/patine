@@ -6,7 +6,7 @@ import { FLAG_SIZE } from './country.constants';
 export const styles = StyleSheet.create({
   flag: { fontSize: FLAG_SIZE },
   phoneRow: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-  phoneInput: { flex: 1, minWidth: 0, alignSelf: 'stretch' },
+  phoneInput: { flex: 1, minWidth: 0, alignSelf: 'stretch', padding: 0 },
   // opacity: the phone field around it dims as a whole when disabled.
   countryButton: {
     flexDirection: 'row',
