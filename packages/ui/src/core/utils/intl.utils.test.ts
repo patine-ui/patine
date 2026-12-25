@@ -13,6 +13,36 @@ describe('safe', () => {
 });
 
 describe('formatNumber', () => {
+  it("writes a currency's bare sign where the engine leaves the country before it", () => {
+    const Real = Intl.NumberFormat;
+    const write = () =>
+      (
+        [
+          ['en-GB', 'USD'],
+          ['en-US', 'CAD'],
+          ['en-US', 'AUD'],
+          ['pt-BR', 'BRL'],
+          ['en-US', 'EUR'],
+        ] as const
+      ).map(([locale, currency]) =>
+        formatNumber(593, locale, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 })
+      );
+    const expected = ['$593', '$593', '$593', 'R$\u00A0593', '€593'];
+    // As Hermes on Android: the option is taken and does nothing. First, before the formatters are cached.
+    class Hermes extends Real {
+      constructor(locale?: string, { currencyDisplay, ...options }: Intl.NumberFormatOptions = {}) {
+        super(locale, options);
+      }
+    }
+    Object.assign(Intl, { NumberFormat: Hermes });
+    try {
+      expect(write()).toEqual(expected);
+    } finally {
+      Object.assign(Intl, { NumberFormat: Real });
+    }
+    expect(formatNumber(593, 'en-GB', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })).toBe('US$593');
+  });
+
   const compact = { notation: 'compact', maximumFractionDigits: 1 } as const;
   const usd = { style: 'currency', currency: 'USD', ...compact } as const;
   const cases: [number, string, Intl.NumberFormatOptions][] = [

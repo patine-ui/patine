@@ -61,11 +61,10 @@ const compactNumber = (value: number, locale: Locale | undefined, options: Intl.
   return text.replace(/([\d\u0660-\u0669\u06F0-\u06F9])(?=[^\d\u0660-\u0669\u06F0-\u06F9]*$)/, `$1${SHORT[step]}`);
 };
 
-/**
- * A number in the locale with Intl's options, its formatter cached. Hermes on iOS ignores `notation: 'compact'` (12400 stays
- * "12,400") and `signDisplay: 'always' | 'exceptZero'`, so there they're written here.
- */
-export const formatNumber = (value: number, locale?: Locale, options: Intl.NumberFormatOptions = {}): string => {
+/** The country before a dollar or a yen: "US$", "CA$", "JP¥". Not the letter that is part of a currency's own sign: "R$". */
+const COUNTRY = /(?:[A-Z]{2}|A)(?=[$¥])/;
+
+const writeNumber = (value: number, locale: Locale | undefined, options: Intl.NumberFormatOptions): string => {
   const { notation, signDisplay, ...plain } = options;
   const compact = notation === 'compact' && numberFormat('en', { notation }).format(1000) === '1,000';
   const signed =
@@ -76,4 +75,14 @@ export const formatNumber = (value: number, locale?: Locale, options: Intl.Numbe
   // The minus shows where the locale puts a sign, with the direction mark that holds it there in right-to-left languages.
   const negative = value > 0 ? write(-value) : '';
   return MINUS.test(negative) ? negative.replace(MINUS, '+') : `+${write(value)}`;
+};
+
+/**
+ * A number in the locale with Intl's options, its formatter cached. Hermes on Android ignores `currencyDisplay: 'narrowSymbol'`
+ * ("US$593" for "$593" in British English), and Hermes on iOS ignores `notation: 'compact'` (12400 stays
+ * "12,400") and `signDisplay: 'always' | 'exceptZero'`, so there they're written here.
+ */
+export const formatNumber = (value: number, locale?: Locale, options: Intl.NumberFormatOptions = {}): string => {
+  const text = writeNumber(value, locale, options);
+  return options.currencyDisplay === 'narrowSymbol' ? text.replace(COUNTRY, '') : text;
 };
