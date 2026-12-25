@@ -384,7 +384,7 @@ export const EXTRA_PLAYGROUNDS = {
         default: null,
         unset: 'none',
         values: {
-          photo: { live: 'https://picsum.photos/id/1036/640/480', code: 'post.imageUrl' },
+          photo: { live: 'https://patine.dev/photos/mountain-lake.webp', code: 'post.imageUrl' },
           broken: { live: 'https://invalid.example/404.png', code: "'https://invalid.example/404.png'" },
         },
       },

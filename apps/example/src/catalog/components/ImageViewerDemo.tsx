@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { Button, ImageViewer, type ImageViewerProps } from 'patine-ui';
 
 const PHOTOS = [
-  { src: 'https://picsum.photos/id/1018/1200/800', alt: 'Mountain valley' },
-  { src: 'https://picsum.photos/id/1015/1200/800', alt: 'River in a canyon' },
-  { src: 'https://picsum.photos/id/1039/1200/800', alt: 'Waterfall' },
+  { src: 'https://patine.dev/photos/green-road.webp', alt: 'A road through green hills' },
+  { src: 'https://patine.dev/photos/river.webp', alt: 'A river between mountains' },
+  { src: 'https://patine.dev/photos/waterfall.webp', alt: 'A waterfall' },
 ];
 
 type DemoProps = Pick<ImageViewerProps, 'swipeToClose' | 'theme'>;

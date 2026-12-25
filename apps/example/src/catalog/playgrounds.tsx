@@ -98,13 +98,13 @@ const icon = (name: IconName, color?: ThemeColor) => ({
   live: <Icon name={name} size="sm" color={color} />,
   code: `<Icon name="${name}"${color ? ` color="${color}"` : ''} />`,
 });
-const PHOTO = 'https://picsum.photos/id/64/160/160';
+const PHOTO = 'https://patine.dev/people/sofia.webp';
 
 const SLIDES = [
-  { photo: 1040, title: 'Castles and lakes', alt: 'A castle on a wooded hill' },
-  { photo: 1036, title: 'Winter in the north', alt: 'Snowy mountains at dusk' },
-  { photo: 1015, title: 'Fjord cabins', alt: 'A river between cliffs' },
-  { photo: 1043, title: 'Forest weekends', alt: 'A road through a forest' },
+  { photo: 'castle', title: 'Castles and lakes', alt: 'A castle at the end of a long path' },
+  { photo: 'snow-mountains', title: 'Winter in the north', alt: 'Snowy mountains at dusk' },
+  { photo: 'fjord-cabins', title: 'Fjord cabins', alt: 'Red cabins by a fjord' },
+  { photo: 'forest-road', title: 'Forest weekends', alt: 'A road through a forest' },
 ];
 
 const toOptions = (labels: string[]) =>
@@ -1352,7 +1352,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     code: 'aria-label="Featured"',
     children: SLIDES.map((slide) => (
       <Stack key={slide.photo} gap="xs">
-        <Image src={`https://picsum.photos/id/${slide.photo}/640/360`} height={150} radius="lg" alt={slide.alt} />
+        <Image src={`https://patine.dev/photos/${slide.photo}.webp`} height={150} radius="lg" alt={slide.alt} />
         <UIText weight="medium">{slide.title}</UIText>
       </Stack>
     )),
