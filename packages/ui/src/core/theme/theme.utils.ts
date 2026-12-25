@@ -94,14 +94,17 @@ export const trackingOf = (
 
 /** Text style helper used across components: size, line height, tracking, family and weight for a role, and the text color. */
 export const textStyle = (theme: Theme, size: TextSize, weight: TextWeight = 'regular', font: FontRole = 'body'): TextStyle => {
-  const { sizes, lineHeights } = theme.typography;
+  const { fonts, sizes, lineHeights } = theme.typography;
   const lineHeight = lineHeights?.[size];
-  const letterSpacing = trackingOf(theme.typography, size, font);
+  // A face for titles only leaves the small ones to the body's.
+  const from = fonts?.[font]?.from;
+  const face = from && sizes[size] < sizes[from] ? 'body' : font;
+  const letterSpacing = trackingOf(theme.typography, size, face);
   return {
     fontSize: sizes[size],
     ...(lineHeight !== undefined && { lineHeight }),
     ...(letterSpacing !== undefined && { letterSpacing }),
-    ...fontFace(theme, weight, font),
+    ...fontFace(theme, weight, face),
     ...(font === 'numeric' && TABULAR),
     color: theme.colors.text,
   };

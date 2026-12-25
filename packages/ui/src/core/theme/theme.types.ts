@@ -111,7 +111,11 @@ export type TextWeight = ValueOf<typeof TEXT_WEIGHT>;
 /** What a piece of text is for, which picks its family: `heading` for titles, `numeric` for amounts and times, `mono` for code. */
 export type FontRole = ValueOf<typeof FONT_ROLE>;
 /** A family's name for each weight. A weight left out draws `regular`'s family at that weight. */
-export type FontFaces = { regular: string } & Partial<Record<Exclude<TextWeight, 'regular'>, string>>;
+export type FontFaces = {
+  regular: string;
+  /** The smallest step it is drawn at: a narrow or decorative face for titles leaves smaller text to `body`'s. Default: every step */
+  from?: TextSize;
+} & Partial<Record<Exclude<TextWeight, 'regular'>, string>>;
 export type Density = ValueOf<typeof DENSITY>;
 /** A step on the theme's elevation scale, from flat to floating */
 export type ShadowLevel = ValueOf<typeof SHADOW_LEVEL>;

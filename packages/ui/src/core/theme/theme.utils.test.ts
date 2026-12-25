@@ -87,6 +87,12 @@ describe('fontFace and textStyle', () => {
   });
 });
 
+it('leaves text under a face’s smallest step to the body’s', () => {
+  const theme = createTheme({ typography: { fonts: { heading: { regular: 'Narrow', from: '2xl' } } } });
+  expect(textStyle(theme, 'lg', 'semibold', 'heading')).not.toHaveProperty('fontFamily');
+  expect(textStyle(theme, '2xl', 'semibold', 'heading')).toMatchObject({ fontFamily: 'Narrow' });
+});
+
 describe('trackingOf', () => {
   const { typography } = lightTheme;
   const own = { ...typography, fonts: { body: { regular: 'Inter_400Regular' } } };
