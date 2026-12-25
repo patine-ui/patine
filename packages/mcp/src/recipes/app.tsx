@@ -81,7 +81,7 @@ const Places = () => {
       <AppShell nav={NAV} value={place} onValueChange={setPlace} insets={insets} style={styles.fill}>
         <AppShellHeader title={place === 'trips' ? 'Trips' : 'Saved'} size="large" />
         <Scroll>
-          <Container size={wide ? 'lg' : 'sm'} padding="lg">
+          <Container size={wide ? 'lg' : 'sm'} padding="lg" style={wide && styles.underBar}>
             {place === 'trips' ? (
               <Trips wide={wide} />
             ) : (
@@ -123,6 +123,8 @@ const App = ({ theme, darkTheme, colorScheme = 'auto' }: AppProps) => (
 const styles = StyleSheet.create({
   hero: { flex: 1, minHeight: 360, justifyContent: 'space-between' },
   fill: { flex: 1 },
+  // On a phone the large title leaves this space. The bar of a wide window doesn't.
+  underBar: { paddingTop: 16 },
   // The Container already has the page's sides.
   flush: { marginHorizontal: 0 },
 });
