@@ -41,7 +41,7 @@ export const AppShellTrigger = ({ style }: AppShellTriggerProps) => {
         aria-haspopup="dialog"
         onPress={toggle}
         hover={fine}
-        style={[styles.trigger, style]}
+        style={[styles.trigger, !!account && styles.picture, style]}
       >
         {account ? (
           <Avatar src={account.avatar} name={account.name} size={APPSHELL_LOOK.triggerAvatar} />

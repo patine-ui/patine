@@ -107,6 +107,8 @@ export const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: LOOK.header.gap },
   heading: { margin: 0 },
   trigger: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  /** The picture is smaller than its target: this puts its edge on the page's margin. */
+  picture: { marginStart: 8 },
   sheetLayer: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0, zIndex: 3, overflow: 'hidden' },
   panel: { position: 'absolute', top: 0, bottom: 0 },
   panelStart: { start: 0 },
