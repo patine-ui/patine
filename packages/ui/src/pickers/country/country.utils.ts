@@ -71,7 +71,8 @@ export const buildCountryOptions = ({
   const toOption = (country: Country, group?: string): SelectOption<CountryCode> => ({
     label: getLocalizedName(country, locale),
     value: country.code,
-    description: showDialCode ? country.dialCode : undefined,
+    // A left-to-right mark first, or a right-to-left list reads it "351+".
+    description: showDialCode ? `\u200E${country.dialCode}` : undefined,
     group,
     keywords: [country.code, country.name, country.nativeName ?? '', country.dialCode, ...country.keywords],
   });

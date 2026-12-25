@@ -1,3 +1,4 @@
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { useLabels } from '@/core/theme/ThemeProvider';
@@ -26,7 +27,7 @@ export const CountryButton = ({ country, open, picking, disabled, theme, slots, 
       testID={testID}
     >
       <CountryFlag code={country.code} />
-      <Text theme={theme} style={slots?.dialCode}>
+      <Text theme={theme} style={[cs.ltr, slots?.dialCode]}>
         {callingCode}
       </Text>
       <Chevron open={picking} theme={theme} style={slots?.chevron} />

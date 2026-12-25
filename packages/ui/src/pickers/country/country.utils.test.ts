@@ -91,7 +91,7 @@ describe('buildCountryOptions', () => {
 
   it('shows the dialing code only when asked', () => {
     expect(buildCountryOptions({ countries: ['PT'] })[0]?.description).toBeUndefined();
-    expect(buildCountryOptions({ countries: ['PT'], showDialCode: true })[0]?.description).toBe('+351');
+    expect(buildCountryOptions({ countries: ['PT'], showDialCode: true })[0]?.description).toBe('\u200E+351');
   });
 
   it('searches English and native names, aliases, codes and dialing codes in any locale', () => {
