@@ -1,6 +1,6 @@
 {
   "name": "patine",
-  "description": "Build React Native, Expo and web screens with Patine UI: every component's props, a docs and icon search, and a check for the code you write.",
+  "description": "Build React Native, Expo and web screens with Patine UI: whole screens to start from, a theme from your color, every component's props, design guides, and a check for the code you write.",
   "author": { "name": "Patine UI", "email": "support@patine.dev" },
   "homepage": "https://patine.dev/docs/resources/mcp",
   "repository": "https://github.com/patine-ui/patine",

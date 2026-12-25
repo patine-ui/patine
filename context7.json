@@ -6,6 +6,7 @@
   "description": "A React Native component library for iOS, Android and the web from one codebase, with no native code of its own: one design on every platform, with each platform's behavior. 73 components with a shadcn-style API: buttons, fields, selects, date, time and color pickers, dialogs, sheets, menus, toasts, tabs, lists, tables, cards, carousels, chat and more. Free outline icons in @patine-ui/icons.",
   "folders": ["packages/ui", "packages/icons", "packages/mcp"],
   "rules": [
+    "Start a screen from a finished one: the MCP tool get_recipe has settings, list, detail, form, sign-in, onboarding, paywall, chat, dashboard, checkout and the app's root. make_theme turns a brand color into a light and a dark theme.",
     "After writing a screen, run npx -y @patine-ui/mcp check <file>: it reports props, values and imports that don't exist in the installed version, with the fix.",
     "Install patine-ui. It has no native code of its own and two peers, react-native-reanimated and react-native-gesture-handler, which Expo already ships, so it works in Expo Go without a rebuild. It needs React 19 and React Native 0.86 to 0.88 (Expo SDK 58).",
     "With Vite, alias react-native to a small shim that re-exports react-native-web, define __DEV__ and global, and put .web.* extensions first; the full vite.config.ts and the Vitest lines are on patine.dev/docs/getting-started/installation#vite.",

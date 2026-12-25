@@ -222,11 +222,13 @@ Details per component are in the [accessibility guide](https://patine.dev/docs/g
 Patine is made to be written by coding agents. Give yours one of these:
 
 ```sh
-npx skills add patine-ui/patine                          # the skill: every prop, the rules (Claude Code, Codex, Cursor, Copilot…)
-claude mcp add patine -- npx -y @patine-ui/mcp           # the MCP server: docs, icon search, a check
+npx skills add patine-ui/patine                          # 12 skills: every prop, the rules, and design guides (Claude Code, Codex, Cursor, Copilot…)
+claude mcp add patine -- npx -y @patine-ui/mcp           # the MCP server: whole screens, themes, docs, icons, a check
 npx -y @patine-ui/mcp agents                             # writes the rules and a component index into your AGENTS.md
 ```
 
+- Never wrote code? [Start here](https://patine.dev/docs/resources/vibe-coding): from an idea to an app on your phone, with the prompts to copy.
+- The [skills](https://patine.dev/docs/resources/skills) cover motion, layout, color, type, forms, states and accessibility, and help in any project, with Patine or without.
 - In Claude Code, one plugin has both: `claude plugin marketplace add patine-ui/patine`, then `claude plugin install patine@patine-ui`.
 - `npx -y @patine-ui/mcp check src` finds props, values and imports that don't exist in the version you have, and says how to fix each.
 - `node_modules/patine-ui/llms-full.txt` has the whole documentation for your version. It's over 1 MB: search it, never read it whole. Online: [`llms.txt`](https://patine.dev/llms.txt), and every page has a Markdown copy at its address plus `.md`.
