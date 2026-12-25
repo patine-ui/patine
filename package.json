@@ -15,7 +15,7 @@
     "android": "pnpm --filter @patine-ui/example android",
     "lint": "node packages/ui/scripts/sync-exports.js --check && biome check .",
     "format": "node scripts/expand-returned-objects.js && biome check --write .",
-    "typecheck": "tsc -p packages/ui/tsconfig.json && tsc -p packages/icons/tsconfig.json && pnpm --filter @patine-ui/example typecheck && node scripts/check-worklets.js packages/ui/tsconfig.json",
+    "typecheck": "tsc -p packages/ui/tsconfig.json && tsc -p packages/icons/tsconfig.json && pnpm --filter @patine-ui/example typecheck && node scripts/check-worklets.js packages/ui/tsconfig.json apps/example/tsconfig.json",
     "test": "jest",
     "build": "pnpm --filter patine-ui build",
     "sync:exports": "pnpm --filter patine-ui sync:exports",
