@@ -336,7 +336,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   list: {
     name: 'List',
     component: List,
-    props: { style: { width: 360, maxWidth: '100%' } },
+    props: { style: { marginHorizontal: 0, width: 360, maxWidth: '100%' } },
     children: [
       <ListItem
         key="notifications"

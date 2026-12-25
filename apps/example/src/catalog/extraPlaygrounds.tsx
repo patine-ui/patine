@@ -309,7 +309,7 @@ export const EXTRA_PLAYGROUNDS = {
       columns: [
         { key: 'name', title: 'Name', flex: 2, sortable: true },
         { key: 'role', title: 'Role', flex: 2 },
-        { key: 'tasks', title: 'Tasks', align: 'end', sortable: true },
+        { key: 'tasks', title: 'Tasks', align: 'end', width: 76, sortable: true },
       ],
       data: [
         { id: '1', name: 'Sofia Rossi', role: 'Designer', tasks: 12 },
