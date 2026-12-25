@@ -5,6 +5,7 @@ import { optionId } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { giveFeedback } from '@/core/feedback/feedback';
+import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
@@ -141,6 +142,33 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
     );
   };
 
+  const rowsView = (
+    <VirtualList
+      ref={list}
+      data={rows}
+      nestedScrollEnabled
+      {...keys.listProps}
+      keyExtractor={getRowKey}
+      renderItem={renderRow}
+      onEndReached={onEndReached}
+      ListFooterComponent={showLoader && rows.length > 0 ? loader : undefined}
+      style={[cs.noOutline, getListHeight(listHeight), slots?.list]}
+      ListEmptyComponent={
+        showLoader ? (
+          loader
+        ) : failed ? (
+          <ErrorState text={words.loadFailed} retryLabel={words.retry} onRetry={() => retry(loadingText)} theme={theme} slots={slots} />
+        ) : (
+          <View style={[styles.empty, themed(theme).empty, slots?.empty]}>
+            <Text color="textSecondary" style={slots?.emptyText}>
+              {getEmptyMessage(remote, query, searchPrompt, emptyText)}
+            </Text>
+          </View>
+        )
+      }
+    />
+  );
+
   return (
     <ThemeScope theme={themeProp}>
       <View ref={listRef} tabIndex={remote && IS_WEB ? -1 : undefined} style={[style, slots?.container]} testID={testID}>
@@ -157,29 +185,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
             />
           </View>
         )}
-        <VirtualList
-          ref={list}
-          data={rows}
-          {...keys.listProps}
-          keyExtractor={getRowKey}
-          renderItem={renderRow}
-          onEndReached={onEndReached}
-          ListFooterComponent={showLoader && rows.length > 0 ? loader : undefined}
-          style={[cs.noOutline, getListHeight(listHeight), slots?.list]}
-          ListEmptyComponent={
-            showLoader ? (
-              loader
-            ) : failed ? (
-              <ErrorState text={words.loadFailed} retryLabel={words.retry} onRetry={() => retry(loadingText)} theme={theme} slots={slots} />
-            ) : (
-              <View style={[styles.empty, themed(theme).empty, slots?.empty]}>
-                <Text color="textSecondary" style={slots?.emptyText}>
-                  {getEmptyMessage(remote, query, searchPrompt, emptyText)}
-                </Text>
-              </View>
-            )
-          }
-        />
+        {listHeight === undefined ? rowsView : <OwnScroll>{rowsView}</OwnScroll>}
       </View>
     </ThemeScope>
   );

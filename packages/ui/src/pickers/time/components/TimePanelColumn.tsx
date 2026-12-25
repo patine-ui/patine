@@ -2,6 +2,7 @@ import { GRID_ROLE } from '@/core/a11y/grid.utils';
 import { gridKeys, useFocusGrid } from '@/core/a11y/hooks/useFocusGrid';
 import { GridCell } from '@/core/components/GridCell';
 import { IS_WEB } from '@/core/core.constants';
+import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
@@ -22,37 +23,39 @@ export const TimePanelColumn = ({ column, visibleRows, theme }: TimePanelColumnP
           {column.suffix}
         </Text>
       ) : null}
-      <VirtualList
-        ref={list.ref}
-        data={list.items}
-        keyExtractor={(item) => String(item.value)}
-        getItemLayout={list.getItemLayout}
-        initialScrollIndex={list.initialIndex}
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled
-        style={[styles.panelList, getColumnHeight(visibleRows)]}
-        testID={column.testID}
-        renderItem={({ item }) => {
-          const selected = item.value === list.selected;
-          return (
-            <GridCell
-              grid={grid}
-              selected={selected}
-              theme={theme}
-              pressFeel={CELL_FEEL}
-              disabled={item.disabled}
-              onPress={() => column.onValueChange(item.value)}
-              role={GRID_ROLE.option}
-              aria-label={getPanelCellLabel(column, item.label)}
-              style={[styles.cell, themed(theme).cell, selected && themed(theme).cellOn]}
-            >
-              <Text theme={theme} font="numeric" weight={selected ? 'semibold' : 'regular'} color={selected ? 'onPrimary' : 'text'}>
-                {item.label}
-              </Text>
-            </GridCell>
-          );
-        }}
-      />
+      <OwnScroll>
+        <VirtualList
+          ref={list.ref}
+          data={list.items}
+          keyExtractor={(item) => String(item.value)}
+          getItemLayout={list.getItemLayout}
+          initialScrollIndex={list.initialIndex}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          style={[styles.panelList, getColumnHeight(visibleRows)]}
+          testID={column.testID}
+          renderItem={({ item }) => {
+            const selected = item.value === list.selected;
+            return (
+              <GridCell
+                grid={grid}
+                selected={selected}
+                theme={theme}
+                pressFeel={CELL_FEEL}
+                disabled={item.disabled}
+                onPress={() => column.onValueChange(item.value)}
+                role={GRID_ROLE.option}
+                aria-label={getPanelCellLabel(column, item.label)}
+                style={[styles.cell, themed(theme).cell, selected && themed(theme).cellOn]}
+              >
+                <Text theme={theme} font="numeric" weight={selected ? 'semibold' : 'regular'} color={selected ? 'onPrimary' : 'text'}>
+                  {item.label}
+                </Text>
+              </GridCell>
+            );
+          }}
+        />
+      </OwnScroll>
     </View>
   );
 };

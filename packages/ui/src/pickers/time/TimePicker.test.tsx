@@ -1,3 +1,6 @@
+import type React from 'react';
+import { ScrollView } from 'react-native';
+
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { TimePicker } from './TimePicker';
@@ -10,9 +13,23 @@ const scrollColumn = async (column: string, index: number) => {
   await act(() => jest.advanceTimersByTime(500));
 };
 
+// What a ScrollView tells the lists inside it; Jest's own ScrollView doesn't.
+const Page = (ScrollView as unknown as { Context: React.Context<unknown> }).Context;
+
 describe('TimePicker', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
+
+  it('sits in a page that scrolls without a warning', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await render(
+      <Page.Provider value={{ horizontal: false }}>
+        <TimePicker value={at(9, 0)} display="list" />
+      </Page.Provider>
+    );
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
 
   it('picks from columns of hours and minutes by default, keeping the day', async () => {
     const onValueChange = jest.fn();

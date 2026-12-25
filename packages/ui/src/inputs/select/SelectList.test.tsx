@@ -1,4 +1,5 @@
-import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
+import type React from 'react';
+import { AccessibilityInfo, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -23,7 +24,21 @@ const tags: SelectOption<string>[] = ['React', 'TypeScript', 'Expo'].map((label)
   value: label.toLowerCase(),
 }));
 
+// What a ScrollView tells the lists inside it; Jest's own ScrollView doesn't.
+const Page = (ScrollView as unknown as { Context: React.Context<unknown> }).Context;
+
 describe('SelectList', () => {
+  it('with a height of its own, sits in a page that scrolls without a warning', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await render(
+      <Page.Provider value={{ horizontal: false }}>
+        <SelectList options={countries} listHeight={200} />
+      </Page.Provider>
+    );
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it('renders group headers and descriptions', async () => {
     await render(<SelectList options={countries} />);
     expect(screen.getByText('Middle East')).toBeTruthy();
