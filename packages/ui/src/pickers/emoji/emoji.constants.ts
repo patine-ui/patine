@@ -77,8 +77,31 @@ export const DEFAULT_HEIGHT = 380;
 export const DEFAULT_SHEET_HEIGHT = 420;
 export const DEFAULT_MAX_RECENT = 24;
 
-/** Fonts take a year or more to draw a new version, and until then its emojis are empty boxes. */
+/** The newest emojis shown where the font isn't known, as in a browser: fonts take a year or more to draw a new version. */
 export const DEFAULT_MAX_EMOJI_VERSION = 16;
+/** The newest emojis each system's own font draws, from which version of it on, newest first: past them are empty boxes. */
+export const FONT_EMOJI_VERSIONS: Partial<Record<string, readonly (readonly [since: number, emoji: number])[]>> = {
+  android: [
+    [36, 16],
+    [35, 15.1],
+    [34, 15],
+    [32, 14],
+    [31, 13.1],
+    [30, 13],
+    [29, 12],
+    [28, 11],
+    [26, 5],
+    [0, 4],
+  ],
+  ios: [
+    [18.04, 16],
+    [17.04, 15.1],
+    [16.04, 15],
+    [15.04, 14],
+    [14.05, 13.1],
+    [0, 13],
+  ],
+};
 export const SECTION_HEADER_HEIGHT = 32;
 /** Cell size before the grid has been measured. */
 export const FALLBACK_CELL_SIZE = 44;

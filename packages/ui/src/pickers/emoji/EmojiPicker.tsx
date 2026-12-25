@@ -3,6 +3,7 @@ import { useEscape } from '@/core/a11y/hooks/useEscape';
 import { gridKeys, useFocusGrid } from '@/core/a11y/hooks/useFocusGrid';
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { SYSTEM } from '@/core/core.constants';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
@@ -27,7 +28,7 @@ import {
 } from './emoji.constants';
 import { styles, themed } from './emoji.styles';
 import type { EmojiPickerProps, EmojiRow } from './emoji.types';
-import { getEmojiFontSize, getInitialRowCount, getRowKey, getVisibleTabs } from './emoji.utils';
+import { fontEmojiVersion, getEmojiFontSize, getInitialRowCount, getRowKey, getVisibleTabs } from './emoji.utils';
 import { useEmojiGrid } from './hooks/useEmojiGrid';
 import { useEmojiSelection } from './hooks/useEmojiSelection';
 import { useTonePopover } from './hooks/useTonePopover';
@@ -39,7 +40,8 @@ export const EmojiPicker = (props: EmojiPickerProps) => {
     height = DEFAULT_HEIGHT,
     categories = EMOJI_CATEGORIES,
     exclude,
-    maxEmojiVersion = DEFAULT_MAX_EMOJI_VERSION,
+    // Emojis of the app's own don't wait for the phone's font.
+    maxEmojiVersion = props.renderEmoji ? DEFAULT_MAX_EMOJI_VERSION : fontEmojiVersion(SYSTEM.os, SYSTEM.version),
     searchable = true,
     searchPlaceholder: searchPlaceholderProp,
     emptyText: emptyTextProp,

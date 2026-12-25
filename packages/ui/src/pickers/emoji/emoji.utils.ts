@@ -2,10 +2,12 @@ import { fromLeft } from '@/core/utils/style.utils';
 import { clamp } from '@/core/utils/track.utils';
 import type { AnchorRect } from '@/overlays/sheet/sheet.types';
 import {
+  DEFAULT_MAX_EMOJI_VERSION,
   EMOJI_ROW_TYPE,
   EMOJI_SECTION,
   EMOJI_TO_CELL_RATIO,
   FALLBACK_CELL_SIZE,
+  FONT_EMOJI_VERSIONS,
   INITIAL_ROW_BUFFER,
   SECTION_HEADER_HEIGHT,
   SKIN_TONES,
@@ -76,6 +78,14 @@ export const searchEmojis = (query: string, list: Emoji[] = getAllEmojis()): Emo
     }
   }
   return scored.sort((a, b) => b.score - a.score).map((x) => x.e);
+};
+
+/** The newest Emoji version the system's font draws. `version` is an API level on Android and "major.minor" on iOS. */
+export const fontEmojiVersion = (os: string, version: string): number => {
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  const at = major + minor / 100;
+  const known = at > 0 ? FONT_EMOJI_VERSIONS[os] : undefined;
+  return known?.find(([since]) => at >= since)?.[1] ?? DEFAULT_MAX_EMOJI_VERSION;
 };
 
 /** The emojis the picker may show: in `categories`, not excluded, not newer than `maxEmojiVersion`. */

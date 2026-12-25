@@ -12,6 +12,9 @@ export const SHOWS_SCROLL_INDICATOR = Platform.select({ web: false, default: tru
 
 export const IS_WEB = Platform.OS === PLATFORM.web;
 
+/** What it runs on, for what the system itself draws, not for behaviour (`usePlatform`). `version` is an API level on Android and "18.4" on iOS. */
+export const SYSTEM = { os: Platform.OS, version: String(Platform.Version ?? '') } as const;
+
 /** Android pads custom fonts for accents above the line, which pushes labels off-centre in buttons. */
 export const FONT_PADDING: TextStyle = Platform.OS === PLATFORM.android ? { includeFontPadding: false } : {};
 

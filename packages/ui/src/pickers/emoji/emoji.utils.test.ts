@@ -5,6 +5,7 @@ import {
   buildLayout,
   buildSections,
   filterEmojis,
+  fontEmojiVersion,
   getCellSize,
   getEmojiFontSize,
   getInitialRowCount,
@@ -21,6 +22,24 @@ import {
 import { findEmoji, getAllEmojis } from './emojis';
 
 const emoji = (char: string) => findEmoji(char) as Emoji;
+
+describe('fontEmojiVersion', () => {
+  it.each([
+    ['android', '36', 16],
+    ['android', '40', 16],
+    ['android', '31', 13.1],
+    ['android', '24', 4],
+    ['ios', '26.2', 16],
+    ['ios', '18.4', 16],
+    ['ios', '18.3.1', 15.1],
+    ['ios', '16.4', 15],
+    ['ios', '14.5', 13.1],
+    ['web', '', 16],
+    ['ios', '', 16],
+  ])('%s %s draws up to %s', (os, version, newest) => {
+    expect(fontEmojiVersion(os, version)).toBe(newest);
+  });
+});
 
 describe('emoji data', () => {
   it('parses all categories', () => {
