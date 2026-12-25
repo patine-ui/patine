@@ -70,7 +70,6 @@ export const TagInput = (props: TagInputProps) => {
           value={field.text}
           placeholder={tags.length > 0 ? undefined : placeholder}
           submitBehavior="submit"
-          blurOnSubmit={false}
           startIcon={drawn.length === 0 ? undefined : wrap ? chips : <TagRow>{chips}</TagRow>}
           styles={{
             label: slots?.label,

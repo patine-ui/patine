@@ -8,6 +8,9 @@ import { textStyle } from '@/core/theme/theme.utils';
 import { styles } from './primitives.styles';
 import type { InputProps } from './primitives.types';
 
+/** React Native Web before 0.22 knows only this name. React Native 0.89 has dropped it from its types. */
+const STAYS = { blurOnSubmit: false };
+
 /**
  * A TextInput in the theme's type and colors: secondary placeholder, primary caret and selection, font scaling capped at
  * `MAX_FONT_SCALE`, and no browser outline, since the field around it draws its own focus. `style` goes on top.
@@ -30,6 +33,7 @@ export const Input = ({
 }: InputProps) => {
   const theme = useTheme(themeProp);
   const rtl = useDirection() === 'rtl';
+  const stays = IS_WEB && !rest.multiline && submitBehavior !== 'blurAndSubmit';
   return (
     <TextInput
       ref={ref}
@@ -37,8 +41,8 @@ export const Input = ({
       selectionColor={selectionColor ?? theme.colors.primary}
       cursorColor={cursorColor ?? theme.colors.primary}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
-      submitBehavior={submitBehavior}
-      blurOnSubmit={IS_WEB && submitBehavior !== 'blurAndSubmit' ? false : undefined}
+      submitBehavior={submitBehavior ?? (stays ? 'submit' : undefined)}
+      {...(stays ? STAYS : null)}
       {...rest}
       style={[textStyle(theme, size), !rest.multiline && styles.oneLine, rtl && styles.inputRtl, cs.noOutline, style]}
     />
