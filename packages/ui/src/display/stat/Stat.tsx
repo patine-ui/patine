@@ -1,4 +1,5 @@
 import { IS_WEB } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
@@ -60,7 +61,7 @@ export const Stat = ({
         {changeText !== null || description ? (
           <View style={[styles.footer, sheet.footer]}>
             {changeText !== null ? (
-              <Text size="sm" weight="medium" style={[sheet[tone], slots?.change]}>
+              <Text size="sm" weight="medium" style={[cs.ltr, sheet[tone], slots?.change]}>
                 {`${TREND_ARROW[trend]} ${changeText}`}
               </Text>
             ) : null}

@@ -1,3 +1,4 @@
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -50,7 +51,7 @@ export const AvatarGroup = ({
               weight={AVATAR_LOOK.weight}
               color="textSecondary"
               maxFontSizeMultiplier={1}
-              style={getInitialsSize(side, AVATAR_LOOK.more)}
+              style={[cs.ltr, getInitialsSize(side, AVATAR_LOOK.more)]}
             >
               {`+${more}`}
             </Text>
