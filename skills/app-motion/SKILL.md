@@ -72,6 +72,9 @@ const pan = Gesture.Pan()
   });
 
 const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+
+// The second way, for people who can't swipe
+<Pressable role="button" aria-label="Close" onPress={onClose} />
 ```
 
 `onFinalize` rather than `onEnd`: a touch that caught it and never dragged has to let it go on too.

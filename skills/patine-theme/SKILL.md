@@ -12,7 +12,7 @@ One file holds the look: `theme.ts`, given to `PatineProvider`. Components read 
 
 ## 1. Find the brand
 
-Look before you ask: `app.json` (`primaryColor`, the splash and icon colors), the logo in `assets/`, the web site's CSS. Nothing there? Ask one question: "Is there a brand color, or should I pick one?" If you pick, say which and why, in a sentence.
+Look before you ask: `app.json` (`primaryColor`, the splash and icon colors), the logo in `assets/`, the web site's CSS. Nothing there? Pick one that suits what the app is for, say which and why in a sentence, and offer to change it: it's one line. Not blue unless blue says something here: it's what a generated app picks when it has no reason. Don't stop the work to ask.
 
 Then the mood, from what the app is:
 
