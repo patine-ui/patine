@@ -1,5 +1,5 @@
-import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
+import { Heading } from '@/foundations/text/Heading';
 import { sheetStyles, styles } from '@/overlays/sheet/sheet.styles';
 import type { SheetHeaderProps } from '@/overlays/sheet/sheet.types';
 
@@ -14,9 +14,9 @@ export const SheetHeader = ({ title, headerLeft, headerRight, theme, slots }: Sh
       ) : null}
       <View style={styles.headerTitle} pointerEvents={typeof title === 'string' ? 'none' : 'box-none'}>
         {typeof title === 'string' ? (
-          <Text role="heading" aria-level={2} theme={theme} size="lg" weight="semibold" style={slots?.title} numberOfLines={1}>
+          <Heading level={2} theme={theme} size="lg" weight="semibold" style={slots?.title} numberOfLines={1}>
             {title}
-          </Text>
+          </Heading>
         ) : (
           title
         )}
