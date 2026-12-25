@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
 import {
   AlertDialog,
@@ -17,6 +17,9 @@ import {
   VStack,
 } from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+/** From here the button follows the last field. On a phone it stays above the keyboard. */
+const WIDE = 840;
 
 const PACES = [
   { value: 'slow', label: 'Slow', description: 'One place a day' },
@@ -38,6 +41,7 @@ interface PlanTripProps {
 
 const PlanTrip = ({ onSave, onClose }: PlanTripProps) => {
   const insets = useSafeAreaInsets();
+  const wide = useWindowDimensions().width >= WIDE;
   const [name, setName] = useState('');
   const [dates, setDates] = useState<DateRange | null>(null);
   const [pace, setPace] = useState('slow');
@@ -63,30 +67,42 @@ const PlanTrip = ({ onSave, onClose }: PlanTripProps) => {
   };
   const isChanged = name !== '' || dates !== null || notes !== '';
 
+  const button = (
+    <Button size="lg" status={status} statusLabels={{ pending: 'Saving', success: 'Saved', error: 'Not saved. Try again' }} onPress={save}>
+      Save trip
+    </Button>
+  );
+
   return (
     <Box background="background" style={[styles.fill, { paddingTop: insets.top }]}>
-      <Header title="Plan a trip" onBack={() => (isChanged && status !== 'success' ? setLeaving(true) : onClose())} />
+      <Container size="sm" padding={0}>
+        <Header title="Plan a trip" onBack={() => (isChanged && status !== 'success' ? setLeaving(true) : onClose())} />
+      </Container>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
         <Scroll keyboardShouldPersistTaps="handled">
           <Container size="sm" padding="lg">
             <VStack gap="xl">
               <TextField label="Name" helperText="So you can find it later" value={name} onValueChange={setName} error={nameError} />
-              <DatePickerField label="Dates" mode="range" minDate={new Date()} value={dates} onValueChange={setDates} error={datesError} />
+              <DatePickerField
+                label="Dates"
+                placeholder="First and last day"
+                mode="range"
+                minDate={new Date()}
+                value={dates}
+                onValueChange={setDates}
+                error={datesError}
+              />
               <RadioGroup label="Pace" variant="card" options={PACES} value={pace} onValueChange={setPace} />
               <TextArea label="Notes (optional)" value={notes} onValueChange={setNotes} rows={3} maxRows={8} />
+              {wide && button}
             </VStack>
           </Container>
         </Scroll>
-        <Container size="sm" style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
-          <Button
-            size="lg"
-            status={status}
-            statusLabels={{ pending: 'Saving', success: 'Saved', error: 'Not saved. Try again' }}
-            onPress={save}
-          >
-            Save trip
-          </Button>
-        </Container>
+        {!wide && (
+          <Container size="sm" style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>
+            {button}
+          </Container>
+        )}
       </KeyboardAvoidingView>
       <AlertDialog
         open={leaving}

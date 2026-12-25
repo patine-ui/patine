@@ -7,6 +7,7 @@ import {
   Box,
   ChatComposer,
   ChatThread,
+  Container,
   EmptyState,
   Header,
   HStack,
@@ -50,6 +51,12 @@ const TALKS: Talk[] = [
     ],
   },
   { id: 'sofia', name: 'Sofia Rossi', unread: 0, messages: [{ id: 's1', from: 'me', text: 'Thursday works for me.', at: 'Mon' }] },
+  {
+    id: 'lucas',
+    name: 'Lucas Martin',
+    unread: 0,
+    messages: [{ id: 'l1', from: 'them', text: 'I found your blue notebook under the seat of the ferry.', at: 'Sun' }],
+  },
   { id: 'amara', name: 'Amara Okafor', unread: 0, messages: [] },
 ];
 
@@ -62,24 +69,28 @@ interface TalksProps {
 const Talks = ({ talks, open, onOpen }: TalksProps) => (
   <Scroll>
     <Box padding="lg">
-      <List>
+      <List style={styles.flush}>
         {talks.map(({ id, name, unread, messages }) => {
           const last = messages.at(-1);
           return (
             <ListItem
               key={id}
               title={name}
-              description={last ? `${last.from === 'me' ? 'You: ' : ''}${last.text}` : 'No messages yet'}
+              description={
+                <Text size="sm" color="textSecondary" numberOfLines={1}>
+                  {last ? `${last.from === 'me' ? 'You: ' : ''}${last.text}` : 'No messages yet'}
+                </Text>
+              }
               leading={<Avatar name={name} />}
               trailing={
-                <HStack gap="sm" align="center">
+                <VStack gap="xs" align="flex-end">
                   {last ? (
-                    <Text size="sm" color="textSecondary">
+                    <Text size="xs" color="textSecondary">
                       {last.at}
                     </Text>
                   ) : null}
-                  {unread > 0 ? <Badge aria-label={`${unread} unread`}>{unread}</Badge> : null}
-                </HStack>
+                  {unread > 0 && open !== id ? <Badge aria-label={`${unread} unread`}>{unread}</Badge> : null}
+                </VStack>
               }
               showChevron={false}
               aria-current={open === id}
@@ -113,17 +124,21 @@ const Thread = ({ talk, onBack, onSend }: ThreadProps) => {
         />
       ) : (
         <ChatThread style={styles.fill}>
-          <VStack gap="sm" padding="lg">
-            {talk.messages.map(({ id, from, text, at }) => (
-              <MessageBubble key={id} from={from} meta={at} appear={!old.has(id)}>
-                {text}
-              </MessageBubble>
-            ))}
-          </VStack>
+          <Container size="md">
+            <VStack gap="sm" padding="lg">
+              {talk.messages.map(({ id, from, text, at }) => (
+                <MessageBubble key={id} from={from} meta={at} appear={!old.has(id)}>
+                  {text}
+                </MessageBubble>
+              ))}
+            </VStack>
+          </Container>
         </ChatThread>
       )}
       <Box style={[styles.composer, { paddingBottom: insets.bottom + 8 }]}>
-        <ChatComposer onSend={onSend} placeholder={`Message ${talk.name.split(' ')[0]}`} />
+        <Container size="md">
+          <ChatComposer onSend={onSend} placeholder={`Message ${talk.name.split(' ')[0]}`} />
+        </Container>
       </Box>
     </KeyboardAvoidingView>
   );
@@ -139,7 +154,8 @@ const Chat = ({ onSend }: ChatProps) => {
   const wide = useWindowDimensions().width >= TWO_PANES;
   const [talks, setTalks] = useState(TALKS);
   const [open, setOpen] = useState<string | null>(null);
-  const talk = talks.find(({ id }) => id === open);
+  // With both panes in view, one is always open.
+  const talk = talks.find(({ id }) => id === open) ?? (wide ? talks[0] : undefined);
 
   const change = (id: string, next: (talk: Talk) => Talk) => setTalks((all) => all.map((each) => (each.id === id ? next(each) : each)));
   const read = (id: string) => {
@@ -161,7 +177,7 @@ const Chat = ({ onSend }: ChatProps) => {
   const list = (
     <>
       <Header title="Messages" size="large" />
-      <Talks talks={talks} open={open} onOpen={read} />
+      <Talks talks={talks} open={talk?.id ?? null} onOpen={read} />
     </>
   );
   const thread = talk && (
@@ -174,7 +190,7 @@ const Chat = ({ onSend }: ChatProps) => {
         <HStack align="stretch" style={styles.fill}>
           <Box style={styles.list}>{list}</Box>
           <Separator orientation="vertical" />
-          <Box flex={1}>{thread ?? <EmptyState title="Pick a conversation" description="It opens here." style={styles.fill} />}</Box>
+          <Box flex={1}>{thread}</Box>
         </HStack>
       ) : (
         (thread ?? list)
@@ -183,6 +199,11 @@ const Chat = ({ onSend }: ChatProps) => {
   );
 };
 
-const styles = StyleSheet.create({ composer: { paddingHorizontal: 12 }, fill: { flex: 1 }, list: { width: LIST_WIDTH } });
+const styles = StyleSheet.create({
+  composer: { paddingHorizontal: 12 },
+  fill: { flex: 1 },
+  list: { width: LIST_WIDTH },
+  flush: { marginHorizontal: 0 },
+});
 
 export default Chat;

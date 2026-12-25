@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 
 import {
   AppShell,
@@ -7,49 +7,92 @@ import {
   type AppShellIconInfo,
   type AppShellNav,
   Box,
+  Button,
   type ColorScheme,
   Container,
   EmptyState,
+  List,
+  ListItem,
   PatineProvider,
   type PatineProviderProps,
+  Scroll,
+  Text,
   Toaster,
+  VStack,
 } from 'patine-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@patine-ui/icons';
 
-type Place = 'trips' | 'saved' | 'settings';
+/** From this width there is room for two columns */
+const WIDE = 840;
+
+type Place = 'trips' | 'saved';
 
 const icon =
   (name: IconName) =>
   ({ color, size }: AppShellIconInfo) => <Icon name={name} color={color} size={size} />;
 
-// One list of places: a bar on a phone, a rail on a tablet, a sidebar on a desktop.
+// One list of places: a bar on a phone, a rail on a tablet, a sidebar on a desktop. Add one when its screen exists.
 const NAV: AppShellNav<Place> = [
   { value: 'trips', label: 'Trips', icon: icon('map') },
   { value: 'saved', label: 'Saved', icon: icon('bookmark') },
-  { value: 'settings', label: 'Settings', icon: icon('settings') },
 ];
 
-// Put the screens here. Until one exists, say so.
-const SCREENS: Record<Place, { title: string; empty: string; says: string }> = {
-  trips: { title: 'Trips', empty: 'No trips yet', says: 'The ones you plan show up here.' },
-  saved: { title: 'Saved', empty: 'Nothing saved', says: 'Keep a place and find it here later.' },
-  settings: { title: 'Settings', empty: 'Settings come here', says: 'See the recipe called settings.' },
-};
+const NEXT = { title: 'Sailing around Faial', days: 15, pack: ['Rain jacket', 'Passport', 'Shoes that can get wet'] };
+const LATER = [
+  { title: 'Kyoto on foot', when: '2 to 11 March' },
+  { title: 'Two huts in the Atlas', when: '18 to 21 April' },
+];
+
+/** The one number they open the app for has the brand to itself. Everything else is quiet. */
+const Trips = ({ wide }: { wide: boolean }) => (
+  <Box direction={wide ? 'row' : 'column'} gap="xl">
+    <Box background="primary" radius="lg" padding="xl" gap="xl" style={wide && styles.hero}>
+      <Text size="lg" color="onPrimary">
+        {NEXT.title} starts in
+      </Text>
+      <Text size="hero" weight="semibold" font="numeric" color="onPrimary">
+        {NEXT.days} days
+      </Text>
+    </Box>
+    <VStack gap="xl" style={wide && styles.fill}>
+      <List title="Still to pack" style={styles.flush}>
+        {NEXT.pack.map((thing) => (
+          <ListItem key={thing} title={thing} />
+        ))}
+      </List>
+      <List title="After that" style={styles.flush}>
+        {LATER.map(({ title, when }) => (
+          <ListItem key={title} title={title} value={when} />
+        ))}
+      </List>
+    </VStack>
+  </Box>
+);
 
 const Places = () => {
   const insets = useSafeAreaInsets();
+  const wide = useWindowDimensions().width >= WIDE;
   const [place, setPlace] = useState<Place>('trips');
-  const { title, empty, says } = SCREENS[place];
   return (
     <>
       <AppShell nav={NAV} value={place} onValueChange={setPlace} insets={insets} style={styles.fill}>
-        <AppShellHeader title={title} size="large" />
-        <Container size="sm" padding="lg" style={styles.fill}>
-          <EmptyState title={empty} description={says} />
-        </Container>
+        <AppShellHeader title={place === 'trips' ? 'Trips' : 'Saved'} size="large" />
+        <Scroll>
+          <Container size={wide ? 'lg' : 'sm'} padding="lg">
+            {place === 'trips' ? (
+              <Trips wide={wide} />
+            ) : (
+              <EmptyState
+                title="Nothing saved yet"
+                description="A place you keep waits for you here."
+                action={<Button onPress={() => setPlace('trips')}>See your trips</Button>}
+              />
+            )}
+          </Container>
+        </Scroll>
       </AppShell>
       <Toaster insets={insets} />
     </>
@@ -77,6 +120,11 @@ const App = ({ theme, darkTheme, colorScheme = 'auto' }: AppProps) => (
   </GestureHandlerRootView>
 );
 
-const styles = StyleSheet.create({ fill: { flex: 1 } });
+const styles = StyleSheet.create({
+  hero: { flex: 1, minHeight: 360, justifyContent: 'space-between' },
+  fill: { flex: 1 },
+  // The Container already has the page's sides.
+  flush: { marginHorizontal: 0 },
+});
 
 export default App;

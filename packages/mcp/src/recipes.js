@@ -28,6 +28,7 @@ const RECIPES = [
       'Every row does its thing: opens, edits, links or switches. A row that only shows a toast is not done; leave it out.',
       'A setting that depends on another is disabled with it, and the footer says why.',
       'Sign out and delete are apart from the rest, and ask first.',
+      'On a wide window, who they are and how it looks stand beside the rest: one column in the middle is a phone screen.',
     ],
   },
   {
@@ -169,6 +170,8 @@ const listRecipes = () => RECIPES.map(({ key, title }) => `- ${key}: ${title}`).
 
 const recipeAnswer = (recipe) => `# ${recipe.title}
 
+First, the theme: a new app whose PatineProvider has no \`theme\` gets one before this screen, from make_theme. Use the brand color you were given, or choose one that suits the app, go on, and say which at the end. An app that already has screens keeps its look: offer it instead.
+
 Settle first: ${recipe.asks}
 
 Keep, whatever else you change:
@@ -178,7 +181,7 @@ ${recipe.keeps.map((line) => `- ${line}`).join('\n')}
 ${readRecipe(recipe)}
 \`\`\`
 
-It's a starting point: replace the sample data and words with the app's own, take out what the app doesn't need, and pass real work into the \`on…\` props. The look comes from the theme (make_theme), not from styles here. It needs react-native-safe-area-context, which Expo Router brings. Then run check.`;
+It's a starting point: replace the sample data and words with the app's own, take out what the app doesn't need, and pass real work into the \`on…\` props. Keep its wide layout. The look comes from the theme, not from styles here. It needs react-native-safe-area-context, which Expo Router brings. Then run check.`;
 
 module.exports = {
   FOLDER,

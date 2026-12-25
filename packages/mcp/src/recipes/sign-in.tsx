@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { Box, Button, Container, Heading, InputOTP, Link, Scroll, Text, TextField, VStack } from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+/** From here the brand stands beside the form instead of above it. */
+const WIDE = 840;
 const LOOKS_LIKE_EMAIL = /^\S+@\S+\.\S+$/;
 
 interface SignInProps {
@@ -15,6 +17,7 @@ interface SignInProps {
 
 const SignIn = ({ onSend, onVerify }: SignInProps) => {
   const insets = useSafeAreaInsets();
+  const wide = useWindowDimensions().width >= WIDE;
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -51,16 +54,26 @@ const SignIn = ({ onSend, onVerify }: SignInProps) => {
   return (
     <Box flex={1} background="background">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.fill}>
-        <Scroll
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.page, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
-        >
-          <Container size="sm" padding="xl" style={styles.column}>
+        <Scroll keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.page, wide && styles.side]}>
+          {/* The app's own line and its color. This is the first thing people see: make it yours. */}
+          <Box background="primary" padding="xl" style={[styles.brand, wide && styles.half, { paddingTop: insets.top + 24 }]}>
+            <Text weight="semibold" color="onPrimary">
+              Stillwater
+            </Text>
+            <Text size={wide ? 'hero' : 'display'} weight="semibold" font="heading" color="onPrimary">
+              Your quiet is where you left it.
+            </Text>
+          </Box>
+          <Container
+            size="sm"
+            padding="xl"
+            style={[styles.column, wide && styles.half, wide && styles.middle, { paddingBottom: insets.bottom + 24 }]}
+          >
             {step === 'email' ? (
               <VStack gap="xl">
                 <VStack gap="sm">
-                  <Heading level={1} size="3xl">
-                    Welcome back
+                  <Heading level={1} size="2xl">
+                    What is your email?
                   </Heading>
                   <Text color="textSecondary">We send you a code. There is no password to remember.</Text>
                 </VStack>
@@ -82,7 +95,7 @@ const SignIn = ({ onSend, onVerify }: SignInProps) => {
             ) : (
               <VStack gap="xl">
                 <VStack gap="sm">
-                  <Heading level={1} size="3xl">
+                  <Heading level={1} size="2xl">
                     Check your mail
                   </Heading>
                   <Text color="textSecondary">Six digits, on their way to {email.trim()}.</Text>
@@ -119,8 +132,12 @@ const SignIn = ({ onSend, onVerify }: SignInProps) => {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  page: { flexGrow: 1, justifyContent: 'center' },
-  column: { maxWidth: 440 },
+  page: { flexGrow: 1 },
+  side: { flexDirection: 'row' },
+  half: { flex: 1 },
+  middle: { justifyContent: 'center' },
+  brand: { minHeight: 300, justifyContent: 'space-between', gap: 48 },
+  column: { maxWidth: 520, paddingTop: 32 },
 });
 
 export default SignIn;

@@ -3,13 +3,11 @@ import { StyleSheet } from 'react-native';
 
 import {
   Alert,
-  Badge,
   Box,
   Button,
   Container,
   EmptyState,
   Header,
-  HStack,
   IconButton,
   List,
   ListItem,
@@ -17,6 +15,7 @@ import {
   SearchField,
   Skeleton,
   SwipeableRow,
+  Text,
   toast,
   VStack,
 } from 'patine-ui';
@@ -27,14 +26,17 @@ import { Icon } from '@patine-ui/icons';
 interface Trip {
   id: string;
   title: string;
-  when: string;
-  isSoon?: boolean;
+  /** The first day, which is what people look for */
+  day: number;
+  month: string;
+  about: string;
 }
 
 const TRIPS: Trip[] = [
-  { id: 'faial', title: 'Sailing around Faial', when: '9 to 14 January', isSoon: true },
-  { id: 'kyoto', title: 'Kyoto on foot', when: '2 to 11 March' },
-  { id: 'atlas', title: 'Two huts in the Atlas', when: '18 to 21 April' },
+  { id: 'faial', title: 'Sailing around Faial', day: 9, month: 'Jan', about: '5 days, with Kenji and Sofia' },
+  { id: 'kyoto', title: 'Kyoto on foot', day: 2, month: 'Mar', about: '9 days, alone' },
+  { id: 'atlas', title: 'Two huts in the Atlas', day: 18, month: 'Apr', about: '4 days, 2 beds still to book' },
+  { id: 'milan', title: "Sofia's wedding", day: 30, month: 'May', about: '2 days, Milan' },
 ];
 
 type Status = 'loading' | 'failed' | 'ready';
@@ -47,6 +49,18 @@ interface TripsProps {
 }
 
 const loadSample = async () => TRIPS;
+
+/** The date as a calendar's leaf: the rows are told apart by it. */
+const Day = ({ trip }: { trip: Trip }) => (
+  <VStack align="center" style={styles.day}>
+    <Text size="xl" weight="semibold" font="numeric" color="primaryText">
+      {trip.day}
+    </Text>
+    <Text size="xs" weight="medium" color="textSecondary">
+      {trip.month}
+    </Text>
+  </VStack>
+);
 
 /** Rows in the shape and height of the real ones, so nothing jumps when they arrive. */
 const Waiting = () => (
@@ -89,15 +103,17 @@ const Trips = ({ load = loadSample, onOpen, onAdd }: TripsProps) => {
 
   return (
     <Box background="background" style={[styles.fill, { paddingTop: insets.top }]}>
-      <Header
-        title="Trips"
-        size="large"
-        actions={
-          <IconButton aria-label="Plan a trip" variant="ghost" onPress={onAdd}>
-            <Icon name="plus" />
-          </IconButton>
-        }
-      />
+      <Container size="sm" padding={0}>
+        <Header
+          title="Trips"
+          size="large"
+          actions={
+            <IconButton aria-label="Plan a trip" variant="ghost" onPress={onAdd}>
+              <Icon name="plus" />
+            </IconButton>
+          }
+        />
+      </Container>
       <Scroll contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
         <Container size="sm" padding="lg">
           <VStack gap="lg">
@@ -131,7 +147,7 @@ const Trips = ({ load = loadSample, onOpen, onAdd }: TripsProps) => {
                     }
                   />
                 ) : (
-                  <List>
+                  <List style={styles.flush}>
                     {shown.map((trip) => (
                       <SwipeableRow
                         key={trip.id}
@@ -139,14 +155,10 @@ const Trips = ({ load = loadSample, onOpen, onAdd }: TripsProps) => {
                       >
                         <ListItem
                           title={trip.title}
-                          description={trip.when}
-                          trailing={
-                            trip.isSoon ? (
-                              <HStack gap="sm" align="center">
-                                <Badge>In 2 weeks</Badge>
-                              </HStack>
-                            ) : undefined
-                          }
+                          description={trip.about}
+                          leading={<Day trip={trip} />}
+                          // The bar at the row's end already says there is more.
+                          showChevron={false}
                           onPress={() => onOpen(trip.id)}
                         />
                       </SwipeableRow>
@@ -162,6 +174,6 @@ const Trips = ({ load = loadSample, onOpen, onAdd }: TripsProps) => {
   );
 };
 
-const styles = StyleSheet.create({ fill: { flex: 1 }, page: { flexGrow: 1 } });
+const styles = StyleSheet.create({ day: { width: 40 }, flush: { marginHorizontal: 0 }, fill: { flex: 1 }, page: { flexGrow: 1 } });
 
 export default Trips;
