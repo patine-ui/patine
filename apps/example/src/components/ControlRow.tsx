@@ -1,6 +1,6 @@
-import { Switch, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { SegmentedControl, Select, useTheme } from 'patine-ui';
+import { SegmentedControl, Select, Switch, useTheme } from 'patine-ui';
 
 import type { PlaygroundControl, PlaygroundOption } from '../catalog/catalog.types';
 import { isSwitch, needsSelect, optionLabel, sameOption } from '../catalog/catalog.utils';
@@ -21,7 +21,7 @@ export const ControlRow = ({ control: { prop, options }, selected, onChoose }: C
     return (
       <View style={styles.switchRow}>
         {name}
-        <Switch aria-label={prop} value={selected === true} onValueChange={(on) => onChoose(prop, on)} />
+        <Switch aria-label={prop} checked={selected === true} onCheckedChange={(on) => onChoose(prop, on)} />
       </View>
     );
   }
