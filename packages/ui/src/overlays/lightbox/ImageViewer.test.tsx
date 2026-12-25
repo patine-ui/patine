@@ -29,7 +29,7 @@ describe('ImageViewer', () => {
     const onOpenChange = jest.fn();
     await render(<ImageViewer images={IMAGES} open onOpenChange={onOpenChange} />);
     expect(screen.getByLabelText('Beach')).toBeTruthy();
-    expect(screen.getByText('1 / 2')).toBeTruthy();
+    expect(screen.getByText('\u200E1 / 2')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

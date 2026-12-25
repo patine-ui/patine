@@ -108,7 +108,7 @@ export const ImageViewer = ({
                 aria-live="polite"
                 style={[styles.counter, getCounterPlace(top, theme.spacing.md), sheet.counter, slots?.counter]}
               >
-                {`${index + 1} / ${images.length}`}
+                {`\u200E${index + 1} / ${images.length}`}
               </Text>
             ) : null}
           </FeelView>
