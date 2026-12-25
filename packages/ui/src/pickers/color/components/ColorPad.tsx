@@ -13,7 +13,7 @@ import { heightOf } from '@/pickers/color/color.utils';
 import { useColorThumb } from '@/pickers/color/hooks/useColorThumb';
 
 /**
- * A square of colour to tap or drag across. Screen readers step it across with increment and decrement, and up and down
+ * A square of color to tap or drag across. Screen readers step it across with increment and decrement, and up and down
  * with two named actions, since they can't move in two directions at once.
  */
 export const ColorPad = ({

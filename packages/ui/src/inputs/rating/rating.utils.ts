@@ -43,7 +43,7 @@ export const getRatingGap = (gap: number) => ({ gap });
 /** How much of an item the filled icon covers, from the start. */
 export const getFillWidth = (fill: number, size: number) => ({ width: fill * size });
 
-/** The star glyph at the item's size and colour. */
+/** The star glyph at the item's size and color. */
 export const getGlyphStyle = (size: number, color: string) => ({
   width: size,
   fontSize: size,

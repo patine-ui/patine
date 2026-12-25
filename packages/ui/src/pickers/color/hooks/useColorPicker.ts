@@ -6,8 +6,8 @@ import type { ColorPickerProps, ColorPickerState, Hsv } from '@/pickers/color/co
 import { hexToHsv, hsvToHex, normalizeHex, splitAlpha, withAlpha } from '@/pickers/color/color.utils';
 
 /**
- * The colour as hex, as hue, saturation and brightness, and its opacity. The pad and sliders keep their own HSV, so taking
- * saturation to grey keeps the hue; a new value from outside resets them. Without `showAlpha` the colour stays opaque.
+ * The color as hex, as hue, saturation and brightness, and its opacity. The pad and sliders keep their own HSV, so taking
+ * saturation to gray keeps the hue; a new value from outside resets them. Without `showAlpha` the color stays opaque.
  */
 export const useColorPicker = ({
   value,

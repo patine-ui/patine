@@ -24,7 +24,7 @@ export const mergeTheme = <T>(base: T, override?: DeepPartial<T>): T => {
   return out as T;
 };
 
-/** An app's colours that set `surface` and no `fill`, such as a theme from before there was one, draw quiet controls on `surface`. */
+/** An app's colors that set `surface` and no `fill`, such as a theme from before there was one, draw quiet controls on `surface`. */
 export const withFill = <T extends DeepPartial<Theme> | undefined>(overrides: T): T => {
   const surface = overrides?.colors?.surface;
   if (!surface || overrides.colors?.fill) return overrides;

@@ -9,7 +9,7 @@ import { styles, themed } from './color.styles';
 import type { ColorPickerFieldProps, ColorPickerSheetProps } from './color.types';
 import { normalizeHex } from './color.utils';
 
-/** A field that opens a ColorPickerSheet and shows the confirmed colour: a swatch and its hex code. */
+/** A field that opens a ColorPickerSheet and shows the confirmed color: a swatch and its hex code. */
 export const ColorPickerField = (props: ColorPickerFieldProps) => {
   const { field, sheet } = splitFieldProps(props);
   const v = useFieldValue(props);

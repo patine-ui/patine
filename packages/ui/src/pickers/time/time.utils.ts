@@ -215,10 +215,10 @@ export const resolveTimeDisplay = (display: TimeDisplay | undefined, showSeconds
   return clock && showSeconds ? TIME_DISPLAY.wheel : chosen;
 };
 
-/** Degrees clockwise from 12 o'clock to a point `dx`, `dy` from the dial's centre (y grows downward). */
+/** Degrees clockwise from 12 o'clock to a point `dx`, `dy` from the dial's center (y grows downward). */
 export const getDialAngle = (dx: number, dy: number) => ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
 
-/** Where a number at `angle` sits, `radius` from the centre of a dial `size` wide. */
+/** Where a number at `angle` sits, `radius` from the center of a dial `size` wide. */
 export const getDialPoint = (angle: number, radius: number, size: number) => {
   const rad = (angle * Math.PI) / 180;
   return {
@@ -384,7 +384,7 @@ export const getTimeRangeEndItems = (range: TimeRange, labels: { start: string; 
     },
   ] as const;
 
-/** The dial's hand, from the centre out to `radius`. */
+/** The dial's hand, from the center out to `radius`. */
 export const getHandBox = (radius: number) => ({
   top: DIAL_SIZE / 2 - radius,
   height: radius,
@@ -393,7 +393,7 @@ export const getHandBox = (radius: number) => ({
 /** The selector circle at the hand's tip. */
 export const getSelectorPlace = (radius: number) => ({ top: DIAL_SIZE / 2 - radius - DIAL_NUMBER_SIZE / 2 });
 
-/** A dial number centred on its point. */
+/** A dial number centered on its point. */
 export const getNumberPlace = (x: number, y: number) => ({
   left: x - DIAL_NUMBER_SIZE / 2,
   top: y - DIAL_NUMBER_SIZE / 2,

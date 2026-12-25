@@ -13,7 +13,7 @@ import { HexInput } from './HexInput';
 import { SaturationPad } from './SaturationPad';
 import { SwatchGrid } from './SwatchGrid';
 
-/** The saturation square, the eyedropper and colour beside hue and opacity, the hex code, then your swatches. */
+/** The saturation square, the eyedropper and color beside hue and opacity, the hex code, then your swatches. */
 export const ColorLayout = ({ picker, colors, showAlpha, copy, labels, theme, slots, testID }: ColorLayoutProps) => {
   const pick = useEyeDropper(picker.select);
   const shared = { picker, labels, theme, slots, testID };

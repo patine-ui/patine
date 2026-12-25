@@ -319,7 +319,7 @@
       "item": "morph-dock",
       "category": "signature piece",
       "tags": "react native tab bar with center button",
-      "description": "A tab bar whose centre button grows into a panel and folds back.",
+      "description": "A tab bar whose center button grows into a panel and folds back.",
       "exports": ["MorphDock"],
       "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
       "url": "https://patine.dev/signature/morph-dock"
@@ -640,7 +640,7 @@
       "item": "music",
       "category": "app",
       "tags": "React Native Music Player App Template with a Queue",
-      "description": "Pull up a player in the colour of the record, and put the queue in your own order.",
+      "description": "Pull up a player in the color of the record, and put the queue in your own order.",
       "exports": [
         "MusicScreen",
         "MusicProvider",

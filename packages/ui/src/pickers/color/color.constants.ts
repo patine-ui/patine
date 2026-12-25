@@ -2,7 +2,7 @@ import type { ColorLook, ColorOption } from './color.types';
 
 export const DEFAULT_COLOR = '#2196F3';
 
-/** A spectrum of clear hues, then greys, each named for screen readers. */
+/** A spectrum of clear hues, then grays, each named for screen readers. */
 export const DEFAULT_COLORS: ColorOption[] = [
   { value: '#F44336', label: 'Red' },
   { value: '#E91E63', label: 'Pink' },
@@ -46,10 +46,10 @@ export const PAD_WHITE = '#FFFFFF';
 export const PAD_BLACK = '#000000';
 export const CHECKER_LIGHT = '#FFFFFF';
 export const CHECKER_DARK = '#D9D9D9';
-/** The check on a swatch, dark on light colours and light on dark ones. */
+/** The check on a swatch, dark on light colors and light on dark ones. */
 export const CHECK_ON_LIGHT = '#0B1218';
 export const CHECK_ON_DARK = '#FFFFFF';
-/** Above this relative luminance a colour counts as light. */
+/** Above this relative luminance a color counts as light. */
 export const LIGHT_LUMINANCE = 0.45;
 export const HEX_MAX_LENGTH = 9;
 
@@ -59,7 +59,7 @@ export const COLOR_LOOK: ColorLook = { swatchShape: 'circle', swatchSize: 32, tr
 /** A swatch pops toward a mouse and gives under a press. */
 export const SWATCH_FEEL = { rise: 0, lift: 0.12, give: 0.1 } as const;
 
-/** Notches a hand feels along a colour slider or either way across the pad. */
+/** Notches a hand feels along a color slider or either way across the pad. */
 export const COLOR_NOTCHES = 24;
 
 /** How much a thumb grows under a mouse and while held, as a share of its size. */
@@ -68,5 +68,5 @@ export const COLOR_THUMB_GROW = { hover: 0.08, held: 0.25 } as const;
 /** What an unreadable hex becomes. */
 export const FALLBACK_HEX = '#000000';
 
-/** The colour is none of the swatches. */
+/** The color is none of the swatches. */
 export const NO_SWATCH = '';

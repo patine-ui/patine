@@ -5,7 +5,7 @@ import { styles, themed } from '@/inputs/slider/slider.styles';
 import type { SliderTrackProps } from '@/inputs/slider/slider.types';
 import { getMarkBox, getRailBox } from '@/inputs/slider/slider.utils';
 
-/** The whole track, and over it the part up to the thumb, or between the two, in the primary colour; the step marks sit on both. */
+/** The whole track, and over it the part up to the thumb, or between the two, in the primary color; the step marks sit on both. */
 export const SliderTrack = ({ to, from, marks, geometry: { look, span, inset, rtl }, theme, slots }: SliderTrackProps) => {
   const sheet = themed(theme);
   const box = getRailBox(look.trackHeight);

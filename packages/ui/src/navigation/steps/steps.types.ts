@@ -16,7 +16,7 @@ export interface StepItem {
   description?: string;
   /** What the step holds, under its text: a form, a command to copy, a button. Drawn when the steps run down (`orientation="vertical"`) */
   content?: React.ReactNode;
-  /** Marks the step as failed, in the danger colour */
+  /** Marks the step as failed, in the danger color */
   error?: boolean;
   /** Done but can't be gone back to, such as a payment already made: it stays out of `onValueChange`'s buttons */
   disabled?: boolean;

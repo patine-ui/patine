@@ -110,7 +110,7 @@ export interface MarkOptions {
   step: number;
   width: number;
   inset: number;
-  /** The thumbs' centres, px from the start */
+  /** The thumbs' centers, px from the start */
   thumbs: number[];
   range: boolean;
   showSteps: boolean;
@@ -133,7 +133,7 @@ export interface SliderGeometry {
   look: SliderLook;
   /** How far a thumb goes, in points */
   span: number;
-  /** Where its centre stops, in from either end */
+  /** Where its center stops, in from either end */
   inset: number;
   rtl: boolean;
 }

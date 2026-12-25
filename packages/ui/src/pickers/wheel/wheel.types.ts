@@ -128,7 +128,7 @@ export interface WheelRowProps<T> {
   onSelect?: (dataIndex: number) => void;
 }
 
-/** A looping wheel repeats the items `copies` times; `middle` is where the centre copy starts. */
+/** A looping wheel repeats the items `copies` times; `middle` is where the center copy starts. */
 export interface WheelLayout {
   copies: number;
   middle: number;

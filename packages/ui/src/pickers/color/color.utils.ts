@@ -26,7 +26,7 @@ const toHexByte = (n: number) =>
     .padStart(2, '0')
     .toUpperCase();
 
-/** The colour without its opacity, and the opacity 0–1. */
+/** The color without its opacity, and the opacity 0–1. */
 export const splitAlpha = (hex: string) => {
   const full = normalizeHex(hex) ?? FALLBACK_HEX;
   return {
@@ -71,7 +71,7 @@ export const hsvToHex = ({ hue, saturation, brightness }: Hsv) => {
   return rgbToHex([channel(5), channel(3), channel(1)]);
 };
 
-/** The hue at full colour, for the pad's base and the hue slider's thumb. */
+/** The hue at full color, for the pad's base and the hue slider's thumb. */
 export const pureHue = (hue: number) => hsvToHex({ hue, saturation: 1, brightness: 1 });
 
 /** `count` steps from 0 to 1. */
@@ -90,7 +90,7 @@ export const toSlices = (colors: string[]) =>
 export const getGradientFill = (colors: string[], down: boolean) =>
   ({ backgroundImage: `linear-gradient(to ${down ? 'bottom' : 'right'}, ${colors.join(', ')})` }) as ViewStyle;
 
-/** The colour from clear to solid. */
+/** The color from clear to solid. */
 export const getAlphaTrack = (rgb: string, count: number) => steps01(count).map((t) => `${rgb}${toHexByte(t)}`);
 
 /** WCAG relative luminance, 0 (black) to 1 (white). */
@@ -99,7 +99,7 @@ export const getLuminance = (hex: string) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 
-/** A check mark that shows on the colour: dark on light colours, light on dark ones. */
+/** A check mark that shows on the color: dark on light colors, light on dark ones. */
 export const getCheckColor = (hex: string) => (getLuminance(hex) > LIGHT_LUMINANCE ? CHECK_ON_LIGHT : CHECK_ON_DARK);
 
 export const normalizeOption = (option: ColorOption) => {
@@ -156,7 +156,7 @@ export const getRailBox = (trackHeight: number, inset: number) => ({
   marginHorizontal: inset,
 });
 
-/** A vertical offset that centres a `size` thumb on a `height` track. */
+/** A vertical offset that centers a `size` thumb on a `height` track. */
 export const getCenteredTop = (height: number, size: number) => ({ top: (height - size) / 2 });
 
 /** A plain height. */

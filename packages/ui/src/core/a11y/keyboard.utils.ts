@@ -150,7 +150,7 @@ export const dropCaret = () => {
 };
 
 /**
- * On the web, moves focus into `node`, a list that just opened: to the item labelled `label`, else the selected one, else
+ * On the web, moves focus into `node`, a list that just opened: to the item labeled `label`, else the selected one, else
  * the first. Leaves focus that's already inside, or in a text field over the list.
  */
 export const focusInside = (node: unknown, label?: string) => {

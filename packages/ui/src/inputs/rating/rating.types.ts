@@ -32,7 +32,7 @@ export interface RatingProps extends ThemableProps {
   size?: number;
   /** The filled stars. Default: gold */
   color?: string;
-  /** The empty stars. Default: the theme's outline colour */
+  /** The empty stars. Default: the theme's outline color */
   emptyColor?: string;
   /** Your own icon instead of ★: a heart, a thumb, an image */
   renderIcon?: (info: RatingIconInfo) => React.ReactNode;

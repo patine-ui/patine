@@ -35,7 +35,7 @@ export interface ImageViewerProps extends ThemableProps {
   testID?: string;
 }
 
-/** An image's zoom and pan, in points from its centre. */
+/** An image's zoom and pan, in points from its center. */
 export interface ZoomState {
   scale: number;
   x: number;

@@ -11,7 +11,7 @@ import { SwatchesOnly } from './components/SwatchesOnly';
 import { useColorPicker } from './hooks/useColorPicker';
 
 /**
- * A colour: a square of saturation and brightness, hue and opacity sliders, the hex code to type or copy, and your swatches;
+ * A color: a square of saturation and brightness, hue and opacity sliders, the hex code to type or copy, and your swatches;
  * with `showCustom={false}`, only the swatches.
  */
 export const ColorPicker = ({

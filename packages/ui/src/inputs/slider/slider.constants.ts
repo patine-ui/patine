@@ -33,12 +33,12 @@ export const CONTINUOUS_DECIMALS = 2;
 /** Step marks closer than this many px would run together, so they're left out. */
 export const MIN_MARK_SPACING = 8;
 export const SLIDER_DISABLED_OPACITY = 0.38;
-/** The value bubble's box, centred over the thumb; the bubble inside is as wide as its text. */
+/** The value bubble's box, centered over the thumb; the bubble inside is as wide as its text. */
 export const VALUE_LABEL_BOX_WIDTH = 120;
 export const VALUE_LABEL_GAP = 4;
 /** Room kept above the track for a bubble that always shows. */
 export const VALUE_LABEL_SPACE = 32;
-/** A mark's label box, centred under its mark; the text inside is as wide as it needs. */
+/** A mark's label box, centered under its mark; the text inside is as wide as it needs. */
 export const MARK_LABEL_BOX_WIDTH = 80;
 /** Pulls the mark labels up into the touch area's empty space under the track. */
 export const MARK_LABEL_OFFSET = -10;

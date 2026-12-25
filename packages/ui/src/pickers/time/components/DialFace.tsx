@@ -10,7 +10,7 @@ import { styles, themed } from '@/pickers/time/time.styles';
 import type { ClockPartProps } from '@/pickers/time/time.types';
 import { getHandBox, getNumberPlace, getSelectorPlace } from '@/pickers/time/time.utils';
 
-/** The round face: numbers around it, a hand from the centre to the chosen one. Drag or tap to choose. */
+/** The round face: numbers around it, a hand from the center to the chosen one. Drag or tap to choose. */
 export const DialFace = ({ dial, theme, testID }: ClockPartProps) => {
   const words = useLabels();
   const radius = dial.handRadius;

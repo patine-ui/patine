@@ -360,7 +360,7 @@ export interface TrackPanOptions {
   onStart?: (x: number, y: number) => void;
   /** The finger lifts, or the gesture is taken away */
   onEnd?: () => void;
-  /** Keeps the ends this far in, where a slider's thumb centre stops */
+  /** Keeps the ends this far in, where a slider's thumb center stops */
   insetX?: number;
 }
 

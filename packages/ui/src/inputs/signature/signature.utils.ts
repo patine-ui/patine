@@ -10,7 +10,7 @@ export const addPoint = (stroke: SignatureStroke, point: SignaturePoint): Signat
   return [...stroke, { x: round(point.x), y: round(point.y) }];
 };
 
-/** The box of a bar `width` thick from one point to another, rotated about its centre; a dot when they're the same point. */
+/** The box of a bar `width` thick from one point to another, rotated about its center; a dot when they're the same point. */
 export const segmentBox = (x1: number, y1: number, x2: number, y2: number, width: number): SegmentBox => {
   const length = Math.hypot(x2 - x1, y2 - y1) + width;
   return {
@@ -87,7 +87,7 @@ export const signatureToSvg = (
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${background}${line}</svg>`;
 };
 
-/** One segment of a stroke as a rounded bar, turned to its angle, in the stroke's colour. */
+/** One segment of a stroke as a rounded bar, turned to its angle, in the stroke's color. */
 export const getSegmentStyle = (s: { left: number; top: number; width: number; height: number; angle: number }, color: string) => ({
   left: s.left,
   top: s.top,

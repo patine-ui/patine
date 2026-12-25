@@ -34,6 +34,6 @@ export interface SwitchLook {
   thumb: number;
   /** The loading spinner in the thumb: its diameter, before the thumb's scale */
   spinner: number;
-  /** The spinner's colour on the off thumb; on the on thumb it takes `primary` */
+  /** The spinner's color on the off thumb; on the on thumb it takes `primary` */
   spinnerOff: ThemeColor;
 }

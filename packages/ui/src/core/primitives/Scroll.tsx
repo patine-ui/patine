@@ -7,7 +7,7 @@ import type { ScrollProps } from './primitives.types';
 
 /**
  * A ScrollView that keeps taps on its controls while the keyboard is up, and hides the scrollbar track on the web. Content
- * capped at a `maxWidth` and centred stays centred right to left, where iOS puts a content container at the right edge.
+ * capped at a `maxWidth` and centered stays centered right to left, where iOS puts a content container at the right edge.
  */
 export const Scroll = ({
   ref,

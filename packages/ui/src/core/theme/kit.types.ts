@@ -14,10 +14,10 @@ export interface KitInk {
 
 export type KitAccent = 'lime' | 'blue' | 'coral' | 'violet' | 'mint' | 'amber';
 
-/** What a piece's `accent` takes: one of the kit's names, or any colour a style takes (`'#0F766E'`, `'rgb(15,118,110)'`). */
+/** What a piece's `accent` takes: one of the kit's names, or any color a style takes (`'#0F766E'`, `'rgb(15,118,110)'`). */
 export type KitColor = KitAccent | (string & Record<never, never>);
 
-/** An accent worked out: solid colours are always `#RRGGBB`, so a canvas or a shader can take them apart. */
+/** An accent worked out: solid colors are always `#RRGGBB`, so a canvas or a shader can take them apart. */
 export interface KitTones {
   color: string;
   /** What reads on it, at 4.5:1 or more */

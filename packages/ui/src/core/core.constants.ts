@@ -12,10 +12,10 @@ export const SHOWS_SCROLL_INDICATOR = Platform.select({ web: false, default: tru
 
 export const IS_WEB = Platform.OS === PLATFORM.web;
 
-/** What it runs on, for what the system itself draws, not for behaviour (`usePlatform`). `version` is an API level on Android and "18.4" on iOS. */
+/** What it runs on, for what the system itself draws, not for behavior (`usePlatform`). `version` is an API level on Android and "18.4" on iOS. */
 export const SYSTEM = { os: Platform.OS, version: String(Platform.Version ?? '') } as const;
 
-/** Android pads custom fonts for accents above the line, which pushes labels off-centre in buttons. */
+/** Android pads custom fonts for accents above the line, which pushes labels off-center in buttons. */
 export const FONT_PADDING: TextStyle = Platform.OS === PLATFORM.android ? { includeFontPadding: false } : {};
 
 /** iOS lifts a modal's content above the keyboard with padding; Android resizes the window itself. */
@@ -74,5 +74,5 @@ export const SWIPE = {
 /** How far (px) a new page slides in from. */
 export const SLIDE_DISTANCE = 40;
 
-/** iOS's slider knob: white on any colour, with the theme's `sm` shadow. */
+/** iOS's slider knob: white on any color, with the theme's `sm` shadow. */
 export const KNOB_SIZE = 28;

@@ -14,7 +14,7 @@ export interface SwipeAction {
   icon?: React.ReactNode;
   /** 'destructive' is red, 'primary' the theme's primary, 'default' a neutral gray. Default: 'default' */
   variant?: 'default' | 'primary' | 'destructive';
-  /** A colour of your own, over the variant's */
+  /** A color of your own, over the variant's */
   color?: string;
   onPress: () => void;
 }

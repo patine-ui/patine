@@ -12,7 +12,7 @@ const Cover = ({ on, from, theme }: { on: boolean; from: number; theme: Theme })
   <FeelView style={[cs.fill, themed(theme).danger, useGlowStyle(useEaseTo(on ? 1 : 0, DURATION.fast, 0, from))]} />
 );
 
-/** What a failed bar is covered with: a layer that fades in, since a colour never animates. Not there until the first failure. */
+/** What a failed bar is covered with: a layer that fades in, since a color never animates. Not there until the first failure. */
 export const Danger = ({ on, theme }: { on: boolean; theme: Theme }) => {
   const [first] = useState(on);
   const [used, setUsed] = useState(on);

@@ -379,14 +379,14 @@ export const shouldExpand = (progress: number, vy: number, from: number) => {
 /** A day cell's row height. */
 export const getCellHeight = (height: number) => ({ height });
 
-/** The range band behind a day, as tall as its circle and centred in the row. */
+/** The range band behind a day, as tall as its circle and centered in the row. */
 export const getBandBox = (height: number, size: number) => ({
   top: (height - size) / 2,
   height: size,
 });
 
 /**
- * A day's circle (or rounded square): `size` across, or less in a narrow cell, always square and clear of its neighbours, so
+ * A day's circle (or rounded square): `size` across, or less in a narrow cell, always square and clear of its neighbors, so
  * separate chosen days never touch and read as a range (a range's band joins them instead).
  */
 // ponytail: in a cell narrower than the day, the range band (sized from `size`) stands a little taller than its ends; measure the cell if that shows
@@ -397,13 +397,13 @@ export const getDayBox = (size: number, radius: number) => ({
   borderRadius: radius,
 });
 
-/** A day number's colour, struck through when it can't be picked (and isn't just outside the month). */
+/** A day number's color, struck through when it can't be picked (and isn't just outside the month). */
 export const getDayTextStyle = (state: DayState, colors: Theme['colors']) => ({
   color: getDayTextColor(state, colors),
   textDecorationLine: state.disabled && !state.outside ? ('line-through' as const) : ('none' as const),
 });
 
-/** A marking dot in the app's colour. */
+/** A marking dot in the app's color. */
 export const getDotColor = (color: string) => ({ backgroundColor: color });
 
 /** The quick grid's height, the days grid's it replaces. */

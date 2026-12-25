@@ -38,8 +38,8 @@ export const getActionFill = (action: SwipeAction, colors: Theme['colors']) =>
   (action.variant === 'destructive' ? colors.danger : action.variant === 'primary' ? colors.primary : colors[SWIPE_LOOK.neutral]);
 
 /**
- * The icon and label colour that reads on an action's fill: the theme's pair for its own fills (light ones in dark mode), white
- * on an app's own colour.
+ * The icon and label color that reads on an action's fill: the theme's pair for its own fills (light ones in dark mode), white
+ * on an app's own color.
  */
 export const getActionContent = (action: SwipeAction, colors: Theme['colors']) =>
   action.color
@@ -50,13 +50,13 @@ export const getActionContent = (action: SwipeAction, colors: Theme['colors']) =
         ? colors.onPrimary
         : colors.text;
 
-/** An action's chip: its colour, or a handle's for a neutral one, whose fill hardly shows on the page. One alone is a longer mark. */
+/** An action's chip: its color, or a handle's for a neutral one, whose fill hardly shows on the page. One alone is a longer mark. */
 export const getChip = (action: SwipeAction, alone: boolean, colors: Theme['colors']): ViewStyle => ({
   height: alone ? SWIPE_LOOK.chip.alone : SWIPE_LOOK.chip.height,
   backgroundColor: action.color || (action.variant ?? 'default') !== 'default' ? getActionFill(action, colors) : colors.handle,
 });
 
-/** An action's sheet: its colour, over the next one in. */
+/** An action's sheet: its color, over the next one in. */
 export const getSheet = (action: SwipeAction, index: number, count: number, colors: Theme['colors']): ViewStyle => ({
   backgroundColor: getActionFill(action, colors),
   zIndex: count - index,

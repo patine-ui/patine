@@ -9,7 +9,7 @@ import { overflowOf } from './useSheetWheel';
 
 /**
  * The web's touch drags on the sheet's content. The browser scrolls a list under the finger unless the first move is
- * cancelled, so who gets the drag is settled there: `true` in the returned ref means the sheet. A mouse still selects text.
+ * canceled, so who gets the drag is settled there: `true` in the returned ref means the sheet. A mouse still selects text.
  */
 export const useSheetTouch = (
   sheetRef: RefObject<HostInstance | null>,

@@ -21,7 +21,7 @@ export const UNDO_ACTION = 'undo';
 /** A quiet surface with a signature line near the bottom. */
 export const SIGNATURE_LOOK: SignatureLook = { fill: 'surface', borderColor: 'border', radius: 'lg' };
 
-/** `signatureToSvg`'s stroke colour when none is given: a saved file is ink on paper, whatever the app's theme. */
+/** `signatureToSvg`'s stroke color when none is given: a saved file is ink on paper, whatever the app's theme. */
 export const DEFAULT_SVG_INK = '#000000';
 
 /** Around the buttons under the drawing, in points: with a small button's 36 it makes a 44 point target. */

@@ -9,7 +9,7 @@ const CELLS = Array.from({ length: CHECKER_COLUMNS * 2 }, (_, i) => ({
   dark: (i + Math.floor(i / CHECKER_COLUMNS)) % 2 === 1,
 }));
 
-/** The grey and white checks that show through a see-through colour; two rows, cut to the track. */
+/** The gray and white checks that show through a see-through color; two rows, cut to the track. */
 export const Checkerboard = memo(() => (
   <View style={styles.checker} pointerEvents="none">
     {CELLS.map(({ key, dark }) => (

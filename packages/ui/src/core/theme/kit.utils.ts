@@ -14,7 +14,7 @@ const RAISE = 0.05;
 const SINK = { light: 0.055, dark: 0.35 } as const;
 
 /**
- * A colour let through: `alpha` 0 is nothing, 1 the solid colour.
+ * A color let through: `alpha` 0 is nothing, 1 the solid color.
  * @internal
  */
 export const wash = ([red, green, blue]: readonly [number, number, number, ...number[]], alpha: number) =>
@@ -30,7 +30,7 @@ export const mixColors = (from: string, to: string, amount: number) => {
 };
 
 /**
- * WCAG contrast of two solid colours, 1 to 21; 0 when either can't be read.
+ * WCAG contrast of two solid colors, 1 to 21; 0 when either can't be read.
  * @internal
  */
 export const contrastOf = (a: string, b: string) => {
@@ -39,7 +39,7 @@ export const contrastOf = (a: string, b: string) => {
 };
 
 /**
- * An accent's tones from one colour of the app's. `on` is kept when it reads on the colour.
+ * An accent's tones from one color of the app's. `on` is kept when it reads on the color.
  * @internal
  */
 export const toTones = (color: string, on?: string): KitTones | null => {
@@ -65,7 +65,7 @@ const fromKit = (name: KitAccent): KitTones => {
   };
 };
 
-/** A piece's accent: the kit's by name, the app's own colour, or the theme's primary when it is left out or can't be read. */
+/** A piece's accent: the kit's by name, the app's own color, or the theme's primary when it is left out or can't be read. */
 export const resolveAccent = (accent: KitColor | undefined, colors: Theme['colors']): KitTones => {
   if (accent && isName(accent)) return fromKit(accent);
   return (accent && toTones(accent)) || toTones(colors.primary, colors.onPrimary) || fromKit('lime');
@@ -82,7 +82,7 @@ export const standOut = <T extends Pick<KitTones, 'color' | 'on'>>(tones: T, gro
 /**
  * The kit's neutrals in the app's theme. A token the app left alone keeps the kit's own value; one it changed is taken from
  * the theme. The stage always stays a step below a surface and a raised part a step above it, even in a theme that has one
- * colour for all three.
+ * color for all three.
  */
 export const resolveInk = ({ colors, dark }: Pick<Theme, 'colors' | 'dark'>): KitInk => {
   const scheme = dark ? 'dark' : 'light';

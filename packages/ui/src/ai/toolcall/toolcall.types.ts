@@ -16,7 +16,7 @@ export interface ToolCallProps extends ViewProps, ThemableProps {
   icon?: React.ReactNode;
   /** 'waiting' has no mark, 'running' a ring that turns, 'done' a check, 'error' a cross. Default: 'running' */
   status?: ToolStatus;
-  /** What came back, in one or two lines: a string, or a Text to colour a part of it. Shown once the call is done or failed; given earlier, it keeps its room */
+  /** What came back, in one or two lines: a string, or a Text to color a part of it. Shown once the call is done or failed; given earlier, it keeps its room */
   result?: React.ReactNode;
   /** Small and quiet after the result, such as "132 lines" or "0.4 s" */
   meta?: string;

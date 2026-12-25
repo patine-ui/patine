@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
 
-/** A swatch: a hex colour, or one with a name for screen readers. */
+/** A swatch: a hex color, or one with a name for screen readers. */
 export type ColorOption = string | { value: string; label?: string };
 
 /** Hue, saturation and brightness, each 0–1. */
@@ -26,15 +26,15 @@ export interface ColorLook {
 }
 
 export interface ColorPickerProps extends ThemableProps {
-  /** Selected colour, as hex: '#E4572E', or '#E4572E80' with opacity. */
+  /** Selected color, as hex: '#E4572E', or '#E4572E80' with opacity. */
   value?: string;
   /** The value at first, when it keeps its own state */
   defaultValue?: string;
-  /** Fires with the colour as '#RRGGBB' ('#RRGGBBAA' below full opacity) on a tap, a slider or pad move, or a typed code. */
+  /** Fires with the color as '#RRGGBB' ('#RRGGBBAA' below full opacity) on a tap, a slider or pad move, or a typed code. */
   onValueChange?: (color: string) => void;
-  /** Your swatches. Default: 24 colours, named for screen readers */
+  /** Your swatches. Default: 24 colors, named for screen readers */
   colors?: ColorOption[];
-  /** The square, hue slider and hex field, for any colour. Without them only `colors` show. Default: true */
+  /** The square, hue slider and hex field, for any color. Without them only `colors` show. Default: true */
   showCustom?: boolean;
   /** An opacity slider; the value gains two hex digits below full opacity. Default: false */
   showAlpha?: boolean;
@@ -49,7 +49,7 @@ export interface ColorPickerProps extends ThemableProps {
   testID?: string;
 }
 
-/** What the picker's body gets: the colour, its setters and the resolved options. */
+/** What the picker's body gets: the color, its setters and the resolved options. */
 export interface ColorLayoutProps {
   picker: ColorPickerState;
   colors: ColorOption[];

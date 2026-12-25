@@ -26,10 +26,10 @@ export const SIGNATURE_INK: Record<'light' | 'dark', KitInk> = {
   },
 };
 
-/** What reads on a colour of the app's own, tried in this order. One of the last two always does. */
+/** What reads on a color of the app's own, tried in this order. One of the last two always does. */
 export const ON_ACCENT = ['#FFFFFF', '#0B0B0C', '#000000'] as const;
 
-/** One loud colour a piece, never two. `on` is the ink that reads on it at 4.5:1 or more. */
+/** One loud color a piece, never two. `on` is the ink that reads on it at 4.5:1 or more. */
 export const SIGNATURE_ACCENTS: Record<KitAccent, Omit<KitTones, 'soft'>> = {
   lime: { color: '#C4F82A', on: '#0B0B0C', glow: 'rgba(196,248,42,0.45)' },
   blue: { color: '#2F62FF', on: '#FFFFFF', glow: 'rgba(47,98,255,0.45)' },

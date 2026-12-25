@@ -2,7 +2,7 @@ import { clamp } from '@/core/utils/track.utils';
 import { FLING_SPEED } from './carousel.constants';
 import type { ItemSize } from './carousel.types';
 
-/** Loop renders the slides three times and keeps the middle copy in view, so either neighbour is always there. */
+/** Loop renders the slides three times and keeps the middle copy in view, so either neighbor is always there. */
 export const copiesFor = (count: number, loop: boolean) => (loop && count > 1 ? 3 : 1);
 
 /** `itemWidth` in points: a number as is, a percentage of the container. */

@@ -112,7 +112,7 @@ export const getSettleResult = (params: {
 };
 
 /**
- * Keyframes for one row's scroll-driven animation, sampled one row apart around its centre.
+ * Keyframes for one row's scroll-driven animation, sampled one row apart around its center.
  * The 3d variant projects rows onto a cylinder, so rows bunch up toward the edges.
  */
 export const getRowFrames = (params: {

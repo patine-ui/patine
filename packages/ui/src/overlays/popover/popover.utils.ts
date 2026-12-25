@@ -17,7 +17,7 @@ const clamp = (start: number, length: number, room: number) => Math.max(EDGE_MAR
 
 /**
  * Where a panel goes beside its trigger: on `side`, or the opposite one when `side` has no room and that one has more;
- * lined up with the trigger's start, centre or end; then kept inside `area`.
+ * lined up with the trigger's start, center or end; then kept inside `area`.
  */
 export const getPlacement = ({ trigger: t, size, area, side, align, sideOffset, rtl }: PlacementOptions): Placement => {
   const room: Record<PopoverSide, number> = {
@@ -54,7 +54,7 @@ export const getPlacement = ({ trigger: t, size, area, side, align, sideOffset, 
 };
 
 /**
- * The arrow is a square turned 45° and centred on the panel's edge facing the trigger, so its point sticks out
+ * The arrow is a square turned 45° and centered on the panel's edge facing the trigger, so its point sticks out
  * `ARROW_SIZE` at `placement.arrow`. It sits in a clip drawn pointing up (its outer half, the panel's border under it, and
  * room for the shadow) that is then turned to face the trigger: the panel's shadow and border carry on around the arrow,
  * and none of it falls inside the panel.
@@ -64,7 +64,7 @@ export const getArrowClip = (border: number) => ({
   height: ARROW_SIZE + ARROW_SHADOW_ROOM + border,
 });
 
-/** The turned square inside the clip, its centre on the panel's outer edge. */
+/** The turned square inside the clip, its center on the panel's outer edge. */
 export const getArrowSquare = (border: number) => {
   const clip = getArrowClip(border);
   return {
@@ -91,7 +91,7 @@ export const getArrowFrame = ({ side, arrow }: Placement, size: Size, border = 0
   };
 };
 
-/** Calls a child's own handler, then ours: how a trigger adds behaviour to the element it wraps. */
+/** Calls a child's own handler, then ours: how a trigger adds behavior to the element it wraps. */
 export const chain =
   <A extends unknown[]>(theirs: ((...args: A) => void) | undefined, ours: (...args: A) => void) =>
   (...args: A) => {

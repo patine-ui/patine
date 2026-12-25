@@ -164,7 +164,7 @@ export type SheetSnap = ValueOf<typeof SHEET_SNAP>;
 
 export interface SheetDragFrame {
   height: number;
-  /** How far the sheet is pulled below its base height, towards closing. */
+  /** How far the sheet is pulled below its base height, toward closing. */
   offset: number;
 }
 
@@ -444,7 +444,7 @@ export interface PickerFieldBaseProps<S extends string = never> extends Themable
 export interface PickerFieldProps extends PickerFieldBaseProps {
   /** Called by the clear (✕) button: empty your value here */
   onClear?: () => void;
-  /** Shown before the value, such as a colour swatch or a flag */
+  /** Shown before the value, such as a color swatch or a flag */
   icon?: React.ReactNode;
   /** Render the sheet the field opens: spread the state on it */
   children: (sheet: FieldSheetState) => React.ReactNode;

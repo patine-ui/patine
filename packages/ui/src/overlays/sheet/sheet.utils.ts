@@ -54,7 +54,7 @@ export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) => {
   return dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
 };
 
-/** Above `base` the sheet grows (up to `max`); below it, it's pulled down towards closing. */
+/** Above `base` the sheet grows (up to `max`); below it, it's pulled down toward closing. */
 export const getDragFrame = (startHeight: number, dy: number, base: number, max: number, canClose: boolean): SheetDragFrame => {
   'worklet';
   const height = startHeight - dy;

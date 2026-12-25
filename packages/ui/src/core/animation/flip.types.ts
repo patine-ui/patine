@@ -48,7 +48,7 @@ export interface FlipViewProps {
   style?: StyleProp<ViewStyle>;
   /** The board: its ground, its corners, its edge. Also what is seen past the first and the last face, so it needs a ground */
   faceStyle?: StyleProp<ViewStyle>;
-  /** The colour a turning flap darkens to, and the one it lands on, at their darkest */
+  /** The color a turning flap darkens to, and the one it lands on, at their darkest */
   shadeStyle?: StyleProp<ViewStyle>;
 }
 

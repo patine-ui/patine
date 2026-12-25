@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
   dropperTip: { width: 1.5, height: 3 },
 });
 
-/** The thumbs' ring, in the theme's knob colour so they show on any colour. */
+/** The thumbs' ring, in the theme's knob color so they show on any color. */
 export const knobStyles = createStyles((t) => ({
   ring: { borderColor: t.colors.knob },
 }));

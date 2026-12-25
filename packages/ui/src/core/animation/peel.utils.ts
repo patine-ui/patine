@@ -1,7 +1,7 @@
 import type { PeelOptions } from './peel.types';
 
 /**
- * A point on the sheet, measured from the corner that lifts: `a` across and `b` along the side, both into the sheet. The maths
+ * A point on the sheet, measured from the corner that lifts: `a` across and `b` along the side, both into the sheet. The math
  * knows one corner this way, and `rtl` and `corner` only matter when it's put on the screen.
  */
 export interface Inward {

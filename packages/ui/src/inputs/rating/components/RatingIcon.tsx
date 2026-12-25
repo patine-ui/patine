@@ -4,7 +4,7 @@ import { styles } from '@/inputs/rating/rating.styles';
 import type { RatingIconProps } from '@/inputs/rating/rating.types';
 import { getGlyphStyle } from '@/inputs/rating/rating.utils';
 
-/** The custom icon, or a ★ (☆ while empty) in the star's colour. */
+/** The custom icon, or a ★ (☆ while empty) in the star's color. */
 export const RatingIcon = ({ info, renderIcon, slots }: RatingIconProps) =>
   renderIcon ? (
     renderIcon(info)

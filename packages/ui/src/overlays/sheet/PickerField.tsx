@@ -6,7 +6,7 @@ import { FieldSheetContext } from './hooks/useFieldSheet';
 import { usePickerField } from './hooks/usePickerField';
 import type { PickerFieldProps } from './sheet.types';
 
-/** A labelled field that opens the sheet `children` renders (by default, a dropdown under it on the web and a bottom sheet on native), and shows `displayValue` once it closes. */
+/** A labeled field that opens the sheet `children` renders (by default, a dropdown under it on the web and a bottom sheet on native), and shows `displayValue` once it closes. */
 export const PickerField = ({
   label,
   placeholder: placeholderProp,

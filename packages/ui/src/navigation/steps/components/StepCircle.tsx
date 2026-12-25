@@ -11,7 +11,7 @@ import { STEP_STATUS } from '@/navigation/steps/steps.constants';
 import { styles, themed } from '@/navigation/steps/steps.styles';
 import type { StepStatus } from '@/navigation/steps/steps.types';
 
-/** A step's mark: its number in a ring, the current one's in the primary colour; a check, or a ! on an error, springs in over it. */
+/** A step's mark: its number in a ring, the current one's in the primary color; a check, or a ! on an error, springs in over it. */
 export const StepCircle = ({ index, status, style }: { index: number; status: StepStatus; style?: StyleProp<ViewStyle> }) => {
   const theme = useTheme();
   const sheet = themed(theme);

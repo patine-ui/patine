@@ -45,7 +45,7 @@ export const stackRows = (heights: readonly number[], start: number, gap: number
 /** The row at `y`, or -1. */
 export const rowAt = (layouts: readonly RowLayout[], y: number) => layouts.findIndex((row) => y >= row.y && y < row.y + row.height);
 
-/** Where the carried row would land: a neighbour gives way once the edge coming at it passes its middle. */
+/** Where the carried row would land: a neighbor gives way once the edge coming at it passes its middle. */
 export const dropIndex = (layouts: readonly RowLayout[], from: number, offset: number) => {
   'worklet';
   const row = layouts[from];

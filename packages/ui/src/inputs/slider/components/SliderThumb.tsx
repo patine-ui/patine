@@ -8,7 +8,7 @@ import { styles, themed } from '@/inputs/slider/slider.styles';
 import type { SliderThumbProps } from '@/inputs/slider/slider.types';
 import { getThumbBox } from '@/inputs/slider/slider.utils';
 
-/** A solid dot centred on its value, larger while held. It takes keys and screen-reader steps; touches go to the track under it. */
+/** A solid dot centered on its value, larger while held. It takes keys and screen-reader steps; touches go to the track under it. */
 export const SliderThumb = ({ thumb, geometry: { look, span, inset, rtl }, hover, theme, slots, testID }: SliderThumbProps) => {
   const { focusVisible, onFocus, onBlur } = useFocusVisible();
   const ride = useRideStyle(thumb.at, {

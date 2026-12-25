@@ -26,7 +26,7 @@ export const fractionToValue = (fraction: number, min: number, max: number, step
 /** How far an arrow key or a screen reader's step moves: one step, or a hundredth of a continuous range. */
 export const getKeyStep = (min: number, max: number, step: number) => (step > 0 ? step : (max - min) * CONTINUOUS_STEP_FRACTION);
 
-/** A thumb's centre, px from the track's start: `inset` in from either end, where it stops. */
+/** A thumb's center, px from the track's start: `inset` in from either end, where it stops. */
 export const getThumbOffset = (fraction: number, width: number, inset: number) => inset + fraction * Math.max(0, width - 2 * inset);
 
 /** The thumb a touch at `fraction` grabs: the nearest, or on a tie (thumbs stacked) the one on the touch's side. */
@@ -38,7 +38,7 @@ export const nearestThumb = (fractions: readonly number[], fraction: number) => 
   return toSecond < toFirst || (toSecond === toFirst && fraction >= second) ? 1 : 0;
 };
 
-/** Moves one thumb, kept between its neighbours so a range's start never passes its end. */
+/** Moves one thumb, kept between its neighbors so a range's start never passes its end. */
 export const moveThumb = (values: readonly number[], index: number, next: number) =>
   values.map((v, i) => (i === index ? clamp(next, values[index - 1] ?? -Infinity, values[index + 1] ?? Infinity) : v));
 
@@ -53,7 +53,7 @@ export const formatSliderValue = (value: number, step: number) => String(roundTo
 const isActiveAt = (x: number, thumbs: readonly number[], range: boolean) =>
   range ? x >= (thumbs[0] ?? 0) && x <= (thumbs[1] ?? 0) : x <= (thumbs[0] ?? 0);
 
-/** Dots on the track: one per step with `showSteps` (unless they'd run together), or the `marks`. None under a thumb's centre. */
+/** Dots on the track: one per step with `showSteps` (unless they'd run together), or the `marks`. None under a thumb's center. */
 export const getMarks = ({ min, max, step, width, inset, thumbs, range, showSteps, custom }: MarkOptions): SliderMark[] => {
   const count = step > 0 ? Math.floor((max - min) / step) : 0;
   const steps = showSteps && count > 0 && (width - 2 * inset) / count >= MIN_MARK_SPACING;
@@ -104,7 +104,7 @@ export const getMarkLabels = (
     ];
   });
 
-/** A thumb's box with its value at the track's start: `inset` in, centred in the 44pt touch area. */
+/** A thumb's box with its value at the track's start: `inset` in, centered in the 44pt touch area. */
 export const getThumbBox = (inset: number, width: number, height: number) => ({
   start: inset - width / 2,
   top: (MIN_TOUCH_TARGET - height) / 2,
@@ -113,14 +113,14 @@ export const getThumbBox = (inset: number, width: number, height: number) => ({
   borderRadius: width / 2,
 });
 
-/** The rail, centred in the 44pt touch area. */
+/** The rail, centered in the 44pt touch area. */
 export const getRailBox = (trackHeight: number) => ({
   top: (MIN_TOUCH_TARGET - trackHeight) / 2,
   height: trackHeight,
   borderRadius: trackHeight / 2,
 });
 
-/** A step mark, centred on the track. */
+/** A step mark, centered on the track. */
 export const getMarkBox = (x: number, size: number, trackHeight: number) => ({
   start: x - size / 2,
   top: (trackHeight - size) / 2,
@@ -129,11 +129,11 @@ export const getMarkBox = (x: number, size: number, trackHeight: number) => ({
   borderRadius: size / 2,
 });
 
-/** The value bubble, centred over its thumb with the value at the track's start. */
+/** The value bubble, centered over its thumb with the value at the track's start. */
 export const getValueLabelPlace = (inset: number, thumbHeight: number) => ({
   start: inset - VALUE_LABEL_BOX_WIDTH / 2,
   bottom: (MIN_TOUCH_TARGET + thumbHeight) / 2 + VALUE_LABEL_GAP,
 });
 
-/** A mark's label, centred under it. */
+/** A mark's label, centered under it. */
 export const getMarkLabelPlace = (x: number) => ({ start: x - MARK_LABEL_BOX_WIDTH / 2 });

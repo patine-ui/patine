@@ -14,7 +14,7 @@ interface Point {
 
 export const clampScale = (scale: number) => clamp(scale, 1, ZOOM.max);
 
-/** How far a zoomed image can move from centre before its edge leaves the frame's edge. */
+/** How far a zoomed image can move from center before its edge leaves the frame's edge. */
 export const maxPan = (scale: number, size: number) => Math.max(0, (size * scale - size) / 2);
 
 /** The pan held inside the frame. */
@@ -29,7 +29,7 @@ export const clampPan = (state: ZoomState, size: Size): ZoomState => {
   };
 };
 
-/** Zooms to `scale` keeping `focal` (from the frame's centre) still under the finger, then holds the pan in the frame. */
+/** Zooms to `scale` keeping `focal` (from the frame's center) still under the finger, then holds the pan in the frame. */
 export const zoomAround = (from: ZoomState, scale: number, focal: Point, size: Size): ZoomState => {
   const next = clampScale(scale);
   const ratio = next / from.scale;
@@ -68,5 +68,5 @@ export const shouldDismiss = (dy: number, vy: number) => dy > DISMISS.distance |
 /** The top bar clears the status bar. */
 export const getBarInset = (top: number) => ({ paddingTop: top });
 
-/** A centred counter sits below the status bar, `gap` down. */
+/** A centered counter sits below the status bar, `gap` down. */
 export const getCounterPlace = (top: number, gap: number) => ({ top: top + gap });

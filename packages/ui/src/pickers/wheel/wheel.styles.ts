@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   separator: { justifyContent: 'center', paddingHorizontal: 2 },
 });
 
-/** The selection band, rows, labels and the ring around the chosen row in the theme's colours. */
+/** The selection band, rows, labels and the ring around the chosen row in the theme's colors. */
 export const themed = createStyles((t) => ({
   indicator: { borderRadius: t.radius.md, backgroundColor: t.colors.indicator, marginHorizontal: t.spacing.xs },
   row: { paddingHorizontal: t.spacing.sm },

@@ -40,7 +40,7 @@ const ARRIVE_FROM = 6;
 /** The size it grows from, out of the point facing the trigger. */
 const ARRIVE_SCALE = 0.94;
 
-/** Where the panel arrives from on each side: out of the trigger, towards where it settles. */
+/** Where the panel arrives from on each side: out of the trigger, toward where it settles. */
 export const PANEL_FROM: Record<PopoverSide, { x?: number; y?: number; scaleFrom: number }> = {
   top: { y: ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
   bottom: { y: -ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },

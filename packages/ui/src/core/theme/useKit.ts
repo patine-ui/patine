@@ -16,7 +16,7 @@ const inkOf = (theme: Theme) => {
   return ink;
 };
 
-/** A piece's colours in the app's theme. `accent` is a name of the kit's or any colour; left out, the theme's primary. */
+/** A piece's colors in the app's theme. `accent` is a name of the kit's or any color; left out, the theme's primary. */
 export const useKit = (accent?: KitColor) => {
   const theme = useTheme();
   // The kit's own entry, so that a changed one reaches the pieces.

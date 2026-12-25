@@ -27,7 +27,7 @@ export interface ActionSheetAction {
   shortcut?: string;
   /** A line above it, to set it apart from the ones before */
   separator?: boolean;
-  /** Drawn in the theme's `danger` colour, for Delete and the like */
+  /** Drawn in the theme's `danger` color, for Delete and the like */
   destructive?: boolean;
   disabled?: boolean;
   /** Actions sharing a group are gathered under its heading, in the order the groups first appear */

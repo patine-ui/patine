@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   quickCells: { justifyContent: 'space-around', flex: 1 },
 });
 
-/** The calendar's header, grid cells and days in the theme's colours. */
+/** The calendar's header, grid cells and days in the theme's colors. */
 export const themed = createStyles((t) => ({
   container: { paddingVertical: t.spacing.sm },
   expandableContainer: { paddingTop: t.spacing.sm },

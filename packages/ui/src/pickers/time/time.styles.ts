@@ -80,7 +80,7 @@ export const styles = StyleSheet.create({
   },
 });
 
-/** The clock, dial, fields, period toggle, panels and range ends in the theme's colours and spacing. */
+/** The clock, dial, fields, period toggle, panels and range ends in the theme's colors and spacing. */
 export const themed = createStyles((t) => ({
   clock: { gap: t.spacing.lg, paddingVertical: t.spacing.md },
   gapXs: { gap: t.spacing.xs },

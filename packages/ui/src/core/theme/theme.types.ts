@@ -56,7 +56,7 @@ export interface Theme {
     onMedia: string;
     /** A see-through band over media that keeps `onMedia` text readable */
     scrim: string;
-    /** A slider's or colour picker's thumb, as iOS draws it: the same in light and dark */
+    /** A slider's or color picker's thumb, as iOS draws it: the same in light and dark */
     knob: string;
     /** Filled rating stars */
     rating: string;
@@ -68,8 +68,8 @@ export interface Theme {
     mediaTrack: string;
   };
   /**
-   * Data colours for charts, in the order series should take them: eight hues from the Okabe–Ito colour-blind-safe palette,
-   * tuned to read on this scheme's background. `theme.chart[i % theme.chart.length]` colours series `i`.
+   * Data colors for charts, in the order series should take them: eight hues from the Okabe–Ito color-blind-safe palette,
+   * tuned to read on this scheme's background. `theme.chart[i % theme.chart.length]` colors series `i`.
    */
   chart: ChartPalette;
   radius: { sm: number; md: number; lg: number; full: number; sheet: number };
@@ -144,5 +144,5 @@ export interface PatineProviderProps {
 /** Which way text runs. */
 export type LayoutDirection = 'ltr' | 'rtl';
 
-/** Eight chart series colours, in order. */
+/** Eight chart series colors, in order. */
 export type ChartPalette = readonly [string, string, string, string, string, string, string, string];

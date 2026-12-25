@@ -2,13 +2,13 @@ import type { TextStyle, ViewStyle } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
 
-/** A fill in a runtime colour: an app's or a data colour, never a theme one (those go through createStyles). */
+/** A fill in a runtime color: an app's or a data color, never a theme one (those go through createStyles). */
 export const fillOf = (color: string): ViewStyle => ({ backgroundColor: color });
 
-/** A stroke in a runtime colour. */
+/** A stroke in a runtime color. */
 export const strokeOf = (color: string): ViewStyle => ({ borderColor: color });
 
-/** Text in a runtime colour. */
+/** Text in a runtime color. */
 export const inkOf = (color: string): TextStyle => ({ color });
 
 /** A runtime height. */

@@ -9,7 +9,7 @@ import type { Rect } from '@/core/core.types';
  */
 export const flipScrollX = (x: number, max: number) => (IS_WEB ? 0 - x : max - x);
 
-/** Whether a scroll view's content is a column with a widest width, centred in it. */
+/** Whether a scroll view's content is a column with a widest width, centered in it. */
 export const isCentredColumn = (style: ViewStyle | null | undefined) => style?.maxWidth !== undefined && style.alignSelf === 'center';
 
 /** What a field and the scroll view around it answer as host nodes (React Native 0.82 and later). */

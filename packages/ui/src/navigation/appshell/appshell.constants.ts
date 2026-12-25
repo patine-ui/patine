@@ -53,7 +53,7 @@ export const APPSHELL_LOOK = {
 /** The labels leave at once and come back once there's room for them, in ms. */
 export const LABEL_DELAY_MS = 80;
 
-/** The rail's tooltips: this long before the first, none between neighbours, in ms. */
+/** The rail's tooltips: this long before the first, none between neighbors, in ms. */
 export const TIP_DELAY_MS = 400;
 
 export const DEFAULT_SHORTCUT = 'mod+b';

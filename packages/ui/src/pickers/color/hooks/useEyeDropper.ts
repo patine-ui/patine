@@ -4,7 +4,7 @@ import { useHydrated } from '@/core/hooks/useHydrated';
 import { getEyeDropper } from '@/pickers/color/color.utils';
 
 /**
- * Picks a colour from the screen with the browser's eyedropper, or null where the browser has none. It covers the whole screen, so only a
+ * Picks a color from the screen with the browser's eyedropper, or null where the browser has none. It covers the whole screen, so only a
  * person's own press opens it: a mouse, a finger, a key or a screen reader, never a click a script made.
  */
 export const useEyeDropper = (onPick: (color: string) => void) => {

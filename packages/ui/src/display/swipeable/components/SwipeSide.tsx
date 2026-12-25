@@ -32,7 +32,7 @@ export const SwipeBar = ({ row, way, start, theme }: MarkProps) => {
   );
 };
 
-/** What the bar becomes under a mouse: a chip for each action, in its colour. */
+/** What the bar becomes under a mouse: a chip for each action, in its color. */
 export const SwipeChips = ({ row, way, start, theme, actions }: MarkProps & { actions: readonly SwipeAction[] }) => {
   const { chips } = useSwipeSide(row, way, { rest: theme.colors.handle, holding: theme.colors.primary });
   return (

@@ -8,8 +8,8 @@ import type { GradientProps } from '@/pickers/color/color.types';
 import { getGradientFill, toSlices } from '@/pickers/color/color.utils';
 
 /**
- * Colours that run into each other, filling the view around it: from left to right, or from the top down. The browser draws
- * it as one fill; a phone draws a slice of solid colour for each. Drawn again for other colours only.
+ * Colors that run into each other, filling the view around it: from left to right, or from the top down. The browser draws
+ * it as one fill; a phone draws a slice of solid color for each. Drawn again for other colors only.
  */
 export const Gradient = memo(({ colors, down = false }: GradientProps) => (
   <View style={[down ? styles.layerColumn : styles.layerRow, IS_WEB && getGradientFill(colors, down)]}>

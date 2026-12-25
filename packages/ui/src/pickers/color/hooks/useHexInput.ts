@@ -4,7 +4,7 @@ import { normalizeHex } from '@/pickers/color/color.utils';
 
 const FULL_HEX = /^#?([0-9a-f]{6}|[0-9a-f]{8})$/i;
 
-/** The hex field's text: the colour, or what's being typed. Six or eight digits apply as typed; a short code like 'f80' on leaving the field. */
+/** The hex field's text: the color, or what's being typed. Six or eight digits apply as typed; a short code like 'f80' on leaving the field. */
 export const useHexInput = (color: string, onValueChange: (color: string) => void) => {
   const [typed, setTyped] = useState<string | null>(null);
   return {

@@ -53,7 +53,7 @@ export const CELL_FEEL = { rise: 0, lift: 0.03, give: 0.06 } as const;
 export const DIAL_SIZE = 256;
 /** A number's circle, and the selector at the end of the hand. */
 export const DIAL_NUMBER_SIZE = 44;
-/** From the dial's centre to the outer and (24h) inner ring of numbers. */
+/** From the dial's center to the outer and (24h) inner ring of numbers. */
 export const DIAL_OUTER_RADIUS = 104;
 export const DIAL_INNER_RADIUS = 66;
 export const DIAL_HAND_WIDTH = 2;

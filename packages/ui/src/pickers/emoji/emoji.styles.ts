@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
   empty: { alignItems: 'center' },
 });
 
-/** The picker's header, category bar, tabs and skin-tone menus in the theme's colours. */
+/** The picker's header, category bar, tabs and skin-tone menus in the theme's colors. */
 export const themed = createStyles((t) => ({
   container: { backgroundColor: t.colors.background },
   list: { paddingHorizontal: t.spacing.xs },

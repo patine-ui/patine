@@ -7,7 +7,7 @@ export const StateContext = createContext<AppShellState | null>(null);
 export const ShellContext = createContext<ShellInfo | null>(null);
 export const PanelContext = createContext<PanelInfo | null>(null);
 export const MarkerContext = createContext<SidebarMarker | null>(null);
-/** Inside a labelled group or under another row, where rows are shorter. */
+/** Inside a labeled group or under another row, where rows are shorter. */
 export const SubContext = createContext(false);
 
 const inside = <T>(value: T | null): T => {

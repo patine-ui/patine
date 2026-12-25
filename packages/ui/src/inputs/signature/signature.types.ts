@@ -23,7 +23,7 @@ export interface SignaturePadProps extends ThemableProps {
   onBegin?: () => void;
   /** The pen lifts */
   onEnd?: () => void;
-  /** Default: the theme's text colour */
+  /** Default: the theme's text color */
   strokeColor?: string;
   /** The line at an easy pace, in points: it's thicker where the pen is slow and thinner where it's fast. Default: 3 */
   strokeWidth?: number;

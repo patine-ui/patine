@@ -39,7 +39,7 @@ export interface QRCodeProps extends ThemableProps {
   backgroundColor?: string;
   /** The margin around the code, in modules. Default: 4, as the spec asks */
   quietZone?: number;
-  /** Shown in the centre over a plate in `backgroundColor`, with the modules under it cleared */
+  /** Shown in the center over a plate in `backgroundColor`, with the modules under it cleared */
   logo?: React.ReactNode;
   /** The logo plate's share of the code's width, up to 0.3. Default: 0.22 */
   logoSize?: number;

@@ -164,7 +164,7 @@ export interface DialNumber {
   /** An hour of the day (12h: 1–12) or a minute */
   value: number;
   label: string;
-  /** The number's centre on the dial */
+  /** The number's center on the dial */
   x: number;
   y: number;
   /** On the inner ring of a 24h dial */

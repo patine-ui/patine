@@ -12,7 +12,7 @@ import type { RangeEndsProps } from '@/pickers/time/time.types';
 
 type RangeEndItem = RangeEndsProps['items'][number];
 
-/** Start and End as large time boxes side by side, labelled above. */
+/** Start and End as large time boxes side by side, labeled above. */
 export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPicker, testID }: RangeEndsProps) => {
   const words = useLabels();
   const [start, end] = items;

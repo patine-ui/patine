@@ -57,9 +57,9 @@ export interface HingeViewProps {
   /** Fills the box it covers, so give `style` the size */
   cover: ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** The cover's shade as it leans: its colour and corners */
+  /** The cover's shade as it leans: its color and corners */
   shadeStyle?: StyleProp<ViewStyle>;
-  /** The shadow the cover throws on what is under: its colour and corners */
+  /** The shadow the cover throws on what is under: its color and corners */
   castStyle?: StyleProp<ViewStyle>;
   /** What is under the cover */
   children: ReactNode;
