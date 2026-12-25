@@ -202,7 +202,7 @@ const sectionsOf = (page) => {
 
 /** The sections of each view, in the order an agent needs them. By default: how to have it, how to write it, what it takes. */
 const VIEWS = {
-  summary: ['Install', 'AI instructions', 'The views', 'Parts', 'Props', 'Types'],
+  summary: ['When to use', 'When not to use', 'Install', 'AI instructions', 'The views', 'Parts', 'Props', 'Types'],
   props: ['Props', 'Types'],
   examples: ['Examples', 'Parts', 'Customize', 'Customise', 'Use it in your app', 'Make it yours'],
 };

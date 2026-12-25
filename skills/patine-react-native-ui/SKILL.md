@@ -12,11 +12,13 @@ metadata:
 
 ## The loop
 
-1. **Find.** [references/index.md](references/index.md) lists every component by import path. With the `patine` MCP server, `search_docs` finds them from a task ("date range with a minimum stay").
-2. **Read the props** of every component you'll use, before you write: `references/<path>.md` ([references/date.md](references/date.md) for `DatePickerField`), or `get_component_docs`, which adds examples and rules. For a page in full, `grep -n "^## Date Picker$" node_modules/patine-ui/llms-full.txt` and read on from that line. Never read that file whole: it's over 1 MB.
-3. **Write the screen.**
-4. **Check it:** the MCP tool `check`, or `npx -y @patine-ui/mcp check src/screens/Home.tsx`. Fix each error by its `Fix:` line and run it again until it's clean. Then `npx tsc --noEmit`.
-5. **Look at it**, in light and dark, on the platforms the project ships to. A clean check can't see the layout.
+1. **Settle what it is.** Which screen, for whom, the one thing they must see, and what each control does. No brand color in the project? Ask for one, and make the theme first: `make_theme`, or the `patine-theme` skill. The default look is where generated apps look alike.
+2. **Start from a whole screen.** With the `patine` MCP server, `get_recipe` ("settings", "log in", "chat") gives one with its loading, empty and failed states and its wide layout. Change it to fit; don't start from nothing.
+3. **Find.** [references/index.md](references/index.md) lists every component by import path. With the `patine` MCP server, `search_docs` finds them from a task ("date range with a minimum stay").
+4. **Read the props** of every component you'll use, before you write: `references/<path>.md` ([references/date.md](references/date.md) for `DatePickerField`), or `get_component_docs`, which adds examples and rules and takes several names in one call. For a page in full, `grep -n "^## Date Picker$" node_modules/patine-ui/llms-full.txt` and read on from that line. Never read that file whole: it's over 1 MB.
+5. **Write the screen.**
+6. **Check it:** the MCP tool `check`, or `npx -y @patine-ui/mcp check src/screens/Home.tsx`. Fix each error and warning by its `Fix:` line and run it again until it's clean. Then `npx tsc --noEmit`.
+7. **Look at it**, in light and dark, narrow and wide, on the platforms the project ships to. A clean check can't see the layout.
 
 If the installed version differs from these references, the project wins: `node_modules/patine-ui/lib/**/*.d.ts` has every prop with a comment.
 
@@ -99,6 +101,14 @@ In your own styles, `const { colors, spacing } = useTheme()`. Change the look on
 **Sound and haptics are built in.** Components tick, click and tap by themselves, so never call `Haptics` in `onValueChange` or `onValueChanging`: it would be felt twice. Sounds are off by default: in a browser `feedback={{ sound: true }}` on `PatineProvider` turns them on, and most web apps should stay silent. A phone's haptics need only `npx expo install expo-haptics`: Patine finds it, so write no code for it. `playHaptic` in `PatineProvider`'s `feedback` replaces it, and a phone's sounds stay off until `feedback` has a `playSound`. `feedback={false}` on a button or the provider turns them off; your own components call `giveFeedback('press')` from `patine-ui/core`.
 
 **Safe areas are the app's.** Patine doesn't add them around a screen: use `useSafeAreaInsets()` from `react-native-safe-area-context` (Expo Router has it; otherwise add the package). Its own sheets, bars and overlays handle theirs.
+
+## Finished means
+
+- **Every control does its thing.** A row that only shows a toast with its own name, or a switch nobody reads, isn't done. Build it, take it from the screen's props, or leave it out and say so. A dark mode choice goes to `colorScheme` on `PatineProvider`.
+- **Every state is there:** loading (`Skeleton`), empty and nothing found (`EmptyState`), failed (`Alert` with a retry). Deleting is undone from a toast, or asked first (`AlertDialog`).
+- **The page is painted:** `<Box flex={1} background="background">` at the root. Without it, dark mode puts light text on a white window.
+- **Wide is another layout,** not a stretched one: `Container` stops the content, `AppShell` moves the navigation to the side, two panes from 840.
+- **It belongs to this app:** its own theme, words only it would say, and no big icon in a circle over a centered slogan.
 
 ## Patine Pro
 

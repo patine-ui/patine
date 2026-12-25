@@ -2,7 +2,7 @@
   "name": "@patine-ui/mcp",
   "version": "0.0.0",
   "mcpName": "io.github.patine-ui/patine",
-  "description": "MCP server that lets Claude Code, Cursor and other coding agents search the patine-ui docs and icons for the version in your project.",
+  "description": "MCP server that gives Claude Code, Cursor and other coding agents whole React Native screens, themes, props and design guides for the patine-ui in your project, and checks what they wrote.",
   "license": "MIT",
   "author": "Patine UI <support@patine.dev>",
   "homepage": "https://patine.dev/docs/resources/mcp",
@@ -35,6 +35,7 @@
   "files": [
     "src",
     "!src/**/*.test.js",
+    "skills",
     "README.md",
     "LICENSE"
   ],

@@ -98,6 +98,9 @@ describe('handle', () => {
 
   it('lists the tools', () => {
     expect(call('tools/list').result.tools.map((t) => t.name)).toEqual([
+      'get_recipe',
+      'make_theme',
+      'get_design_guide',
       'list_components',
       'get_component_docs',
       'search_docs',
@@ -139,7 +142,8 @@ describe('handle', () => {
     const page = (args) =>
       call('tools/call', { name: 'get_component_docs', arguments: { name: 'Button', ...args } }).result.content[0].text;
     expect(page()).toContain('`variant`');
-    expect(page()).toContain('Not shown: When to use, Examples.');
+    expect(page()).toContain('Not shown: Examples.');
+    expect(page()).toContain('- To save.');
     expect(page()).not.toContain('A long example.');
     expect(page({ view: 'examples' })).toContain('A long example.');
     expect(page({ view: 'full' })).toContain('- To save.');
@@ -150,6 +154,33 @@ describe('handle', () => {
     expect(isError).toBe(false);
     expect(content[0].text).toContain('`npx @patine-ui/cli add bank`');
     expect(content[0].text).toContain("import { BankScreen } from '@/components/patine/bank'");
+  });
+
+  it('opens several components in one call, and says which it does not know', () => {
+    const { content, isError } = call('tools/call', { name: 'get_component_docs', arguments: { name: 'Button, Buton, Theming' } }).result;
+    expect(isError).toBe(false);
+    expect(content[0].text).toContain('# Button');
+    expect(content[0].text).toContain('No page named "Buton". Did you mean Button?');
+    expect(content[0].text).toContain('# Theming');
+  });
+
+  it('finds the icons of a whole screen in one call', () => {
+    const found = call('tools/call', { name: 'search_icons', arguments: { query: 'notification, delete, zzzz' } }).result.content[0].text;
+    expect(found).toContain('## notification\n- bell');
+    expect(found).toContain('## delete\n- ');
+    expect(found).toContain('No icon matched "zzzz"');
+  });
+
+  it('gives a recipe, a theme and a design guide, or says what there is', () => {
+    const answer = (name, args) => call('tools/call', { name, arguments: args }).result;
+    expect(answer('get_recipe', { screen: 'log in' }).content[0].text).toContain('title="sign-in.tsx"');
+    expect(answer('get_recipe', { screen: 'spaceship' })).toMatchObject({ isError: true });
+    expect(answer('get_recipe', { screen: 'spaceship' }).content[0].text).toContain('- paywall:');
+    expect(answer('make_theme', { brand: '#2F5BEA' }).content[0].text).toContain('title="theme.ts"');
+    expect(answer('make_theme', { brand: 'blue' })).toMatchObject({ isError: true });
+    expect(answer('get_design_guide', { topic: 'cooking' }).content[0].text).toContain('- motion:');
+    // The names every object has are not topics.
+    expect(answer('get_design_guide', { topic: 'constructor' })).toMatchObject({ isError: true });
   });
 
   it('checks nothing without a path, and says when a path is wrong', () => {
