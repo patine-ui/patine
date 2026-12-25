@@ -58,6 +58,7 @@ export { useDragClick } from './hooks/useDragClick';
 export { useDragGesture } from './hooks/useDragGesture';
 export { useEaseTo } from './hooks/useEaseTo';
 export { useFan, useFanItem } from './hooks/useFan';
+export { useFieldInView } from './hooks/useFieldInView';
 export { useFlip } from './hooks/useFlip';
 export { useGlide } from './hooks/useGlide';
 export { type GlideDrag, useGlideDrag } from './hooks/useGlideDrag';

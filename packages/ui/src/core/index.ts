@@ -66,6 +66,7 @@ export {
   useCycle,
   useFan,
   useFanItem,
+  useFieldInView,
   useFlip,
   useGlowStyle,
   useHinge,
