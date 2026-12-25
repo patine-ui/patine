@@ -8,7 +8,7 @@
   "rules": [
     "Start a screen from a finished one: the MCP tool get_recipe has settings, list, detail, form, sign-in, onboarding, paywall, chat, dashboard, checkout and the app's root. make_theme turns a brand color into a light and a dark theme.",
     "After writing a screen, run npx -y @patine-ui/mcp check <file>: it reports props, values and imports that don't exist in the installed version, with the fix.",
-    "Install patine-ui. It has no native code of its own and two peers, react-native-reanimated and react-native-gesture-handler, which Expo already ships, so it works in Expo Go without a rebuild. It needs React 19 and React Native 0.86 to 0.88 (Expo SDK 58).",
+    "Install patine-ui. It has no native code of its own and two peers, react-native-reanimated and react-native-gesture-handler, which Expo ships, so it works in Expo Go without a rebuild. It needs React 19 and React Native 0.86 to 0.89 (Expo SDK 58 or 59).",
     "With Vite, alias react-native to a small shim that re-exports react-native-web, define __DEV__ and global, and put .web.* extensions first; the full vite.config.ts and the Vitest lines are on patine.dev/docs/getting-started/installation#vite.",
     "Every name is exported from 'patine-ui'. In a native app, the component's own path, such as 'patine-ui/date', keeps the bundle small.",
     "Names and props follow shadcn/ui: variant, size, checked + onCheckedChange, value + onValueChange, and composed parts like Card + CardHeader + CardTitle.",

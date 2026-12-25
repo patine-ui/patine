@@ -24,7 +24,7 @@ If the installed version differs from these references, the project wins: `node_
 
 ## Set up
 
-It needs React 19 and React Native 0.86 to 0.88 (Expo SDK 58).
+It needs React 19 and React Native 0.86 to 0.89 (Expo SDK 58 or 59).
 
 ```sh
 npx expo install patine-ui react-native-reanimated react-native-gesture-handler react-native-worklets

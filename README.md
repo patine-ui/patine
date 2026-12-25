@@ -278,10 +278,10 @@ A few live alongside related components: `PhoneField` is in `country`, `TimeRang
 | | Version |
 |---|---|
 | `react` | 19 or later |
-| `react-native` | 0.86 to 0.88 (New Architecture), what Reanimated 4.7 supports |
-| `react-native-reanimated` | 4.7.1 or later |
+| `react-native` | 0.86 to 0.89 (New Architecture) |
+| `react-native-reanimated` | 4.7.1 or later: 4.7 for React Native 0.86 to 0.88, 4.8 for 0.89 |
 | `react-native-gesture-handler` | 3.3 or later |
-| Expo | SDK 58, including Expo Go |
+| Expo | SDK 58 or 59, including Expo Go |
 | `react-native-web` | Supported |
 
 No other dependencies, and no Skia.

@@ -16,7 +16,7 @@ The app works on every commit. The old library leaves last. Never rewrite everyt
 grep -rhoE "from '[^'.][^']*'" src app --include='*.tsx' | sort | uniq -c | sort -rn | head -30
 ```
 
-Write down which components come from the old library and how often each is used, the versions of `react-native` and `expo`, and where the old theme is. Patine needs React Native 0.86 to 0.88 with React 19. On an older one, stop and say so: updating Expo is its own task, before this one.
+Write down which components come from the old library and how often each is used, the versions of `react-native` and `expo`, and where the old theme is. Patine needs React Native 0.86 to 0.89 with React 19. On an older one, stop and say so: updating Expo is its own task, before this one.
 
 ## 2. Both side by side
 
