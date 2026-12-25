@@ -132,7 +132,7 @@ export const BasicsScreen = () => {
         </Alert>
         <Alert variant="success">
           <AlertTitle>Payment received</AlertTitle>
-          <AlertDescription>Your Pro licence is on its way.</AlertDescription>
+          <AlertDescription>Your Pro license is on its way.</AlertDescription>
         </Alert>
         <Alert variant="destructive" live={false}>
           <AlertTitle>Payment failed</AlertTitle>

@@ -80,7 +80,7 @@ export const AppShellDemo = (props: DemoProps) => {
       nav={NAV}
       value={place}
       onValueChange={setPlace}
-      sidebarHeader={<AppShellBrand mark={<Icon name="layers" size={18} />} title="Harbour" subtitle="Six people" />}
+      sidebarHeader={<AppShellBrand mark={<Icon name="layers" size={18} />} title="Harbor" subtitle="Six people" />}
       sidebarFooter={
         <AppShellAccount
           name="Ana Ribeiro"

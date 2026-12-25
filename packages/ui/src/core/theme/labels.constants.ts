@@ -125,7 +125,7 @@ export const DEFAULT_LABELS: Labels = {
     hex: 'Hex',
     copy: 'Copy',
     copied: 'Copied',
-    eyedropper: 'Pick a colour from the screen',
+    eyedropper: 'Pick a color from the screen',
   },
   invalid: 'Invalid',
   today: 'Today',
