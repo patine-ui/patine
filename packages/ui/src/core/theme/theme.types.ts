@@ -29,7 +29,7 @@ export interface Theme {
      * `primary` and not this gets `primary` itself where it reads at 4.5:1, or else its nearest shade that does
      */
     primaryText: string;
-    /** Soft primary tint: range fill, selected row background */
+    /** Soft primary tint: range fill, selected row background. An app that sets `primary` and not this gets `primary`, faint */
     primaryMuted: string;
     border: string;
     /** The edge of a control that must be seen to be used, such as an unchecked checkbox: 3:1 against the background */

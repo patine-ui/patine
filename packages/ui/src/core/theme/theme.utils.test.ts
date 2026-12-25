@@ -1,7 +1,17 @@
 import { I18nManager } from 'react-native';
 
 import { darkTheme, lightTheme } from './theme.constants';
-import { createStyles, createTheme, fontFace, getSystemDirection, mergeTheme, stepShadow, textStyle, trackingOf } from './theme.utils';
+import {
+  createStyles,
+  createTheme,
+  fontFace,
+  getSystemDirection,
+  mergeTheme,
+  stepShadow,
+  textStyle,
+  trackingOf,
+  withReadablePrimary,
+} from './theme.utils';
 
 describe('stepShadow', () => {
   it('steps along the elevation scale and stops at its ends', () => {
@@ -118,6 +128,15 @@ describe('a primary of the app', () => {
     expect(colors.primaryText).not.toBe(lime);
     const own = { primary: lime, onPrimary: '#222222', primaryText: '#333333' };
     expect(createTheme({ colors: own }).colors).toMatchObject(own);
+  });
+
+  it('brings its own soft tint, in a theme and in a scope inside one, unless the app sets it', () => {
+    const blue = { colors: { primary: '#3B82F6' } };
+    expect(createTheme(blue).colors.primaryMuted).toBe('#3B82F61A');
+    expect(createTheme(blue, darkTheme).colors.primaryMuted).toBe('#3B82F629');
+    const all = { primary: '#3B82F6', onPrimary: '#FFFFFF' };
+    expect(withReadablePrimary(mergeTheme(darkTheme, { colors: all }), { colors: all }).colors.primaryMuted).toBe('#3B82F629');
+    expect(createTheme({ colors: { ...all, primaryMuted: 'transparent' } }).colors.primaryMuted).toBe('transparent');
   });
 
   it('is its own text shade where it reads, and leaves a theme that sets none as it was', () => {

@@ -2,9 +2,9 @@ import { I18nManager, type ImageStyle, StyleSheet, type TextStyle, type ViewStyl
 
 import { FONT_PADDING, IS_WEB, PLATFORM, SYSTEM } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
-import { readableInk, readableShade } from '@/core/utils/color.utils';
+import { fade, readableInk, readableShade } from '@/core/utils/color.utils';
 import { clamp } from '@/core/utils/track.utils';
-import { darkTheme, lightTheme, SHADOW_LEVELS, TABULAR, TRACKING } from './theme.constants';
+import { darkTheme, lightTheme, PRIMARY_TINT, SHADOW_LEVELS, TABULAR, TRACKING } from './theme.constants';
 import type { FontRole, LayoutDirection, ShadowLevel, TextSize, TextWeight, Theme } from './theme.types';
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => {
@@ -35,19 +35,21 @@ export const withFill = <T extends DeepPartial<Theme> | undefined>(overrides: T)
 };
 
 /**
- * A theme whose `overrides` set `primary` alone keeps it readable: the ink on it and `primary` as text follow it, unless the
- * app sets those too. So a light brand color doesn't end up as light text on white.
+ * A theme whose `overrides` set `primary` alone follows it everywhere: its soft tint, the ink on it and `primary` as text, unless
+ * the app sets those too. So a light brand color doesn't end up as light text on white, nor a blue one on our lime tint.
  */
 export const withReadablePrimary = (theme: Theme, overrides: DeepPartial<Theme> | undefined): Theme => {
   const own = overrides?.colors;
-  if (!own?.primary || (own.onPrimary && own.primaryText)) return theme;
-  const { primary, onPrimary, primaryMuted, text, background, surface, sheet } = theme.colors;
+  if (!own?.primary || (own.onPrimary && own.primaryText && own.primaryMuted)) return theme;
+  const { primary, onPrimary, text, background, surface, sheet } = theme.colors;
+  const primaryMuted = own.primaryMuted ?? fade(primary, theme.dark ? PRIMARY_TINT.dark : PRIMARY_TINT.light);
   return {
     ...theme,
     colors: {
       ...theme.colors,
       onPrimary: own.onPrimary ?? readableInk(primary, onPrimary, [text, background]),
       primaryText: own.primaryText ?? readableShade(primary, text, [background, surface, sheet], primaryMuted),
+      primaryMuted,
     },
   };
 };
