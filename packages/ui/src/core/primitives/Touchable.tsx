@@ -75,7 +75,8 @@ export const Touchable = ({
   const styleFor = (state: PressableStateCallbackType): StyleProp<ViewStyle> => [
     !pressable && primStyles.still,
     disabled && cs.disabled,
-    focusRing && focus.focusVisible && ringStyle(theme.colors.primary),
+    // Where the focus came from code after a press, a browser would draw a ring of its own.
+    focusRing && (focus.focusVisible ? ringStyle(theme.colors.primary) : cs.noOutline),
     focusRing === 'inset' && focus.focusVisible && cs.insetRing,
     callerStyle(state),
   ];
