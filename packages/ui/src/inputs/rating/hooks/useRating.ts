@@ -10,7 +10,7 @@ import type { Theme } from '@/core/theme/theme.types';
 import { toFraction } from '@/core/utils/track.utils';
 import { DEFAULT_RATING_MAX, DEFAULT_RATING_SIZE, DEFAULT_RATING_STEP } from '@/inputs/rating/rating.constants';
 import type { RatingProps, RatingState } from '@/inputs/rating/rating.types';
-import { formatRating, getFills, isOnStars, ratingAt, stepRating } from '@/inputs/rating/rating.utils';
+import { fitSize, formatRating, getFills, isHugging, isOnStars, ratingAt, stepRating } from '@/inputs/rating/rating.utils';
 
 /**
  * The rating and what the row shows: a drag previews its value and commits on release, and on the web the pointer
@@ -21,7 +21,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const {
     max = DEFAULT_RATING_MAX,
     step = DEFAULT_RATING_STEP,
-    size = DEFAULT_RATING_SIZE,
+    size: asked = DEFAULT_RATING_SIZE,
     readOnly = false,
     disabled = false,
     formatValue = formatRating,
@@ -30,6 +30,8 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.rating;
   const gap = theme.spacing.xs;
+  const [room, setRoom] = useState(0);
+  const size = fitSize(asked, { gap, max }, room);
   const geometry = {
     size,
     gap,
@@ -90,6 +92,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
       fill,
     })),
     gap,
+    size,
     interactive,
     a11y: readOnly
       ? {
@@ -120,6 +123,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
     onLayout: (e: LayoutChangeEvent) => {
       pan.onLayout(e);
       width.current = e.nativeEvent.layout.width;
+      if (!isHugging(width.current, geometry)) setRoom(width.current);
     },
   };
 };

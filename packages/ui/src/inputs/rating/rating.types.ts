@@ -48,11 +48,15 @@ export interface RatingProps extends ThemableProps {
   testID?: string;
 }
 
-/** Where a star sits in the row, for turning a touch into a value. */
-export interface RatingGeometry {
+/** What makes the row's width. */
+export interface RatingRow {
   size: number;
   gap: number;
   max: number;
+}
+
+/** Where a star sits in the row, for turning a touch into a value. */
+export interface RatingGeometry extends RatingRow {
   step: number;
 }
 
@@ -67,6 +71,8 @@ export interface RatingItemState {
 export interface RatingState {
   items: RatingItemState[];
   gap: number;
+  /** What the items are drawn at: `size`, or less where they wouldn't all fit */
+  size: number;
   interactive: boolean;
   a11y: ViewProps;
   panHandlers?: GestureResponderHandlers;
