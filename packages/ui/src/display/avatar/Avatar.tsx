@@ -51,7 +51,7 @@ export const Avatar = ({
           <Text
             weight={AVATAR_LOOK.weight}
             color="primaryText"
-            maxFontSizeMultiplier={1}
+            allowFontScaling={false}
             style={getInitialsSize(side, AVATAR_LOOK.initials)}
             aria-hidden
           >

@@ -50,7 +50,7 @@ export const AvatarGroup = ({
             <Text
               weight={AVATAR_LOOK.weight}
               color="textSecondary"
-              maxFontSizeMultiplier={1}
+              allowFontScaling={false}
               style={[cs.ltr, getInitialsSize(side, AVATAR_LOOK.more)]}
             >
               {`+${more}`}
