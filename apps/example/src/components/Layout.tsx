@@ -39,7 +39,7 @@ export const Layout = ({ insets }: LayoutProps) => {
       <View style={styles.main}>
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           {wide ? null : (
-            <Pressable accessibilityRole="button" aria-label="DropdownMenu" onPress={() => setDrawerOpen(true)} style={styles.menuButton}>
+            <Pressable accessibilityRole="button" aria-label="Open menu" onPress={() => setDrawerOpen(true)} style={styles.menuButton}>
               <Text style={[styles.menuIcon, { color: colors.text }]}>{MENU_ICON}</Text>
             </Pressable>
           )}
