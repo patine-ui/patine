@@ -4,6 +4,7 @@ import {
   firstItemValue,
   getItemLabel,
   getLoopLayout,
+  getLtrRun,
   getRowFrames,
   getSettleResult,
   isNumericWheel,
@@ -177,6 +178,15 @@ describe('getRowFrames', () => {
     expect(translateY?.[2]).toBeCloseTo(-(translateY?.[4] ?? 0));
     expect(rotateX?.[2]).toBe('-20deg');
     expect(rotateX?.[4]).toBe('20deg');
+  });
+});
+
+describe('getLtrRun', () => {
+  it('is the columns that stay left to right, wherever they stand', () => {
+    const clock = { ltr: true };
+    expect(getLtrRun([{}, clock, clock, {}])).toEqual([1, 3]);
+    expect(getLtrRun([clock, clock])).toEqual([0, 2]);
+    expect(getLtrRun([{}, {}])).toEqual([0, 0]);
   });
 });
 

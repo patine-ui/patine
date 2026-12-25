@@ -7,6 +7,7 @@ import {
   getFirstDayOfWeek,
   getMonthNames,
   isBetweenDays,
+  isDayPeriodFirst,
   isOutOfRange,
   toDateKey,
   uses12HourClock,
@@ -78,4 +79,8 @@ describe('date utils', () => {
       Object.assign(Intl, { Locale });
     }
   });
+});
+
+it('knows where a language writes AM and PM', () => {
+  expect(['en-US', 'he', 'ar', 'ko', 'zh'].map(isDayPeriodFirst)).toEqual([false, false, false, true, true]);
 });

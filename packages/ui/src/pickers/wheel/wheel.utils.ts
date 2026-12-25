@@ -11,7 +11,16 @@ import {
   SETTLE_KIND,
   WHEEL_VARIANT,
 } from './wheel.constants';
-import type { MultiWheelPickerProps, RowFrames, SettleResult, WheelItem, WheelItemInput, WheelLayout, WheelVariant } from './wheel.types';
+import type {
+  ClockColumn,
+  MultiWheelPickerProps,
+  RowFrames,
+  SettleResult,
+  WheelItem,
+  WheelItemInput,
+  WheelLayout,
+  WheelVariant,
+} from './wheel.types';
 
 type Disableable = { disabled?: boolean };
 
@@ -160,6 +169,14 @@ export const resolveSeparator = (separator: MultiWheelPickerProps['separator'], 
   return node === undefined || node === false ? null : node;
 };
 
+/** Where the columns that read left to right in every language begin and end. */
+export const getLtrRun = (columns: ReadonlyArray<Pick<ClockColumn, 'ltr'>>): [from: number, to: number] => {
+  const from = columns.findIndex((column) => column.ltr);
+  if (from < 0) return [0, 0];
+  const length = columns.slice(from).findIndex((column) => !column.ltr);
+  return [from, length < 0 ? columns.length : from + length];
+};
+
 /** Label of the item holding `value`, or '' when none does. */
 export const getItemLabel = <T>(
   items: ReadonlyArray<WheelItemInput<T>>,
@@ -173,6 +190,9 @@ export const getItemHeight = (height: number) => ({ height });
 /** A column's share of the wheels: a fixed width, or its flex (1 by default). */
 export const getColumnBox = (width: number | undefined, flex: number | undefined) =>
   width !== undefined ? { width } : { flex: flex ?? 1 };
+
+/** What several columns weigh together. */
+export const getFlex = (columns: ReadonlyArray<{ flex?: number }>) => columns.reduce((sum, { flex = 1 }) => sum + flex, 0);
 
 /** Room above the first item and below the last, so both can reach the selection band. */
 export const getListPadding = (padding: number) => ({ paddingVertical: padding });

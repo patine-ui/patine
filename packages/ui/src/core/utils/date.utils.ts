@@ -170,3 +170,11 @@ export const getDayPeriods = (locale?: string): [string, string] => {
     );
   return [get(9, 'AM'), get(15, 'PM')];
 };
+
+/** Whether the locale writes AM or PM before the time, as Korean and Chinese do. */
+export const isDayPeriodFirst = (locale?: string): boolean =>
+  safe(() => {
+    const parts = fmt(locale, { hour: 'numeric', hour12: true }).formatToParts(new Date(2021, 0, 1, 9));
+    const period = parts.findIndex((p) => p.type === 'dayPeriod');
+    return period >= 0 && period < parts.findIndex((p) => p.type === 'hour');
+  }, false);

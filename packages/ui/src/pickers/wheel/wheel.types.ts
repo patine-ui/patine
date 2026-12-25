@@ -82,6 +82,9 @@ export type WheelColumn<T = any> = Omit<WheelPickerProps<T>, 'itemHeight' | 'vis
   suffix?: string;
 };
 
+/** A clock's own column, and not for apps: right to left, hours, minutes and seconds stay left to right together. */
+export type ClockColumn = WheelColumn & { ltr?: boolean };
+
 export type MultiWheelSlot = 'container' | 'indicator' | 'separator' | WheelPickerSlot;
 
 export interface MultiWheelPickerProps extends ThemableProps {

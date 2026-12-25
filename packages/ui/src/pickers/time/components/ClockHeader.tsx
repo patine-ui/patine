@@ -1,4 +1,5 @@
 import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
@@ -37,11 +38,13 @@ export const ClockHeader = ({ dial, theme, testID }: ClockPartProps) => {
 
   return (
     <View style={[styles.header, dial.typing && styles.headerTop, themed(theme).gapSm]}>
-      <ClockField field={CLOCK_MODE.hour} dial={dial} theme={theme} testID={testID} />
-      <Text theme={theme} size="xl" style={styles.fieldText}>
-        :
-      </Text>
-      <ClockField field={CLOCK_MODE.minute} dial={dial} theme={theme} testID={testID} />
+      <View style={[styles.header, cs.ltr, dial.typing && styles.headerTop, themed(theme).gapSm]}>
+        <ClockField field={CLOCK_MODE.hour} dial={dial} theme={theme} testID={testID} />
+        <Text theme={theme} size="xl" style={styles.fieldText}>
+          :
+        </Text>
+        <ClockField field={CLOCK_MODE.minute} dial={dial} theme={theme} testID={testID} />
+      </View>
       {dial.is12 ? (
         <View role="radiogroup" style={[styles.period, themed(theme).period]}>
           {period(false)}

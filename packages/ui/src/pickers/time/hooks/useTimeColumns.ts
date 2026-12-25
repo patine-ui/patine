@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { useLabels } from '@/core/theme/ThemeProvider';
-import { getDayPeriods } from '@/core/utils/date.utils';
+import { getDayPeriods, isDayPeriodFirst } from '@/core/utils/date.utils';
 import { DEFAULT_TIME_SEPARATOR, TIME_FORMAT } from '@/pickers/time/time.constants';
 import type { TimeColumnsOptions } from '@/pickers/time/time.types';
 import {
@@ -29,13 +29,14 @@ export const useTimeColumns = ({
   loop = true,
   padHours,
   dayPeriodLabels,
-  dayPeriodFirst = false,
+  dayPeriodFirst: dayPeriodFirstProp,
   separator = DEFAULT_TIME_SEPARATOR,
   testID,
 }: TimeColumnsOptions) => {
   const { time: columnNames } = useLabels();
   const is12 = is12HourFormat(format, locale);
   const periods = useMemo(() => dayPeriodLabels ?? getDayPeriods(locale), [dayPeriodLabels, locale]);
+  const dayPeriodFirst = useMemo(() => dayPeriodFirstProp ?? isDayPeriodFirst(locale), [dayPeriodFirstProp, locale]);
   const [minSecond, maxSecond] = getTimeBounds(minTime, maxTime);
 
   const columns = useMemo(() => {

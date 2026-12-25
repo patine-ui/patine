@@ -165,6 +165,7 @@ export const getTimeColumnSpecs = (params: {
   };
   const hour: TimeColumnSpec = {
     key: TIME_COLUMN.hour,
+    ltr: true,
     items: getHourItems({ is12, isPM, padHours, bounds }),
     value: is12 ? parts.hours % 12 : parts.hours,
     loop,
@@ -173,6 +174,7 @@ export const getTimeColumnSpecs = (params: {
   };
   const minute: TimeColumnSpec = {
     key: TIME_COLUMN.minute,
+    ltr: true,
     items: getMinuteItems(parts.hours, minuteInterval, bounds),
     value: parts.minutes,
     loop,
@@ -181,6 +183,7 @@ export const getTimeColumnSpecs = (params: {
   };
   const second: TimeColumnSpec = {
     key: TIME_COLUMN.second,
+    ltr: true,
     items: getSecondItems(secondInterval),
     value: parts.seconds,
     loop,

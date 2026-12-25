@@ -5,7 +5,7 @@ import type { Locale, SlotStyles, ThemableProps } from '@/core';
 import type { ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
-import type { MultiWheelSlot, WheelColumn, WheelVariant } from '@/pickers/wheel/wheel.types';
+import type { ClockColumn, MultiWheelSlot, WheelColumn, WheelVariant } from '@/pickers/wheel/wheel.types';
 import type { useClockDial } from './hooks/useClockDial';
 import type { CLOCK_MODE, TIME_COLUMN, TIME_DISPLAY, TIME_FORMAT, TIME_RANGE_END } from './time.constants';
 import type { getTimeRangeEndItems } from './time.utils';
@@ -45,7 +45,7 @@ export interface TimePickerProps extends ThemableProps {
   padHours?: boolean;
   /** Labels for AM/PM. Default: from locale */
   dayPeriodLabels?: [string, string];
-  /** Put AM/PM before the hours (e.g. zh, ko). Default: false */
+  /** Put AM/PM before the hours (e.g. zh, ko). Default: from locale */
   dayPeriodFirst?: boolean;
   /** Separator between columns. Default: ':' */
   separator?: React.ReactNode;
@@ -135,12 +135,13 @@ export type TimeColumnKey = ValueOf<typeof TIME_COLUMN>;
 
 /** A time wheel column before its change handlers are attached; `toPatch` maps a wheel value to the time parts it sets. */
 export type TimeColumnSpec = Omit<WheelColumn<number>, 'onValueChange' | 'onValueChanging' | 'key'> & {
+  ltr?: boolean;
   key: TimeColumnKey;
   toPatch: (value: number) => Partial<TimeParts>;
 };
 
 /** A column of cells to click on the web: a time or duration wheel column with its handler attached. */
-export type TimePanelColumn = Pick<WheelColumn<number>, 'items' | 'aria-label' | 'suffix' | 'testID'> & {
+export type TimePanelColumn = Pick<ClockColumn, 'items' | 'aria-label' | 'suffix' | 'ltr' | 'testID'> & {
   key: string;
   value?: number;
   onValueChange: (value: number) => void;
