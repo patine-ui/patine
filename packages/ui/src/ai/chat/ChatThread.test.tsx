@@ -1,6 +1,6 @@
-import { Text } from 'react-native';
+import { Keyboard, Text } from 'react-native';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { MessageBubble } from './Chat';
 import { ChatStatus } from './ChatStatus';
@@ -31,6 +31,27 @@ describe('ChatThread', () => {
     await fireEvent(thread, 'contentSizeChange', 300, 1100);
     expect(toEnd).toHaveBeenCalledTimes(2);
     expect(onScroll).toHaveBeenCalledTimes(2);
+  });
+
+  it('goes to its end once the keyboard is up, unless the user has scrolled up', async () => {
+    const listen = jest.spyOn(Keyboard, 'addListener');
+    const ref: { current: { scrollToEnd: (options?: { animated?: boolean }) => void } | null } = { current: null };
+    await render(
+      <ChatThread testID="thread" ref={ref as never}>
+        <Text>Hi</Text>
+      </ChatThread>
+    );
+    if (!ref.current) throw new Error('no ref');
+    const toEnd = jest.spyOn(ref.current, 'scrollToEnd').mockImplementation(() => {});
+    const shown = listen.mock.calls.find(([name]) => name === 'keyboardDidShow')?.[1] as unknown as () => void;
+    listen.mockRestore();
+    toEnd.mockClear();
+    await act(async () => shown());
+    expect(toEnd).toHaveBeenCalledTimes(1);
+    await fireEvent.scroll(screen.getByTestId('thread'), scrolled(600));
+    await fireEvent.scroll(screen.getByTestId('thread'), scrolled(300));
+    await act(async () => shown());
+    expect(toEnd).toHaveBeenCalledTimes(1);
   });
 });
 

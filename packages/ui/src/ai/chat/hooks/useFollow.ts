@@ -1,10 +1,11 @@
-import { useImperativeHandle, useRef } from 'react';
-import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
+import { useEffect, useImperativeHandle, useRef } from 'react';
+import { Keyboard, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 
 import { THREAD_FOLLOW } from '@/ai/chat/chat.constants';
 import type { ChatThreadProps } from '@/ai/chat/chat.types';
 import { followsAfterScroll } from '@/ai/chat/chat.utils';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { IS_WEB } from '@/core/core.constants';
 
 type Handlers = Pick<ChatThreadProps, 'ref' | 'onScroll' | 'onContentSizeChange' | 'onLayout'>;
 
@@ -17,6 +18,14 @@ export const useFollow = (follow: boolean, { ref, onScroll, onContentSizeChange,
   const toEnd = (animated: boolean) => {
     if (follow && now.current.following) view.current?.scrollToEnd({ animated });
   };
+  const latest = useRef(toEnd);
+  latest.current = toEnd;
+  // While iOS moves the page up with its keyboard, the end is still where it was. Once the keyboard is there it can be gone to.
+  useEffect(() => {
+    if (IS_WEB) return;
+    const sub = Keyboard.addListener('keyboardDidShow', () => latest.current(!still));
+    return () => sub.remove();
+  }, [still]);
   return {
     ref: view,
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
