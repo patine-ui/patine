@@ -43,6 +43,13 @@ export const halfTurn = (from: number, share: number) => {
   };
 };
 
+/** How much of the ring is drawn, `dot` at least while it runs. A style calls it with the ink: one that only holds a function never hears of a change. */
+const shareOf = (ink: Ink, dot: number) => {
+  'worklet';
+  const long = inkLength(ink);
+  return Math.min(1, ink.follow.get() ? Math.max(dot, long) : long);
+};
+
 interface Presence {
   opacity: Ink['head'];
   scale: Ink['head'];
@@ -170,21 +177,18 @@ export const useInkRing = (state: InkRingState, options: InkRingOptions): InkRin
 
   // Without round ends a trail that hasn't paid out is a square dot, not nothing.
   const dot = caps ? 0 : stroke / (Math.PI * (size - stroke));
-  const lengthOf = useCallback(() => {
-    'worklet';
-    const long = inkLength(ink);
-    return Math.min(1, ink.follow.get() ? Math.max(dot, long) : long);
-  }, [dot, ink]);
-
   const rotor = useAnimatedStyle(
     () => ({
       opacity: opacity.get(),
-      transform: [{ rotate: `${(inkHead(ink) - lengthOf()) * 360}deg` }, { scale: scale.get() * (1 + KNOCK * knocked.get()) }],
+      transform: [{ rotate: `${(inkHead(ink) - shareOf(ink, dot)) * 360}deg` }, { scale: scale.get() * (1 + KNOCK * knocked.get()) }],
     }),
-    webDeps([...inkDeps(ink), opacity, scale, knocked, lengthOf])
+    webDeps([...inkDeps(ink), opacity, scale, knocked, dot])
   ) as unknown as ViewStyle;
-  const right = useAnimatedStyle(() => halfTurn(RIGHT_FROM, lengthOf()), webDeps([...inkDeps(ink), lengthOf])) as unknown as ViewStyle;
-  const left = useAnimatedStyle(() => halfTurn(LEFT_FROM, lengthOf() - 0.5), webDeps([...inkDeps(ink), lengthOf])) as unknown as ViewStyle;
+  const right = useAnimatedStyle(() => halfTurn(RIGHT_FROM, shareOf(ink, dot)), webDeps([...inkDeps(ink), dot])) as unknown as ViewStyle;
+  const left = useAnimatedStyle(
+    () => halfTurn(LEFT_FROM, shareOf(ink, dot) - 0.5),
+    webDeps([...inkDeps(ink), dot])
+  ) as unknown as ViewStyle;
 
   const knock = useCallback(() => {
     if (isReducedMotion()) return;
