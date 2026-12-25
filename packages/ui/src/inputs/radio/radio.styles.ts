@@ -1,12 +1,12 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { RADIO_LOOK } from './radio.constants';
+import { CARD_WIDTH, RADIO_LOOK } from './radio.constants';
 
 export const styles = StyleSheet.create({
   contents: { display: 'contents' },
   message: { paddingStart: 0 },
-  share: { flexGrow: 1, flexBasis: 0 },
+  share: { flexGrow: 1, flexShrink: 1, width: CARD_WIDTH },
   row: { flexDirection: 'row', flexWrap: 'wrap' },
   circle: { alignItems: 'center', justifyContent: 'center' },
   layer: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
