@@ -1,5 +1,5 @@
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
-import { describeGroup, getAvatarBox, getInitials, splitAvatars, toAvatarSize, toImageSource } from './avatar.utils';
+import { describeGroup, getAvatarBox, getInitials, getStatusBox, splitAvatars, toAvatarSize, toImageSource } from './avatar.utils';
 
 describe('getInitials', () => {
   it.each([
@@ -55,5 +55,13 @@ describe('describeGroup', () => {
     const words = { pair: '{names} y {last}', others: (names: string, count: number) => `${names} y ${count} más` };
     expect(describeGroup(['Maya', 'Daniel'], 0, words)).toBe('Maya y Daniel');
     expect(describeGroup(['Maya'], 2, words)).toBe('Maya y 2 más');
+  });
+});
+
+describe('getStatusBox', () => {
+  it('grows with the avatar up to a cap, then stays on the edge of the circle', () => {
+    expect(getStatusBox(32)).toMatchObject({ width: 14, bottom: -2 });
+    expect(getStatusBox(56)).toMatchObject({ width: 19, bottom: -2 });
+    expect(getStatusBox(128)).toMatchObject({ width: 20, bottom: 8, end: 8 });
   });
 });

@@ -16,8 +16,8 @@ export const DEFAULT_OVERLAP = 0.25;
 /** A picture that takes longer than this shows the initials while it loads; a quicker one never flashes them. */
 export const FALLBACK_DELAY_MS = 400;
 
-/** The status dot's share of the avatar, never too small to tell its shape, and the gap around it. */
-export const STATUS_DOT = { scale: 0.26, min: 10, ring: 2 } as const;
+/** The status dot's share of the avatar, never too small to tell its shape nor big enough to cover the face, and the gap around it. */
+export const STATUS_DOT = { scale: 0.26, min: 10, max: 16, ring: 2 } as const;
 
 /** What tells each status apart without its color: a full dot, a crescent, a bar across it, a ring. */
 export const STATUS_MARK: Record<AvatarStatus, 'none' | 'crescent' | 'bar' | 'ring'> = {

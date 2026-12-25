@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   avatar: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   frame: { alignSelf: 'flex-start' },
   fill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
-  status: { position: 'absolute', bottom: -STATUS_DOT.ring, end: -STATUS_DOT.ring, padding: STATUS_DOT.ring },
+  status: { position: 'absolute', padding: STATUS_DOT.ring },
   dot: { flex: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   group: { flexDirection: 'row', alignItems: 'center' },
   more: { alignItems: 'center', justifyContent: 'center' },

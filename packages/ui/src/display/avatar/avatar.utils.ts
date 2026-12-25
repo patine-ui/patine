@@ -57,12 +57,18 @@ export const getInitialsSize = (side: number, scale: number): TextStyle => ({ fo
 export const getTuck = (index: number, side: number, overlap: number): ViewStyle | undefined =>
   index > 0 ? { marginStart: -side * overlap } : undefined;
 
-/** The status dot's box, with the gap around it. */
+/** How far in from the corner of its box a circle's edge is, as a share of the side. */
+const CIRCLE_CORNER = (1 - Math.SQRT1_2) / 2;
+
+/** The status dot's box, with the gap around it. On a big avatar it moves in from the corner, to stay on the circle's edge. */
 export const getStatusBox = (side: number): ViewStyle => {
-  const size = Math.max(STATUS_DOT.min, Math.round(side * STATUS_DOT.scale)) + STATUS_DOT.ring * 2;
+  const size = Math.min(STATUS_DOT.max, Math.max(STATUS_DOT.min, Math.round(side * STATUS_DOT.scale))) + STATUS_DOT.ring * 2;
+  const inset = Math.max(-STATUS_DOT.ring, Math.floor(side * CIRCLE_CORNER - size / 2));
   return {
     width: size,
     height: size,
     borderRadius: size / 2,
+    bottom: inset,
+    end: inset,
   };
 };
