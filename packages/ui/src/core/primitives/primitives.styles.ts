@@ -6,7 +6,7 @@ import { createStyles } from '@/core/theme/theme.utils';
 export const styles = StyleSheet.create({
   oneLine: { lineHeight: undefined },
   /** Unlike `Text`, an input's 'left' and 'right' are never mirrored. An empty one has no text for the web's dir="auto" to read. */
-  inputRtl: Platform.select({ ios: { textAlign: 'right' }, web: { textAlign: 'right' }, default: {} }),
+  inputRtl: { textAlign: 'right' },
   /** The default cursor over what can't be pressed. */
   still: Platform.select({ web: { cursor: 'auto' }, default: {} }),
   tintHover: { opacity: TINT_HOVER_OPACITY },

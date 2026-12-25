@@ -102,7 +102,7 @@ describe('Input', () => {
     expect(screen.getByPlaceholderText('Notes')).toHaveStyle({ lineHeight: 24 });
   });
 
-  it("starts at the right in a right-to-left layout on iOS, which would go by the app's language", async () => {
+  it("starts at the right in a right-to-left layout, where a phone would go by the app's language", async () => {
     await render(
       <PatineProvider dir="rtl">
         <Input placeholder="Search" />
@@ -132,17 +132,6 @@ describe('Scroll', () => {
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
     expect(scroll.props.showsVerticalScrollIndicator).toBe(SHOWS_SCROLL_INDICATOR);
   });
-});
-
-it('starts an empty field at the right in right to left, on iOS and the web', () => {
-  for (const os of ['ios', 'web'] as const)
-    jest.isolateModules(() => {
-      const { Platform } = require('react-native');
-      jest
-        .spyOn(Platform, 'select')
-        .mockImplementation((by) => (by as Record<string, unknown>)[os] ?? (by as { default?: unknown }).default);
-      expect(require('./primitives.styles').styles.inputRtl).toEqual({ textAlign: 'right' });
-    });
 });
 
 describe('VirtualList', () => {
