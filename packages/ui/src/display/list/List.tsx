@@ -47,7 +47,7 @@ export const List = ({ title, footer, theme: themeProp, style, styles: slots, ch
     <ThemeScope theme={themeProp}>
       <View style={[sheet.root, !inset && styles.flush, style]} {...rest}>
         {title ? (
-          <Heading level={3} size="sm" weight={look.weight} color={look.headerColor} style={[styles.heading, sheet.padded]}>
+          <Heading level={3} size="sm" font="body" weight={look.weight} color={look.headerColor} style={[styles.heading, sheet.padded]}>
             {title}
           </Heading>
         ) : null}

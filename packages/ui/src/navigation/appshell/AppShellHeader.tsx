@@ -73,7 +73,7 @@ export const AppShellHeader = ({
                 styles={{ current: styles.crumb }}
               />
             ) : crumbs[0] ? (
-              <Heading level={1} size="sm" weight="semibold" numberOfLines={1} style={styles.heading}>
+              <Heading level={1} size="sm" weight="semibold" font="body" numberOfLines={1} style={styles.heading}>
                 {crumbs[0].label}
               </Heading>
             ) : null}
