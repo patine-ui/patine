@@ -41,8 +41,9 @@ export const cornerAtRest = ({ width, height, corner, rtl }: Size & Side) => {
  * Where the corner may be. Paper doesn't stretch, so it stays as far from the two corners of the opposite edge as it was: a fold that
  * would tear that edge loose gives `GIVE` of the finger instead. The corner beside it may lift, or a level fold couldn't be.
  */
-export const holdCorner = (raw: Inward, { width, height }: Size, give = GIVE): Inward => {
+export const holdCorner = (raw: Inward, { width, height }: Size, given?: number): Inward => {
   'worklet';
+  const give = given ?? GIVE;
   const wantedA = Math.max(0, raw.a);
   const wantedB = Math.max(0, raw.b);
   const far = Math.hypot(width, height);

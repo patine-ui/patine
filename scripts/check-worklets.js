@@ -1,6 +1,8 @@
 // Fails on a function called on the UI thread that isn't a worklet. In a browser and in Jest there is one thread and it works; on a phone
 // it closes the app. Fails too on a style that reads a shared value only inside a function of its component: Reanimated listens to what
-// the style itself names, so it would never move. `node scripts/check-worklets.js <tsconfig>`
+// the style itself names, so it would never move. And on a worklet's default (`grow = WORDS`) that names something from outside it: the
+// Worklets versions Expo SDK 58 and 59 install read the default before they unpack the closure, and the app closes. Write it in the body.
+// `node scripts/check-worklets.js <tsconfig>`
 const path = require('node:path');
 const ts = require('typescript');
 
@@ -114,8 +116,35 @@ const check = (config) => {
     if (missed.length) mark(node, `${node.expression.getText()} never hears of ${missed.join(', ')}`);
   };
 
+  /** A default's names from outside `worklet`. A global, such as `Math`, is there already. */
+  const defaults = (worklet) => {
+    const look = (node) => {
+      if (ts.isTypeNode(node)) return;
+      if (ts.isPropertyAccessExpression(node)) return look(node.expression);
+      if (ts.isPropertyAssignment(node)) return look(node.initializer);
+      if (ts.isIdentifier(node)) {
+        const symbol = ts.isShorthandPropertyAssignment(node.parent)
+          ? checker.getShorthandAssignmentValueSymbol(node.parent)
+          : checker.getSymbolAtLocation(node);
+        const made = symbol?.declarations?.[0];
+        if (made && !isWithin(made, worklet) && !made.getSourceFile().isDeclarationFile) mark(node, `a worklet's default is ${node.text}`);
+      }
+      ts.forEachChild(node, look);
+    };
+    const each = (name) => {
+      if (ts.isIdentifier(name)) return;
+      for (const element of name.elements) if (ts.isBindingElement(element)) defaultOf(element);
+    };
+    const defaultOf = (made) => {
+      if (made.initializer) look(made.initializer);
+      each(made.name);
+    };
+    worklet.parameters.forEach(defaultOf);
+  };
+
   const visit = (node, worklet) => {
     if (ts.isCallExpression(node)) listen(node);
+    if (isFunction(node) && isWorklet(node)) defaults(node);
     const inside = !isFunction(node) || (worklet && isInline(node)) ? worklet : isWorklet(node) ? node : undefined;
     if (inside && ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
       const called = functionOf(node.expression);
@@ -133,7 +162,7 @@ if (require.main === module) {
   const found = process.argv.slice(2).flatMap((config) => check(path.resolve(config)));
   if (found.length) {
     console.error(
-      `Called on the UI thread without a 'worklet' directive of its own, or a style that never hears of a value it reads:\n  ${found.join('\n  ')}`
+      `Called on the UI thread without a 'worklet' directive of its own, a style that never hears of a value it reads, or a default from outside its worklet:\n  ${found.join('\n  ')}`
     );
     process.exit(1);
   }
