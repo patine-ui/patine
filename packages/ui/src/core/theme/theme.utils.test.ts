@@ -134,6 +134,7 @@ describe('a primary of the app', () => {
     const blue = { colors: { primary: '#3B82F6' } };
     expect(createTheme(blue).colors.primaryMuted).toBe('#3B82F61A');
     expect(createTheme(blue, darkTheme).colors.primaryMuted).toBe('#3B82F629');
+    expect(createTheme({ colors: { primary: lime } }).colors.primaryMuted).toBe(`${lime}52`);
     const all = { primary: '#3B82F6', onPrimary: '#FFFFFF' };
     expect(withReadablePrimary(mergeTheme(darkTheme, { colors: all }), { colors: all }).colors.primaryMuted).toBe('#3B82F629');
     expect(createTheme({ colors: { ...all, primaryMuted: 'transparent' } }).colors.primaryMuted).toBe('transparent');

@@ -6,6 +6,8 @@ export type Rgba = readonly [red: number, green: number, blue: number, alpha: nu
 
 /** WCAG 2.2 AA for text (1.4.3). */
 export const READABLE = 4.5;
+/** WCAG 2.2 AA for a control's edge or mark (1.4.11). */
+export const SEEN = 3;
 /** How many shades to try on the way from a color to the ink. */
 const SHADES = 20;
 

@@ -124,8 +124,8 @@ export const lightTheme: Theme = {
   ...SHARED_TOKENS,
 };
 
-/** How strong the soft tint of an app's own primary is. */
-export const PRIMARY_TINT = { light: 0.1, dark: 0.16 } as const;
+/** How strong the soft tint of an app's own primary is: on a light page, on a dark one, and for a primary too near its page to show at that. */
+export const PRIMARY_TINT = { light: 0.1, dark: 0.16, faint: 0.32 } as const;
 
 export const darkTheme: Theme = {
   dark: true,

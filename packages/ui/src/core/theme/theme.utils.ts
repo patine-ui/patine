@@ -2,7 +2,7 @@ import { I18nManager, type ImageStyle, StyleSheet, type TextStyle, type ViewStyl
 
 import { FONT_PADDING, IS_WEB, PLATFORM, SYSTEM } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
-import { fade, readableInk, readableShade } from '@/core/utils/color.utils';
+import { contrast, fade, readableInk, readableShade, readColor, SEEN } from '@/core/utils/color.utils';
 import { clamp } from '@/core/utils/track.utils';
 import { darkTheme, lightTheme, PRIMARY_TINT, SHADOW_LEVELS, TABULAR, TRACKING } from './theme.constants';
 import type { FontRole, LayoutDirection, ShadowLevel, TextSize, TextWeight, Theme } from './theme.types';
@@ -34,6 +34,13 @@ export const withFill = <T extends DeepPartial<Theme> | undefined>(overrides: T)
   };
 };
 
+/** `primary` faint enough to write on, and still there to see: a lime on white or a navy on black takes more of itself. */
+const softTint = (primary: string, { dark, colors }: Theme) => {
+  const [color, page] = [readColor(primary), readColor(colors.background)];
+  if (color && page && contrast(color, page) < SEEN) return fade(primary, PRIMARY_TINT.faint);
+  return fade(primary, dark ? PRIMARY_TINT.dark : PRIMARY_TINT.light);
+};
+
 /**
  * A theme whose `overrides` set `primary` alone follows it everywhere: its soft tint, the ink on it and `primary` as text, unless
  * the app sets those too. So a light brand color doesn't end up as light text on white, nor a blue one on our lime tint.
@@ -42,7 +49,7 @@ export const withReadablePrimary = (theme: Theme, overrides: DeepPartial<Theme> 
   const own = overrides?.colors;
   if (!own?.primary || (own.onPrimary && own.primaryText && own.primaryMuted)) return theme;
   const { primary, onPrimary, text, background, surface, sheet } = theme.colors;
-  const primaryMuted = own.primaryMuted ?? fade(primary, theme.dark ? PRIMARY_TINT.dark : PRIMARY_TINT.light);
+  const primaryMuted = own.primaryMuted ?? softTint(primary, theme);
   return {
     ...theme,
     colors: {
