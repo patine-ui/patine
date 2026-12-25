@@ -7,6 +7,7 @@ import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
+import { barUnder } from '@/core/utils/window.utils';
 import { DEFAULT_MAX_HEIGHT_RATIO, DIALOG_RISE, SHEET_PRESENTATION } from '@/overlays/sheet/sheet.constants';
 import type { BottomSheetProps } from '@/overlays/sheet/sheet.types';
 import { getSheetDefaults, resolvePresentation, resolveSheetHeight } from '@/overlays/sheet/sheet.utils';
@@ -68,7 +69,8 @@ export const useSheetPanel = (
   const platform = usePlatform();
   const defaults = getSheetDefaults(platform);
   const draggable = draggableProp ?? defaults.draggable;
-  const bottomInset = bottomInsetProp ?? defaults.bottomInset;
+  const bar = barUnder(windowHeight);
+  const bottomInset = Math.max(bottomInsetProp ?? defaults.bottomInset, bar && bar + defaults.bottomInset);
   const dialog = resolvePresentation(presentation, platform, windowWidth) === SHEET_PRESENTATION.modal;
   const { mounted, progress } = useSheetAnimation({
     visible,
@@ -115,6 +117,7 @@ export const useSheetPanel = (
     mounted,
     dialog,
     draggable,
+    bar,
     bottomInset,
     maxHeight,
     expandedPx,

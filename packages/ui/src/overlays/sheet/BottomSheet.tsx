@@ -60,7 +60,7 @@ const SheetPanel = ({
   const closeLabel = closeLabelProp ?? words.close;
   const name = accessibilityLabel ?? (typeof title === 'string' ? title : undefined);
   const theme = useTheme(themeProp);
-  const { mounted, dialog, draggable, bottomInset, maxHeight, expandedPx, areaHeight, setArea, setFree, snap, resize, fade, onClose } =
+  const { mounted, dialog, draggable, bar, bottomInset, maxHeight, expandedPx, areaHeight, setArea, setFree, snap, resize, fade, onClose } =
     useSheetPanel(behaviour, theme);
   const surface = sheetStyles(theme);
   const feel = usePressFeel(theme);
@@ -88,7 +88,16 @@ const SheetPanel = ({
 
   return (
     <ThemeScope theme={themeProp}>
-      <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={onClose} testID={testID}>
+      <Modal
+        visible
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        // Its surface goes on behind the system bar, which would be black under it
+        navigationBarTranslucent={bar > 0}
+        onRequestClose={onClose}
+        testID={testID}
+      >
         <DragRoot style={styles.fill}>
           <KeyboardAvoidingView
             behavior={KEYBOARD_AVOID_BEHAVIOR}

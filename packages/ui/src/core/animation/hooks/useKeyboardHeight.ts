@@ -1,12 +1,13 @@
 import type { RefObject } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { HostInstance, KeyboardEvent } from 'react-native';
-import { Animated, Keyboard, NativeModules, Platform, StatusBar } from 'react-native';
+import { Animated, Keyboard, Platform } from 'react-native';
 
 import { KEYBOARD_SPRING, USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
 import type { AnimatedInterpolation } from '@/core/animation/animation.types';
 import { isReducedMotion } from '@/core/animation/motion.utils';
 import { IS_WEB, PLATFORM } from '@/core/core.constants';
+import { aboveWindow } from '@/core/utils/window.utils';
 import { useAnimatedValue } from './useAnimatedValue';
 
 interface KeyboardHeightOptions {
@@ -20,13 +21,6 @@ interface KeyboardHeightOptions {
    */
   height?: Animated.Value;
 }
-
-/**
- * Android gives the keyboard's place from the top of the screen, but a view's from under the status bar, unless the app is
- * drawn edge to edge. This is the difference.
- */
-const aboveWindow = () =>
-  Platform.OS === PLATFORM.android && !NativeModules.DeviceInfo?.getConstants?.().isEdgeToEdge ? (StatusBar.currentHeight ?? 0) : 0;
 
 /**
  * How much of `view` the keyboard covers, as an animated value on the native thread. Without `height` it moves on iOS's own

@@ -48,7 +48,15 @@ export const Dropdown = ({
   };
   return (
     <ThemeScope theme={themeProp}>
-      <Modal visible transparent animationType="none" onRequestClose={dismiss} testID={testID}>
+      <Modal
+        visible
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={dismiss}
+        testID={testID}
+      >
         {/* One view around the field and the list, so arrow keys go between them */}
         <View ref={root.ref} onLayout={root.measure} style={styles.fill} pointerEvents="box-none" {...ARROW_FOCUS}>
           {/* Escape and the stop after the list close it for a keyboard, so arrows, Home and Tab skip the backdrop */}

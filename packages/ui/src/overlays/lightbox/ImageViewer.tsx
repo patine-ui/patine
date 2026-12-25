@@ -50,7 +50,7 @@ export const ImageViewer = ({
 
   return (
     <ThemeScope theme={themeProp}>
-      <Modal visible transparent animationType="none" statusBarTranslucent onRequestClose={close} testID={testID}>
+      <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close} testID={testID}>
         <FeelView style={[styles.backdropFill, sheet.backdrop, slots?.backdrop, backdrop]} />
         <View
           style={styles.backdropFill}

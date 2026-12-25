@@ -18,8 +18,11 @@ export const SYSTEM = { os: Platform.OS, version: String(Platform.Version ?? '')
 /** Android pads custom fonts for accents above the line, which pushes labels off-center in buttons. */
 export const FONT_PADDING: TextStyle = Platform.OS === PLATFORM.android ? { includeFontPadding: false } : {};
 
-/** iOS lifts a modal's content above the keyboard with padding; Android resizes the window itself. */
-export const KEYBOARD_AVOID_BEHAVIOR: KeyboardAvoidingViewProps['behavior'] = Platform.OS === PLATFORM.ios ? 'padding' : undefined;
+/**
+ * Padding lifts a modal's content above the keyboard, by as much as the keyboard covers: nothing where Android has made the window
+ * smaller by itself, which it doesn't do edge to edge. Browsers move the page themselves.
+ */
+export const KEYBOARD_AVOID_BEHAVIOR: KeyboardAvoidingViewProps['behavior'] = IS_WEB ? undefined : 'padding';
 
 export const PICKER_DISPLAY = {
   calendar: 'calendar',

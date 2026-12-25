@@ -11,7 +11,7 @@ import type { Theme } from '@/core/theme/theme.types';
 import { DROPDOWN_DROP, DROPDOWN_MAX_HEIGHT, DROPDOWN_SCALE } from '@/overlays/sheet/sheet.constants';
 import type { AnchorRect, DropdownProps, FieldAnchor } from '@/overlays/sheet/sheet.types';
 import { getDropdownFrame, toLocalRect } from '@/overlays/sheet/sheet.utils';
-import { useAnchor } from './useAnchor';
+import { useModalRoot } from './useAnchor';
 
 interface DropdownOptions extends Pick<DropdownProps, 'visible' | 'anchor' | 'ready' | 'maxHeight' | 'minWidth' | 'onClosed'> {
   theme: Theme;
@@ -41,7 +41,7 @@ export const useDropdown = ({
   const windowSize = useWindowDimensions();
   const { mounted, progress } = useSpringPresence({ visible, spring: theme.motion.springs.snap, onHidden: onClosed });
   // In an app the modal covers the window. A page that pins modals over a smaller area, like a phone preview, moves it.
-  const root = useAnchor();
+  const root = useModalRoot();
   useReturnFocus(mounted);
   const list = useRef<HostInstance>(null);
   const open = mounted && visible && ready && !!root.rect;

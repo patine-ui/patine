@@ -40,6 +40,7 @@ export const ModalPanel = ({
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={content.onRequestClose}
       onShow={content.onShow}
       testID={rest.testID ? `${rest.testID}-modal` : undefined}
