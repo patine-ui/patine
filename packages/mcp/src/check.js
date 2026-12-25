@@ -121,6 +121,10 @@ const checkGroup = (ts, config, files) => {
   };
 };
 
+/** An icon button without a name breaks a type and a rule for screen readers. The second says why, so it speaks for both. */
+const isUnnamed = ({ rule, message }) => rule === 'missing-prop' && message.includes('`aria-label`');
+const isSamePlace = (a, b) => a.file === b.file && a.line === b.line && a.column === b.column;
+
 /** Checks files and folders. Throws `CheckError` when it can't run at all. */
 const check = (paths, cwd = process.cwd()) => {
   const files = [...new Set((paths.length > 0 ? paths : ['.']).flatMap((target) => filesUnder(path.resolve(cwd, target))))];
@@ -137,6 +141,9 @@ const check = (paths, cwd = process.cwd()) => {
     version: results[0].version,
     problems: results
       .flatMap((result) => result.problems)
+      .filter(
+        (problem, _, all) => !(isUnnamed(problem) && all.some((other) => other.rule === 'missing-name' && isSamePlace(other, problem)))
+      )
       .map((problem) => ({
         ...problem,
         file: path.relative(cwd, problem.file),

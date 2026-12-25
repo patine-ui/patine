@@ -101,6 +101,12 @@ const PLANTED = {
     3,
     'aria-label',
   ],
+  'an IconButton without a name, said once': [
+    "import { Icon } from '@patine-ui/icons';\nimport { IconButton } from 'patine-ui';\nexport const Screen = ({ go }: { go: () => void }) => <IconButton onPress={go}><Icon name=\"bell\" /></IconButton>;\n",
+    'missing-name',
+    3,
+    'aria-label',
+  ],
   'hard-coded color': [jsx("<Card style={{ backgroundColor: '#ffffff' }} />", 'Card'), 'hard-coded-color', 3, 'theme.colors.background'],
   'a press that does nothing': [jsx('<Button onPress={() => {}}>Save</Button>', 'Button'), 'dead-control', 3, 'leave the control out'],
   'a press that only logs': [jsx("<Button onPress={() => console.log('save')}>Save</Button>", 'Button'), 'dead-control', 3, 'does nothing'],
