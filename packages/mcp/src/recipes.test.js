@@ -11,6 +11,8 @@ const { check } = require('./check');
 const { FOLDER, RECIPES, findRecipe, recipeAnswer } = require('./recipes');
 const { REPO, tsconfig } = require('../bench/workspace');
 
+// The example app has a copy of its own, and only the library's is set up for tests.
+jest.mock('react-native-gesture-handler', () => jest.requireActual('../../ui/node_modules/react-native-gesture-handler'));
 jest.mock(
   'react-native-safe-area-context',
   () => require('../../../apps/example/node_modules/react-native-safe-area-context/jest/mock').default,

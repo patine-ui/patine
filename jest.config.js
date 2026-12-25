@@ -26,8 +26,6 @@ module.exports = {
     // The web's, which does nothing: the native one reaches for the UI runtime, which a test hasn't got.
     '^\\./installUIRuntimeBindings$': path.join(gestures, 'src/handlers/gestures/installUIRuntimeBindings.web.ts'),
     '^react$': '<rootDir>/node_modules/react',
-    // The example app has its own copy of this one too, and only the library's is set up for tests below.
-    '^react-native-gesture-handler$': gestures,
   },
   // Picks the files of Reanimated and worklets that need no native module.
   resolver: path.join(reanimated, 'jest/resolver.js'),
