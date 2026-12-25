@@ -28,7 +28,7 @@ export interface RatingProps extends ThemableProps {
   readOnly?: boolean;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
-  /** Each star's width and height. Default: 32 */
+  /** Each star's width and height. A row without room for all of them draws them smaller. Default: 32 */
   size?: number;
   /** The filled stars. Default: gold */
   color?: string;
