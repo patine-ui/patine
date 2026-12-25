@@ -29,10 +29,13 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
 
   const disabled = useRef(new Set<string>()).current;
   const [fits, setFits] = useState(false);
-  const indicator = useMarker(value, vertical, theme, {
+  // One each, as a marker that mounts again starts from its first style: a row's width would stay on in the column.
+  const across = useMarker(value, false, theme, {
     onPick: fits && !vertical ? select : undefined,
     isDisabled: (tab) => disabled.has(tab),
   });
+  const down = useMarker(value, true, theme);
+  const indicator = vertical ? down : across;
 
   const roving = useRovingGroup(value, select);
 
