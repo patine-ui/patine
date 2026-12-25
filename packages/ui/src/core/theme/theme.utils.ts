@@ -1,10 +1,10 @@
 import { I18nManager, type ImageStyle, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
-import { FONT_PADDING, IS_WEB } from '@/core/core.constants';
+import { FONT_PADDING, IS_WEB, PLATFORM, SYSTEM } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
 import { readableInk, readableShade } from '@/core/utils/color.utils';
 import { clamp } from '@/core/utils/track.utils';
-import { darkTheme, lightTheme, SHADOW_LEVELS, TABULAR } from './theme.constants';
+import { darkTheme, lightTheme, SHADOW_LEVELS, TABULAR, TRACKING } from './theme.constants';
 import type { FontRole, LayoutDirection, ShadowLevel, TextSize, TextWeight, Theme } from './theme.types';
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => {
@@ -69,11 +69,25 @@ export const fontFace = (theme: Theme, weight: TextWeight = 'regular', font: Fon
   return exact ? { fontFamily: exact, ...FONT_PADDING } : { fontFamily: faces.regular, fontWeight: weights[weight], ...FONT_PADDING };
 };
 
+/**
+ * A negative letter spacing for text in the system font. iOS already spaces that font at every size, and any value, 0 too,
+ * comes on top or turns it off, so there it is left out.
+ */
+export const tightened = (letterSpacing: number | undefined, os: string = SYSTEM.os) => (os === PLATFORM.ios ? undefined : letterSpacing);
+
+/** Letter spacing for a step: the app's own `tracking`, else ours, which on iOS is for fonts of the app only. */
+export const trackingOf = (
+  { tracking, fonts }: Theme['typography'],
+  size: TextSize,
+  font: FontRole = 'body',
+  os: string = SYSTEM.os
+): number | undefined => tracking?.[size] ?? (fonts?.[font] || fonts?.body ? TRACKING?.[size] : tightened(TRACKING?.[size], os));
+
 /** Text style helper used across components: size, line height, tracking, family and weight for a role, and the text color. */
 export const textStyle = (theme: Theme, size: TextSize, weight: TextWeight = 'regular', font: FontRole = 'body'): TextStyle => {
-  const { sizes, lineHeights, tracking } = theme.typography;
+  const { sizes, lineHeights } = theme.typography;
   const lineHeight = lineHeights?.[size];
-  const letterSpacing = tracking?.[size];
+  const letterSpacing = trackingOf(theme.typography, size, font);
   return {
     fontSize: sizes[size],
     ...(lineHeight !== undefined && { lineHeight }),

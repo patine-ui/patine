@@ -68,12 +68,14 @@ const SHADOWS: Theme['shadows'] = {
   xl: '0px 8px 16px -4px rgba(11,11,12,0.08), 0px 28px 56px -12px rgba(11,11,12,0.22)',
 };
 
+/** Letter spacing per step where the theme sets none, in points. iOS spaces its own font by itself: see `trackingOf`. */
+export const TRACKING: Theme['typography']['tracking'] = { lg: -0.1, xl: -0.2, '2xl': -0.4, '3xl': -0.6, display: -0.8, hero: -1.4 };
+
 const SHARED_TOKENS: Omit<Theme, 'dark' | 'colors' | 'chart'> = {
   radius: { sm: 12, md: 16, lg: 24, full: 999, sheet: 32 },
   spacing: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 },
   typography: {
     sizes: { xs: 11, sm: 13, md: 16, lg: 19, xl: 22, '2xl': 26, '3xl': 32, display: 40, hero: 60 },
-    tracking: { md: -0.2, lg: -0.3, xl: -0.4, '2xl': -0.8, '3xl': -1, display: -1.2, hero: -1.8 },
     weights: { regular: '400', medium: '500', semibold: '600', bold: '700' },
   },
   density: DENSITY.comfortable,

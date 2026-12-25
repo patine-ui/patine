@@ -84,7 +84,7 @@ export interface Theme {
     sizes: Record<TextSize, number>;
     /** Line height per step, in points. Leave out to keep the font's own. Set them when you set `fonts`: families differ */
     lineHeights?: Partial<Record<TextSize, number>>;
-    /** Letter spacing per step, in points: tighter on large steps */
+    /** Letter spacing per step, in points. Leave out for ours: a little tighter on large steps, and on iOS none, since it spaces the system font by itself */
     tracking?: Partial<Record<TextSize, number>>;
     weights: Record<TextWeight, TextStyle['fontWeight']>;
   };

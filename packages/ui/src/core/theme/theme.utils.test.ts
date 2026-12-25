@@ -1,7 +1,7 @@
 import { I18nManager } from 'react-native';
 
 import { darkTheme, lightTheme } from './theme.constants';
-import { createStyles, createTheme, fontFace, getSystemDirection, mergeTheme, stepShadow, textStyle } from './theme.utils';
+import { createStyles, createTheme, fontFace, getSystemDirection, mergeTheme, stepShadow, textStyle, trackingOf } from './theme.utils';
 
 describe('stepShadow', () => {
   it('steps along the elevation scale and stops at its ends', () => {
@@ -74,6 +74,29 @@ describe('fontFace and textStyle', () => {
       fontSize: lightTheme.typography.sizes.hero,
       fontVariant: ['tabular-nums'],
     });
+  });
+});
+
+describe('trackingOf', () => {
+  const { typography } = lightTheme;
+  const own = { ...typography, fonts: { body: { regular: 'Inter_400Regular' } } };
+
+  it('leaves the system font to iOS, and tightens it a little elsewhere', () => {
+    expect(trackingOf(typography, '3xl', 'heading', 'ios')).toBeUndefined();
+    expect(trackingOf(typography, '3xl', 'heading', 'android')).toBeLessThan(0);
+    expect(textStyle(lightTheme, '3xl')).not.toHaveProperty('letterSpacing');
+  });
+
+  it("gives a font of the app's own the same numbers everywhere", () => {
+    expect(trackingOf(own, '3xl', 'heading', 'ios')).toBe(trackingOf(own, '3xl', 'heading', 'web'));
+    expect(trackingOf(own, '3xl', 'heading', 'ios')).toBeLessThan(0);
+  });
+
+  it("is always the app's own `tracking` where it sets one", () => {
+    for (const os of ['ios', 'web']) {
+      expect(trackingOf({ ...typography, tracking: { md: -0.2, lg: 0 } }, 'md', 'body', os)).toBe(-0.2);
+      expect(trackingOf({ ...own, tracking: { lg: 0 } }, 'lg', 'body', os)).toBe(0);
+    }
   });
 });
 

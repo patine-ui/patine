@@ -156,6 +156,7 @@ export {
 } from './theme/theme.constants';
 export type {
   ChartPalette,
+  ColorScheme,
   Density,
   FontFaces,
   FontRole,
@@ -167,7 +168,7 @@ export type {
   TextWeight,
   Theme,
 } from './theme/theme.types';
-export { createStyles, createTheme, fontFace, mergeTheme, stepShadow, textStyle } from './theme/theme.utils';
+export { createStyles, createTheme, fontFace, mergeTheme, stepShadow, textStyle, tightened } from './theme/theme.utils';
 export { useKit } from './theme/useKit';
 export { toVisualOrder } from './utils/bidi.utils';
 export { readColor } from './utils/color.utils';

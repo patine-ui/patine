@@ -39,7 +39,7 @@ describe('getOdometerText', () => {
   });
 
   it('draws a size in points past the scale, as tight as its largest step', () => {
-    const { line } = getOdometerText(typography, 120);
+    const { line } = getOdometerText({ ...typography, tracking: { hero: -1.8 } }, 120);
     expect(line).toMatchObject({ fontSize: 120, lineHeight: 150 });
     expect(line.letterSpacing).toBeCloseTo(-3.6);
   });

@@ -1,6 +1,7 @@
 import type { TextStyle } from 'react-native';
 
 import type { TextSize, Theme } from '@/core/theme/theme.types';
+import { trackingOf } from '@/core/theme/theme.utils';
 import { toVisualOrder } from '@/core/utils/bidi.utils';
 import { LARGEST_STEP, LINE_RATIO } from './odometer.constants';
 import type { OdometerPlace } from './odometer.types';
@@ -21,21 +22,23 @@ export const toPlaces = (text: string): OdometerPlace[] => {
 
 /** The type step and style to draw `size` with. Past the scale, the largest step's tracking grows with the number. */
 export const getOdometerText = (
-  { sizes, tracking }: Theme['typography'],
+  typography: Theme['typography'],
   size: TextSize | number
 ): { size: TextSize; line: TextStyle & { lineHeight: number } } => {
+  const { sizes } = typography;
   if (typeof size !== 'number') {
     return {
       size,
       line: { lineHeight: lineOf(sizes[size]) },
     };
   }
+  const tracking = trackingOf(typography, LARGEST_STEP);
   return {
     size: LARGEST_STEP,
     line: {
       fontSize: size,
       lineHeight: lineOf(size),
-      letterSpacing: ((tracking?.[LARGEST_STEP] ?? 0) / sizes[LARGEST_STEP]) * size,
+      ...(tracking !== undefined && { letterSpacing: (tracking / sizes[LARGEST_STEP]) * size }),
     },
   };
 };
