@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { ViewStyle } from 'react-native';
+import { useWindowDimensions, type ViewStyle } from 'react-native';
 
 import { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
@@ -7,7 +7,7 @@ import type { GrabEvent } from '@/core/animation/animation.types';
 import { about, dentOf } from '@/core/animation/carry.utils';
 import { holdAt, onJS, onUI, settle, webDeps } from '@/core/animation/feel.utils';
 import type { SwipeRow, SwipeRowOptions, SwipeWay } from '@/core/animation/swipe.types';
-import { drawSwipe, isArmed, restOf, SWIPE } from '@/core/animation/swipe.utils';
+import { drawSwipe, isArmed, isGoingBack, restOf, SWIPE } from '@/core/animation/swipe.utils';
 import { useDragGesture } from './useDragGesture';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -18,7 +18,7 @@ const clamp01 = (value: number) => {
 
 /** A row that is pulled aside, on the UI thread: it gives where it's pressed, opens past half of what waits there, and leaves on a long swipe. */
 export const useSwipeRow = (options: SwipeRowOptions): SwipeRow => {
-  const { enabled, left, right, full, slot, springs, scaleOf } = options;
+  const { enabled, left, right, full, slot, springs, scaleOf, rtl } = options;
   const { snap, bounce } = springs;
   const still = useReducedMotion();
   const x = useSharedValue(0);
@@ -123,7 +123,15 @@ export const useSwipeRow = (options: SwipeRowOptions): SwipeRow => {
     }),
     [at, size, held, snap, bounce, still, calls, base, x, leaving, inHand, left, right, full, armed, arm, rest, open, slot]
   );
-  const gesture = useDragGesture({ axis: 'x', enabled, slop: SWIPE.slop, scaleOf, ...drag });
+  const { width } = useWindowDimensions();
+  const isTaken = useCallback(
+    (from: number) => {
+      'worklet';
+      return isGoingBack(from, width, rtl);
+    },
+    [width, rtl]
+  );
+  const gesture = useDragGesture({ axis: 'x', enabled, slop: SWIPE.slop, scaleOf, isTaken, ...drag });
 
   const point = useRef<SwipeRow['onPoint']>(() => undefined);
   point.current = (to) => {

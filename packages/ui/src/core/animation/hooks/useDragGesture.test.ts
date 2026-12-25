@@ -84,4 +84,18 @@ describe('useDragGesture', () => {
     await send('onUpdate', 20, 10);
     expect(onMove).toHaveBeenLastCalledWith(40);
   });
+
+  it('gives up at once a finger that is somebody else’s', async () => {
+    const calls = { onGrab: jest.fn(), onMove: jest.fn(), onRelease: jest.fn() };
+    const isTaken = (x: number) => x < 24;
+    const { result } = await renderHook(() => useDragGesture({ axis: 'x', enabled: true, slop: 4, isTaken, ...calls }));
+    const { onTouchesDown } = result.current.handlers as unknown as {
+      onTouchesDown: (e: { allTouches: { absoluteX: number }[] }, manager: Record<'begin' | 'fail', () => void>) => void;
+    };
+    const manager = { begin: jest.fn(), fail: jest.fn() };
+    onTouchesDown({ allTouches: [{ absoluteX: 100 }] }, manager);
+    expect(manager.fail).not.toHaveBeenCalled();
+    onTouchesDown({ allTouches: [{ absoluteX: 3 }] }, manager);
+    expect(manager.fail).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,4 +1,4 @@
-import { drawSwipe, isArmed, restOf, SWIPE, sheetOf } from './swipe.utils';
+import { drawSwipe, isArmed, isGoingBack, restOf, SWIPE, sheetOf } from './swipe.utils';
 
 it('goes with the hand where something waits, and barely where nothing does', () => {
   expect(drawSwipe(-200, 0, 2)).toBe(-200);
@@ -44,4 +44,12 @@ describe('sheetOf', () => {
     expect(outer.x + outer.label).toBeCloseTo(300 - 260 + SWIPE.armed);
     expect(sheetOf(1, 2, 260, 1, 300, -1).ink).toBe(0);
   });
+});
+
+it('leaves a finger at the start edge of the screen to the navigator', () => {
+  expect(isGoingBack(3, 420, false)).toBe(true);
+  expect(isGoingBack(24, 420, false)).toBe(false);
+  expect(isGoingBack(417, 420, false)).toBe(false);
+  expect(isGoingBack(417, 420, true)).toBe(true);
+  expect(isGoingBack(3, 420, true)).toBe(false);
 });

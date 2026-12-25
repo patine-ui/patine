@@ -25,6 +25,7 @@ export const useDragGesture = ({
   onTap,
   onRelease,
   scaleOf,
+  isTaken,
 }: DragGestureOptions): DragGesture => {
   const from = useSharedValue(0);
   const last = useSharedValue(0);
@@ -99,8 +100,34 @@ export const useDragGesture = ({
         manager.fail();
       });
     }
-    return across
-      ? pan.activeOffsetY([-slop, slop]).failOffsetX([-slop * 4, slop * 4])
-      : pan.activeOffsetX([-slop, slop]).failOffsetY([-slop * 2, slop * 2]);
-  }, [axis, enabled, slop, start, onGrab, onLift, onMove, onTap, onRelease, scaleOf, from, last, movedAt, speed, scale, moved, keyed]);
+    if (across) pan.activeOffsetY([-slop, slop]).failOffsetX([-slop * 4, slop * 4]);
+    else pan.activeOffsetX([-slop, slop]).failOffsetY([-slop * 2, slop * 2]);
+    if (IS_WEB || !isTaken) return pan;
+    return pan.onTouchesDown((e, manager) => {
+      'worklet';
+      const [finger] = e.allTouches;
+      if (!finger || !isTaken(finger.absoluteX)) return;
+      manager.begin();
+      manager.fail();
+    });
+  }, [
+    axis,
+    enabled,
+    slop,
+    start,
+    onGrab,
+    onLift,
+    onMove,
+    onTap,
+    onRelease,
+    scaleOf,
+    isTaken,
+    from,
+    last,
+    movedAt,
+    speed,
+    scale,
+    moved,
+    keyed,
+  ]);
 };

@@ -203,6 +203,8 @@ export interface DragGestureOptions {
   onRelease: (distance: number, speed: number, moved: boolean, taken: boolean) => void;
   /** The web's: layout points per screen pixel, inside a zoomed region */
   scaleOf?: () => number;
+  /** A phone's, with 'slop': whether a finger that lands `x` points from the screen's left edge is somebody else's. A worklet */
+  isTaken?: (x: number) => boolean;
 }
 
 /** For `useSidePanel`. */

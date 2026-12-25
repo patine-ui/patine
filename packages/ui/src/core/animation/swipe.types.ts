@@ -19,6 +19,7 @@ export interface SwipeRowOptions {
   slot: number;
   springs: Record<'snap' | 'bounce', SpringShape>;
   scaleOf?: () => number;
+  rtl: boolean;
   /** Took hold, and let go */
   onHold: (on: boolean) => void;
   /** It began to move with the hand */

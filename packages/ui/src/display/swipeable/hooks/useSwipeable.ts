@@ -75,6 +75,7 @@ export const useSwipeable = ({
     slot: SWIPE_LOOK.actionWidth,
     springs: theme.motion.springs,
     scaleOf,
+    rtl,
     onHold: (on) => {
       if (!on) {
         holdCursor(root, false);

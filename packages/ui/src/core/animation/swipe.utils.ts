@@ -3,6 +3,8 @@ import type { SwipeWay } from './swipe.types';
 /** A swiped row, in points: see `useSwipeRow`. */
 export const SWIPE = {
   slop: 6,
+  /** A finger that lands this near the screen's start edge is going back, and is the navigator's */
+  back: 24,
   /** The row draws back this much from the side the mouse is nearer, and this much with the mouse on its edge */
   lean: 11,
   near: 16,
@@ -24,6 +26,12 @@ export const SWIPE = {
 const clamp01 = (value: number) => {
   'worklet';
   return Math.min(1, Math.max(0, value));
+};
+
+/** Whether a finger that lands `x` points from the left of a screen `width` wide starts a swipe back. */
+export const isGoingBack = (x: number, width: number, rtl: boolean) => {
+  'worklet';
+  return (rtl ? width - x : x) < SWIPE.back;
 };
 
 /** Where the row is drawn for a pull of `x`: with the hand, or barely at all on a side with nothing in it. */
