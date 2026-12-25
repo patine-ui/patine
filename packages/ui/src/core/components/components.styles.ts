@@ -40,7 +40,8 @@ export const styles = StyleSheet.create({
     marginTop: -3,
     transform: [{ rotate: '42deg' }],
   },
-  searchIcon: { width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE },
+  /** Left to right always: the lens would move away from its handle. */
+  searchIcon: { ...cs.ltr, width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE },
   searchLens: { width: 11, height: 11, borderRadius: 6, borderWidth: 1.6 },
   searchHandle: { position: 'absolute', left: 10.4, top: 8.7, width: 1.6, height: 5, borderRadius: 1, transform: [{ rotate: '-45deg' }] },
   choiceRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH_TARGET },
