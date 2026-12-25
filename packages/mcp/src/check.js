@@ -90,6 +90,12 @@ const optionsOf = (ts, config, folder) => {
   };
 };
 
+/** Whether the app mounts a Toaster anywhere, also outside the files being checked. */
+const mountsToaster = (files, folder) => {
+  const mounts = (file) => /<Toaster\b/.test(fs.readFileSync(file, 'utf8'));
+  return files.some(mounts) || filesUnder(folder).some(mounts);
+};
+
 const checkGroup = (ts, config, files) => {
   const folder = path.dirname(config ?? files[0]);
   const { ambient, options } = optionsOf(ts, config, folder);
@@ -103,9 +109,15 @@ const checkGroup = (ts, config, files) => {
     .filter((key) => key.startsWith('./'))
     .map((key) => key.slice(2));
   const { checkFile } = createChecker(ts, program, { symbol, subpaths });
+  const hasToaster = mountsToaster(files, folder);
   return {
     version: manifest.version,
-    problems: files.flatMap((file) => checkFile(program.getSourceFile(file), { native: isNative(file) })),
+    problems: files.flatMap((file) =>
+      checkFile(program.getSourceFile(file), {
+        hasToaster,
+        native: isNative(file),
+      })
+    ),
   };
 };
 

@@ -102,6 +102,41 @@ const PLANTED = {
     'aria-label',
   ],
   'hard-coded color': [jsx("<Card style={{ backgroundColor: '#ffffff' }} />", 'Card'), 'hard-coded-color', 3, 'theme.colors.background'],
+  'a press that does nothing': [jsx('<Button onPress={() => {}}>Save</Button>', 'Button'), 'dead-control', 3, 'leave the control out'],
+  'a press that only logs': [jsx("<Button onPress={() => console.log('save')}>Save</Button>", 'Button'), 'dead-control', 3, 'does nothing'],
+  'a row that says its own name': [
+    jsx('<ListItem title="Language" onPress={() => toast(\'Language\')} />', 'ListItem, toast'),
+    'dead-control',
+    3,
+    'does nothing',
+  ],
+  'a press that is coming soon': [
+    jsx("<Button onPress={() => toast('Coming soon')}>Export</Button>", 'Button, toast'),
+    'dead-control',
+    3,
+    'does nothing',
+  ],
+  'a dark mode nobody reads': [
+    `import { useState } from 'react';
+import { ListItem, Switch } from 'patine-ui';
+export const Screen = () => {
+  const [dark, setDark] = useState(false);
+  return <ListItem title="Dark mode" trailing={<Switch aria-label="Dark mode" checked={dark} onCheckedChange={setDark} />} />;
+};
+`,
+    'dead-control',
+    5,
+    'colorScheme',
+  ],
+  'an icon in a circle': [
+    `import { Icon } from '@patine-ui/icons';
+import { Box } from 'patine-ui';
+export const Screen = () => <Box padding="lg" radius="full" background="surface"><Icon name="moon" size={40} /></Box>;
+`,
+    'generic-look',
+    3,
+    'get_design_guide',
+  ],
   'Pro package': [
     "import { Receipt } from '@patine-ui/pro';\nexport const Screen = () => <Receipt />;\n",
     'pro-not-installed',
@@ -147,6 +182,21 @@ export const Screen = ({ count, note }: { count: number; note: React.ReactNode }
 export const Save = (props: ButtonProps) => <Button {...props} />;
 export const Add = (props: FabProps) => <Fab {...props} />;
 `,
+  'controls that work': `import { useState } from 'react';
+import { Button, PatineProvider, Switch, toast, Toaster } from 'patine-ui';
+export const Screen = ({ save, mute }: { save: () => void; mute: () => void }) => {
+  const [dark, setDark] = useState(false);
+  return (
+    <PatineProvider colorScheme={dark ? 'dark' : 'light'}>
+      <Button onPress={save}>Save</Button>
+      <Button onPress={() => { mute(); toast('Mute'); }}>Mute</Button>
+      <Button onPress={() => toast('Copied')}>Copy</Button>
+      <Switch aria-label="Dark mode" checked={dark} onCheckedChange={setDark} />
+      <Toaster />
+    </PatineProvider>
+  );
+};
+`,
   'own components': `const Chip = ({ className }: { className: string }) => null;
 export const Screen = () => <Chip className="x" />;
 `,
@@ -184,8 +234,21 @@ describe('check', () => {
     expect(result.problems.filter((p) => p.file === fileOf(`ok ${name}`))).toEqual([]);
   });
 
+  it('says once a file that no Toaster shows its toasts', () => {
+    const code =
+      "import { toast } from 'patine-ui';\nexport const save = () => toast('Saved');\nexport const send = () => toast('Sent');\n";
+    const app = writeApp({ 'save.ts': code });
+    expect(check([], app).problems.map(({ rule, line }) => [rule, line])).toEqual([['no-toaster', 2]]);
+    // Found where it is, also when only the other file is checked.
+    fs.writeFileSync(path.join(app, 'App.tsx'), jsx('<Toaster />', 'Toaster'));
+    expect(check(['save.ts'], app).problems).toEqual([]);
+    fs.rmSync(app, { recursive: true, force: true });
+  }, 120_000);
+
   it('finds nothing wrong in the example app', () => {
-    expect(check([path.join(REPO, 'apps/example/src')], REPO).problems).toEqual([]);
+    // A playground shows a component by itself: its rows have nowhere to go.
+    const isDemo = ({ file, rule }) => rule === 'dead-control' && file.endsWith('playgrounds.tsx');
+    expect(check([path.join(REPO, 'apps/example/src')], REPO).problems.filter((problem) => !isDemo(problem))).toEqual([]);
   }, 120_000);
 
   it('exits with 1 on an error, 0 on a warning, and 2 when it cannot run', () => {

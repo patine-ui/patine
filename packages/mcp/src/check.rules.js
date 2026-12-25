@@ -4,6 +4,9 @@
 const { PRO_NOTE, addCommand, importOf, proPageOf } = require('./pro');
 
 const RULE = {
+  deadControl: 'dead-control',
+  genericLook: 'generic-look',
+  noToaster: 'no-toaster',
   missingName: 'missing-name',
   notImported: 'not-imported',
   notInstalled: 'not-installed',
@@ -71,6 +74,14 @@ const NAME_PROPS = ['aria-label', 'aria-labelledby', 'accessibilityLabel', 'acce
 const COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|(rgb|hsl)\([^/]*\)|white|black|gr[ae]y|red|green|blue|yellow|orange|purple|pink)$/i;
 const ANY_COLOR = new RegExp(`${COLOR.source}|^#[0-9a-f]{4}$|^#[0-9a-f]{8}$|^(rgb|hsl)a?\\(.*\\)$`, 'i');
 const WHITE = /^(#fff|#ffffff|white)$/i;
+
+/** What a press must do something in. */
+const PRESS_PROPS = ['onPress', 'onConfirm'];
+const NOT_BUILT = /coming soon|not (yet )?(implemented|available|built)|\btodo\b|placeholder/i;
+/** What a switch or a row for the app's look is called. */
+const LOOK_SETTING = /dark ?mode|dark theme|appearance|night mode/i;
+/** From this size, an icon alone on a round plate is an illustration, not a control or a row's mark. */
+const PLATE_ICON = 32;
 
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -223,7 +234,7 @@ const createChecker = (ts, program, library) => {
     return parts.every(isKnown) && parts.some(isText);
   };
 
-  const checkFile = (source, { native }) => {
+  const checkFile = (source, { native, hasToaster }) => {
     const problems = [];
     const lines = source.text.split(/\r?\n/);
     const add = (node, rule, message, fix, severity = 'error') => {
@@ -532,6 +543,101 @@ const createChecker = (ts, program, library) => {
       );
     };
 
+    let toastSaid = false;
+    const isToast = ({ expression }) => {
+      const name = ts.isPropertyAccessExpression(expression) ? expression.expression : expression;
+      return ts.isIdentifier(name) && name.text === 'toast' && originOf(name)?.kind === 'patine';
+    };
+
+    const attributeOf = (opening, name) =>
+      opening.attributes.properties.find((each) => ts.isJsxAttribute(each) && each.name.getText() === name);
+    const wordsOf = (opening) => ['title', 'label', 'aria-label'].map((name) => literalOf(attributeOf(opening, name)?.initializer));
+
+    /** The only things a handler does, or null when it isn't written in place. */
+    const deedsOf = (attribute) => {
+      const handler = attribute.initializer && ts.isJsxExpression(attribute.initializer) ? attribute.initializer.expression : null;
+      if (!handler || !(ts.isArrowFunction(handler) || ts.isFunctionExpression(handler))) return null;
+      return ts.isBlock(handler.body) ? [...handler.body.statements] : [handler.body];
+    };
+    const callIn = (deed) => {
+      const inner = ts.isExpressionStatement(deed) ? deed.expression : deed;
+      return ts.isCallExpression(inner) ? inner : null;
+    };
+
+    /** A press that does nothing, or only says its own name back. */
+    const checkPress = (opening) => {
+      const own = wordsOf(opening);
+      const parent = opening.parent;
+      if (ts.isJsxElement(parent)) own.push(...childrenOf(parent).map((child) => (ts.isJsxText(child) ? child.text.trim() : null)));
+      const isEmptyTalk = (deed) => {
+        const call = callIn(deed);
+        const what = call?.expression.getText() ?? '';
+        if (/^console\./.test(what)) return true;
+        if (!/^(toast(\.\w+)?|Alert\.alert|alert)$/.test(what)) return false;
+        const said = call.arguments[0] && ts.isStringLiteralLike(call.arguments[0]) ? call.arguments[0].text : null;
+        return said !== null && (NOT_BUILT.test(said) || own.some((word) => word && squash(word) === squash(said)));
+      };
+      for (const name of PRESS_PROPS) {
+        const attribute = attributeOf(opening, name);
+        const deeds = attribute && deedsOf(attribute);
+        if (!deeds?.every(isEmptyTalk)) continue;
+        add(
+          attribute,
+          RULE.deadControl,
+          `Pressing this \`${opening.tagName.getText()}\` does nothing.`,
+          "Make it do its thing, take it from the screen's props, or leave the control out until it exists.",
+          'warning'
+        );
+      }
+    };
+
+    /** A dark mode switch whose value only the switch reads. */
+    const checkLookSetting = (opening) => {
+      const value = attributeOf(opening, 'checked')?.initializer;
+      const name = value && ts.isJsxExpression(value) ? value.expression : null;
+      if (!name || !ts.isIdentifier(name)) return;
+      let row = opening.parent;
+      while (row && !(openingOf(row) && wordsOf(openingOf(row)).some((word) => word && LOOK_SETTING.test(word)))) row = row.parent;
+      if (!row) return;
+      const symbol = types.getSymbolAtLocation(name);
+      // State made here and used nowhere else. A prop has a reader outside this file.
+      if (!symbol?.declarations?.some((d) => ts.isBindingElement(d) && ts.isArrayBindingPattern(d.parent))) return;
+      let isRead = false;
+      const down = (node) => {
+        if (node === row) return;
+        const isUse = ts.isIdentifier(node) && node.text === name.text && !ts.isBindingElement(node.parent);
+        if (isUse && types.getSymbolAtLocation(node) === symbol) isRead = true;
+        ts.forEachChild(node, down);
+      };
+      down(source);
+      if (isRead) return;
+      add(
+        opening.tagName,
+        RULE.deadControl,
+        `Nothing reads \`${name.text}\`, so this switch does not change how the app looks.`,
+        'Keep the choice beside the provider and pass it on: `<PatineProvider colorScheme={…}>` takes `auto`, `light` or `dark`.',
+        'warning'
+      );
+    };
+
+    /** A big icon alone on a round plate: what nearly every generated screen opens with. */
+    const checkPlate = (element) => {
+      const opening = element.openingElement;
+      if (literalOf(attributeOf(opening, 'radius')?.initializer) !== 'full' || !attributeOf(opening, 'background')) return;
+      const [only, ...others] = childrenOf(element);
+      const icon = only && others.length === 0 ? openingOf(only) : null;
+      if (!icon || originOf(icon.tagName)?.kind !== 'icons') return;
+      const size = attributeOf(icon, 'size')?.initializer;
+      if (!size || !ts.isJsxExpression(size) || !(Number(size.expression?.getText()) >= PLATE_ICON)) return;
+      add(
+        opening.tagName,
+        RULE.genericLook,
+        'A big icon in a circle says nothing about this app, and most generated screens open with one.',
+        'Show the thing itself (a picture, a figure, a real row) or start with the words. get_design_guide("look") has more.',
+        'warning'
+      );
+    };
+
     const visit = (node) => {
       if (ts.isImportDeclaration(node)) checkImport(node);
       const opening = openingOf(node);
@@ -557,9 +663,22 @@ const createChecker = (ts, program, library) => {
           checkProps(opening, shapes, origin.kind !== 'rn');
           if (ts.isJsxElement(node)) checkText(node, shapes);
           checkName(opening, shapes);
+          checkPress(opening);
+          checkLookSetting(opening);
+          if (ts.isJsxElement(node) && origin.kind === 'patine') checkPlate(node);
         }
       }
       if (ts.isJsxAttribute(node) || ts.isPropertyAssignment(node)) checkColor(node);
+      if (!hasToaster && ts.isCallExpression(node) && !toastSaid && isToast(node)) {
+        toastSaid = true;
+        add(
+          node,
+          RULE.noToaster,
+          'No `<Toaster />` in this project, so nobody sees this toast.',
+          `Mount one, last inside \`PatineProvider\`: \`import { Toaster } from '${PATINE}'\`.`,
+          'warning'
+        );
+      }
       ts.forEachChild(node, visit);
     };
     visit(source);
