@@ -204,7 +204,7 @@ const sectionsOf = (page) => {
 const VIEWS = {
   summary: ['Install', 'AI instructions', 'The views', 'Parts', 'Props', 'Types'],
   props: ['Props', 'Types'],
-  examples: ['Examples', 'Parts', 'Customise', 'Use it in your app', 'Make it yours'],
+  examples: ['Examples', 'Parts', 'Customize', 'Customise', 'Use it in your app', 'Make it yours'],
 };
 /** What the site says to a person above the block. */
 const COPY_LINE = /^Copy this into .+\n+/m;

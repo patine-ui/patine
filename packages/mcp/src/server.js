@@ -76,7 +76,7 @@ const TOOLS = [
     name: 'search_docs',
     title: 'Search the docs',
     description:
-      'Find what to build with, from a task or a behaviour in plain words: "date range with a minimum stay", "confirm before deleting", "dark mode", "stack of bank cards". Returns the best free components and guides, then Pro items, each with what it is and the line that matched. Follow with get_component_docs on the ones you pick.',
+      'Find what to build with, from a task or a behavior in plain words: "date range with a minimum stay", "confirm before deleting", "dark mode", "stack of bank cards". Returns the best free components and guides, then Pro items, each with what it is and the line that matched. Follow with get_component_docs on the ones you pick.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -108,7 +108,7 @@ const TOOLS = [
     name: 'check',
     title: 'Check your code',
     description:
-      "Check code you wrote against the patine-ui installed in this project: components, props, values and import paths that don't exist, missing required props, web habits that break on iOS and Android (className, onClick, div, text outside Text), icon-only buttons without a name, hard-coded colours, and Pro items that aren't installed. Each problem has its file, line, reason and fix. Run it after writing or changing a screen, fix what it reports, and run it again until it's clean. It reads files and changes none.",
+      "Check code you wrote against the patine-ui installed in this project: components, props, values and import paths that don't exist, missing required props, web habits that break on iOS and Android (className, onClick, div, text outside Text), icon-only buttons without a name, hard-coded colors, and Pro items that aren't installed. Each problem has its file, line, reason and fix. Run it after writing or changing a screen, fix what it reports, and run it again until it's clean. It reads files and changes none.",
     inputSchema: {
       type: 'object',
       properties: {

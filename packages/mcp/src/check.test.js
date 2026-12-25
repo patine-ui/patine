@@ -101,7 +101,7 @@ const PLANTED = {
     3,
     'aria-label',
   ],
-  'hard-coded colour': [jsx("<Card style={{ backgroundColor: '#ffffff' }} />", 'Card'), 'hard-coded-color', 3, 'theme.colors.background'],
+  'hard-coded color': [jsx("<Card style={{ backgroundColor: '#ffffff' }} />", 'Card'), 'hard-coded-color', 3, 'theme.colors.background'],
   'Pro package': [
     "import { Receipt } from '@patine-ui/pro';\nexport const Screen = () => <Receipt />;\n",
     'pro-not-installed',
@@ -190,7 +190,7 @@ describe('check', () => {
 
   it('exits with 1 on an error, 0 on a warning, and 2 when it cannot run', () => {
     expect(runCheck([fileOf('misspelt prop')], root).code).toBe(1);
-    expect(runCheck([fileOf('hard-coded colour')], root).code).toBe(0);
+    expect(runCheck([fileOf('hard-coded color')], root).code).toBe(0);
     expect(runCheck(['nowhere'], root)).toEqual({ code: 2, output: `No such file or folder: ${path.join(root, 'nowhere')}` });
     expect(runCheck(['--fix'], root).code).toBe(2);
   }, 120_000);

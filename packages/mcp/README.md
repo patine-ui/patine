@@ -71,7 +71,7 @@ npx @patine-ui/mcp check src
 ```
 
 It finds components, props, values and import paths that don't exist, required props left out, web habits that break on iOS and
-Android (`className`, `onClick`, `<div>`, text outside `Text`), icon-only buttons without a name, hard-coded colours, and Pro items
+Android (`className`, `onClick`, `<div>`, text outside `Text`), icon-only buttons without a name, hard-coded colors, and Pro items
 that aren't installed. It exits with 1 on an error, 0 with only warnings or nothing, and 2 when it can't run. `--json` prints data.
 
 It reads your code with your project's own TypeScript (5 or 6), against the types of the `patine-ui` you have installed, so what it

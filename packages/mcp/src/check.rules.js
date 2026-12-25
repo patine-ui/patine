@@ -1,5 +1,5 @@
 // The rules behind `check`. Every fact about Patine (what it exports, each component's props, which are required, the theme's
-// colours) is read from the installed package's own types through TypeScript, so nothing here has to be kept up to date with it.
+// colors) is read from the installed package's own types through TypeScript, so nothing here has to be kept up to date with it.
 // What is written down here is only what other platforms call things: the web's tags and props, and React Native's own rules.
 const { PRO_NOTE, addCommand, importOf, proPageOf } = require('./pro');
 
@@ -59,7 +59,7 @@ const WEB_TAGS = {
   hr: ['Separator'],
 };
 
-/** The theme colours to offer for a style property, best first: only those the theme really has are offered. */
+/** The theme colors to offer for a style property, best first: only those the theme really has are offered. */
 const TOKENS = [
   [/background/i, ['background', 'surface', 'primary']],
   [/border|outline/i, ['border', 'outline']],
@@ -67,7 +67,7 @@ const TOKENS = [
 ];
 
 const NAME_PROPS = ['aria-label', 'aria-labelledby', 'accessibilityLabel', 'accessibilityLabelledBy', 'label', 'title'];
-/** Opaque colours only: a see-through one tints whatever theme colour is under it. */
+/** Opaque colors only: a see-through one tints whatever theme color is under it. */
 const COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|(rgb|hsl)\([^/]*\)|white|black|gr[ae]y|red|green|blue|yellow|orange|purple|pink)$/i;
 const ANY_COLOR = new RegExp(`${COLOR.source}|^#[0-9a-f]{4}$|^#[0-9a-f]{8}$|^(rgb|hsl)a?\\(.*\\)$`, 'i');
 const WHITE = /^(#fff|#ffffff|white)$/i;
@@ -466,7 +466,7 @@ const createChecker = (ts, program, library) => {
       );
     };
 
-    /** The fixed colour a style property or a prop sets, see-through ones too, or null. */
+    /** The fixed color a style property or a prop sets, see-through ones too, or null. */
     const fixedColorOf = (node) => {
       if (!ts.isJsxAttribute(node) && !ts.isPropertyAssignment(node)) return null;
       const name = node.name.getText().replace(/['"]/g, '');
@@ -474,7 +474,7 @@ const createChecker = (ts, program, library) => {
       return /color$/i.test(name) && !/shadow/i.test(name) && value !== null && ANY_COLOR.test(value) ? { name, value } : null;
     };
 
-    /** The fixed colours set inside a node, borders aside, without going into the elements in it. */
+    /** The fixed colors set inside a node, borders aside, without going into the elements in it. */
     const fixedColorsIn = (node) => {
       const found = [];
       const down = (child) => {
@@ -487,7 +487,7 @@ const createChecker = (ts, program, library) => {
     };
 
     /**
-     * A colour that ignores the theme. Not one that belongs to a fixed set: a fill and its label both fixed, or anything drawn on a
+     * A color that ignores the theme. Not one that belongs to a fixed set: a fill and its label both fixed, or anything drawn on a
      * fixed fill, reads the same in light and dark. White text is left alone too, since it sits on a photo or a saturated fill.
      */
     const checkColor = (node) => {

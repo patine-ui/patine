@@ -85,7 +85,7 @@ const [stay, setStay] = useState<DateRange | null>(null); // the type is exporte
 <DatePickerField label="Stay" mode="range" minRangeDays={2} minDate={new Date()} value={stay} onValueChange={setStay} />
 ```
 
-**Colours, spacing and radius come from the theme.** A hard-coded colour breaks dark mode.
+**Colors, spacing and radius come from the theme.** A hard-coded color breaks dark mode.
 
 ```tsx
 // Wrong

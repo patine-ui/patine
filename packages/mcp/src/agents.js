@@ -15,7 +15,7 @@ const RULES = `## UI: patine-ui
 Build screens with \`patine-ui\`, for iOS, Android and the web. Prefer looking it up to what you remember: it is not Tailwind and not the DOM.
 
 - Before you use a component, read its page: the \`patine\` MCP server's \`get_component_docs\`, or \`grep -n "^## Date Picker$" node_modules/patine-ui/llms-full.txt\` and read on from that line (the file is over 1 MB: never read it whole).
-- \`onPress\`, not \`onClick\`. \`style\`, not \`className\`. Text only inside \`<Text>\`. Colours and spacing from the theme.
+- \`onPress\`, not \`onClick\`. \`style\`, not \`className\`. Text only inside \`<Text>\`. Colors and spacing from the theme.
 - An icon beside a label is a prop: \`<Button startIcon={<Icon name="plus" />}>Add</Button>\`. Find names with \`search_icons\`.
 - After writing a screen, run \`npx -y @patine-ui/mcp check <file>\` and fix what it reports.`;
 

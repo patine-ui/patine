@@ -38,7 +38,7 @@ export default function BookingCard() {
 - **One element for the common case.** Titles, descriptions, icons, actions and triggers are props: `<Alert title="Saved" description="…" />`, `<Card title="Pro plan" footer={…} />`, `<Dialog trigger={…} title="Edit profile" actions={[…]} />`, `<Tabs items={[…]} />`.
 - **Familiar API.** shadcn/ui and Radix names: `variant`, `size`, `checked` + `onCheckedChange`, `value` + `onValueChange`, `open` + `onOpenChange` on every overlay. The shadcn parts (`CardHeader`, `DialogContent`…) are there too, for layouts the props don't cover.
 - **It answers the hand.** Springs that can be caught half way, markers and thumbs you can drag, and quiet sound and haptics on every control, in the free components as in Pro.
-- **Finished on day one.** The Patine design looks the same on every platform, while sheets, insets, gestures and focus follow each platform. One theme drives colours, radius, type and every component's shadow (`theme.shadows`).
+- **Finished on day one.** The Patine design looks the same on every platform, while sheets, insets, gestures and focus follow each platform. One theme drives colors, radius, type and every component's shadow (`theme.shadows`).
 - **Accessible by default.** Roles, labels and states on every component, 44pt touch targets, a focus ring on the web, and animations that respect reduced motion.
 - **Typed.** Generic value types, and `mode="range"` gives you a typed `{ start, end }`.
 
@@ -62,7 +62,7 @@ Expo Go carries them too, so there's nothing to rebuild there. A bare React Nati
 
 ## Quick start
 
-Wrap your app in `PatineProvider` once. It sets the theme and the colour scheme for every component below it.
+Wrap your app in `PatineProvider` once. It sets the theme and the color scheme for every component below it.
 
 ```tsx
 import { PatineProvider, Switch, VStack, Heading } from 'patine-ui';
@@ -103,7 +103,7 @@ export default function App() {
 [`@patine-ui/icons`](packages/icons) (MIT) has 227 outline icons drawn for Patine that follow your theme and flip in
 right-to-left layouts: `<Icon name="bell" />`. It's a separate package because it needs `react-native-svg` (which runs in
 Expo Go and on the web); `patine-ui` itself doesn't. Patine Pro takes the same names and adds 443 more
-icons, and solid, duotone and colour variants.
+icons, and solid, duotone and color variants.
 
 ```sh
 npx expo install @patine-ui/icons react-native-svg
@@ -111,9 +111,9 @@ npx expo install @patine-ui/icons react-native-svg
 
 ## Theming
 
-Patine is one design: the same finished look on every platform, with each platform's behaviour. The look is yours to change through the theme.
+Patine is one design: the same finished look on every platform, with each platform's behavior. The look is yours to change through the theme.
 
-Theme tokens cover colours, radius, spacing and typography. Light and dark themes follow the OS, and you can override any token for the whole app or for one component:
+Theme tokens cover colors, radius, spacing and typography. Light and dark themes follow the OS, and you can override any token for the whole app or for one component:
 
 ```tsx
 <PatineProvider
@@ -250,10 +250,10 @@ Subpaths: `accordion` `action` `alert` `appshell` `avatar` `badge` `breadcrumbs`
 `patine-ui/core` holds the provider and the hooks (`useTheme`, `useLabels`, `useDirection`, `usePlatform`), the animation hooks, and two building blocks the library itself is made of:
 
 - `Touchable`: anything pressable. It needs a `role`, and brings the hover tint, the press dim or ripple, a keyboard focus ring (`focusRing`), the disabled state, a 44pt touch area on phones (`minTarget`), and `href` (+ `external`) for a real link on the web.
-- `createStyles`: a style sheet built from the theme once per theme, so theme colours and spacing cost nothing per render.
-- The primitives the components draw with, each with the library's defaults built in: `Scroll` and `VirtualList` (taps work while the keyboard is up, no scrollbar track on the web), `Input` (the theme's type and colours, a capped font scale), `Span` (a run of text that takes its look from the text around it, for rich text), `Pressable` for surfaces that aren't controls (a backdrop, a drag area), and `AnimatedView`, `AnimatedText`, `AnimatedImage`, `AnimatedScrollView` with `animatedAdd`, `animatedMultiply`, `animatedSubtract`, `animatedEvent`, `createAnimatedValue` and `createAnimatedComponent` (an SVG shape), so your own components never import `Animated` or a view from `react-native`.
+- `createStyles`: a style sheet built from the theme once per theme, so theme colors and spacing cost nothing per render.
+- The primitives the components draw with, each with the library's defaults built in: `Scroll` and `VirtualList` (taps work while the keyboard is up, no scrollbar track on the web), `Input` (the theme's type and colors, a capped font scale), `Span` (a run of text that takes its look from the text around it, for rich text), `Pressable` for surfaces that aren't controls (a backdrop, a drag area), and `AnimatedView`, `AnimatedText`, `AnimatedImage`, `AnimatedScrollView` with `animatedAdd`, `animatedMultiply`, `animatedSubtract`, `animatedEvent`, `createAnimatedValue` and `createAnimatedComponent` (an SVG shape), so your own components never import `Animated` or a view from `react-native`.
 - What the free signature pieces are made of, for your own: `useKit` (their neutrals and an accent's tones, in the app's theme), `useHover` (a mouse over a view, as a shared value), `useOnScreen` (stop what moves by itself when nobody sees it), `GRAB_SURFACE`, `POINT_SURFACE` and `holdCursor` (the mouse's hand on the web), and `SIGNATURE_SPRINGS`.
-- `ThemeScope` hands a component's `theme` down to everything inside it; `useFocusVisible` and `focusRing(color)` draw a ring on keyboard focus only; `useRovingGroup` and `useRovingItem` give your own radios, tabs or toggles one Tab stop and arrow keys on the web; `IS_WEB` tells whether a DOM exists (use `usePlatform()` for behaviour). `Touchable`'s `hover={false}` drops the hover tint, for photos, cards that lift and selected rows.
+- `ThemeScope` hands a component's `theme` down to everything inside it; `useFocusVisible` and `focusRing(color)` draw a ring on keyboard focus only; `useRovingGroup` and `useRovingItem` give your own radios, tabs or toggles one Tab stop and arrow keys on the web; `IS_WEB` tells whether a DOM exists (use `usePlatform()` for behavior). `Touchable`'s `hover={false}` drops the hover tint, for photos, cards that lift and selected rows.
 
 ```tsx
 import { createStyles, Touchable, useTheme } from 'patine-ui/core';
@@ -267,7 +267,7 @@ const Row = ({ children }) => (
 );
 ```
 
-Charts get eight colour-blind-safe series colours in `theme.chart`, tuned for light and dark; `theme.colors.media`, `onMedia`, `onMediaMuted`, `scrim` and `mediaTrack` are for anything drawn over photos and video.
+Charts get eight color-blind-safe series colors in `theme.chart`, tuned for light and dark; `theme.colors.media`, `onMedia`, `onMediaMuted`, `scrim` and `mediaTrack` are for anything drawn over photos and video.
 
 A few live alongside related components: `PhoneField` is in `country`, `TimeRangePicker` in `time`, `ChipGroup` in `segmented`, and `DropdownMenu` and `ActionSheet` in `action`.
 
