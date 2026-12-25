@@ -46,12 +46,24 @@ const RECIPES = [
   {
     key: 'detail',
     title: 'One thing in full',
-    words: 'detail product place recipe article event profile page item view photo booking listing',
+    words: 'detail product place recipe article event profile page item view photo listing',
     asks: 'The one action this screen exists for, and the 3 facts people check before it.',
     keeps: [
       'One main button, always in reach, with the price or the fact it depends on beside it.',
       'Words start at the leading edge. Only a very short screen is centered.',
       'From 840 wide the picture stands beside the words.',
+    ],
+  },
+  {
+    key: 'booking',
+    title: 'Book a day and a time',
+    words: 'book booking reserve reservation appointment slot table restaurant schedule calendar visit class salon doctor',
+    asks: 'What there is to choose besides the day and the time, and who knows which times are free.',
+    keeps: [
+      'The day and the time are picked by touching them. No closed select, and no time typed by hand.',
+      'What they chose is the largest thing on the screen, and changes with every touch.',
+      'A full time stays in its place, disabled. Another day lets the old time go.',
+      'Name and phone come after the time. The button says what it books.',
     ],
   },
   {

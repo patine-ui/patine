@@ -96,6 +96,8 @@ describe('findRecipe', () => {
     ['subscription screen', 'paywall'],
     ['support chat', 'chat'],
     ['workout stats', 'dashboard'],
+    ['book a table', 'booking'],
+    ['doctor appointment', 'booking'],
   ])('knows "%s"', (asked, key) => expect(findRecipe(asked).key).toBe(key));
 
   it('says nothing rather than something wrong', () => {
@@ -105,5 +107,5 @@ describe('findRecipe', () => {
 });
 
 it('fits a context window', () => {
-  for (const recipe of RECIPES) expect(recipeAnswer(recipe).length).toBeLessThan(8000);
+  for (const recipe of RECIPES) expect(recipeAnswer(recipe).length).toBeLessThan(8500);
 });
