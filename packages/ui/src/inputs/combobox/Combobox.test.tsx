@@ -35,6 +35,14 @@ describe('Combobox', () => {
     expect(field().props.value).toBe('Milan');
   });
 
+  it('opens at a press and not as a finger lands, which may be a scroll', async () => {
+    await render(<Combobox label="City" options={CITIES} />);
+    await fireEvent(field(), 'pressIn');
+    expect(rows()).toEqual([]);
+    await fireEvent.press(field());
+    expect(rows()).toHaveLength(4);
+  });
+
   it('takes the first enabled match with Enter', async () => {
     const onValueChange = jest.fn();
     const onSubmitEditing = jest.fn();

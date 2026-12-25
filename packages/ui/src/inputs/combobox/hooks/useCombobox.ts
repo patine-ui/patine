@@ -117,8 +117,8 @@ export const useCombobox = <T>({
           moveTo(stepRow(matches, active, key === 'ArrowDown' ? 1 : -1));
         }
       },
-      // A press on a field that already has the caret opens a list that was closed.
-      ...(IS_WEB ? { onClick: show } : { onPressIn: show }),
+      // A press on a field that already has the caret opens a list that was closed. Not as it goes down: a scroll starts so too.
+      ...(IS_WEB ? { onClick: show } : { onPress: show }),
     },
   };
 };
