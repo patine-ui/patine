@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { useSaidDisabled } from '@/core/a11y/hooks/useSaidDisabled';
+import { useTouchArea } from '@/core/a11y/hooks/useTouchArea';
 import { pressWithKeys } from '@/core/a11y/press.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
@@ -25,8 +26,8 @@ const isPicked = (role: TouchableProps['role'], props: Pick<TouchableProps, 'ari
 
 /**
  * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim, clipped to its own corners; with
- * `pressFeel` it rises under a mouse and gives under a press; a focus ring on keyboard focus; the disabled state, announced and dimmed; and on
- * phones a touch area of at least 44pt.
+ * `pressFeel` it rises under a mouse and gives under a press; a focus ring on keyboard focus; the disabled state, announced and dimmed; and under a
+ * finger, on phones and in a browser, a touch area of at least 44pt.
  */
 export const Touchable = ({
   ref,
@@ -64,7 +65,8 @@ export const Touchable = ({
   const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
-  const hostRef = useSaidDisabled(IS_WEB && !!rest['aria-disabled'], !!disabled, ref);
+  const areaRef = useTouchArea(IS_WEB && minTarget && pressable && !disabled, ref);
+  const hostRef = useSaidDisabled(IS_WEB && !!rest['aria-disabled'], !!disabled, areaRef);
   const withFocus = (state: PressableStateCallbackType): TouchableState => ({
     ...state,
     focusVisible: focus.focusVisible,

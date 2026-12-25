@@ -208,7 +208,7 @@ React Native has no mixer of its own, so on iOS and Android sounds stay off unti
 ## Accessibility
 
 - Roles, labels and states (`checked`, `selected`, `expanded`, `disabled`) for VoiceOver, TalkBack and web screen readers.
-- Touch targets of at least 44pt, added to small controls automatically on phones.
+- Touch targets of at least 44pt, added to small controls automatically on phones and under a finger in the browser.
 - Full keyboard use and a visible focus ring on every pressable control on the web.
 - Text scales with the OS font size, up to 1.6× so fixed-height controls keep their text.
 - Real web semantics for search engines and assistive tech: `href` on Button, Card, ListItem, tab bar items and breadcrumbs renders an `<a href>` (and opens the URL on iOS and Android), the tab bars are `<nav>` landmarks, Header is a `<header>`, headings are `<h1>`–`<h4>`, and Image's `alt` reaches the `<img>`.
@@ -249,7 +249,7 @@ Subpaths: `accordion` `action` `alert` `appshell` `avatar` `badge` `breadcrumbs`
 
 `patine-ui/core` holds the provider and the hooks (`useTheme`, `useLabels`, `useDirection`, `usePlatform`), the animation hooks, and two building blocks the library itself is made of:
 
-- `Touchable`: anything pressable. It needs a `role`, and brings the hover tint, the press dim or ripple, a keyboard focus ring (`focusRing`), the disabled state, a 44pt touch area on phones (`minTarget`), and `href` (+ `external`) for a real link on the web.
+- `Touchable`: anything pressable. It needs a `role`, and brings the hover tint, the press dim or ripple, a keyboard focus ring (`focusRing`), the disabled state, a 44pt touch area for a finger (`minTarget`), and `href` (+ `external`) for a real link on the web.
 - `createStyles`: a style sheet built from the theme once per theme, so theme colors and spacing cost nothing per render.
 - The primitives the components draw with, each with the library's defaults built in: `Scroll` and `VirtualList` (taps work while the keyboard is up, no scrollbar track on the web), `Input` (the theme's type and colors, a capped font scale), `Span` (a run of text that takes its look from the text around it, for rich text), `Pressable` for surfaces that aren't controls (a backdrop, a drag area), and `AnimatedView`, `AnimatedText`, `AnimatedImage`, `AnimatedScrollView` with `animatedAdd`, `animatedMultiply`, `animatedSubtract`, `animatedEvent`, `createAnimatedValue` and `createAnimatedComponent` (an SVG shape), so your own components never import `Animated` or a view from `react-native`.
 - What the free signature pieces are made of, for your own: `useKit` (their neutrals and an accent's tones, in the app's theme), `useHover` (a mouse over a view, as a shared value), `useOnScreen` (stop what moves by itself when nobody sees it), `GRAB_SURFACE`, `POINT_SURFACE` and `holdCursor` (the mouse's hand on the web), and `SIGNATURE_SPRINGS`.

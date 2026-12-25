@@ -224,7 +224,7 @@ export type TouchableProps = Omit<PressableProps, 'style' | 'children' | 'role'>
   /** The sound and haptic a press answers with, when what it does gives none of its own; `false` for none. Default: 'press', or 'stay' for a radio or a tab that is
    *  picked already */
   feedback?: FeedbackEvent | false;
-  /** On phones, grow the touch area to 44pt around a smaller `width`/`height` in `style`. Default: true */
+  /** Grow the touch area of a smaller control to 44pt: on phones by the `width`/`height` in `style`, in a browser by its size on screen. Default: true */
   minTarget?: boolean;
   /** Where it goes: a real link (`<a href>`) on the web, opened with `Linking` on iOS and Android after `onPress` unless it calls `event.preventDefault()`. Its role becomes `link` */
   href?: string;
