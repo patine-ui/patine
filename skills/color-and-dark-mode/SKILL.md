@@ -44,7 +44,7 @@ That is enough for most apps. Add a role when two things must be able to change 
 | Long reading, small text | aim for 7:1 |
 | Disabled | no rule, but people should be able to tell what it is |
 
-- Write the file first, then measure it, and correct what fails. Can't run anything here? Keep the file, and say that its contrast isn't measured yet.
+- Write the file first, then measure it, and correct what fails. Can't run anything here? Keep the file, and say that its contrast isn't measured yet: a number worked out in your head is a guess, in a comment too.
 - Don't judge by eye, above all gray on gray, white on yellow, orange, green or sky blue, and text on photos.
 - **Placeholder text is text**: 4.5:1.
 - Text on a photo gets a scrim. Measure over the lightest part of the picture.
