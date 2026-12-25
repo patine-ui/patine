@@ -5,7 +5,7 @@ import { styles, themed } from '@/inputs/select/select.styles';
 import type { LoadingStateProps } from '@/inputs/select/select.types';
 
 export const LoadingState = ({ text, renderLoading, theme, slots }: LoadingStateProps) => (
-  <View style={[styles.loading, themed(theme).loading, slots?.loading]} role="progressbar">
+  <View style={[styles.loading, themed(theme).loading, slots?.loading]} role="progressbar" aria-label={text}>
     {renderLoading ? (
       renderLoading(theme)
     ) : (
