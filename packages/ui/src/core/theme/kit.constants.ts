@@ -44,6 +44,6 @@ export const SIGNATURE_RADII = { chip: 12, control: 16, card: 24, stage: 32 } as
 
 /** The light and the shade of a button that stands off the page: along its top and bottom edges, and under it. */
 export const RELIEF = {
-  face: 'inset 0px 1px 0px rgba(255,255,255,0.2), inset 0px -2px 4px rgba(0,0,0,0.12)',
-  under: '0px 1px 2px rgba(0,0,0,0.2), 0px 6px 14px -4px rgba(0,0,0,0.32)',
+  face: 'inset 0px 1px 0px rgba(255,255,255,0.12)',
+  under: '0px 1px 2px rgba(0,0,0,0.16)',
 } as const;

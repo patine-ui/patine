@@ -1,6 +1,7 @@
 import { createStyles } from '@/core/theme/theme.utils';
 
 export const themed = createStyles((t) => ({
-  square: { borderRadius: t.radius.md },
+  /** A square keeps Button's own corners. */
+  square: {},
   circle: { borderRadius: t.radius.full },
 }));

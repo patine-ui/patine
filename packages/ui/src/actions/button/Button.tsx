@@ -8,10 +8,8 @@ import { SpinRing } from '@/core/components/SpinRing';
 import { COLOR_CHANGES } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
-import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
-import { fillOf } from '@/core/utils/style.utils';
 import { isTextContent } from '@/core/utils/text.utils';
 import { BUTTON_LOOK, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
 import { buttonStyles, styles } from './button.styles';
@@ -21,7 +19,6 @@ import {
   getButtonColors,
   getMarkColors,
   getShownStatus,
-  getSocket,
   iconSideOf,
   isFilledVariant,
   isRaisedVariant,
@@ -84,17 +81,9 @@ export const Button = ({
   const tinted = reduced || !isFilledVariant(variant);
   const spinning = loading && !status;
   const start = spinning ? <SpinRing color={contentColor} /> : startIcon;
-  const socket = start && isTextContent(children) ? getSocket(look, size, variant) : undefined;
   const content = (
     <>
-      {socket ? (
-        <View style={[styles.socket, socket.box]}>
-          <View style={[styles.hollow, fillOf(contentColor)]} />
-          {start}
-        </View>
-      ) : (
-        start
-      )}
+      {start}
       {square && spinning ? null : label}
       {endIcon}
     </>
@@ -122,7 +111,6 @@ export const Button = ({
           box,
           sheet.root,
           sheet[variant],
-          socket?.button,
           isRaisedVariant(variant) && !blocked && sheet[isReliefVariant(variant) ? 'relief' : 'raised'],
           style,
         ]}

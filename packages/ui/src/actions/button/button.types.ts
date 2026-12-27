@@ -35,7 +35,7 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>,
   statusLabels?: Partial<Record<Exclude<ButtonStatus, 'idle'>, string>>;
   /** Dims the button and blocks presses. Default: false */
   disabled?: boolean;
-  /** Before the label, e.g. an icon. It stands in a round socket, unless the button is `ghost` or `link` */
+  /** Before the label, e.g. an icon */
   startIcon?: React.ReactNode;
   /** After the label */
   endIcon?: React.ReactNode;
@@ -73,10 +73,6 @@ export interface ButtonLook {
   heights: Record<TextButtonSize, number>;
   paddingX: Record<TextButtonSize, number>;
   radius: keyof Theme['radius'];
-  /** A theme whose `radius.md` is under this has sharper corners of its own, and its buttons take those */
-  pillFrom: number;
-  /** The round ground of a `startIcon` before a label */
-  sockets: Record<TextButtonSize, number>;
   textSize: Record<TextButtonSize, TextSize>;
   weight: TextWeight;
   /** The lift under a filled or outlined button, as shadcn's `shadow-xs`. Ghost and link buttons stay flat */

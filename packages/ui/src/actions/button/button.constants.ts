@@ -62,10 +62,8 @@ export const ICON_BUTTON_SIDE = {
 export const BUTTON_LOOK: ButtonLook = {
   heights: { sm: 36, default: 44, lg: 52 },
   paddingX: { sm: 14, default: 18, lg: 24 },
-  radius: 'full',
-  pillFrom: 16,
-  sockets: { sm: 24, default: 28, lg: 34 },
+  radius: 'md',
   textSize: { sm: 'sm', default: 'md', lg: 'md' },
   weight: 'semibold',
-  shadow: 'sm',
+  shadow: 'xs',
 };
