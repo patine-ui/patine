@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
-import { usePressFeel, useShownLines } from '@/core/animation';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useShownLines } from '@/core/animation/hooks/useShownLines';
 import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';

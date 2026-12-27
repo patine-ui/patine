@@ -1,4 +1,5 @@
-import { FeelView, ROW_FEEL } from '@/core/animation';
+import { ROW_FEEL } from '@/core/animation/animation.constants';
+import { FeelView } from '@/core/animation/feel';
 import { DisclosureLabel } from '@/core/components/DisclosureLabel';
 import { InertView } from '@/core/primitives/InertView';
 import { Text } from '@/core/primitives/Text';
