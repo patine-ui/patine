@@ -134,7 +134,7 @@ export const inDocumentOrder = <T extends { ref: { current: unknown } }>(items: 
     : items;
 
 /** What has focus on the web page, or null on native. */
-export const focusedElement = (): { focus: () => void } | null =>
+export const focusedElement = (): Pick<WebElement, 'focus'> | null =>
   IS_WEB ? ((globalThis as { document?: { activeElement: WebElement | null } }).document?.activeElement ?? null) : null;
 
 type CaretWindow = { getSelection?: () => { isCollapsed: boolean; removeAllRanges: () => void } | null };

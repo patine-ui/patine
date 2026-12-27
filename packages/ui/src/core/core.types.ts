@@ -367,7 +367,7 @@ export interface TrackPanOptions {
 /** The few DOM members arrow-key focus needs; the library is typed without the DOM. */
 export interface WebElement {
   getBoundingClientRect: () => Rect;
-  focus: () => void;
+  focus: (options?: { preventScroll?: boolean }) => void;
   scrollIntoView: (options: { block: 'nearest' }) => void;
   click: () => void;
   tagName: string;

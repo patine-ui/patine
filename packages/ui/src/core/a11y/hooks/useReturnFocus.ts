@@ -15,6 +15,7 @@ export const useReturnFocus = (open: boolean) => {
   }
   useEffect(() => {
     if (!open || !opener) return;
-    return () => opener.focus();
+    // Without scrolling: a bar that slid away while this was open is still outside, and the browser would move the page to it.
+    return () => opener.focus({ preventScroll: true });
   }, [open, opener]);
 };
