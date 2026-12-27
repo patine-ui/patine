@@ -76,7 +76,7 @@ export const Button = ({
   const shown = getShownStatus(working, seen);
   // Not `disabled`: the button keeps its focus and its full color while it works and says how it went.
   const held = shown === BUTTON_STATUS.pending || shown === BUTTON_STATUS.success;
-  // A tint would muddy a strong fill, so its movement answers alone; with reduce motion nothing moves, and the tint is back.
+  // A held tint would muddy a strong fill, so its movement answers the press alone; with reduce motion nothing moves, and it's back.
   const reduced = useReducedMotion();
   const tinted = reduced || !isFilledVariant(variant);
   const spinning = loading && !status;
@@ -100,7 +100,6 @@ export const Button = ({
         aria-disabled={blocked || held}
         aria-label={status && isTextContent(children) ? Children.toArray(children).join('') : undefined}
         {...rest}
-        hover={tinted}
         ripple={tinted && !held}
         feedback={held ? false : feedback}
         onPress={held ? (e) => e?.preventDefault?.() : onPress}
