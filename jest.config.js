@@ -5,6 +5,16 @@ const path = require('node:path');
 const reanimated = fs.realpathSync(path.join(__dirname, 'packages/ui/node_modules/react-native-reanimated'));
 const gestures = fs.realpathSync(path.join(__dirname, 'packages/ui/node_modules/react-native-gesture-handler'));
 
+// Every subpath the package opens, on its source.
+const SUBPATHS = Object.fromEntries(
+  Object.entries(require('./packages/ui/package.json').exports)
+    .filter(([key]) => key !== '.' && key !== './package.json')
+    .map(([key, { types }]) => [
+      `^patine-ui${key.slice(1)}$`,
+      `<rootDir>/packages/ui/${types.replace('./lib', 'src').replace('.d.ts', '.ts')}`,
+    ])
+);
+
 module.exports = {
   preset: '@react-native/jest-preset',
   roots: [
@@ -19,7 +29,7 @@ module.exports = {
   // React resolves from the root too: the example app pins its own copy, and hooks there must share the renderer's.
   moduleNameMapper: {
     '^patine-ui$': '<rootDir>/packages/ui/src/index.ts',
-    '^patine-ui/core$': '<rootDir>/packages/ui/src/core/index.ts',
+    ...SUBPATHS,
     '^@patine-ui/icons$': '<rootDir>/packages/icons/src/index.ts',
     // The library's own imports: `@/core/...` is packages/ui/src/core/...
     '^@/(.*)$': '<rootDir>/packages/ui/src/$1',
