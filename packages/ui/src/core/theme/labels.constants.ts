@@ -28,6 +28,8 @@ export const DEFAULT_LABELS: Labels = {
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
   more: 'More',
+  showMore: 'Show more',
+  showLess: 'Show less',
   skipToContent: 'Skip to content',
   badge: { dot: 'new', count: '{count} new' },
   keys: {

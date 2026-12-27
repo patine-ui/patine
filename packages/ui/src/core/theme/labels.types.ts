@@ -444,6 +444,10 @@ export interface Labels {
   closeMenu: string;
   /** A phone bar's last tab, when there are more places than fit. Default: 'More' */
   more: string;
+  /** ReadMore's button while the text is cut. Default: 'Show more' */
+  showMore: string;
+  /** ReadMore's button while the text is open. Default: 'Show less' */
+  showLess: string;
   /** The link a keyboard reaches first on the web. Default: 'Skip to content' */
   skipToContent: string;
   /** Read after a destination's name when it has a badge: a dot, and a count with `{count}`. Defaults: 'new', '{count} new' */

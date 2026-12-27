@@ -1,6 +1,6 @@
 import { I18nManager, type ImageStyle, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
-import { FONT_PADDING, IS_WEB, PLATFORM, SYSTEM } from '@/core/core.constants';
+import { FONT_PADDING, IS_WEB, PLATFORM, SYSTEM, SYSTEM_MONO } from '@/core/core.constants';
 import type { DeepPartial } from '@/core/core.types';
 import { contrast, fade, readableInk, readableShade, readColor, SEEN } from '@/core/utils/color.utils';
 import { clamp } from '@/core/utils/track.utils';
@@ -67,11 +67,18 @@ export const createTheme = (overrides: DeepPartial<Theme>, base?: Theme): Theme 
 };
 
 /**
- * The family and weight for a role: the role's face for that weight, else `body`'s, else the system font. A family named for
+ * The family and weight for a role: the role's face for that weight, else `body`'s, else the system font. `mono` with no face of
+ * its own is the system's fixed-width font, since a `body` that isn't fixed-width is no stand-in. A family named for
  * the exact weight (`Inter_600SemiBold`) is drawn without `fontWeight`, so Android doesn't fake bold on top of it.
  */
 export const fontFace = (theme: Theme, weight: TextWeight = 'regular', font: FontRole = 'body'): TextStyle => {
   const { fonts, weights } = theme.typography;
+  if (font === 'mono' && !fonts?.mono)
+    return {
+      fontFamily: SYSTEM_MONO,
+      fontWeight: weights[weight],
+      ...FONT_PADDING,
+    };
   const faces = fonts?.[font] ?? fonts?.body;
   if (!faces) return { fontWeight: weights[weight] };
   const exact = faces[weight];

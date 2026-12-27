@@ -1,7 +1,7 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
+import { SYSTEM_MONO } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { MONO_FONT } from '@/display/kbd/kbd.constants';
 import { BUBBLE_MAX_WIDTH, CHAT_LOOK, MESSAGE_FROM, STATUS_LOOK, STREAM_CURSOR } from './chat.constants';
 import { getBubbleColors, getBubbleCorners } from './chat.utils';
 
@@ -44,8 +44,6 @@ export const styles = StyleSheet.create({
   statusText: { fontSize: STATUS_LOOK.fontSize, lineHeight: STATUS_LOOK.fontSize * STATUS_LOOK.lineHeight, letterSpacing: 0 },
   stopGlyph: { width: 12, height: 12, borderRadius: 3 },
 });
-
-const SYSTEM_MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: MONO_FONT });
 
 /** What a machine says: in the theme's `mono` font, or the system's. */
 export const mono = createStyles((t) => ({ text: { fontFamily: t.typography.fonts?.mono?.regular ?? SYSTEM_MONO } }));

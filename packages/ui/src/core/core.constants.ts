@@ -24,6 +24,13 @@ export const FONT_PADDING: TextStyle = Platform.OS === PLATFORM.android ? { incl
  */
 export const KEYBOARD_AVOID_BEHAVIOR: KeyboardAvoidingViewProps['behavior'] = IS_WEB ? undefined : 'padding';
 
+/** The system's fixed-width font, for a theme with no `mono` font of its own. */
+export const SYSTEM_MONO = Platform.select({
+  ios: 'Menlo',
+  android: 'monospace',
+  default: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+});
+
 export const PICKER_DISPLAY = {
   calendar: 'calendar',
   wheel: 'wheel',

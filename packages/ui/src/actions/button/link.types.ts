@@ -8,7 +8,7 @@ import type { FAB_SIZE, LINK_UNDERLINE } from './link.constants';
 
 export type LinkUnderline = ValueOf<typeof LINK_UNDERLINE>;
 
-export interface LinkProps extends Omit<TextProps, 'onPress' | 'role'> {
+export interface LinkProps extends Omit<TextProps, 'onPress' | 'role' | 'underline'> {
   /** One of the theme's colors: 'primary' for the accent, drawn in `primaryText` so it reads. Default: 'text' */
   color?: TextProps['color'];
   children?: React.ReactNode;

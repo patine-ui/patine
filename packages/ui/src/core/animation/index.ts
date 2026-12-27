@@ -91,6 +91,7 @@ export { useScrollPosition } from './hooks/useScrollPosition';
 export { useShake } from './hooks/useShake';
 export { useSheetMotion } from './hooks/useSheetMotion';
 export { useShiftFrom } from './hooks/useShiftFrom';
+export { useShownLines } from './hooks/useShownLines';
 export { useSidePanel } from './hooks/useSidePanel';
 export { useSlideIn } from './hooks/useSlideIn';
 export { useSlideStyle } from './hooks/useSlideStyle';

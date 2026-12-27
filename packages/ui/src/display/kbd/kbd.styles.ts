@@ -1,8 +1,9 @@
-import { Platform, StyleSheet, type TextStyle } from 'react-native';
+import { StyleSheet, type TextStyle } from 'react-native';
 
+import { SYSTEM_MONO } from '@/core/core.constants';
 import type { Theme } from '@/core/theme/theme.types';
 import { createStyles, fontFace } from '@/core/theme/theme.utils';
-import { KBD_LOOK, KBD_SIZE, MONO_FONT } from './kbd.constants';
+import { KBD_LOOK, KBD_SIZE } from './kbd.constants';
 
 export const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 2 },
@@ -12,10 +13,7 @@ export const styles = StyleSheet.create({
 });
 
 /** The theme's own mono face, or the system's. */
-const monoFace = (t: Theme): TextStyle =>
-  t.typography.fonts?.mono
-    ? fontFace(t, 'medium', 'mono')
-    : { fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: MONO_FONT }) };
+const monoFace = (t: Theme): TextStyle => (t.typography.fonts?.mono ? fontFace(t, 'medium', 'mono') : { fontFamily: SYSTEM_MONO });
 
 export const themed = createStyles((t) => {
   const look = KBD_LOOK;

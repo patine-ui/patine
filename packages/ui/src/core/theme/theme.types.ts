@@ -77,7 +77,7 @@ export interface Theme {
   typography: {
     /**
      * Font families by role, one family name per weight (static fonts name each weight: `Inter_600SemiBold`). A role left
-     * out uses `body`; with no `body`, the system font. Load the files yourself (Expo's `useFonts`, `@font-face`) and pass
+     * out uses `body`; with no `body`, the system font (`mono` always the system's fixed-width one). Load the files yourself (Expo's `useFonts`, `@font-face`) and pass
      * their names here: Patine ships no fonts.
      */
     fonts?: Partial<Record<FontRole, FontFaces>>;

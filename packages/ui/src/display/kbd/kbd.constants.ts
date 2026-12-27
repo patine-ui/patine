@@ -27,6 +27,3 @@ export const KEY_NAMES: Record<string, keyof KeyLabels> = {
   '⇪': 'capsLock',
   '␣': 'space',
 };
-
-/** On the web, for a theme with no `mono` font of its own. */
-export const MONO_FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';

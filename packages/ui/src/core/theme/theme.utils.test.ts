@@ -75,7 +75,7 @@ describe('fontFace and textStyle', () => {
   it("falls back to the role's regular family at the weight, then to body", () => {
     expect(fontFace(themed, 'medium')).toMatchObject({ fontFamily: 'Manrope_400Regular', fontWeight: '500' });
     expect(fontFace(themed, 'semibold', 'heading')).toMatchObject({ fontFamily: 'Newsreader_500Medium', fontWeight: '600' });
-    expect(fontFace(themed, 'regular', 'mono')).toMatchObject({ fontFamily: 'Manrope_400Regular' });
+    expect(fontFace(themed, 'regular', 'mono')).toMatchObject({ fontFamily: 'Menlo', fontWeight: '400' });
   });
 
   it("sets the step's line height and tracking, and tabular figures for numbers", () => {
