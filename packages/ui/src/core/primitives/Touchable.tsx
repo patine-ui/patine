@@ -22,6 +22,8 @@ import { ScalePressable } from './ScalePressable';
 import { useSpokenHint } from './SpokenHint';
 import { TouchFeedback } from './TouchFeedback';
 
+const AT_REST: PressableStateCallbackType = { pressed: false };
+
 /** The one of several that is picked already. Pressing it changes nothing, and says so. */
 const isPicked = (role: TouchableProps['role'], props: Pick<TouchableProps, 'aria-checked' | 'aria-selected'>) =>
   (role === 'radio' && props['aria-checked'] === true) || (role === 'tab' && props['aria-selected'] === true);
@@ -65,7 +67,8 @@ export const Touchable = ({
   // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
   const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
   const feedback = feedbackProp ?? (isPicked(role, rest) ? 'stay' : 'press');
-  const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable);
+  const moves = pressFeel || !!pressScale;
+  const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable, moves && typeof style === 'function');
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
   const areaRef = useTouchArea(IS_WEB && minTarget && pressable && !disabled, ref);
@@ -85,11 +88,18 @@ export const Touchable = ({
     focusRing === 'inset' && focus.focusVisible && cs.insetRing,
     callerStyle(state),
   ];
-  const slop =
-    hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle({ pressed: false })) ?? undefined)) : undefined);
+  const slop = hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle(AT_REST)) ?? undefined)) : undefined);
   // Both kinds of motion add to the caller's transform, so they take the style resolved.
   const Host = pressFeel ? FeelPressable : pressScale ? ScalePressable : Pressable;
-  const scaled = pressFeel || pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
+  const scaled = moves ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
+  // Given a function, React Native draws the control again as it goes down and as it comes up. Only what reads the state asks for that.
+  const contentFor = (state: PressableStateCallbackType) => (
+    <>
+      <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
+      {hint?.node}
+      {typeof children === 'function' ? children(withFocus(state)) : children}
+    </>
+  );
 
   return (
     <Host
@@ -157,17 +167,9 @@ export const Touchable = ({
         focus.onBlur();
         onBlur?.(e);
       }}
-      style={scaled ?? styleFor}
+      style={scaled ?? (typeof style === 'function' ? styleFor : styleFor(AT_REST))}
     >
-      {(state) => {
-        return (
-          <>
-            <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
-            {hint?.node}
-            {typeof children === 'function' ? children(withFocus(state)) : children}
-          </>
-        );
-      }}
+      {typeof style === 'function' || typeof children === 'function' ? contentFor : contentFor(AT_REST)}
     </Host>
   );
 };
