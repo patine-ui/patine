@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Button, type ButtonStatus } from 'patine-ui/button';
-import type { DateRange } from 'patine-ui/calendar';
-import { Scroll } from 'patine-ui/core';
-import { DatePickerField } from 'patine-ui/date';
-import { AlertDialog } from 'patine-ui/dialog';
-import { Header } from 'patine-ui/header';
-import { Box, Container } from 'patine-ui/layout';
-import { RadioGroup } from 'patine-ui/radio';
-import { VStack } from 'patine-ui/stack';
-import { TextArea, TextField } from 'patine-ui/textfield';
+import {
+  AlertDialog,
+  Box,
+  Button,
+  type ButtonStatus,
+  Container,
+  DatePickerField,
+  type DateRange,
+  Header,
+  RadioGroup,
+  Scroll,
+  TextArea,
+  TextField,
+  VStack,
+} from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** From here the button follows the last field. On a phone it stays above the keyboard. */

@@ -18,9 +18,7 @@
 
 ```tsx
 import { useState } from 'react';
-import { Button } from 'patine-ui/button';
-import { Card } from 'patine-ui/card';
-import { DatePicker } from 'patine-ui/date';
+import { Button, Card, DatePicker } from 'patine-ui';
 
 export default function BookingCard() {
   const [date, setDate] = useState<Date | null>(new Date());
@@ -67,10 +65,7 @@ Expo Go carries them too, so there's nothing to rebuild there. A bare React Nati
 Wrap your app in `PatineProvider` once. It sets the theme and the color scheme for every component below it.
 
 ```tsx
-import { PatineProvider } from 'patine-ui/core';
-import { VStack } from 'patine-ui/stack';
-import { Switch } from 'patine-ui/switch';
-import { Heading } from 'patine-ui/text';
+import { Heading, PatineProvider, Switch, VStack } from 'patine-ui';
 
 export default function App() {
   return (
@@ -240,21 +235,24 @@ npx -y @patine-ui/mcp agents                             # writes the rules and 
 
 [Setup for each client, and what the check catches](https://patine.dev/docs/resources/mcp).
 
-## Subpath imports
+## Keep native bundles small
 
-Import each name from its component's folder, so an app carries only what it uses (the emoji data alone is about 130 KB):
+Metro, which builds for iOS and Android, doesn't tree-shake. Add the plugin to `babel.config.js` (an app without the file also needs `npx expo install babel-preset-expo`) and restart with `npx expo start --clear`:
 
-```tsx
-import { Button } from 'patine-ui/button';
-import { DatePicker, DatePickerField } from 'patine-ui/date';
-import { PatineProvider } from 'patine-ui/core';
+```js
+module.exports = (api) => {
+  api.cache(true);
+  return { presets: ['babel-preset-expo'], plugins: ['patine-ui/babel'] };
+};
 ```
+
+`import { Button } from 'patine-ui'` then bundles the button and what it needs, not the whole library. Without the plugin everything works, only larger. You can also import from a component's own path, `patine-ui/button`, with no plugin.
 
 Subpaths: `accordion` `action` `alert` `appshell` `avatar` `badge` `breadcrumbs` `button` `calendar` `card` `carousel` `chat` `checkbox` `collapsible` `color` `combobox` `completion` `core` `country` `date` `datetime` `descriptions` `dialog` `duration` `emoji` `empty` `field` `header` `iconbutton` `image` `kbd` `language` `layout` `lightbox` `list` `modal` `month` `odometer` `otp` `pagination` `pill` `popover` `progress` `qrcode` `radio` `rating` `segmented` `select` `separator` `sheet` `signature` `skeleton` `slider` `sortable` `spinner` `stack` `stat` `steps` `suggestions` `swipeable` `switch` `tabbar` `table` `tabs` `tags` `text` `textfield` `time` `timezone` `toast` `tooltip` `toolcall` `typing` `wheel`.
 
-### Building your own components (`patine-ui/core`)
+### Building your own components
 
-`patine-ui/core` holds the provider and the hooks (`useTheme`, `useLabels`, `useDirection`, `usePlatform`), the animation hooks, and two building blocks the library itself is made of:
+`patine-ui` (also `patine-ui/core`) holds the provider and the hooks (`useTheme`, `useLabels`, `useDirection`, `usePlatform`), the animation hooks, and two building blocks the library itself is made of:
 
 - `Touchable`: anything pressable. It needs a `role`, and brings the hover tint, the press dim or ripple, a keyboard focus ring (`focusRing`), the disabled state, a 44pt touch area for a finger (`minTarget`), and `href` (+ `external`) for a real link on the web.
 - `createStyles`: a style sheet built from the theme once per theme, so theme colors and spacing cost nothing per render.
@@ -263,7 +261,7 @@ Subpaths: `accordion` `action` `alert` `appshell` `avatar` `badge` `breadcrumbs`
 - `ThemeScope` hands a component's `theme` down to everything inside it; `useFocusVisible` and `focusRing(color)` draw a ring on keyboard focus only; `useRovingGroup` and `useRovingItem` give your own radios, tabs or toggles one Tab stop and arrow keys on the web; `IS_WEB` tells whether a DOM exists (use `usePlatform()` for behavior). `Touchable`'s `hover={false}` drops the hover tint, for photos, cards that lift and selected rows.
 
 ```tsx
-import { createStyles, Touchable, useTheme } from 'patine-ui/core';
+import { createStyles, Touchable, useTheme } from 'patine-ui';
 
 const themed = createStyles((t) => ({ row: { padding: t.spacing.md, borderRadius: t.radius.md, backgroundColor: t.colors.surface } }));
 

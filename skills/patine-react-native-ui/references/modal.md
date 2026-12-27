@@ -142,11 +142,7 @@ wrap?: 'balance' | 'pretty'
 
 **ModalTrigger**
 
-Import these types from their own path:
-```ts
-import type { DialogAction } from 'patine-ui/dialog';
-import type { ThemeColor } from 'patine-ui/text';
-```
+Import these types from `patine-ui`, not from this path: DialogAction, ThemeColor.
 
 Types
 ```ts

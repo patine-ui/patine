@@ -23,10 +23,7 @@ required?: boolean
 readOnly?: boolean
 ```
 
-Import these types from their own path:
-```ts
-import type { FieldError } from 'patine-ui/sheet';
-```
+Import these types from `patine-ui`, not from this path: FieldError.
 
 Types
 ```ts

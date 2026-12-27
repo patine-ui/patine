@@ -72,10 +72,7 @@ normalizeHex: (input: string) => string | null
 withAlpha: (rgb: string, alpha: number) => string
 ```
 
-Import these types from their own path:
-```ts
-import type { PickerFieldTriggerInfo, FieldError, ChevronInfo } from 'patine-ui/sheet';
-```
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
 
 Types
 ```ts

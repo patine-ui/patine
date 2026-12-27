@@ -1,16 +1,21 @@
 import { type ComponentRef, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, type ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Alert } from 'patine-ui/alert';
-import { Button, type ButtonStatus } from 'patine-ui/button';
-import { WeekStrip } from 'patine-ui/calendar';
-import { Scroll, useTheme } from 'patine-ui/core';
-import { IconButton } from 'patine-ui/iconbutton';
-import { Box } from 'patine-ui/layout';
-import { ChipGroup } from 'patine-ui/segmented';
-import { VStack } from 'patine-ui/stack';
-import { Heading, Text } from 'patine-ui/text';
-import { TextField } from 'patine-ui/textfield';
+import {
+  Alert,
+  Box,
+  Button,
+  type ButtonStatus,
+  ChipGroup,
+  Heading,
+  IconButton,
+  Scroll,
+  Text,
+  TextField,
+  useTheme,
+  VStack,
+  WeekStrip,
+} from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@patine-ui/icons';

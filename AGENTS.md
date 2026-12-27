@@ -72,6 +72,8 @@ src/
 
 Imports flow one way: feature → `overlays/sheet` → `core`. `index.ts` exists only in component folders (the public subpaths); everywhere else, import the file itself (`@/core/primitives/Text`), no barrels.
 
+Code we show imports from the root (`patine-ui`); `patine-ui/babel` rewrites it to subpaths in an app, from `babel/names.json` (`pnpm sync:exports`). Pro source, blocks and registry items import subpaths, so a buyer needs no plugin.
+
 Every component folder is also a public subpath, **flat**: `patine-ui/<folder>` (`patine-ui/date`), whatever category it sits in. `packages/ui/scripts/sync-exports.js` writes the `exports` map; folder names must be unique across categories. Renaming a folder is a breaking change; moving it to another category is not.
 
 Every component folder has the same layout:

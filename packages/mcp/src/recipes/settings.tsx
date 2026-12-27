@@ -1,17 +1,23 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Avatar } from 'patine-ui/avatar';
-import { type ColorScheme, Scroll } from 'patine-ui/core';
-import { AlertDialog, Dialog } from 'patine-ui/dialog';
-import { Header } from 'patine-ui/header';
-import { Box, Container } from 'patine-ui/layout';
-import { List, ListItem } from 'patine-ui/list';
-import { SegmentedControl } from 'patine-ui/segmented';
-import { VStack } from 'patine-ui/stack';
-import { Switch } from 'patine-ui/switch';
-import { Text } from 'patine-ui/text';
-import { TextField } from 'patine-ui/textfield';
+import {
+  AlertDialog,
+  Avatar,
+  Box,
+  type ColorScheme,
+  Container,
+  Dialog,
+  Header,
+  List,
+  ListItem,
+  Scroll,
+  SegmentedControl,
+  Switch,
+  Text,
+  TextField,
+  VStack,
+} from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@patine-ui/icons';

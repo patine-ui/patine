@@ -54,10 +54,7 @@ columnGap?: Space
 size?: Space
 ```
 
-Import these types from their own path:
-```ts
-import type { Space } from 'patine-ui/stack';
-```
+Import these types from `patine-ui`, not from this path: Space.
 
 Types
 ```ts

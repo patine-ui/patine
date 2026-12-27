@@ -12,11 +12,7 @@ weight?: 'regular' | 'medium' | 'semibold' | 'bold'
 color?: ThemeColor
 ```
 
-Import these types from their own path:
-```ts
-import type { TextSize } from 'patine-ui/core';
-import type { ThemeColor } from 'patine-ui/text';
-```
+Import these types from `patine-ui`, not from this path: TextSize, ThemeColor.
 
 Types
 ```ts

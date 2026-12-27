@@ -32,8 +32,7 @@ npx expo install @patine-ui/icons react-native-svg   # only for the icons
 ```
 
 ```tsx
-import { PatineProvider } from 'patine-ui/core';
-import { Toaster } from 'patine-ui/toast';
+import { PatineProvider, Toaster } from 'patine-ui';
 
 export default function RootLayout() {
   return (
@@ -49,7 +48,7 @@ The provider is where the theme, the words and the direction are set; without it
 
 ## Rules
 
-Import each name from its component's folder (`patine-ui/date`; the provider and hooks are `patine-ui/core`), so an app carries only what it uses.
+Everything is a named export of `patine-ui`. Metro doesn't tree-shake, so a native app also adds `plugins: ['patine-ui/babel']` to babel.config.js (with `presets: ['babel-preset-expo']`): it then bundles only what it uses. Without the plugin everything works, only larger.
 
 **Text goes in `<Text>`.** A bare string in a layout crashes iOS and Android. `Button`, `Badge` and `CardTitle` take a string as their only child. How it looks is props, not `style`: `variant` (`lead`, `caption`, `overline`, `quote`, `code`), `highlight`, `italic`, `underline`, `strikethrough`, `align`, `leading`, `tracking`, `transform`, `wrap`. Long text that opens is `ReadMore`; words that go somewhere are `Link`.
 
@@ -86,7 +85,7 @@ A button that acts has a `startIcon` that says what it does. Words alone suit `g
 **State.** `value` + `onValueChange`; `checked` + `onCheckedChange` for a checkbox or switch; `open` + `onOpenChange` for anything that opens. Or leave them out and pass `defaultValue`, `defaultChecked`, `defaultOpen`. In a form use the `…Field` components (`DatePickerField`, `TimePickerField`): they open and close themselves, and take `label` and `error`.
 
 ```tsx
-const [stay, setStay] = useState<DateRange | null>(null); // the type is exported by 'patine-ui/calendar'
+const [stay, setStay] = useState<DateRange | null>(null); // the type is exported by 'patine-ui'
 <DatePickerField label="Stay" mode="range" minRangeDays={2} minDate={new Date()} value={stay} onValueChange={setStay} />
 ```
 

@@ -26,11 +26,7 @@ prefix?: string
 suffix?: string
 ```
 
-Import these types from their own path:
-```ts
-import type { SelectOption } from 'patine-ui/select';
-import type { FieldError } from 'patine-ui/sheet';
-```
+Import these types from `patine-ui`, not from this path: SelectOption, FieldError.
 
 Types
 ```ts

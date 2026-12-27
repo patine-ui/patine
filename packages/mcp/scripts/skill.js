@@ -9,8 +9,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 
-const { toSubpaths } = require('../../ui/scripts/subpaths');
-
 const REPO = path.join(__dirname, '../../..');
 const UI = path.join(REPO, 'packages/ui');
 const UI_SRC = path.join(UI, 'src');
@@ -162,9 +160,7 @@ const folderOf = ({ folder, components, functions, types, elsewhere }) =>
     `# patine-ui/${folder}`,
     ...components.map(({ name, props }) => `**${name}**${props.length > 0 ? `\n\`\`\`ts\n${props.map(propOf).join('\n')}\n\`\`\`` : ''}`),
     ...(functions.length > 0 ? [`Functions\n\`\`\`ts\n${functions.join('\n')}\n\`\`\``] : []),
-    ...(elsewhere.length > 0
-      ? [toSubpaths(`Import these types from their own path:\n\`\`\`ts\nimport type { ${elsewhere.join(', ')} } from 'patine-ui';\n\`\`\``)]
-      : []),
+    ...(elsewhere.length > 0 ? [`Import these types from \`patine-ui\`, not from this path: ${elsewhere.join(', ')}.`] : []),
     ...(types.length > 0 ? [`Types\n\`\`\`ts\n${types.join('\n')}\n\`\`\``] : []),
   ].join('\n\n');
 

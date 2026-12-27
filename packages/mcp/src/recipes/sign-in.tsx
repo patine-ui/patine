@@ -1,13 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Button, Link } from 'patine-ui/button';
-import { Scroll } from 'patine-ui/core';
-import { Box, Container } from 'patine-ui/layout';
-import { InputOTP } from 'patine-ui/otp';
-import { VStack } from 'patine-ui/stack';
-import { Heading, Text } from 'patine-ui/text';
-import { TextField } from 'patine-ui/textfield';
+import { Box, Button, Container, Heading, InputOTP, Link, Scroll, Text, TextField, VStack } from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** From here the brand stands beside the form instead of above it. */

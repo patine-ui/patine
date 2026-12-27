@@ -1,18 +1,24 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Alert } from 'patine-ui/alert';
-import { Button, type ButtonStatus } from 'patine-ui/button';
-import { Card } from 'patine-ui/card';
-import { Scroll } from 'patine-ui/core';
-import { EmptyState } from 'patine-ui/empty';
-import { Stepper } from 'patine-ui/field';
-import { Header } from 'patine-ui/header';
-import { Box, Container } from 'patine-ui/layout';
-import { List, ListItem } from 'patine-ui/list';
-import { Odometer } from 'patine-ui/odometer';
-import { HStack, VStack } from 'patine-ui/stack';
-import { Text } from 'patine-ui/text';
+import {
+  Alert,
+  Box,
+  Button,
+  type ButtonStatus,
+  Card,
+  Container,
+  EmptyState,
+  Header,
+  HStack,
+  List,
+  ListItem,
+  Odometer,
+  Scroll,
+  Stepper,
+  Text,
+  VStack,
+} from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface Line {

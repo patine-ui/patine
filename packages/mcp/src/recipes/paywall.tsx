@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Alert } from 'patine-ui/alert';
-import { Button, Link } from 'patine-ui/button';
-import { Scroll, useTheme } from 'patine-ui/core';
-import { IconButton } from 'patine-ui/iconbutton';
-import { Box } from 'patine-ui/layout';
-import { RadioGroup } from 'patine-ui/radio';
-import { HStack, VStack } from 'patine-ui/stack';
-import { Heading, Text } from 'patine-ui/text';
+import { Alert, Box, Button, Heading, HStack, IconButton, Link, RadioGroup, Scroll, Text, useTheme, VStack } from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@patine-ui/icons';

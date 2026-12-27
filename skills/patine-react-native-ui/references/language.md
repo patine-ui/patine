@@ -55,11 +55,7 @@ getLanguageName: (language: Language, locale?: string | undefined) => string
 isRtlLanguage: (code: string) => boolean
 ```
 
-Import these types from their own path:
-```ts
-import type { SelectOption, SelectTriggerInfo, SelectChevronInfo, SelectRenderOptionInfo } from 'patine-ui/select';
-import type { FieldError, ChevronInfo } from 'patine-ui/sheet';
-```
+Import these types from `patine-ui`, not from this path: FieldError, SelectOption, SelectTriggerInfo, SelectChevronInfo, ChevronInfo, SelectRenderOptionInfo.
 
 Types
 ```ts

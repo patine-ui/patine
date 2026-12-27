@@ -105,10 +105,7 @@ renderIndicator?: (theme: Theme) => React.ReactNode
 value?: T
 ```
 
-Import these types from their own path:
-```ts
-import type { PickerFieldTriggerInfo, FieldError, ChevronInfo } from 'patine-ui/sheet';
-```
+Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
 
 Types
 ```ts

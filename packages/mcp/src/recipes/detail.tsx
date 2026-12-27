@@ -1,13 +1,6 @@
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import { Button } from 'patine-ui/button';
-import { Scroll } from 'patine-ui/core';
-import { DescriptionList } from 'patine-ui/descriptions';
-import { Header } from 'patine-ui/header';
-import { Image } from 'patine-ui/image';
-import { Box, Container } from 'patine-ui/layout';
-import { HStack, VStack } from 'patine-ui/stack';
-import { Heading, Text } from 'patine-ui/text';
+import { Box, Button, Container, DescriptionList, Header, Heading, HStack, Image, Scroll, Text, VStack } from 'patine-ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** Two columns from here: the picture beside the words rather than above them. */
