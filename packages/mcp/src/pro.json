@@ -43,6 +43,42 @@
       "url": "https://patine.dev/signature/house"
     },
     {
+      "name": "Black Hole",
+      "item": "black-hole",
+      "category": "signature piece",
+      "tags": "react native swipe to delete with undo animation",
+      "description": "What the user deletes falls into it, and Undo brings it back out.",
+      "exports": ["BlackHole", "BlackHoleItem"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "url": "https://patine.dev/signature/black-hole"
+    },
+    {
+      "name": "Vault",
+      "item": "vault",
+      "category": "signature piece",
+      "tags": "react native biometric lock screen",
+      "description": "A bank vault's door in front of what is private: turn the wheel to come in.",
+      "exports": ["Vault"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "url": "https://patine.dev/signature/vault"
+    },
+    {
+      "name": "Rain Glass",
+      "item": "rain-glass",
+      "category": "signature piece",
+      "tags": "react native weather app rain effect",
+      "description": "The weather on a misted window: drops run down it, and a finger wipes it clear.",
+      "exports": ["RainGlass"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/rain-glass"
+    },
+    {
       "name": "Barbell",
       "item": "barbell",
       "category": "signature piece",
