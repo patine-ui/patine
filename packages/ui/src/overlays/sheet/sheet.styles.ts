@@ -61,6 +61,7 @@ export const styles = StyleSheet.create({
   bodyEdge: { position: 'absolute', left: 0, right: 0 },
   bodyTop: { top: 0 },
   bodyBottom: { bottom: 0 },
+  fillingContent: { flexGrow: 1 },
   scrolledContent: { paddingTop: RING_ROOM },
   fieldLabel: { marginBottom: 6 },
   fieldMessage: { marginTop: 4 },

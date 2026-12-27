@@ -22,6 +22,7 @@ showHandle?: boolean
 closeOnBackdropPress?: boolean
 maxHeightRatio?: number
 height?: number
+scrollable?: boolean
 bottomInset?: number
 presentation?: 'auto' | 'bottomSheet' | 'modal'
 closeLabel?: string

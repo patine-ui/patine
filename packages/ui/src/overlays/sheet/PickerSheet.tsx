@@ -89,6 +89,8 @@ export const PickerSheet = ({
         onOpenChange={onClose}
         title={title}
         presentation={presentation}
+        // A picker's content scrolls itself
+        scrollable={false}
         theme={themeProp}
         footer={
           cancel || confirm ? (
