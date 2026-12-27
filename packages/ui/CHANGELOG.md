@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0](https://github.com/patine-ui/patine/compare/v0.4.5...v1.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* react-native-reanimated 4.7.1+ and react-native-gesture-handler 3.3+ are peers, React Native is 0.86 to 0.89, and the `design` prop is gone. See https://patine.dev/docs/getting-started/upgrade
+
+### ✨ Features
+
+* patine 1.0, one design that moves under the finger ([#40](https://github.com/patine-ui/patine/issues/40)) ([e2eadc6](https://github.com/patine-ui/patine/commit/e2eadc6b0c63ea6aa5080b744abec0684e04ff0a))
+
 ## [0.4.5](https://github.com/patine-ui/patine/compare/v0.4.4...v0.4.5) (2026-11-23)
 
 
