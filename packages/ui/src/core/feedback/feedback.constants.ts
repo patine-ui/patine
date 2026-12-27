@@ -25,6 +25,9 @@ export const SAMPLE_RATE = 22050;
 /** How loud an app's sounds are until it says: half, so nobody is startled by a button. */
 export const DEFAULT_VOLUME = 0.5;
 
+/** How strong an app's haptics are until it says: each as it was made. */
+export const DEFAULT_STRENGTH = 0.5;
+
 /** `feedback={false}`. */
 export const SILENT: FeedbackOptions = { sound: false, haptics: false };
 
@@ -48,6 +51,9 @@ export const VIBRATIONS: Record<HapticName, number | number[]> = {
   success: [10, 60, 16],
   error: [16, 50, 16, 50, 16],
 };
+
+/** No shorter than the lightest of them, however weak: much shorter, a motor doesn't move. */
+export const LEAST_VIBRATION = 4;
 
 /** How it went is told once: a button and the toast it brings both say it, and only the first within this time is heard and felt. */
 export const NEWS_GAP_MS = 1000;

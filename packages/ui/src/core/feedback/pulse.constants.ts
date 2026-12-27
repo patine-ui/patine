@@ -12,4 +12,7 @@ export const ANDROID_PULSES: Record<HapticName, number | number[]> = {
   error: [0, 25, 60, 25, 60, 25],
 };
 
+/** Shorter than this, in ms, many motors don't move. */
+export const LEAST_PULSE = 8;
+
 export const VIBRATE_PERMISSION = 'android.permission.VIBRATE';

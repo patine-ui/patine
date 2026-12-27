@@ -3,7 +3,19 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Touchable } from '@/core/primitives/Touchable';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SegmentedControl } from '@/inputs/segmented/SegmentedControl';
-import { feedbackCount, getFeedback, giveFeedback, giveTick, isSoundOn, playSound, setFeedback } from './feedback';
+import {
+  canPlayHaptics,
+  canPlaySounds,
+  feedbackCount,
+  getFeedback,
+  giveFeedback,
+  giveTick,
+  isSoundOn,
+  playHaptic,
+  playSound,
+  setFeedback,
+  watchFeedback,
+} from './feedback';
 import { EVENTS, FAST_TICK_VOLUME, NEWS_GAP_MS, SAMPLE_RATE } from './feedback.constants';
 import type { FeedbackEvent, SoundName } from './feedback.types';
 import { SOUNDS } from './sound.constants';
@@ -28,7 +40,14 @@ beforeEach(() => {
 });
 afterEach(() => {
   jest.restoreAllMocks();
-  setFeedback({ playSound: undefined, playHaptic: undefined, sound: undefined, haptics: undefined, volume: undefined });
+  setFeedback({
+    playSound: undefined,
+    playHaptic: undefined,
+    sound: undefined,
+    haptics: undefined,
+    volume: undefined,
+    strength: undefined,
+  });
 });
 
 describe('the sounds', () => {
@@ -53,7 +72,7 @@ describe('giveFeedback', () => {
   it.each(Object.keys(EVENTS) as FeedbackEvent[])('%s has a sound and a haptic', (event) => {
     giveFeedback(event);
     expect(heard()).toEqual([EVENTS[event].sound]);
-    expect(haptic).toHaveBeenCalledWith(EVENTS[event].haptic);
+    expect(haptic).toHaveBeenCalledWith(EVENTS[event].haptic, { strength: 0.5 });
   });
 
   it.each(['success', 'error'] as const)('tells a %s once, when a button and its toast both say it', (event) => {
@@ -112,6 +131,34 @@ describe('giveFeedback', () => {
     expect(haptic).toHaveBeenCalledTimes(1);
   });
 
+  it('is as strong as the app says, times what is asked of one haptic, and still at nothing', () => {
+    playHaptic('light');
+    pass(100);
+    setFeedback({ strength: 0.8 });
+    giveFeedback('press', { strength: 0.5 });
+    pass(100);
+    giveTick(0.5, { strength: 0 });
+    pass(100);
+    setFeedback({ strength: 0 });
+    playHaptic('medium');
+    expect(haptic.mock.calls).toEqual([
+      ['light', { strength: 0.5 }],
+      ['light', { strength: 0.4 }],
+    ]);
+  });
+
+  it('tells who watches of every change, and says what can be heard and felt', () => {
+    const seen = jest.fn();
+    const stop = watchFeedback(seen);
+    setFeedback({ volume: 0.2 });
+    stop();
+    setFeedback({ volume: 0.3 });
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect([canPlaySounds(), canPlayHaptics()]).toEqual([true, true]);
+    setFeedback({ playSound: undefined, playHaptic: undefined });
+    expect([canPlaySounds(), canPlayHaptics()]).toEqual([false, false]);
+  });
+
   it('makes no sound until the app asks: with `sound`, or with a player of its own', () => {
     expect(isSoundOn()).toBe(true);
     setFeedback({ playSound: undefined });
@@ -127,7 +174,7 @@ describe('giveFeedback', () => {
   it('lets how it went be felt right after the press that asked', () => {
     giveFeedback('press');
     giveFeedback('error');
-    expect(haptic.mock.calls).toEqual([['light'], ['error']]);
+    expect(haptic.mock.calls.map(([name]) => name)).toEqual(['light', 'error']);
   });
 
   it('changes only what it is told, so a mute keeps the players and a player keeps the mute', () => {

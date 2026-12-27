@@ -138,7 +138,7 @@ export interface PatineProviderProps {
   /** Which way text and layout run, on every platform and without a reload. Default: an outer provider's, or the app's own: `I18nManager.isRTL` on iOS and Android, the page's `dir` on the web */
   dir?: LayoutDirection;
   /**
-   * The sounds and haptics components answer a hand with, for the whole app: `false` for none, `{ sound: true }`, a `volume`, or
+   * The sounds and haptics components answer a hand with, for the whole app: `false` for none, `{ sound: true }`, a `volume`, a `strength`, or
    * `playSound` / `playHaptic` to play them yourself. Set it on the app's one root provider, with an object that stays the same.
    * Default: no sounds. Haptics are on where a browser vibrates, and on a phone where the app has `expo-haptics`
    */

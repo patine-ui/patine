@@ -279,8 +279,11 @@
     "FontRole",
     "GRAB_SURFACE",
     "GRID_RANK",
+    "GiveOptions",
     "GridCellOptions",
     "HapticName",
+    "HapticOptions",
+    "HapticPlayer",
     "Hinge",
     "HingeOptions",
     "HingeView",
@@ -362,6 +365,8 @@
     "animatedSubtract",
     "announce",
     "buildMonthGrid",
+    "canPlayHaptics",
+    "canPlaySounds",
     "catchValue",
     "clamp",
     "clampDate",
@@ -465,6 +470,7 @@
     "useTheme",
     "uses12HourClock",
     "wash",
+    "watchFeedback",
     "withFeel"
   ],
   "country": [

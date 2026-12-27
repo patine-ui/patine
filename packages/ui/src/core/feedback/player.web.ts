@@ -1,6 +1,8 @@
 import { isReducedMotion } from '@/core/animation/motion.utils';
-import { SAMPLE_RATE, VIBRATIONS } from './feedback.constants';
-import type { FeedbackOptions, PlayOptions } from './feedback.types';
+import { hasFinePointer } from '@/core/hooks/useFinePointer';
+import { LEAST_VIBRATION, SAMPLE_RATE, VIBRATIONS } from './feedback.constants';
+import type { DefaultPlayers, PlayOptions } from './feedback.types';
+import { scalePulses } from './haptics.utils';
 import type { WebBuffer, WebMixer, WebPage } from './web.types';
 
 const MASTER = 0.6;
@@ -111,7 +113,7 @@ const sound = (name: string, samples: () => Float32Array, { volume = 1, rate = 1
 };
 
 /** The browser's own mixer, and its vibration where it has one (Android). */
-export const defaultPlayers: Pick<FeedbackOptions, 'playSound' | 'playHaptic'> = {
+export const defaultPlayers: DefaultPlayers = {
   playSound: (name, samples, options) => {
     wakeIfPressed();
     if (!context || !awake) return;
@@ -124,9 +126,11 @@ export const defaultPlayers: Pick<FeedbackOptions, 'playSound' | 'playHaptic'> =
       if (page.performance.now() - asked <= LATE_MS) sound(name, samples, options);
     });
   },
-  playHaptic: (name) => {
+  playHaptic: (name, { strength }) => {
     // A browser refuses a vibration before the first tap, and says so in the console.
     if (!page.navigator?.vibrate || !hasGesture() || isReducedMotion()) return;
-    page.navigator.vibrate(VIBRATIONS[name]);
+    page.navigator.vibrate(scalePulses(VIBRATIONS[name], strength, { least: LEAST_VIBRATION }));
   },
+  // Chrome has `vibrate` on a laptop too, where nothing moves.
+  canPlayHaptics: () => !!page.navigator?.vibrate && !hasFinePointer() && !isReducedMotion(),
 };

@@ -43,11 +43,22 @@ export interface CustomSound {
 }
 
 export interface PlayOptions {
-  /** 0 to 1. Default 1 */
+  /** 0 to 1, of the app's volume. Default 1 */
   volume?: number;
   /** Playback speed: 1.06 is a semitone up. A rising row of ticks tells a hand it's going up. Default 1 */
   rate?: number;
 }
+
+export interface HapticOptions {
+  /** 0 to 1, of the app's strength. Default 1 */
+  strength?: number;
+}
+
+/** How one event is answered. */
+export interface GiveOptions extends PlayOptions, HapticOptions {}
+
+/** Does a haptic on this platform. `strength` is 0 to 1, the app's already in it: 0.5 is a haptic as it was made. */
+export type HapticPlayer = (name: HapticName, options: Required<HapticOptions>) => void;
 
 /**
  * What plays a sound on this platform: the samples are mono, between -1 and 1, at `SAMPLE_RATE`. The name is a `SoundName`, or that of a
@@ -101,8 +112,18 @@ export interface FeedbackOptions {
   volume?: number;
   /** Default true, where there is something to do it with */
   haptics?: boolean;
+  /**
+   * How strong, 0 to 1. Default 0.5, each haptic as it was made; 0 is none. With `expo-haptics` it has three steps: under a third the
+   * next one down, over two thirds the next one up, and `success` and `error` stay as they are. Elsewhere it is how long each pulse is
+   */
+  strength?: number;
   /** Plays a sound on iOS and Android, where React Native has no mixer: hand it expo-audio, fed by `toWav`. On the web it replaces the browser's own mixer */
   playSound?: SoundPlayer;
   /** Does the haptics in place of the library's own: `expo-haptics` where the app has it, else short pulses on Android and nothing on iOS; the browser's vibration on the web */
-  playHaptic?: (name: HapticName) => void;
+  playHaptic?: HapticPlayer;
+}
+
+/** What a platform plays with, until an app hands over its own. */
+export interface DefaultPlayers extends Pick<FeedbackOptions, 'playSound' | 'playHaptic'> {
+  canPlayHaptics: () => boolean;
 }

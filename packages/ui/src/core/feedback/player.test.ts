@@ -66,6 +66,18 @@ describe('with expo-haptics in the app', () => {
     expect(log).not.toHaveBeenCalled();
   });
 
+  it('takes the step nearest to a strength, and leaves how it went to the phone', async () => {
+    const steps = async (strength: number) => {
+      jest.clearAllMocks();
+      await playAll({ strength }, { installed: true });
+      expect(expo.notificationAsync.mock.calls).toEqual([['success'], ['error']]);
+      return expo.impactAsync.mock.calls.flat();
+    };
+    expect(await steps(0.2)).toEqual(['soft', 'light']);
+    expect(await steps(0.6)).toEqual(['light', 'medium']);
+    expect(await steps(0.9)).toEqual(['light', 'medium', 'heavy']);
+  });
+
   it('lets a press go on when it fails', async () => {
     expo.selectionAsync.mockRejectedValueOnce(new Error('Not built into the app'));
     expo.impactAsync.mockImplementationOnce(missing);
@@ -76,7 +88,7 @@ describe('with expo-haptics in the app', () => {
   it('gives way to the app’s own player', async () => {
     const own = jest.fn();
     await playAll({ playHaptic: own }, { installed: true });
-    expect(own.mock.calls.flat()).toEqual(NAMES);
+    expect(own.mock.calls.map(([name]) => name)).toEqual(NAMES);
     expectExpoStill();
   });
 
@@ -91,6 +103,14 @@ describe('without expo-haptics', () => {
     await playAll({}, { installed: false, android: true });
     expect(vibrate.mock.calls).toEqual(NAMES.map((name) => [ANDROID_PULSES[name]]));
     expect(check.mock.calls).toEqual([['android.permission.VIBRATE']]);
+  });
+
+  it('gives longer and shorter pulses on Android, with the same waits', async () => {
+    await playAll({ strength: 1 }, { installed: false, android: true });
+    expect(vibrate.mock.calls.flat()).toEqual([20, 30, 50, [0, 30, 80, 50], [0, 50, 60, 50, 60, 50]]);
+    vibrate.mockClear();
+    await playAll({ strength: 0.1 }, { installed: false, android: true });
+    expect(vibrate.mock.calls.flat()).toEqual([8, 8, 8, [0, 8, 80, 8], [0, 8, 60, 8, 60, 8]]);
   });
 
   it.each([

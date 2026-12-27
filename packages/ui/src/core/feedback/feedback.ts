@@ -1,5 +1,6 @@
 import { clamp01 } from '@/core/utils/track.utils';
 import {
+  DEFAULT_STRENGTH,
   DEFAULT_VOLUME,
   EVENTS,
   FAST_TICK_MS,
@@ -9,13 +10,22 @@ import {
   STEP_PITCH,
   TICK_PITCH,
 } from './feedback.constants';
-import type { CustomSound, FeedbackEvent, HapticName, PlayOptions, SoundName, SoundVoice } from './feedback.types';
+import type {
+  CustomSound,
+  FeedbackEvent,
+  GiveOptions,
+  HapticName,
+  HapticOptions,
+  PlayOptions,
+  SoundName,
+  SoundVoice,
+} from './feedback.types';
 import { defaultPlayers } from './player';
 import { getFeedback, isSoundOn } from './settings';
 import { MIN_GAP_MS, SOUNDS } from './sound.constants';
 import { synth } from './sound.utils';
 
-export { getFeedback, isSoundOn, setFeedback } from './settings';
+export { canPlayHaptics, canPlaySounds, getFeedback, isSoundOn, setFeedback, watchFeedback } from './settings';
 
 let given = 0;
 let hapticAt = 0;
@@ -48,22 +58,23 @@ export const playSound = (sound: SoundName | CustomSound, { volume = 1, rate = 1
 };
 
 /** Does one of the library's haptics by name, if haptics are on and there is something to do them with. */
-export const playHaptic = (name: HapticName) => {
+export const playHaptic = (name: HapticName, { strength = 1 }: HapticOptions = {}) => {
   const options = getFeedback();
   const player = options.playHaptic ?? defaultPlayers.playHaptic;
-  if (options.haptics === false || !player) return;
+  const strong = strength * clamp01(options.strength ?? DEFAULT_STRENGTH);
+  if (options.haptics === false || !player || strong === 0) return;
   const now = Date.now();
   // How it went is news, even right after the press that asked.
   if (name !== 'success' && name !== 'error' && now - hapticAt < HAPTIC_GAP_MS) return;
   hapticAt = now;
-  player(name);
+  player(name, { strength: strong });
 };
 
 /**
  * Answers a hand: the event's sound and its haptic. Only for what a person did, or a message that arrives (a toast); never for a
  * value that changed from code.
  */
-export const giveFeedback = (event: FeedbackEvent, { volume = 1, rate = 1 }: PlayOptions = {}) => {
+export const giveFeedback = (event: FeedbackEvent, { volume = 1, rate = 1, strength }: GiveOptions = {}) => {
   const { sound, volume: own, haptic } = EVENTS[event];
   if (event === 'success' || event === 'error') {
     const now = Date.now();
@@ -74,16 +85,17 @@ export const giveFeedback = (event: FeedbackEvent, { volume = 1, rate = 1 }: Pla
     told.set(event, now);
   }
   playSound(sound, { volume: own * volume, rate });
-  playHaptic(haptic);
+  playHaptic(haptic, { strength });
 };
 
 /** One step up or down: a stepper, a number field. Up sounds higher. */
-export const giveStep = (by: number) => giveFeedback('tick', { rate: by > 0 ? STEP_PITCH.up : STEP_PITCH.down });
+export const giveStep = (by: number, options?: Omit<GiveOptions, 'rate'>) =>
+  giveFeedback('tick', { ...options, rate: by > 0 ? STEP_PITCH.up : STEP_PITCH.down });
 
 /** One value passing under the hand, `at` 0 to 1 of the way along: higher as it climbs, and quieter in a fast spin. */
-export const giveTick = (at = 0.5) => {
+export const giveTick = (at = 0.5, { volume = 1, strength }: Omit<GiveOptions, 'rate'> = {}) => {
   const now = Date.now();
   const fast = now - tickedAt < FAST_TICK_MS;
   tickedAt = now;
-  giveFeedback('tick', { volume: fast ? FAST_TICK_VOLUME : 1, rate: TICK_PITCH.low + TICK_PITCH.span * clamp01(at) });
+  giveFeedback('tick', { strength, volume: volume * (fast ? FAST_TICK_VOLUME : 1), rate: TICK_PITCH.low + TICK_PITCH.span * clamp01(at) });
 };

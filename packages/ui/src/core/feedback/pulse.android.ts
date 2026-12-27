@@ -1,7 +1,8 @@
 import { type Permission, PermissionsAndroid, Vibration } from 'react-native';
 
 import type { HapticName } from './feedback.types';
-import { ANDROID_PULSES, VIBRATE_PERMISSION } from './pulse.constants';
+import { scalePulses } from './haptics.utils';
+import { ANDROID_PULSES, LEAST_PULSE, VIBRATE_PERMISSION } from './pulse.constants';
 
 let allowed: Promise<boolean> | undefined;
 
@@ -15,7 +16,9 @@ const canVibrate = async () => {
 };
 
 /** The phone's plain vibration, kept short. Nothing in an app whose manifest lacks the VIBRATE permission. */
-export const pulse = async (name: HapticName) => {
+export const pulse = async (name: HapticName, strength: number) => {
   allowed ??= canVibrate();
-  if (await allowed) Vibration.vibrate(ANDROID_PULSES[name]);
+  if (await allowed) Vibration.vibrate(scalePulses(ANDROID_PULSES[name], strength, { least: LEAST_PULSE, waits: true }));
 };
+
+export const CAN_PULSE = true;
