@@ -12,6 +12,7 @@ const ALLOWED = [
   /^README\.md$/,
   /^LICENSE$/,
   /^llms-full\.txt$/,
+  /^babel\/(index\.js|names\.json)$/,
   /^skills\/[a-z-]+\/(SKILL|references\/[a-z-]+)\.md$/,
   /^lib\/.+\.(js|d\.ts)(\.map)?$/,
   /^src\/.+\.(tsx?|js|json)$/,

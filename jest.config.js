@@ -8,7 +8,7 @@ const gestures = fs.realpathSync(path.join(__dirname, 'packages/ui/node_modules/
 // Every subpath the package opens, on its source.
 const SUBPATHS = Object.fromEntries(
   Object.entries(require('./packages/ui/package.json').exports)
-    .filter(([key]) => key !== '.' && key !== './package.json')
+    .filter(([key, to]) => key !== '.' && to.types)
     .map(([key, { types }]) => [
       `^patine-ui${key.slice(1)}$`,
       `<rootDir>/packages/ui/${types.replace('./lib', 'src').replace('.d.ts', '.ts')}`,

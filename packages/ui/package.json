@@ -319,13 +319,16 @@
       "types": "./lib/pickers/wheel/index.d.ts",
       "default": "./lib/pickers/wheel/index.js"
     },
+    "./babel": "./babel/index.js",
     "./package.json": "./package.json"
   },
   "files": [
+    "babel",
     "lib",
     "src",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
+    "!src/**/*.test.js",
     "!src/__tests__",
     "README.md",
     "LICENSE",
@@ -361,7 +364,7 @@
   ],
   "scripts": {
     "build": "rm -rf lib && tsc -p tsconfig.build.json --emitDeclarationOnly && tsc -p tsconfig.build.json --declaration false --declarationMap false --removeComments && tsc-alias -p tsconfig.build.json",
-    "sync:exports": "node scripts/sync-exports.js",
+    "sync:exports": "node scripts/sync-exports.js && node scripts/babel-names.js",
     "gen:emoji": "node scripts/build-emoji-data.js",
     "gen:countries": "node scripts/build-country-data.js",
     "gen:timezones": "node scripts/build-timezone-data.js"

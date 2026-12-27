@@ -16,7 +16,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!packages/ui/src/pickers/emoji/data.ts", "!**/*.md", "!**/*.mdx", "!**/*.yaml", "!**/*.yml"]
+    "includes": [
+      "**",
+      "!packages/ui/src/pickers/emoji/data.ts",
+      "!packages/ui/babel/names.json",
+      "!**/*.md",
+      "!**/*.mdx",
+      "!**/*.yaml",
+      "!**/*.yml"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

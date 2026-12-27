@@ -9,7 +9,7 @@ const src = path.join(root, 'src');
 /** `[subpath, its index.ts]`, from package.json `exports`. */
 const entries = () =>
   Object.entries(require('../package.json').exports)
-    .filter(([key]) => key !== '.' && key !== './package.json')
+    .filter(([key, to]) => key !== '.' && to.types)
     .map(([key, { types }]) => [key.slice(2), path.join(root, types.replace('./lib/', 'src/').replace(/\.d\.ts$/, '.ts'))]);
 
 let names;
