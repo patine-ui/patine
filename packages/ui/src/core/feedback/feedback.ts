@@ -21,6 +21,7 @@ import type {
   SoundName,
   SoundVoice,
 } from './feedback.types';
+import { createMix, lengthOf } from './mix.utils';
 import { defaultPlayers } from './player';
 import { getFeedback, isSoundOn } from './settings';
 import { MIN_GAP_MS, SOUNDS } from './sound.constants';
@@ -34,6 +35,7 @@ let hapticAt = 0;
 let tickedAt = 0;
 const last = new Map<string, number>();
 const told = new Map<FeedbackEvent, number>();
+const mix = createMix();
 const samples = new Map<string, Float32Array>();
 
 const samplesOf = (name: string, voices: SoundVoice[]) => {
@@ -55,13 +57,15 @@ export const createFeedback = (scope: () => ScopedFeedback = () => ({})) => {
     const app = getFeedback();
     const own = scope();
     const player = app.playSound ?? defaultPlayers.playSound;
-    const loud = volume * clamp01(own.volume ?? app.volume ?? DEFAULT_VOLUME);
+    const full = clamp01(own.volume ?? app.volume ?? DEFAULT_VOLUME);
+    const loud = volume * full;
     if (!isSoundOn() || app.volume === 0 || own.sound === false || !player || loud === 0) return;
     const name = typeof sound === 'string' ? sound : sound.name;
     const now = Date.now();
     if (now - (last.get(name) ?? 0) < MIN_GAP_MS) return;
     last.set(name, now);
-    player(name, () => samplesOf(name, typeof sound === 'string' ? SOUNDS[sound] : sound.voices), { volume: loud, rate });
+    const voices = typeof sound === 'string' ? SOUNDS[sound] : sound.voices;
+    player(name, () => samplesOf(name, voices), { volume: mix(loud, full, lengthOf(voices) / rate, now), rate });
   };
 
   const playHaptic = (name: HapticName, { strength = 1 }: HapticOptions = {}) => {

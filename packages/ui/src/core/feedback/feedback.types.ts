@@ -108,7 +108,7 @@ export type FeedbackEvent =
 export interface FeedbackOptions {
   /** `true` turns sounds on in a browser. On iOS and Android they also need `playSound`. Default: off, and on once there is a `playSound` */
   sound?: boolean;
-  /** How loud, 0 to 1, on top of each sound's own quietness. Default 0.5 */
+  /** How loud, 0 to 1, on top of each sound's own quietness. Default 0.3 */
   volume?: number;
   /** Default true, where there is something to do it with */
   haptics?: boolean;
