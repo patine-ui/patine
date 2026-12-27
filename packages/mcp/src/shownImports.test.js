@@ -1,11 +1,19 @@
-// What a developer is shown imports from the component's own subpath, never from the root, which brings the whole library.
+// What a developer is shown, and what our packages ship, imports from the component's own subpath, never from the root.
 const fs = require('node:fs');
 const path = require('node:path');
 
 const { ROOT_USE, toSubpaths } = require('../../ui/scripts/subpaths');
 
 const REPO = path.resolve(__dirname, '../../..');
-const PLACES = ['README.md', 'context7.json', 'packages/ui/README.md', 'packages/icons/README.md', 'skills', 'packages/mcp/src'];
+const PLACES = [
+  'README.md',
+  'context7.json',
+  'packages/ui/README.md',
+  'packages/icons/README.md',
+  'packages/icons/src',
+  'skills',
+  'packages/mcp/src',
+];
 
 const filesIn = (at) =>
   fs.statSync(at).isDirectory() ? fs.readdirSync(at).flatMap((name) => filesIn(path.join(at, name))) : /\.test\./.test(at) ? [] : [at];

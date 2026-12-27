@@ -1,6 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ThemeColor } from 'patine-ui';
+import type { ThemeColor } from 'patine-ui/text';
 
 import type { ICON_SIZE } from './icons.constants';
 import type { IconName } from './icons.registry';

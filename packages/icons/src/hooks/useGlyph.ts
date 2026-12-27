@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { useContentColor, useDirection, useTheme } from 'patine-ui';
+import { useContentColor, useDirection, useTheme } from 'patine-ui/core';
 
 import { DEFAULT_STROKE_WIDTH } from '../icons.constants';
 import type { GlyphProps } from '../icons.types';

@@ -1,7 +1,7 @@
 import { I18nManager, StyleSheet } from 'react-native';
 
 import { render, renderHook, screen } from '@testing-library/react-native';
-import { useTheme } from 'patine-ui';
+import { useTheme } from 'patine-ui/core';
 
 import { Glyph } from './Glyph';
 import { iconArrowRight, iconBell } from './glyphs';

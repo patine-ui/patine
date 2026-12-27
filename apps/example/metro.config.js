@@ -10,13 +10,20 @@ const singletons = ['react', 'react-native', 'react-dom', 'react-native-web', 'r
 
 config.watchFolders = [root];
 
+// The package name and every subpath, on the source: from lib/ a subpath would be a second copy of the library.
+const LIBRARY = Object.fromEntries(
+  Object.entries(pkg.exports)
+    .filter(([, to]) => to.types)
+    .map(([key, to]) => [`${pkg.name}${key.slice(1)}`, path.join(lib, to.types.replace('./lib/', 'src/').replace('.d.ts', '.ts'))])
+);
+
 // Import the library and its icons by their package names, straight from src/, like a real consumer would.
 // Singletons resolve from this app so src/ never loads the root's dev copy of react.
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === pkg.name)
+  if (Object.hasOwn(LIBRARY, moduleName))
     return {
       type: 'sourceFile',
-      filePath: path.join(lib, 'src/index.ts'),
+      filePath: LIBRARY[moduleName],
     };
   if (moduleName === require('../../packages/icons/package.json').name)
     return {
