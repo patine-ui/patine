@@ -4,6 +4,7 @@ import { act, render, screen } from '@testing-library/react-native';
 
 import { STATUS_HOLD_MS } from '@/actions/button/button.constants';
 import { setFeedback } from '@/core/feedback/feedback';
+import { NEWS_GAP_MS } from '@/core/feedback/feedback.constants';
 import { Completion } from './Completion';
 
 describe('Completion', () => {
@@ -61,6 +62,7 @@ describe('Completion', () => {
   describe('its sound and haptic', () => {
     const playSound = jest.fn();
     beforeEach(() => {
+      jest.advanceTimersByTime(NEWS_GAP_MS);
       playSound.mockClear();
       setFeedback({ sound: true, playSound });
     });

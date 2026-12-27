@@ -4,7 +4,7 @@ import { Touchable } from '@/core/primitives/Touchable';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SegmentedControl } from '@/inputs/segmented/SegmentedControl';
 import { feedbackCount, getFeedback, giveFeedback, giveTick, isSoundOn, playSound, setFeedback } from './feedback';
-import { EVENTS, FAST_TICK_VOLUME, SAMPLE_RATE } from './feedback.constants';
+import { EVENTS, FAST_TICK_VOLUME, NEWS_GAP_MS, SAMPLE_RATE } from './feedback.constants';
 import type { FeedbackEvent, SoundName } from './feedback.types';
 import { SOUNDS } from './sound.constants';
 import { synth, toWav } from './sound.utils';
@@ -54,6 +54,17 @@ describe('giveFeedback', () => {
     giveFeedback(event);
     expect(heard()).toEqual([EVENTS[event].sound]);
     expect(haptic).toHaveBeenCalledWith(EVENTS[event].haptic);
+  });
+
+  it.each(['success', 'error'] as const)('tells a %s once, when a button and its toast both say it', (event) => {
+    giveFeedback(event);
+    pass(600);
+    giveFeedback(event);
+    expect(sound).toHaveBeenCalledTimes(1);
+    expect(haptic).toHaveBeenCalledTimes(1);
+    pass(NEWS_GAP_MS);
+    giveFeedback(event);
+    expect(sound).toHaveBeenCalledTimes(2);
   });
 
   it('drops a sound asked for again too soon, and keeps haptics from running together', () => {

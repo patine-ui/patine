@@ -48,3 +48,6 @@ export const VIBRATIONS: Record<HapticName, number | number[]> = {
   success: [10, 60, 16],
   error: [16, 50, 16, 50, 16],
 };
+
+/** How it went is told once: a button and the toast it brings both say it, and only the first within this time is heard and felt. */
+export const NEWS_GAP_MS = 1000;

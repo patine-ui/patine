@@ -1,5 +1,14 @@
 import { clamp01 } from '@/core/utils/track.utils';
-import { DEFAULT_VOLUME, EVENTS, FAST_TICK_MS, FAST_TICK_VOLUME, HAPTIC_GAP_MS, STEP_PITCH, TICK_PITCH } from './feedback.constants';
+import {
+  DEFAULT_VOLUME,
+  EVENTS,
+  FAST_TICK_MS,
+  FAST_TICK_VOLUME,
+  HAPTIC_GAP_MS,
+  NEWS_GAP_MS,
+  STEP_PITCH,
+  TICK_PITCH,
+} from './feedback.constants';
 import type { CustomSound, FeedbackEvent, HapticName, PlayOptions, SoundName, SoundVoice } from './feedback.types';
 import { defaultPlayers } from './player';
 import { getFeedback, isSoundOn } from './settings';
@@ -12,6 +21,7 @@ let given = 0;
 let hapticAt = 0;
 let tickedAt = 0;
 const last = new Map<string, number>();
+const told = new Map<FeedbackEvent, number>();
 const samples = new Map<string, Float32Array>();
 
 const samplesOf = (name: string, voices: SoundVoice[]) => {
@@ -55,6 +65,14 @@ export const playHaptic = (name: HapticName) => {
  */
 export const giveFeedback = (event: FeedbackEvent, { volume = 1, rate = 1 }: PlayOptions = {}) => {
   const { sound, volume: own, haptic } = EVENTS[event];
+  if (event === 'success' || event === 'error') {
+    const now = Date.now();
+    if (now - (told.get(event) ?? 0) < NEWS_GAP_MS) {
+      given += 1;
+      return;
+    }
+    told.set(event, now);
+  }
   playSound(sound, { volume: own * volume, rate });
   playHaptic(haptic);
 };
