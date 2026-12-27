@@ -18,7 +18,9 @@
 
 ```tsx
 import { useState } from 'react';
-import { Button, Card, DatePicker } from 'patine-ui';
+import { Button } from 'patine-ui/button';
+import { Card } from 'patine-ui/card';
+import { DatePicker } from 'patine-ui/date';
 
 export default function BookingCard() {
   const [date, setDate] = useState<Date | null>(new Date());
@@ -65,7 +67,10 @@ Expo Go carries them too, so there's nothing to rebuild there. A bare React Nati
 Wrap your app in `PatineProvider` once. It sets the theme and the color scheme for every component below it.
 
 ```tsx
-import { PatineProvider, Switch, VStack, Heading } from 'patine-ui';
+import { PatineProvider } from 'patine-ui/core';
+import { VStack } from 'patine-ui/stack';
+import { Switch } from 'patine-ui/switch';
+import { Heading } from 'patine-ui/text';
 
 export default function App() {
   return (
@@ -237,7 +242,7 @@ npx -y @patine-ui/mcp agents                             # writes the rules and 
 
 ## Subpath imports
 
-Everything is a named export from `patine-ui`. In native apps, import from a subpath so Metro bundles only what you use (the emoji data alone is about 130 KB):
+Import each name from its component's folder, so an app carries only what it uses (the emoji data alone is about 130 KB):
 
 ```tsx
 import { Button } from 'patine-ui/button';

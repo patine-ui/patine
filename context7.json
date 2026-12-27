@@ -10,7 +10,7 @@
     "After writing a screen, run npx -y @patine-ui/mcp check <file>: it reports props, values and imports that don't exist in the installed version, with the fix.",
     "Install patine-ui. It has no native code of its own and two peers, react-native-reanimated and react-native-gesture-handler, which Expo ships, so it works in Expo Go without a rebuild. It needs React 19 and React Native 0.86 to 0.89 (Expo SDK 58 or 59).",
     "With Vite, alias react-native to a small shim that re-exports react-native-web, define __DEV__ and global, and put .web.* extensions first; the full vite.config.ts and the Vitest lines are on patine.dev/docs/getting-started/installation#vite.",
-    "Every name is exported from 'patine-ui'. In a native app, the component's own path, such as 'patine-ui/date', keeps the bundle small.",
+    "Import each name from its component's folder, such as 'patine-ui/date' ('patine-ui/core' for the provider and hooks), so an app carries only what it uses.",
     "Names and props follow shadcn/ui: variant, size, checked + onCheckedChange, value + onValueChange, and composed parts like Card + CardHeader + CardTitle.",
     "Every overlay (sheets, picker sheets, ActionSheet, Dialog, Modal, Popover) takes open + onOpenChange. Dialog, BottomSheet and ActionSheet also take a trigger element and defaultOpen, so a simple one needs no state.",
     "Select, DropdownMenu and picker fields take defaultOpen. onValueChange and onOpenChange fire for user changes only, not when value or open is set programmatically.",
