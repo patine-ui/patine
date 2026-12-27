@@ -86,7 +86,10 @@ Functions
 defaultFilter: <T>(option: SelectOption<T>, query: string) => boolean
 ```
 
-Import these types from `patine-ui`, not from this path: FieldError, ChevronInfo.
+Import these types from their own path:
+```ts
+import type { FieldError, ChevronInfo } from 'patine-ui/sheet';
+```
 
 Types
 ```ts

@@ -1,24 +1,17 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 
-import {
-  Avatar,
-  Badge,
-  Box,
-  ChatComposer,
-  ChatThread,
-  Container,
-  EmptyState,
-  Header,
-  HStack,
-  List,
-  ListItem,
-  MessageBubble,
-  Scroll,
-  Separator,
-  Text,
-  VStack,
-} from 'patine-ui';
+import { Avatar } from 'patine-ui/avatar';
+import { Badge } from 'patine-ui/badge';
+import { ChatComposer, ChatThread, MessageBubble } from 'patine-ui/chat';
+import { Scroll } from 'patine-ui/core';
+import { EmptyState } from 'patine-ui/empty';
+import { Header } from 'patine-ui/header';
+import { Box, Container } from 'patine-ui/layout';
+import { List, ListItem } from 'patine-ui/list';
+import { Separator } from 'patine-ui/separator';
+import { HStack, VStack } from 'patine-ui/stack';
+import { Text } from 'patine-ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /** From here both fit: the conversations stay beside the open one. */

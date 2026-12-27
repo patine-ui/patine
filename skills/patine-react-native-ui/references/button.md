@@ -110,7 +110,10 @@ href?: string
 external?: boolean
 ```
 
-Import these types from `patine-ui`, not from this path: FeedbackEvent.
+Import these types from their own path:
+```ts
+import type { FeedbackEvent } from 'patine-ui/core';
+```
 
 Types
 ```ts

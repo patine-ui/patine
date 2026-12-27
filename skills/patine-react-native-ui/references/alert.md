@@ -49,7 +49,10 @@ transform?: 'uppercase' | 'lowercase' | 'capitalize'
 wrap?: 'balance' | 'pretty'
 ```
 
-Import these types from `patine-ui`, not from this path: ThemeColor.
+Import these types from their own path:
+```ts
+import type { ThemeColor } from 'patine-ui/text';
+```
 
 Types
 ```ts

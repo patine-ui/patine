@@ -1,25 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import {
-  AppShell,
-  AppShellHeader,
-  type AppShellIconInfo,
-  type AppShellNav,
-  Box,
-  Button,
-  type ColorScheme,
-  Container,
-  EmptyState,
-  List,
-  ListItem,
-  PatineProvider,
-  type PatineProviderProps,
-  Scroll,
-  Text,
-  Toaster,
-  VStack,
-} from 'patine-ui';
+import { AppShell, AppShellHeader, type AppShellIconInfo, type AppShellNav } from 'patine-ui/appshell';
+import { Button } from 'patine-ui/button';
+import { type ColorScheme, PatineProvider, type PatineProviderProps, Scroll } from 'patine-ui/core';
+import { EmptyState } from 'patine-ui/empty';
+import { Box, Container } from 'patine-ui/layout';
+import { List, ListItem } from 'patine-ui/list';
+import { VStack } from 'patine-ui/stack';
+import { Text } from 'patine-ui/text';
+import { Toaster } from 'patine-ui/toast';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 

@@ -162,7 +162,11 @@ visibleItems?: number
 variant?: 'flat' | '3d'
 ```
 
-Import these types from `patine-ui`, not from this path: MarkedDate, DayState, DateRange, DateRangePreset, PickerFieldTriggerInfo, FieldError, ChevronInfo.
+Import these types from their own path:
+```ts
+import type { MarkedDate, DayState, DateRange, DateRangePreset } from 'patine-ui/calendar';
+import type { PickerFieldTriggerInfo, FieldError, ChevronInfo } from 'patine-ui/sheet';
+```
 
 Types
 ```ts

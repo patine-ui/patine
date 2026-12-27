@@ -29,7 +29,10 @@ iconPosition?: 'none' | 'start' | 'end'
 rotation?: DisclosureRotation | false
 ```
 
-Import these types from `patine-ui`, not from this path: DisclosureRotation.
+Import these types from their own path:
+```ts
+import type { DisclosureRotation } from 'patine-ui/collapsible';
+```
 
 Types
 ```ts

@@ -108,7 +108,11 @@ useAppShell: () => AppShellLayout & AppShellState
 useAppShellLayout: () => AppShellLayout
 ```
 
-Import these types from `patine-ui`, not from this path: ActionSheetAction, BreadcrumbItem.
+Import these types from their own path:
+```ts
+import type { ActionSheetAction } from 'patine-ui/action';
+import type { BreadcrumbItem } from 'patine-ui/breadcrumbs';
+```
 
 Types
 ```ts

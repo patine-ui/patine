@@ -32,7 +32,8 @@ npx expo install @patine-ui/icons react-native-svg   # only for the icons
 ```
 
 ```tsx
-import { PatineProvider, Toaster } from 'patine-ui';
+import { PatineProvider } from 'patine-ui/core';
+import { Toaster } from 'patine-ui/toast';
 
 export default function RootLayout() {
   return (
@@ -48,7 +49,7 @@ The provider is where the theme, the words and the direction are set; without it
 
 ## Rules
 
-Everything is a named export of `patine-ui`. In a native app, the component's own path (`patine-ui/date`) keeps the bundle small. Pick one style per project and match what's there.
+Import each name from its component's folder (`patine-ui/date`; the provider and hooks are `patine-ui/core`), so an app carries only what it uses.
 
 **Text goes in `<Text>`.** A bare string in a layout crashes iOS and Android. `Button`, `Badge` and `CardTitle` take a string as their only child. How it looks is props, not `style`: `variant` (`lead`, `caption`, `overline`, `quote`, `code`), `highlight`, `italic`, `underline`, `strikethrough`, `align`, `leading`, `tracking`, `transform`, `wrap`. Long text that opens is `ReadMore`; words that go somewhere are `Link`.
 
@@ -85,7 +86,7 @@ A button that acts has a `startIcon` that says what it does. Words alone suit `g
 **State.** `value` + `onValueChange`; `checked` + `onCheckedChange` for a checkbox or switch; `open` + `onOpenChange` for anything that opens. Or leave them out and pass `defaultValue`, `defaultChecked`, `defaultOpen`. In a form use the `…Field` components (`DatePickerField`, `TimePickerField`): they open and close themselves, and take `label` and `error`.
 
 ```tsx
-const [stay, setStay] = useState<DateRange | null>(null); // the type is exported by 'patine-ui'
+const [stay, setStay] = useState<DateRange | null>(null); // the type is exported by 'patine-ui/calendar'
 <DatePickerField label="Stay" mode="range" minRangeDays={2} minDate={new Date()} value={stay} onValueChange={setStay} />
 ```
 

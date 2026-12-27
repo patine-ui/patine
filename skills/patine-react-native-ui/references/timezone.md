@@ -56,7 +56,11 @@ getTimeZoneOffset: (id: string, date?: Date) => number | null
 normalizeTimeZone: (id: string) => string
 ```
 
-Import these types from `patine-ui`, not from this path: FieldError, SelectOption, SelectTriggerInfo, SelectChevronInfo, ChevronInfo, SelectRenderOptionInfo.
+Import these types from their own path:
+```ts
+import type { SelectOption, SelectTriggerInfo, SelectChevronInfo, SelectRenderOptionInfo } from 'patine-ui/select';
+import type { FieldError, ChevronInfo } from 'patine-ui/sheet';
+```
 
 Types
 ```ts

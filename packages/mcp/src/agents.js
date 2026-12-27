@@ -34,7 +34,7 @@ const blockOf = (pages) =>
   [
     START,
     RULES,
-    `### What it has\n\n\`import { Button } from 'patine-ui'\` works for everything. In a native app, \`patine-ui/<path>\` keeps the bundle small. By path:\n\n${pages
+    `### What it has\n\nImport each name from its component's folder, \`import { Button } from 'patine-ui/button'\`, so an app carries only what it uses. By path:\n\n${pages
       .filter((page) => kindOf(page) === 'component')
       .flatMap(indexLine)
       .join('\n')}`,

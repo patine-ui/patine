@@ -109,5 +109,5 @@ describe('findRecipe', () => {
 });
 
 it('fits a context window', () => {
-  for (const recipe of RECIPES) expect(recipeAnswer(recipe).length).toBeLessThan(8500);
+  for (const recipe of RECIPES) expect(recipeAnswer(recipe).length).toBeLessThan(9000);
 });

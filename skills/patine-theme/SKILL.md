@@ -30,7 +30,7 @@ With the `patine` MCP server, call `make_theme` with the color and the mood. It 
 Without the server, start from this, and measure `onPrimary` on `primary` (4.5:1) yourself:
 
 ```ts
-import type { PatineProviderProps } from 'patine-ui';
+import type { PatineProviderProps } from 'patine-ui/core';
 
 export const theme: PatineProviderProps['theme'] = {
   colors: { primary: '#0B6E4F', onPrimary: '#FFFFFF' },

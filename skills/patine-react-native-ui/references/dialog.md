@@ -159,7 +159,12 @@ wrap?: 'balance' | 'pretty'
 
 **DialogTrigger**
 
-Import these types from `patine-ui`, not from this path: ButtonStatus, FeedbackEvent, ThemeColor.
+Import these types from their own path:
+```ts
+import type { ButtonStatus } from 'patine-ui/button';
+import type { FeedbackEvent } from 'patine-ui/core';
+import type { ThemeColor } from 'patine-ui/text';
+```
 
 Types
 ```ts

@@ -43,7 +43,10 @@ max?: number
 step?: number
 ```
 
-Import these types from `patine-ui`, not from this path: FieldError.
+Import these types from their own path:
+```ts
+import type { FieldError } from 'patine-ui/sheet';
+```
 
 Types
 ```ts

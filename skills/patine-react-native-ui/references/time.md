@@ -216,7 +216,10 @@ formatTimeRange: (range: TimeRange, options?: TimeFormatOptions) => string
 getTimeRangeSeconds: ({ start, end }: TimeRange) => number
 ```
 
-Import these types from `patine-ui`, not from this path: PickerFieldTriggerInfo, FieldError, ChevronInfo.
+Import these types from their own path:
+```ts
+import type { PickerFieldTriggerInfo, FieldError, ChevronInfo } from 'patine-ui/sheet';
+```
 
 Types
 ```ts

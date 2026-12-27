@@ -214,7 +214,7 @@ const themeAnswer = (brand, moodName = 'calm') => {
   const { radius, motion } = made.theme;
   const shared = { radius, ...(motion && { motion }) };
   const file = [
-    "import type { PatineProviderProps } from 'patine-ui';",
+    "import type { PatineProviderProps } from 'patine-ui/core';",
     '',
     `const shape = ${source(shared)};`,
     '',

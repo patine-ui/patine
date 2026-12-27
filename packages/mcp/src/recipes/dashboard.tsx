@@ -1,22 +1,17 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 
-import {
-  Badge,
-  Box,
-  Card,
-  Container,
-  Header,
-  HStack,
-  Progress,
-  Scroll,
-  SegmentedControl,
-  Stat,
-  Table,
-  Text,
-  useTheme,
-  VStack,
-} from 'patine-ui';
+import { Badge } from 'patine-ui/badge';
+import { Card } from 'patine-ui/card';
+import { Scroll, useTheme } from 'patine-ui/core';
+import { Header } from 'patine-ui/header';
+import { Box, Container } from 'patine-ui/layout';
+import { Progress } from 'patine-ui/progress';
+import { SegmentedControl } from 'patine-ui/segmented';
+import { HStack, VStack } from 'patine-ui/stack';
+import { Stat } from 'patine-ui/stat';
+import { Table } from 'patine-ui/table';
+import { Text } from 'patine-ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const WIDE = 840;

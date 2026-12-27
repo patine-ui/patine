@@ -17,7 +17,11 @@ href?: string
 external?: boolean
 ```
 
-Import these types from `patine-ui`, not from this path: FeedbackEvent, ButtonStatus.
+Import these types from their own path:
+```ts
+import type { ButtonStatus } from 'patine-ui/button';
+import type { FeedbackEvent } from 'patine-ui/core';
+```
 
 Types
 ```ts
