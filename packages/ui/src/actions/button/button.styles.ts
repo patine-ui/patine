@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
 export const buttonStyles = createStyles((t) => {
   const look = BUTTON_LOOK;
   return {
-    root: { gap: t.spacing.sm, borderRadius: t.radius.md ? t.radius[look.radius] : 0 },
+    root: { gap: t.spacing.sm, borderRadius: t.radius.md < look.pillFrom ? t.radius.md : t.radius[look.radius] },
     content: { gap: t.spacing.sm },
     raised: { boxShadow: t.shadows[look.shadow] },
     relief: { boxShadow: `${RELIEF.face}, ${t.shadows[look.shadow]}` },

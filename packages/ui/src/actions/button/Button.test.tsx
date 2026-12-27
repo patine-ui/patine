@@ -41,6 +41,11 @@ describe('Button', () => {
     });
   });
 
+  it('is a pill, and takes the corners of a theme with sharper ones', async () => {
+    await render(<Button theme={{ radius: { md: 6 } }}>Save</Button>);
+    expect(boxOf('Save').borderRadius).toBe(6);
+  });
+
   it('draws the variant and size it is given', async () => {
     await render(
       <Button variant="outline" size="sm">

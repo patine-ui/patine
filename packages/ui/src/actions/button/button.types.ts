@@ -72,8 +72,9 @@ export interface ButtonColors {
 export interface ButtonLook {
   heights: Record<TextButtonSize, number>;
   paddingX: Record<TextButtonSize, number>;
-  /** Square corners in a theme whose own are */
   radius: keyof Theme['radius'];
+  /** A theme whose `radius.md` is under this has sharper corners of its own, and its buttons take those */
+  pillFrom: number;
   /** The round ground of a `startIcon` before a label */
   sockets: Record<TextButtonSize, number>;
   textSize: Record<TextButtonSize, TextSize>;
