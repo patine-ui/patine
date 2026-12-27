@@ -16,7 +16,16 @@ import { RailTip } from './components/RailTip';
 import { usePanel } from './hooks/useAppShell';
 
 /** The signed-in person at the foot of the sidebar, with the account's menu. The rail keeps the avatar; a phone's header takes it too. */
-export const AppShellAccount = ({ avatar, name, description, items, onPress, style }: AppShellAccountProps) => {
+export const AppShellAccount = ({
+  avatar,
+  name,
+  description,
+  items,
+  onPress,
+  trailing,
+  'aria-label': label = name,
+  style,
+}: AppShellAccountProps) => {
   const sheet = themed(useTheme());
   const fine = useFinePointer();
   const { mode, inner, fade } = usePanel();
@@ -35,7 +44,7 @@ export const AppShellAccount = ({ avatar, name, description, items, onPress, sty
               </Text>
             ) : null}
           </View>
-          {items ? <UpDownMark /> : null}
+          {items ? <UpDownMark /> : trailing}
         </FeelView>
       </View>
     );
@@ -45,7 +54,7 @@ export const AppShellAccount = ({ avatar, name, description, items, onPress, sty
         {press ? (
           <Touchable
             role="button"
-            aria-label={name}
+            aria-label={label}
             aria-expanded={expanded}
             aria-haspopup={items ? 'menu' : undefined}
             onPress={press}

@@ -38,6 +38,8 @@ avatar?: string | ImageSourcePropType
 description?: string
 items?: ActionSheetAction[]
 onPress?: () => void
+trailing?: React.ReactNode
+'aria-label'?: string
 ```
 
 **AppShellBrand**

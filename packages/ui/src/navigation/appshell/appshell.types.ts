@@ -248,6 +248,10 @@ export interface AppShellAccountProps {
   items?: ActionSheetAction[];
   /** Without `items`, what a press does */
   onPress?: () => void;
+  /** At the row's end, such as an icon that says what a press opens. With `items` the menu's own mark is there */
+  trailing?: React.ReactNode;
+  /** What a screen reader says for it. Default: the name */
+  'aria-label'?: string;
   style?: StyleProp<ViewStyle>;
 }
 
