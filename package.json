@@ -1,7 +1,7 @@
 {
   "name": "patine-monorepo",
   "private": true,
-  "description": "Patine monorepo: the patine-ui library, its icons, its MCP server and example app.",
+  "description": "Patine monorepo: the patine-ui library, its icons, MCP server, CLI and example app.",
   "license": "MIT",
   "author": "Patine UI <support@patine.dev>",
   "repository": {

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping out! The repo is a pnpm monorepo: the library in `packages/ui/`, the free icons in `packages/icons/`, the MCP server in `packages/mcp/`, and an Expo example app in `apps/example/` that renders the library source, so edits hot-reload.
+Thanks for helping out! The repo is a pnpm monorepo: the library in `packages/ui/`, the free icons in `packages/icons/`, the MCP server in `packages/mcp/`, the CLI in `packages/cli/`, and an Expo example app in `apps/example/` that renders the library source, so edits hot-reload.
 
 ## Quick start
 
@@ -23,13 +23,13 @@ Before opening a pull request, run `pnpm lint && pnpm typecheck && pnpm test`. C
 | `pnpm ios` | Example app in the iOS Simulator |
 | `pnpm android` | Example app in the Android emulator |
 | `pnpm test` | Jest + React Native Testing Library |
-| `pnpm lint` | Biome: lint, format and import order |
+| `pnpm lint` | The `exports` map and Babel plugin names are current, then Biome: lint, format and import order |
 | `pnpm format` | Fix whatever lint can fix |
 | `pnpm typecheck` | TypeScript, including tests |
 | `pnpm build` | Compile to `lib/` (ESM + `.d.ts`) |
-| `pnpm gen:emoji` | Regenerate the emoji data from emojibase |
-| `pnpm gen:countries` | Regenerate the country data |
-| `pnpm gen:timezones` | Regenerate the time zone data |
+| `pnpm --filter patine-ui gen:emoji` | Regenerate the emoji data from emojibase |
+| `pnpm --filter patine-ui gen:countries` | Regenerate the country data |
+| `pnpm --filter patine-ui gen:timezones` | Regenerate the time zone data |
 
 ## Project structure
 
@@ -82,7 +82,7 @@ The pre-commit hook formats and lints the staged files and runs typecheck, and t
 
 You don't need to bump versions or edit `CHANGELOG.md`. [release-please](https://github.com/googleapis/release-please) does both, driven by the commit messages on `master`:
 
-- `fix:` makes a patch release, `feat:` a minor one, and a `!` or a `BREAKING CHANGE:` footer a major one (a minor one before 1.0).
+- `fix:` makes a patch release, `feat:` a minor one, and a `!` or a `BREAKING CHANGE:` footer a major one.
 - Only commits that touch `packages/ui/` trigger a release.
 - After every merge, release-please updates a `chore(release): vX.Y.Z` pull request with the version bump and the [changelog](packages/ui/CHANGELOG.md) entry. Nothing ships while it stays open.
 - Merging that PR tags the version, creates the GitHub release and publishes to npm.
