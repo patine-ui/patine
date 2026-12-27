@@ -41,11 +41,12 @@ export const useStatusEnd = ({
       landing?.onLand?.();
     };
     const wait = isReducedMotion() ? 0 : (landing?.after ?? 0);
-    const lands = wait > 0 ? setTimeout(land, wait) : land();
+    const lands = wait > 0 ? setTimeout(land, wait) : undefined;
+    if (lands === undefined) land();
     announce(latest.current[status], { assertive: status === BUTTON_STATUS.error });
     const timer = setTimeout(() => onSeen(status), STATUS_HOLD_MS);
     return () => {
-      if (lands) clearTimeout(lands);
+      clearTimeout(lands);
       clearTimeout(timer);
     };
   }, [status]);
