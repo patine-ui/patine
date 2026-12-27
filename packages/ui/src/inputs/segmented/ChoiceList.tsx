@@ -76,12 +76,12 @@ export const ChoiceList = <T,>({
       aria-label={accessibilityLabel}
       style={[
         styles.list,
-        segmented && [styles.track, sheet.track],
+        segmented ? [styles.track, sheet.track] : cs.riseRow,
         !showArrows && style,
         showArrows && !overlay && styles.arrowFrameList,
         slots?.container,
       ]}
-      contentContainerStyle={cs.grow}
+      contentContainerStyle={[cs.grow, !segmented && cs.riseRoom]}
       testID={testID}
     >
       {/* Inside the scroll view, so the list keeps the size and place its own style gives it. */}

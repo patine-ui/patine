@@ -4,6 +4,9 @@ import { DISABLED_OPACITY, FOCUS_RING } from '@/core/a11y/a11y.constants';
 import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 
+/** What a button needs above and below it to rise and to draw its focus ring. */
+const RISE_ROOM = 6;
+
 /** Common static styles: a style goes here once three or more folders use it. */
 export const cs = StyleSheet.create({
   row: { flexDirection: 'row' },
@@ -18,6 +21,9 @@ export const cs = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   clip: { overflow: 'hidden' },
+  /** A row of buttons that scrolls sideways clips above and below: `riseRow` on the scroll view and `riseRoom` on its content leave room for a button that rises, and take none on the page. */
+  riseRow: { marginVertical: -RISE_ROOM },
+  riseRoom: { paddingVertical: RISE_ROOM },
   /**
    * For drawings placed by the point (a QR code, a clock face, ink), which aren't mirrored right to left: everything inside
    * lays out from the left. React Native Web spells CSS `direction` as `writingDirection`.
