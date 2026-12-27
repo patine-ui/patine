@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { LayoutChangeEvent, PointerEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
@@ -17,6 +17,7 @@ import { fitSize, formatRating, getFills, isHugging, isOnStars, ratingAt, stepRa
  * previews the value a click would pick.
  */
 export const useRating = (props: RatingProps, theme: Theme): RatingState => {
+  const { giveTick } = useFeedback();
   const rtl = useDirection() === 'rtl';
   const {
     max = DEFAULT_RATING_MAX,

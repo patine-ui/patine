@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import type { GestureResponderHandlers } from 'react-native';
 
 import type { useSpringSlide } from '@/core/animation/hooks/useSpringSlide';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
 import { useDrag } from './useDrag';
@@ -17,6 +17,7 @@ interface SwipeOptions {
 
 /** Turns a page with the finger: the page leans along, and a swipe left goes to the next and right to the one before, mirrored in RTL. */
 export const useSwipe = ({ canGo, go, slide }: SwipeOptions): GestureResponderHandlers => {
+  const { giveFeedback } = useFeedback();
   const rtl = useDirection() === 'rtl';
   // From where the page was picked up, so it doesn't jump by the distance that told a drag from a tap.
   const pickedUp = useRef<number | undefined>(undefined);

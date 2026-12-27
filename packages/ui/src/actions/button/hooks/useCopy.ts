@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { CopyButtonProps } from '@/actions/button/link.types';
 import { copyToWebClipboard } from '@/actions/button/link.utils';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 
 /** Copies, and says so for `timeout` ms from the last press. A copy that was refused, or had no clipboard to go to, says nothing. */
 export const useCopy = ({ value, onCopy, timeout }: Pick<CopyButtonProps, 'value' | 'onCopy'> & { timeout: number }) => {
+  const { giveFeedback } = useFeedback();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);

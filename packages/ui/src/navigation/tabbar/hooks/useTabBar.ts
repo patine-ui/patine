@@ -1,5 +1,5 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useMarker } from '@/core/hooks/useMarker';
 import type { Theme } from '@/core/theme/theme.types';
@@ -11,6 +11,7 @@ export const useTabBar = <T extends string>(
   theme: Theme,
   vertical: boolean
 ) => {
+  const { giveFeedback } = useFeedback();
   const [selected, setSelected] = useControllableState<T | undefined>(value, defaultValue ?? items[0]?.value, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });

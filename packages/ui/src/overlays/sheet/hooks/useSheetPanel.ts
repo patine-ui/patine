@@ -4,7 +4,7 @@ import { useWindowDimensions } from 'react-native';
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
 import { barUnder } from '@/core/utils/window.utils';
@@ -55,6 +55,7 @@ export const useSheetPanel = (
   }: SheetPanelOptions,
   theme: Theme
 ) => {
+  const { giveFeedback } = useFeedback();
   const words = useLabels();
   const onClose = () => {
     giveFeedback('drop');

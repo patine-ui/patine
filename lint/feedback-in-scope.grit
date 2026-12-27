@@ -1,0 +1,17 @@
+language js
+
+// A component gives its sounds and haptics through `useFeedback()`, so a `FeedbackScope` round it is heard and felt there too.
+`import { $names } from $source` where {
+  $source <: r".*core/feedback/feedback['\"]",
+  $names <: contains or {
+    `giveFeedback`,
+    `giveTick`,
+    `giveStep`,
+    `playSound`,
+    `playHaptic`
+  },
+  $filename <: r".*packages/ui/src/.*",
+  $filename <: not r".*packages/ui/src/core/(feedback/|index).*",
+  $filename <: not r".*\.test\.tsx?",
+  register_diagnostic(span=$names, message="Take it from useFeedback() (@/core/feedback/FeedbackScope), so a FeedbackScope round the component counts.", severity="error")
+}

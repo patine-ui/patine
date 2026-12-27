@@ -110,7 +110,7 @@ describe('SortableList', () => {
 
   it('carries a held row past its neighbours, and says the new order once it has landed', async () => {
     const say = jest.spyOn(a11y, 'announce');
-    const give = jest.spyOn(feedback, 'giveFeedback');
+    const give = jest.spyOn(feedback.appFeedback, 'giveFeedback');
     const onDragStart = jest.fn();
     const { onReorder, wholes, send } = await setup({ onDragStart });
     const milk = wholes()[0] as Handlers;
@@ -135,7 +135,7 @@ describe('SortableList', () => {
   });
 
   it('goes back, with no new order, when the touch is taken away', async () => {
-    const give = jest.spyOn(feedback, 'giveFeedback');
+    const give = jest.spyOn(feedback.appFeedback, 'giveFeedback');
     const { onReorder, wholes, drag } = await setup();
     await drag(wholes()[0] as Handlers, 110, false);
     expect(onReorder).not.toHaveBeenCalled();

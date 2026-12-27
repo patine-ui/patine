@@ -123,6 +123,18 @@ export interface FeedbackOptions {
   playHaptic?: HapticPlayer;
 }
 
+/** What a part of the app may have of its own. */
+export interface ScopedFeedback {
+  /** False for no sounds here. True undoes a scope round it, and never the app's own */
+  sound?: boolean;
+  /** How loud, 0 to 1, in place of the app's `volume`. Default: the app's */
+  volume?: number;
+  /** False for no haptics here. True undoes a scope round it, and never the app's own */
+  haptics?: boolean;
+  /** How strong, 0 to 1, in place of the app's `strength`. Default: the app's */
+  strength?: number;
+}
+
 /** What a platform plays with, until an app hands over its own. */
 export interface DefaultPlayers extends Pick<FeedbackOptions, 'playSound' | 'playHaptic'> {
   canPlayHaptics: () => boolean;

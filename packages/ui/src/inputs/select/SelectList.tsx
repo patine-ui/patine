@@ -4,7 +4,7 @@ import type { FlatList } from 'react-native';
 import { optionId } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
@@ -35,6 +35,7 @@ import {
 } from './select.utils';
 
 export const SelectList = <T,>(listProps: SelectListProps<T>) => {
+  const { giveFeedback } = useFeedback();
   const { props } = useSelectValue<T, SelectListProps<T>>(listProps);
   const {
     options = NO_OPTIONS,

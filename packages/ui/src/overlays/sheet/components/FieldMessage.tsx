@@ -2,7 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 
 import { FeelView } from '@/core/animation/feel';
 import { useArriveOn } from '@/core/animation/hooks/useArriveOn';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { Text } from '@/core/primitives/Text';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { MESSAGE_ARRIVE } from '@/overlays/sheet/sheet.constants';
@@ -15,6 +15,7 @@ import { getFieldMessage, getMessageId } from '@/overlays/sheet/sheet.utils';
  * under the field. An error's `id` ends in `-error`, so a form can find its first one and scroll there.
  */
 export const FieldMessage = ({ fieldId, error, helperText, centered = false, style }: FieldMessageProps) => {
+  const { giveFeedback } = useFeedback();
   const id = useId();
   const message = getFieldMessage(error, helperText);
   const arrive = useArriveOn(message, useTheme().motion.springs.snap, MESSAGE_ARRIVE);
@@ -22,7 +23,7 @@ export const FieldMessage = ({ fieldId, error, helperText, centered = false, sty
   useEffect(() => {
     if (error && !wrong.current) giveFeedback('error', { volume: 0.7 });
     wrong.current = !!error;
-  }, [error]);
+  }, [error, giveFeedback]);
   if (!message) return null;
   return (
     <FeelView style={arrive}>

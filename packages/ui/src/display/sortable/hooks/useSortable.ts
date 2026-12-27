@@ -6,7 +6,7 @@ import { useCarry } from '@/core/animation/hooks/useCarry';
 import { useDragClick } from '@/core/animation/hooks/useDragClick';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef } from '@/core/core.types';
-import { giveFeedback, giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import type { Theme } from '@/core/theme/theme.types';
 import { holdCursor } from '@/core/utils/holdCursor';
 import { toLayoutScale } from '@/core/utils/touch.utils';
@@ -43,6 +43,7 @@ export const useSortable = <T>({
   labels,
   room,
 }: Params<T>) => {
+  const { giveFeedback, giveTick } = useFeedback();
   const keys = data.map(keyExtractor);
   const locked = data.map((item) => disabled || canDrag?.(item) === false);
   const rootRef = useRef<HostRef>(null);

@@ -5,7 +5,7 @@ import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
 import type { DialogContextValue } from '@/overlays/dialog/dialog.types';
 
@@ -16,6 +16,7 @@ import type { DialogContextValue } from '@/overlays/dialog/dialog.types';
  * the web page behind doesn't scroll while it's open.
  */
 export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFocus, theme }: DialogContextValue, from: ArriveOptions) => {
+  const { giveFeedback } = useFeedback();
   const { mounted, progress } = useSpringPresence({ visible: open, spring: theme.motion.springs.heavy });
   useReturnFocus(mounted);
   useScrollLock(mounted);

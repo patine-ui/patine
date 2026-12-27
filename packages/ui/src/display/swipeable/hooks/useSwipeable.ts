@@ -7,7 +7,7 @@ import { useSwipeRow } from '@/core/animation/hooks/useSwipeRow';
 import type { SwipeWay } from '@/core/animation/swipe.types';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef } from '@/core/core.types';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
 import { holdCursor } from '@/core/utils/holdCursor';
@@ -51,6 +51,7 @@ export const useSwipeable = ({
   onOpenChange,
   theme,
 }: Params) => {
+  const { giveFeedback } = useFeedback();
   const rtl = useDirection() === 'rtl';
   const [left, right] = rtl ? [trailingActions, leadingActions] : [leadingActions, trailingActions];
   const at = (way: SwipeWay) => (way > 0 ? left : right);

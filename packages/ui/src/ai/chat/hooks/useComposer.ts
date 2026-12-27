@@ -1,7 +1,7 @@
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import { getSendableText } from '@/ai/chat/chat.utils';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { isSubmitKey } from '@/inputs/textfield/textfield.utils';
 
@@ -22,6 +22,7 @@ export const useComposer = ({
   onStop?: () => void;
   blocked: boolean;
 }) => {
+  const { giveFeedback } = useFeedback();
   const [text, setText] = useControllableState(value, defaultValue, onValueChange);
   const sendable = getSendableText(text, blocked);
   const send = () => {

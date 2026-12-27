@@ -3,7 +3,7 @@ import type { GestureResponderEvent, GestureResponderHandlers } from 'react-nati
 import { PanResponder } from 'react-native';
 
 import type { SpringShape } from '@/core/animation/animation.types';
-import { giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { getDayPeriods } from '@/core/utils/date.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { CLOCK_MODE, DIAL_SIZE, TIME_FORMAT } from '@/pickers/time/time.constants';
@@ -36,6 +36,7 @@ export const useClockDial = (
   spring: SpringShape,
   inputOnly = false
 ) => {
+  const { giveTick } = useFeedback();
   const { format = TIME_FORMAT.auto, locale, minuteInterval = 1, minTime, maxTime, padHours, dayPeriodLabels } = options;
   const [mode, setMode] = useState<ClockMode>(CLOCK_MODE.hour);
   const [typing, setTyping] = useState(inputOnly);

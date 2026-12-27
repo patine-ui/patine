@@ -9,7 +9,7 @@ import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useScrollDrag } from '@/core/animation/hooks/useScrollDrag';
 import { useScrollPosition } from '@/core/animation/hooks/useScrollPosition';
 import { IS_WEB } from '@/core/core.constants';
-import { giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { flipScrollX } from '@/core/utils/scroll.utils';
@@ -54,6 +54,7 @@ export const usePager = ({
   scrollEnabled = true,
   gap,
 }: Params) => {
+  const { giveTick } = useFeedback();
   const horizontal = orientation === ORIENTATION.horizontal;
   const slides = Children.toArray(children);
   const count = slides.length;

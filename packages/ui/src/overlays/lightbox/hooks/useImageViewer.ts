@@ -9,7 +9,7 @@ import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { usePulledStyle } from '@/core/animation/hooks/usePulledStyle';
 import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
 import type { Theme } from '@/core/theme/theme.types';
 import { DISMISS, VIEWER_SCALE, ZOOM_KEYS } from '@/overlays/lightbox/lightbox.constants';
@@ -17,6 +17,7 @@ import type { ImageViewerProps } from '@/overlays/lightbox/lightbox.types';
 
 /** How the viewer comes, is pulled away and leaves, and the keys that zoom the image in it. */
 export const useImageViewer = ({ open, onOpenChange, theme }: Pick<ImageViewerProps, 'open' | 'onOpenChange'> & { theme: Theme }) => {
+  const { giveFeedback } = useFeedback();
   const [command, setCommand] = useState<{ scale: number; id: number } | null>(null);
   const { snap, heavy } = theme.motion.springs;
   const { mounted, progress } = useSpringPresence({ visible: open, spring: heavy });

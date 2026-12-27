@@ -1,14 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { appFeedback } from '@/core/feedback/feedback';
 import { Select } from './Select';
 import { SelectList } from './SelectList';
 import { rowFeedback } from './select.utils';
 
-const mockFeedback = jest.fn();
-jest.mock('@/core/feedback/feedback', () => ({
-  ...jest.requireActual('@/core/feedback/feedback'),
-  giveFeedback: (event: string) => mockFeedback(event),
-}));
+const give = jest.spyOn(appFeedback, 'giveFeedback');
 jest.mock('@/core/core.constants', () => ({
   ...jest.requireActual('@/core/core.constants'),
   IS_WEB: true,
@@ -34,8 +31,8 @@ describe('what a select answers with', () => {
       preventDefault: jest.fn(),
       stopPropagation: jest.fn(),
     });
-    expect(mockFeedback).toHaveBeenCalledTimes(1);
-    expect(mockFeedback).toHaveBeenCalledWith('select');
+    expect(give).toHaveBeenCalledTimes(1);
+    expect(give).toHaveBeenCalledWith('select');
   });
 
   it('says what the field opens', async () => {

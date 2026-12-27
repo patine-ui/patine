@@ -8,7 +8,8 @@
     "./lint/styles-in-stylesheets.grit",
     "./lint/primitives-only.grit",
     "./lint/aria-props.grit",
-    "./lint/colors-from-theme.grit"
+    "./lint/colors-from-theme.grit",
+    "./lint/feedback-in-scope.grit"
   ],
   "vcs": {
     "enabled": true,

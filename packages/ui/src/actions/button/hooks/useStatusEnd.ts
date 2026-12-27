@@ -5,7 +5,7 @@ import type { ButtonStatusProps } from '@/actions/button/button.types';
 import { isFinished } from '@/actions/button/button.utils';
 import { announce } from '@/core/a11y/a11y.utils';
 import { isReducedMotion } from '@/core/animation/motion.utils';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels } from '@/core/theme/ThemeProvider';
 
 interface StatusLanding {
@@ -25,6 +25,7 @@ export const useStatusEnd = ({
   words: ownWords,
   landing,
 }: Pick<ButtonStatusProps, 'status' | 'seen' | 'onSeen' | 'words'> & { landing?: StatusLanding }) => {
+  const { giveFeedback } = useFeedback();
   const words = { ...useLabels().buttonStatus, ...ownWords };
   const latest = useRef(words);
   latest.current = words;

@@ -1,4 +1,4 @@
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { ChoiceItem, ChoiceSelectionOptions } from '@/inputs/segmented/segmented.types';
 import { findItemIndex, toggleChoice } from '@/inputs/segmented/segmented.utils';
@@ -12,6 +12,7 @@ export const useChoiceSelection = <T>({
   onValueChange,
   isEqual = Object.is,
 }: ChoiceSelectionOptions<T>) => {
+  const { giveFeedback } = useFeedback();
   const multiple = type === 'multiple';
   const [selected, setSelected] = useControllableState<T | null | T[]>(value, defaultValue ?? (multiple ? [] : null));
   const values = multiple ? ((selected ?? []) as T[]) : [];

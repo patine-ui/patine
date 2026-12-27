@@ -2,7 +2,7 @@ import { useId } from 'react';
 
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { useShownLines } from '@/core/animation/hooks/useShownLines';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import type { ReadMoreProps } from '@/foundations/text/text.types';
@@ -16,6 +16,7 @@ export const useReadMore = ({
   lessLabel,
   theme: themeProp,
 }: Pick<ReadMoreProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'moreLabel' | 'lessLabel' | 'theme'>) => {
+  const { giveFeedback } = useFeedback();
   const theme = useTheme(themeProp);
   const labels = useLabels();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);

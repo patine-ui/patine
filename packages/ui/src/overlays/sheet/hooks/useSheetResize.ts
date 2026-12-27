@@ -8,7 +8,7 @@ import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSheetMotion } from '@/core/animation/hooks/useSheetMotion';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { DRAG_START_DISTANCE, SHEET_SNAP } from '@/overlays/sheet/sheet.constants';
 import type { SheetResize, SheetResizeOptions, SheetSnap } from '@/overlays/sheet/sheet.types';
@@ -31,6 +31,7 @@ export const useSheetResize = ({
   expandedHeight,
   onClose,
 }: SheetResizeOptions): SheetResize => {
+  const { giveFeedback } = useFeedback();
   const [base, setBase] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [asked, askAgain] = useReducer((n: number) => n + 1, 0);
@@ -57,15 +58,18 @@ export const useSheetResize = ({
 
   const landed = useCallback(() => setExpanded(false), []);
   /** The state behind a move that's under way. */
-  const commit = useCallback((target: SheetSnap) => {
-    // Grown first, so expanding reveals content; `landed` shrinks it after, so collapsing never leaves a gap.
-    if (target !== SHEET_SNAP.close && (target === SHEET_SNAP.expanded) !== latest.current.expanded) giveFeedback('detent');
-    if (target === SHEET_SNAP.expanded) setExpanded(true);
-    if (target !== SHEET_SNAP.close || closing.current) return;
-    closing.current = true;
-    latest.current.onClose();
-    askAgain();
-  }, []);
+  const commit = useCallback(
+    (target: SheetSnap) => {
+      // Grown first, so expanding reveals content; `landed` shrinks it after, so collapsing never leaves a gap.
+      if (target !== SHEET_SNAP.close && (target === SHEET_SNAP.expanded) !== latest.current.expanded) giveFeedback('detent');
+      if (target === SHEET_SNAP.expanded) setExpanded(true);
+      if (target !== SHEET_SNAP.close || closing.current) return;
+      closing.current = true;
+      latest.current.onClose();
+      askAgain();
+    },
+    [giveFeedback]
+  );
 
   // Thrown down, but whoever opened it kept it open: it comes back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` only says that a close was asked for

@@ -2,7 +2,7 @@ import { type ComponentRef, useImperativeHandle, useRef } from 'react';
 import type { TextInput } from 'react-native';
 
 import { useFocus } from '@/core/a11y/hooks/useFocus';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { DEFAULT_OTP_LENGTH, OTP_INPUT_MODE, OTP_PITCH } from '@/inputs/otp/otp.constants';
 import type { InputOTPProps, InputOTPState } from '@/inputs/otp/otp.types';
@@ -22,6 +22,7 @@ export const useInputOTP = ({
   secureTextEntry = false,
   ref,
 }: InputOTPProps): InputOTPState => {
+  const { giveFeedback } = useFeedback();
   const [raw, setCode, resetCode] = useControllableState(value, defaultValue, onValueChange);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   useImperativeHandle(ref, () => ({

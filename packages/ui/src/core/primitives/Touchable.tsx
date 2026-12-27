@@ -9,7 +9,8 @@ import { pressWithKeys } from '@/core/a11y/press.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
-import { feedbackCount, giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
+import { feedbackCount } from '@/core/feedback/feedback';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
@@ -58,6 +59,7 @@ export const Touchable = ({
   onKeyDown,
   ...rest
 }: TouchableProps) => {
+  const { giveFeedback } = useFeedback();
   const theme = useTheme(themeProp);
   // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
   const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
