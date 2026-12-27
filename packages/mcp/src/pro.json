@@ -7,7 +7,13 @@
       "tags": "react native cinema seat picker",
       "description": "A curtain the user pulls open, and the view from any seat before they book it.",
       "exports": ["Theater"],
-      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/signature/theater"
     },
     {
@@ -49,7 +55,13 @@
       "tags": "react native swipe to delete with undo animation",
       "description": "What the user deletes falls into it, and Undo brings it back out.",
       "exports": ["BlackHole", "BlackHoleItem"],
-      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/signature/black-hole"
     },
     {
@@ -59,7 +71,13 @@
       "tags": "react native biometric lock screen",
       "description": "A bank vault's door in front of what is private: turn the wheel to come in.",
       "exports": ["Vault"],
-      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
       "url": "https://patine.dev/signature/vault"
     },
     {
@@ -775,8 +793,8 @@
       "name": "Fitness",
       "item": "training",
       "category": "app",
-      "tags": "React Native Fitness App Template with Activity Rings",
-      "description": "Log a workout on a dial and watch the day's rings close.",
+      "tags": "React Native Fitness App Template with a Barbell",
+      "description": "Lift a bar that loads itself for the next set, and see a record light 3 lamps.",
       "exports": [
         "TrainingScreen",
         "TrainingProvider",
