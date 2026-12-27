@@ -118,9 +118,9 @@ describe('PickerField', () => {
     expect(screen.getByText('invalid')).toBeTruthy();
   });
 
-  it('keeps the label above a custom trigger in the Material design', async () => {
+  it('keeps the label above a custom trigger', async () => {
     await render(
-      <PickerField design="material" label="Mood" renderTrigger={({ open }) => <Text onPress={open}>🙂</Text>}>
+      <PickerField label="Mood" renderTrigger={({ open }) => <Text onPress={open}>🙂</Text>}>
         {renderSheet}
       </PickerField>
     );

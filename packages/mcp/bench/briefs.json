@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sign-in",
+    "brief": "A sign-in screen. Heading \"Welcome back\", an email field labelled \"Email\", a password field labelled \"Password\", a \"Remember me\" checkbox, a \"Sign in\" button that shows it's working while it signs in, and a \"Forgot password?\" link. An empty email shows an error under the field.",
+    "mustShow": ["Welcome back", "Email", "Password", "Remember me", "Sign in", "Forgot password?"]
+  },
+  {
+    "id": "settings",
+    "brief": "A settings screen. Heading \"Settings\", a \"Notifications\" group with switches for \"Push\" and \"Email digest\", a \"Theme\" choice between Light, Dark and System, and a destructive \"Delete account\" button that asks for confirmation first.",
+    "mustShow": ["Settings", "Notifications", "Push", "Email digest", "Light", "Dark", "System", "Delete account"]
+  },
+  {
+    "id": "order",
+    "brief": "An order summary. Heading \"Your order\", two items with a quantity stepper and a price each, a \"Promo code\" field with an \"Apply\" button, a \"Total\" line that follows the quantities, and a \"Place order\" button.",
+    "mustShow": ["Your order", "Promo code", "Apply", "Total", "Place order"]
+  },
+  {
+    "id": "booking",
+    "brief": "A booking screen for a room. Heading \"Book a room\", a date range from a calendar where past days can't be picked, a \"Guests\" number from 1 to 8, and a \"Reserve\" button that stays disabled until both dates are picked.",
+    "mustShow": ["Book a room", "Guests", "Reserve"]
+  },
+  {
+    "id": "members",
+    "brief": "A team members screen. Heading \"Members\", a search field that filters the list by name, a row per person with their avatar, name, role badge and an icon-only button that opens a menu with \"Change role\" and \"Remove\", and an empty state \"No one found\" when nothing matches. Include Maya Chen and Luca Rossi.",
+    "mustShow": ["Members", "Maya Chen", "Luca Rossi"]
+  },
+  {
+    "id": "overview",
+    "brief": "A sales overview. Heading \"Overview\", a period choice between Week, Month and Year, three figures (\"Revenue\", \"Orders\", \"Refunds\") with their change, progress to the \"Monthly goal\", and a table of recent orders with a customer, a status badge and an amount.",
+    "mustShow": ["Overview", "Week", "Month", "Year", "Revenue", "Orders", "Refunds", "Monthly goal"]
+  }
+]

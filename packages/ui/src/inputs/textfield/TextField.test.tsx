@@ -5,7 +5,6 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Text } from '@/core/primitives/Text';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
-import { lightTheme } from '@/core/theme/theme.constants';
 import { TextField } from './TextField';
 
 const input = (name = 'Email') => screen.getByLabelText(name);
@@ -25,7 +24,7 @@ const Controlled = ({ onValueChange }: { onValueChange: (text: string) => void }
 };
 
 describe('TextField', () => {
-  it('focuses the input when its box is pressed, and darkens the border under a pointer', async () => {
+  it('focuses the input when its box is pressed', async () => {
     const ref = createRef<ComponentRef<typeof TextInput>>();
     await render(<TextField label="Email" ref={ref} />);
     const focus = jest.fn();
@@ -33,8 +32,6 @@ describe('TextField', () => {
     const box = input().parent as NonNullable<ReturnType<typeof input>['parent']>;
     await fireEvent.press(box);
     expect(focus).toHaveBeenCalled();
-    await fireEvent(box, 'hoverIn');
-    expect(StyleSheet.flatten(box.props.style).borderColor).toBe(lightTheme.colors.textSecondary);
   });
 
   it('reports what the user types, and keeps its own text when uncontrolled', async () => {
@@ -129,13 +126,6 @@ describe('TextField', () => {
     expect(screen.getByTestId('price').props.keyboardType).toBe('decimal-pad');
     expect(ref.current).toBeTruthy();
   });
-
-  it('floats the Material label inside the field until it is focused', async () => {
-    await render(<TextField label="Email" placeholder="you@example.com" design="material" />);
-    expect(input().props.placeholder).toBe('');
-    await fireEvent(input(), 'focus');
-    expect(input().props.placeholder).toBe('you@example.com');
-  });
 });
 
 describe('TextField names', () => {
@@ -151,10 +141,9 @@ describe('TextField names', () => {
     expect(screen.queryByLabelText('Email')).toBeNull();
   });
 
-  it('takes a node as its label, drawn above in every design, and named by its words', async () => {
+  it('takes a node as its label, drawn above and named by its words', async () => {
     await render(
       <TextField
-        design="material"
         label={
           <Text>
             Phone <Text color="primary">New</Text>
@@ -174,7 +163,6 @@ describe('TextField dir', () => {
         <TextField label="Phone" dir="ltr" />
       </PatineProvider>
     );
-    // Native mirrors 'left' and 'right' in a right-to-left layout, so 'right' is the left edge there.
-    expect(StyleSheet.flatten(input('Phone').props.style)).toMatchObject({ writingDirection: 'ltr', textAlign: 'right' });
+    expect(StyleSheet.flatten(input('Phone').props.style)).toMatchObject({ writingDirection: 'ltr', textAlign: 'left' });
   });
 });

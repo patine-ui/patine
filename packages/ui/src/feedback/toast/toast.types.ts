@@ -1,6 +1,5 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ButtonVariant } from '@/actions/button/button.types';
 import type { ThemableProps, ValueOf } from '@/core/core.types';
 import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 import type { TOAST_POSITION, TOAST_TYPE } from './toast.constants';
@@ -68,41 +67,25 @@ export interface ToasterProps extends ThemableProps {
   duration?: number;
   /** The safe area to keep clear, such as `useSafeAreaInsets()` from react-native-safe-area-context */
   insets?: ToastInsets;
-  /** A close button on every toast. Default: on the web, and on toasts that stay until they're closed */
+  /** A close button on every toast. Default: on the web, under a mouse, and on toasts that stay until they're closed */
   closeButton?: boolean;
   /** The close button's label for screen readers. Default: 'Close notification' */
   closeLabel?: string;
-  /** Shows only toasts sent with this `toasterId`, for a second Toaster on the same screen */
+  /**
+   * Shows only toasts sent with this `toasterId`, for a second Toaster, such as one inside a card or a block. On iOS and
+   * Android its toasts stay in the window, clear of the app Toaster's `insets`, when its box is taller than the screen
+   */
   id?: string;
   /** The box the toasts are laid out in, which covers the screen */
   style?: StyleProp<ViewStyle>;
 }
 
-/** How a design draws a toast. */
-export interface ToastDesign {
+/** How a toast is drawn. */
+export interface ToastLook {
   radius: keyof Theme['radius'];
-  /** The theme color it's drawn on, or 'inverse': the text color, as Material's snackbar is dark on a light screen */
-  surface: 'background' | 'sheet' | 'inverse';
-  border: boolean;
   /** A step on the theme's elevation scale */
   shadow: ShadowLevel;
-  /** A status icon before the message */
-  icon: boolean;
   /** Where toasts sit across a screen wider than `maxWidth` */
   align: 'flex-start' | 'center' | 'flex-end';
   maxWidth: number;
-  actionVariant: ButtonVariant;
-  /** The action's label in the primary color, as a text button */
-  actionTinted: boolean;
-}
-
-export interface ToastColors {
-  background: string;
-  border: string;
-  text: string;
-  secondary: string;
-  /** The status icon's fill */
-  accent: string;
-  /** A tinted action's label */
-  action: string;
 }

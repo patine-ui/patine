@@ -10,7 +10,8 @@
     "types": [],
     // Built against patine-ui's compiled types (run `pnpm build` first), so none of its source lands in lib/.
     "paths": {
-      "patine-ui": ["../ui/lib/index.d.ts"]
+      "patine-ui/core": ["../ui/lib/core/index.d.ts"],
+      "patine-ui/text": ["../ui/lib/foundations/text/index.d.ts"]
     }
   },
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]

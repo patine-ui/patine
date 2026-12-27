@@ -6,6 +6,17 @@
     "paths": {
       "patine-ui": ["../../packages/ui/src"],
       "patine-ui/core": ["../../packages/ui/src/core"],
+      "patine-ui/*": [
+        "../../packages/ui/src/actions/*",
+        "../../packages/ui/src/ai/*",
+        "../../packages/ui/src/display/*",
+        "../../packages/ui/src/feedback/*",
+        "../../packages/ui/src/foundations/*",
+        "../../packages/ui/src/inputs/*",
+        "../../packages/ui/src/navigation/*",
+        "../../packages/ui/src/overlays/*",
+        "../../packages/ui/src/pickers/*"
+      ],
       "@patine-ui/icons": ["../../packages/icons/src"],
       "@/*": ["../../packages/ui/src/*"]
     }

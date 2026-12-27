@@ -1,10 +1,10 @@
 import { Button } from '@/actions/button/Button';
-import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { TextArea } from '@/inputs/textfield/TextArea';
 import { styles, themed } from './chat.styles';
 import type { ChatComposerProps } from './chat.types';
+import { SendArrow } from './components/SendArrow';
 import { useComposer } from './hooks/useComposer';
 
 /**
@@ -17,17 +17,17 @@ export const ChatComposer = ({
   onValueChange,
   onSend,
   onStop,
-  placeholder = 'Message',
+  placeholder,
   disabled = false,
   sending = false,
   leading,
   maxRows = 5,
   labels: labelsProp,
   theme: themeProp,
-  design,
   style,
+  styles: slots,
 }: ChatComposerProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const labels = { ...words.composer, ...labelsProp };
   const stoppable = sending && onStop !== undefined;
@@ -41,12 +41,12 @@ export const ChatComposer = ({
   });
   const sheet = themed(theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.composer, sheet.composer, style]}>
         {leading}
         <TextArea
           aria-label={labels.input}
-          placeholder={placeholder}
+          placeholder={placeholder ?? labels.input}
           value={composer.text}
           onValueChange={composer.setText}
           onKeyPress={composer.onKeyPress}
@@ -54,16 +54,22 @@ export const ChatComposer = ({
           minRows={1}
           maxRows={maxRows}
           style={styles.input}
+          styles={{ field: slots?.field, input: slots?.input }}
         />
         {stoppable ? (
-          <Button size="icon" aria-label={labels.stop} onPress={onStop}>
+          <Button size="icon" aria-label={labels.stop} feedback="off" onPress={onStop} style={slots?.button}>
             <View aria-hidden style={[styles.stopGlyph, sheet.onPrimaryFill]} />
           </Button>
         ) : (
-          <Button size="icon" aria-label={labels.send} disabled={!composer.canSend} loading={sending} onPress={composer.send}>
-            <Text aria-hidden weight="semibold" style={[styles.sendGlyph, sheet.onPrimary]}>
-              ↑
-            </Text>
+          <Button
+            size="icon"
+            aria-label={labels.send}
+            disabled={!composer.canSend}
+            loading={sending}
+            onPress={composer.send}
+            style={slots?.button}
+          >
+            <SendArrow theme={theme} />
           </Button>
         )}
       </View>

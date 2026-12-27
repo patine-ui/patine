@@ -1,7 +1,7 @@
 import type { ViewStyle } from 'react-native';
 import { Animated, Easing } from 'react-native';
 
-import { EASE_STANDARD, USE_NATIVE_DRIVER } from './animation.constants';
+import { EASE_STANDARD, SPRING, USE_NATIVE_DRIVER } from './animation.constants';
 import type { SpringOptions, TimingOptions } from './animation.types';
 import { isReducedMotion } from './motion.utils';
 
@@ -26,17 +26,33 @@ export const timing = (
 export const spring = (
   value: Animated.Value,
   toValue: number,
-  { bounciness, speed, delay, native = USE_NATIVE_DRIVER }: SpringOptions = {}
+  { preset = 'glide', shape, velocity = 0, clamp, bounciness, speed, delay, native = USE_NATIVE_DRIVER }: SpringOptions = {}
 ) =>
   isReducedMotion()
     ? timing(value, toValue, { duration: 0, native })
     : Animated.spring(value, {
         toValue,
-        bounciness,
-        speed,
+        ...(bounciness === undefined && speed === undefined ? (shape ?? SPRING[preset]) : { bounciness, speed }),
+        // Gestures measure per ms, Animated per second.
+        velocity: velocity * 1000,
+        overshootClamping: clamp,
         delay,
         useNativeDriver: native,
       });
+
+let flusher: Animated.Value | undefined;
+
+/**
+ * Stops `value` where it is and says where that was, for a finger that catches it. iOS keeps the question in a queue that only
+ * some calls flush, so `stopAnimation` alone answers at the next animation, after the finger is gone; setting a native value is
+ * such a call. On the web it answers at once.
+ */
+export const catchValue = (value: Animated.Value, onCaught: (at: number) => void) => {
+  value.stopAnimation(onCaught);
+  if (!USE_NATIVE_DRIVER) return;
+  flusher ??= new Animated.Value(0, { useNativeDriver: true });
+  flusher.setValue(0);
+};
 
 /** Dims `value` to `min` and back, over and over: a loading placeholder breathing. */
 export const pulseLoop = (value: Animated.Value, min: number, period: number) =>
@@ -48,20 +64,11 @@ export const blinkLoop = (value: Animated.Value, interval: number) =>
     Animated.sequence([timing(value, 0, { duration: 0, delay: interval }), timing(value, 1, { duration: 0, delay: interval })])
   );
 
-/** Runs `value` from 0 to 1 over `period` ms, then jumps back and again: an indeterminate progress bar sweeping across. */
-export const sweepLoop = (value: Animated.Value, period: number) =>
-  Animated.loop(
-    Animated.sequence([
-      timing(value, 0, { duration: 0, native: false }),
-      timing(value, 1, { duration: period, easing: Easing.inOut(Easing.quad), native: false }),
-    ])
-  );
-
-/** A web-only CSS transition for `box-shadow` and `transform`, or none. React Native Web reads these style props; native ignores them. */
-export const hoverTransition = (on: boolean, duration: number): ViewStyle =>
+/** A web-only CSS transition for `box-shadow` and `transform` (or the `properties` named), or none. React Native Web reads these style props; native ignores them. */
+export const hoverTransition = (on: boolean, duration: number, properties = 'box-shadow, transform'): ViewStyle =>
   on
     ? ({
-        transitionProperty: 'box-shadow, transform',
+        transitionProperty: properties,
         transitionDuration: `${duration}ms`,
         transitionTimingFunction: 'ease-out',
       } as ViewStyle)

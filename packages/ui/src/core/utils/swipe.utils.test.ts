@@ -1,4 +1,4 @@
-import { getSwipeDelta, isHorizontalSwipe, isVerticalSwipe } from './swipe.utils';
+import { getSwipeDelta, isHorizontalSwipe, isVerticalSwipe, resist } from './swipe.utils';
 
 describe('swipe', () => {
   it('claims clearly horizontal moves only', () => {
@@ -16,5 +16,11 @@ describe('swipe', () => {
     expect(getSwipeDelta(-20, -0.8, false)).toBe(1);
     expect(getSwipeDelta(-60, 0, true)).toBe(-1);
     expect(getSwipeDelta(-20, -0.1, false)).toBe(0);
+  });
+  it('gives way with the finger at first, and never past its limit', () => {
+    expect(resist(0, 40)).toBe(0);
+    expect(resist(2, 40)).toBeCloseTo(1.9, 1);
+    expect(resist(-40, 40)).toBe(-20);
+    expect(resist(4000, 40)).toBeLessThan(40);
   });
 });

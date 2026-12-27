@@ -14,7 +14,7 @@ describe('DateTimePickerSheet', () => {
     const onClose = jest.fn();
     await render(
       <DateTimePickerSheet
-        design="ios"
+        display="wheel"
         open
         value={new Date(2026, 9, 25, 10, 30)}
         minDate={new Date(2026, 9, 1)}
@@ -39,7 +39,7 @@ describe('DateTimePickerSheet', () => {
     const onConfirm = jest.fn();
     await render(
       <DateTimePickerSheet
-        design="ios"
+        display="wheel"
         open
         value={new Date(2026, 9, 25, 10, 7, 42)}
         minuteInterval={5}

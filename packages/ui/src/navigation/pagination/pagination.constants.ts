@@ -1,12 +1,17 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { PaginationDesign } from './pagination.types';
-
-/** brand and Material fill the current page; iOS tints it gray; the web outlines it, as shadcn does. */
-export const PAGINATION_DESIGN: Record<Design, PaginationDesign> = {
-  brand: { current: 'default', other: 'ghost', round: false },
-  ios: { current: 'secondary', other: 'ghost', round: false },
-  material: { current: 'default', other: 'ghost', round: true },
-  web: { current: 'outline', other: 'ghost', round: false },
-};
+import { BUTTON_LOOK } from '@/actions/button/button.constants';
+import type { PaginationLook } from './pagination.types';
 
 export const ELLIPSIS = '…';
+
+/** How far the marker reaches toward the page under the mouse. */
+export const MARKER_REACH = 4;
+
+/** Quiet page numbers with one marker behind the current: a tab's corners, since a page is a place rather than a button. */
+export const PAGINATION_LOOK: PaginationLook = {
+  side: BUTTON_LOOK.heights.default,
+  digit: 10,
+  padding: 8,
+  radius: 'sm',
+  marker: 'primaryMuted',
+  current: 'primaryText',
+};

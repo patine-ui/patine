@@ -1,6 +1,6 @@
 import { lightTheme } from '@/core';
 import { buildMonthGrid, toDateKey } from '@/core/utils/date.utils';
-import { CALENDAR_DESIGN, EMPTY_RANGE } from './calendar.constants';
+import { EMPTY_RANGE } from './calendar.constants';
 import type { CalendarSelection, DayState } from './calendar.types';
 import {
   canGoToMonth,
@@ -8,6 +8,7 @@ import {
   chunkRows,
   getAnchorMonth,
   getCollapseDate,
+  getDateForKey,
   getDayLook,
   getDayState,
   getDayTextColor,
@@ -19,6 +20,7 @@ import {
   getQuickGridHeight,
   getRangePresets,
   getStripWeek,
+  getWeekBands,
   getWeekDays,
   getWeekMonth,
   getWeekRow,
@@ -278,19 +280,15 @@ describe('showsRangeBand / getDayTextColor', () => {
     expect(getDayTextColor(state({ selected: true, disabled: true }), c)).toBe(c.onPrimary);
     expect(getDayTextColor(state({ disabled: true, marking: { textColor: 'red' } }), c)).toBe(c.textDisabled);
     expect(getDayTextColor(state({ outside: true, marking: { textColor: 'red' } }), c)).toBe('red');
-    expect(getDayTextColor(state({ outside: true }), c)).toBe(c.textDisabled);
+    expect(getDayTextColor(state({ outside: true }), c)).toBe(c.textSecondary);
     expect(getDayTextColor(state({ today: true }), c)).toBe(c.primary);
     expect(getDayTextColor(state({}), c)).toBe(c.text);
-    expect(getDayTextColor(state({ selected: true }), c, true)).toBe(c.primary);
   });
-  it('tints the chosen day on iOS but fills range ends, rings today in Material and shades it on the web', () => {
-    expect(getDayLook(state({ selected: true }), CALENDAR_DESIGN.ios)).toMatchObject({ tinted: true, filled: false });
-    expect(getDayLook(state({ selected: true, ranged: true }), CALENDAR_DESIGN.ios)).toMatchObject({ tinted: false, filled: true });
-    expect(getDayLook(state({ selected: true }), CALENDAR_DESIGN.material)).toMatchObject({ tinted: false, filled: true });
-    expect(getDayLook(state({ today: true }), CALENDAR_DESIGN.material)).toMatchObject({ todayRing: true, todaySurface: false });
-    expect(getDayLook(state({ today: true }), CALENDAR_DESIGN.web)).toMatchObject({ todayRing: false, todaySurface: true });
-    expect(getDayLook(state({ today: true, selected: true }), CALENDAR_DESIGN.web)).toMatchObject({ todaySurface: false, filled: true });
-    expect(getDayLook(state({ today: true, inRange: true }), CALENDAR_DESIGN.web)).toMatchObject({ todaySurface: false });
+  it('fills the chosen day and shades today, but not inside a range', () => {
+    expect(getDayLook(state({ selected: true }))).toEqual({ filled: true, todaySurface: false });
+    expect(getDayLook(state({ today: true }))).toEqual({ filled: false, todaySurface: true });
+    expect(getDayLook(state({ today: true, selected: true }))).toEqual({ filled: true, todaySurface: false });
+    expect(getDayLook(state({ today: true, inRange: true }))).toEqual({ filled: false, todaySurface: false });
   });
 });
 
@@ -410,5 +408,53 @@ describe('expanding and collapsing', () => {
     expect(shouldExpand(0.1, 0.1, 0)).toBe(false);
     expect(shouldExpand(0.8, 0, 1)).toBe(false);
     expect(shouldExpand(0.9, 0, 1)).toBe(true);
+  });
+});
+
+describe('getDateForKey', () => {
+  const from = new Date(2026, 9, 31);
+  const move = (key: string, shift = false, rtl = false) => {
+    const to = getDateForKey(key, from, 0, rtl, shift);
+    return to && toDateKey(to);
+  };
+
+  it('moves by days, weeks, months and years', () => {
+    expect(move('ArrowRight')).toBe('2026-11-01');
+    expect(move('ArrowRight', false, true)).toBe('2026-10-30');
+    expect(move('ArrowUp')).toBe('2026-10-24');
+    expect(move('Home')).toBe('2026-10-25');
+    expect(move('End')).toBe('2026-10-31');
+    expect(move('PageDown')).toBe('2026-11-30');
+    expect(move('PageUp', true)).toBe('2025-10-31');
+    expect(move('a')).toBeUndefined();
+  });
+});
+
+describe('getWeekBands', () => {
+  const day = (state: Partial<DayState>) =>
+    ({
+      rangeStart: false,
+      rangeEnd: false,
+      inRange: false,
+      outside: false,
+      ...state,
+    }) as DayState;
+  const none = day({});
+  const first = day({ rangeStart: true });
+  const last = day({ rangeEnd: true });
+  const inside = day({ inRange: true });
+
+  it('runs from the middle of the first day to the middle of the last', () => {
+    expect(getWeekBands([none, first, inside, last], true, true)).toEqual([{ start: 1.5 / 4, end: 3.5 / 4 }]);
+  });
+
+  it('goes edge to edge through a week the range runs across', () => {
+    expect(getWeekBands([inside, inside], true, true)).toEqual([{ start: 0, end: 1 }]);
+  });
+
+  it('draws one for each range, and none until a range has its end or behind hidden days', () => {
+    expect(getWeekBands([first, last, first, last], true, true)).toHaveLength(2);
+    expect(getWeekBands([first, none], false, true)).toEqual([]);
+    expect(getWeekBands([day({ inRange: true, outside: true })], true, false)).toEqual([]);
   });
 });

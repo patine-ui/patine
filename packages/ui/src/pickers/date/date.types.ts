@@ -1,6 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
+import type { Locale, SlotStyles, ThemableProps } from '@/core';
 import type { PICKER_DISPLAY } from '@/core/core.constants';
 import type { PickerDisplay, ValueOf } from '@/core/core.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
@@ -100,8 +100,3 @@ export type DatePickerFieldProps = WithPickerField<DatePickerSheetProps, Calenda
 
 /** A date wheel column before its change handlers are attached. */
 export type DateColumnSpec = Omit<WheelColumn<number>, 'onValueChange' | 'onValueChanging'>;
-
-export interface DateHeadlineProps {
-  text: string;
-  theme: Theme;
-}

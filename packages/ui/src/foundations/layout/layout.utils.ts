@@ -44,7 +44,7 @@ export const getColumnCount = (width: number, minWidth: number, gap: number) => 
 /** One cell's width, so `columns` cells and the gaps between them fill `width` exactly. */
 export const getCellWidth = (width: number, columns: number, gap: number) => (width - gap * (columns - 1)) / columns;
 
-/** A Container's width cap, centred, with its side padding. */
+/** A Container's width cap, centered, with its side padding. */
 export const getContainerStyle = (theme: Theme, maxWidth: number | undefined, padding: Space | undefined): ViewStyle => ({
   maxWidth,
   paddingHorizontal: toSpace(theme.spacing, padding),

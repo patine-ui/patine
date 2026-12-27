@@ -1,18 +1,18 @@
 import type React from 'react';
-import type { Animated, ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
+import type { ScrollViewProps, StyleProp, ViewStyle } from 'react-native';
 
+import type { SharedValue } from 'react-native-reanimated';
+
+import type { DragGesture } from '@/core/animation/animation.types';
+import type { Carry } from '@/core/animation/carry.types';
 import type { ThemableProps, ValueOf } from '@/core/core.types';
 import type { SortableLabels } from '@/core/theme/labels.types';
-import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
-import type { SORT_ACTIVATION } from './sortable.constants';
+import type { Theme } from '@/core/theme/theme.types';
+import type { SORT_ACTIVATION, SORT_VARIANT } from './sortable.constants';
 
 export type SortActivation = ValueOf<typeof SORT_ACTIVATION>;
 
-/** Where a row sits in the list, from its layout. */
-export interface RowLayout {
-  y: number;
-  height: number;
-}
+export type SortVariant = ValueOf<typeof SORT_VARIANT>;
 
 export interface SortableRenderInfo<T> {
   item: T;
@@ -29,15 +29,19 @@ export interface SortableListProps<T> extends ThemableProps, Omit<ScrollViewProp
   renderItem: (info: SortableRenderInfo<T>) => React.ReactNode;
   /** The new order, after a drag, a key or a screen-reader action. Set `data` to it */
   onReorder: (data: T[], move: { from: number; to: number }) => void;
-  /** 'longPress' lifts a row by holding it (and by a SortableHandle); 'handle' only by a SortableHandle. Default: 'longPress' */
+  /** 'outline' draws a frame, dividers and a ground under the mouse; 'plain' none of them, for rows that are cards already. Default: 'outline' */
+  variant?: SortVariant;
+  /** 'longPress' takes a row anywhere: a mouse drags it, a finger holds it first. 'handle' only by a SortableHandle. Default: 'longPress' */
   activation?: SortActivation;
+  /** False for a row that stays: it has no grip and can't be moved, though it still makes way. Default: every row moves */
+  canDrag?: (item: T) => boolean;
   /** Each row's name for screen readers, e.g. the item's title */
   getItemLabel?: (item: T) => string;
-  /** Turn reordering off */
+  /** Every row stays */
   disabled?: boolean;
   /** Its built-in text, for translation */
   labels?: Partial<SortableLabels>;
-  /** A row is lifted */
+  /** A row is lifted by hand */
   onDragStart?: (index: number) => void;
 }
 
@@ -49,47 +53,45 @@ export interface SortableHandleProps extends ThemableProps {
   testID?: string;
 }
 
-export interface SortableDesign {
-  /** The lifted row's shadow */
-  shadow: ShadowLevel;
-  /** How much it grows as it lifts */
-  scale: number;
-  /** Its fill while lifted, so rows under it don't show through */
-  fill: keyof Theme['colors'];
-  /** The handle's mark: iOS's three lines, or a grid of six dots */
-  handle: 'lines' | 'dots';
-}
-
 /** What each row reads from the list. */
 export interface SortableRowContext {
   theme: Theme;
-  active: boolean;
-  disabled: boolean;
-  /** Lift this row, from a long press or a handle */
-  lift: () => void;
-  /** The press ended; drop if no drag followed */
-  release: () => void;
+  /** It can be moved */
+  free: boolean;
+  hover: SharedValue<number>;
+  held: SharedValue<number>;
+  gripGesture: DragGesture;
+  /** The keyboard holds it, and it can go that way */
+  up: boolean;
+  down: boolean;
+}
+
+/** What the rows ask of the list when a key, or a screen reader, moves one. */
+export interface RowKeyboard {
+  move: (from: number, to: number) => void;
+  /** Puts down the row that is held */
+  put: () => void;
+  /** Whether the key meant something */
+  press: (key: string, id: string, index: number) => boolean;
+  focus: (index: number) => void;
+  join: (id: string, node: () => { focus?: () => void } | null) => () => void;
 }
 
 export interface SortableRowProps {
-  itemKey: string;
+  id: string;
   index: number;
   count: number;
-  shift: number;
+  carry: Carry;
+  free: boolean;
   active: boolean;
-  dragging: boolean;
   grabbed: boolean;
-  drag: Animated.Value;
+  outline: boolean;
   label?: string;
   labels: SortableLabels;
-  activation: SortActivation;
-  disabled: boolean;
+  /** All of it can be taken, not only its grip */
+  whole: boolean;
   theme: Theme;
-  onLayout: (key: string, layout: RowLayout) => void;
-  onLift: (index: number) => void;
-  onRelease: () => void;
-  onMove: (index: number, delta: number) => void;
-  onGrab: (key: string | null) => void;
+  keyboard: RowKeyboard;
   children: React.ReactNode;
 }
 

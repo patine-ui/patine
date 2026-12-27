@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { ThemeColor } from 'patine-ui';
 import {
@@ -44,6 +44,7 @@ import {
   MultiWheelPicker,
   PhoneField,
   Progress,
+  ProgressCircle,
   QRCode,
   RadioGroup,
   Rating,
@@ -54,10 +55,12 @@ import {
   SignaturePad,
   Skeleton,
   Slider,
+  Spinner,
   Stack,
   Steps,
   Switch,
   Tabs,
+  TagInput,
   TextArea,
   TextField,
   TimePicker,
@@ -89,21 +92,19 @@ const PRESENTATION = { prop: 'presentation', options: ['auto', 'dropdown', 'bott
 const CLEARABLE = { prop: 'clearable', options: [false, true] } as const;
 const REQUIRED = { prop: 'required', options: [false, true] } as const;
 const ERROR = { prop: 'error', options: ['none', 'This field is required'], unset: 'none' } as const;
-/** The look, over the platform's own: 'native' leaves it to the iOS / Android / Web switch. */
-const DESIGN = { prop: 'design', options: ['native', 'brand', 'ios', 'material', 'web'], unset: 'native' } as const;
 const DISABLED = { prop: 'disabled', options: [false, true] } as const;
 /** An icon for a node-valued prop, shown as `code` in the generated code. */
 const icon = (name: IconName, color?: ThemeColor) => ({
   live: <Icon name={name} size="sm" color={color} />,
   code: `<Icon name="${name}"${color ? ` color="${color}"` : ''} />`,
 });
-const PHOTO = 'https://picsum.photos/id/64/160/160';
+const PHOTO = 'https://patine.dev/people/sofia.webp';
 
 const SLIDES = [
-  { photo: 1040, title: 'Castles and lakes', alt: 'A castle on a wooded hill' },
-  { photo: 1036, title: 'Winter in the north', alt: 'Snowy mountains at dusk' },
-  { photo: 1015, title: 'Fjord cabins', alt: 'A river between cliffs' },
-  { photo: 1043, title: 'Forest weekends', alt: 'A road through a forest' },
+  { photo: 'castle', title: 'Castles and lakes', alt: 'A castle at the end of a long path' },
+  { photo: 'snow-mountains', title: 'Winter in the north', alt: 'Snowy mountains at dusk' },
+  { photo: 'fjord-cabins', title: 'Fjord cabins', alt: 'Red cabins by a fjord' },
+  { photo: 'forest-road', title: 'Forest weekends', alt: 'A road through a forest' },
 ];
 
 const toOptions = (labels: string[]) =>
@@ -126,12 +127,25 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   text: {
     name: 'Text',
     component: UIText,
-    children: 'The quick brown fox jumps over the lazy dog.',
+    props: { style: { alignSelf: 'stretch' } },
+    children: 'The ferry leaves at noon. Whoever misses it has the whole island, a warm wall and three hours for lunch.',
     controls: [
-      { prop: 'size', options: ['md', 'xs', 'sm', 'lg', 'xl', '2xl', '3xl', 'display', 'hero'] },
-      { prop: 'weight', options: ['regular', 'medium', 'semibold', 'bold'] },
-      { prop: 'font', options: ['body', 'heading', 'numeric', 'mono'] },
-      { prop: 'color', options: ['text', 'textSecondary', 'primary', 'danger'] },
+      { prop: 'variant', options: ['none', 'lead', 'caption', 'overline', 'quote', 'code'], unset: 'none' },
+      { prop: 'size', options: ['auto', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'display', 'hero'], unset: 'auto' },
+      { prop: 'weight', options: ['auto', 'regular', 'medium', 'semibold', 'bold'], unset: 'auto' },
+      { prop: 'font', options: ['auto', 'body', 'heading', 'numeric', 'mono'], unset: 'auto' },
+      { prop: 'color', options: ['auto', 'text', 'textSecondary', 'primaryText', 'success', 'warning', 'danger'], unset: 'auto' },
+      { prop: 'leading', options: ['auto', 'tight', 'normal', 'relaxed'], unset: 'auto' },
+      { prop: 'tracking', options: ['auto', 'tight', 'normal', 'wide', 'wider'], unset: 'auto' },
+      { prop: 'align', options: ['start', 'center', 'end'] },
+      { prop: 'transform', options: ['none', 'uppercase', 'lowercase', 'capitalize'], unset: 'none' },
+      { prop: 'wrap', options: ['auto', 'balance', 'pretty'], unset: 'auto' },
+      { prop: 'numberOfLines', options: ['all', 1, 2], unset: 'all' },
+      { prop: 'highlight', options: [false, true, 'success', 'warning', 'danger'] },
+      { prop: 'italic', options: ['auto', true, false], unset: 'auto' },
+      { prop: 'underline', options: [false, true] },
+      { prop: 'strikethrough', options: [false, true] },
+      { prop: 'selectable', options: [false, true] },
     ],
   },
   stack: {
@@ -165,6 +179,19 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       },
       { prop: 'endIcon', options: ['none', 'next'], unset: 'none', values: { next: icon('arrowRight') } },
       { prop: 'loading', options: [false, true] },
+      { prop: 'feedback', options: ['press', 'select', 'send', 'success', false] },
+      { prop: 'status', options: ['none', 'idle', 'pending', 'success', 'error'], unset: 'none' },
+      {
+        prop: 'statusLabels',
+        options: ['none', 'set'],
+        unset: 'none',
+        values: {
+          set: {
+            live: { pending: 'Saving', success: 'Saved', error: 'Try again' },
+            code: "{{ pending: 'Saving', success: 'Saved', error: 'Try again' }}",
+          },
+        },
+      },
       {
         prop: 'href',
         options: ['none', 'set'],
@@ -183,7 +210,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         },
       },
       DISABLED,
-      DESIGN,
     ],
   },
   checkbox: {
@@ -202,7 +228,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'defaultChecked', options: [false, true] },
       { prop: 'controlPosition', options: ['start', 'end'] },
       DISABLED,
-      DESIGN,
     ],
   },
   switch: {
@@ -221,7 +246,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'controlPosition', options: ['end', 'start'] },
       { prop: 'loading', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   radioGroup: {
@@ -229,7 +253,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     component: RadioGroup,
     props: {
       defaultValue: 'express',
-      'aria-label': 'Delivery',
+      label: 'Delivery',
       options: [
         { value: 'standard', label: 'Standard', description: '4–6 working days · Free' },
         { value: 'express', label: 'Express', description: '1–2 working days · $9.90' },
@@ -237,14 +261,20 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         { value: 'drone', label: 'Drone', description: 'Not available in your area', disabled: true },
       ],
     },
-    code: 'options={deliveryOptions} defaultValue="express" aria-label="Delivery"',
-    controls: [{ prop: 'orientation', options: ['vertical', 'horizontal'] }, DISABLED, DESIGN],
+    code: 'options={deliveryOptions} defaultValue="express" label="Delivery"',
+    controls: [
+      { prop: 'variant', options: ['default', 'card'] },
+      { prop: 'orientation', options: ['vertical', 'horizontal'] },
+      { prop: 'error', options: ['none', 'Choose how to get your order'], unset: 'none' },
+      { prop: 'required', options: [false, true] },
+      DISABLED,
+    ],
   },
   card: {
     name: 'Card',
     component: Card,
     props: {
-      style: { width: 320 },
+      style: { width: 320, maxWidth: '100%' },
       title: 'Pro plan',
       description: 'Charts, scheduler and data grid.',
       action: <Badge>Popular</Badge>,
@@ -263,8 +293,8 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'shadow', options: ['auto', 'none', 'xs', 'sm', 'md', 'lg', 'xl'], unset: 'auto' },
       { prop: 'onPress', options: ['none', 'set'], unset: 'none', values: { set: { live: () => {}, code: 'openPlan' } } },
       { prop: 'interactive', options: ['auto', true, false], unset: 'auto' },
+      { prop: 'bloom', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   avatar: {
@@ -283,7 +313,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       },
       { prop: 'size', options: ['md', 'sm', 'lg', 72] },
       { prop: 'shape', options: ['circle', 'square'] },
-      DESIGN,
+      { prop: 'status', options: ['none', 'online', 'away', 'busy', 'offline'], unset: 'none' },
     ],
   },
   badge: {
@@ -293,14 +323,13 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'variant', options: ['default', 'secondary', 'outline', 'success', 'warning', 'destructive'] },
       { prop: 'startIcon', options: ['none', 'check'], unset: 'none', values: { check: icon('check') } },
-      DESIGN,
     ],
   },
   alert: {
     name: 'Alert',
     component: Alert,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       title: 'Payment failed',
       description: 'Your card was declined. Update it to keep your Pro plan.',
     },
@@ -314,13 +343,13 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         values: { card: icon('card'), info: icon('info') },
       },
       { prop: 'live', options: ['auto', true, false], unset: 'auto' },
-      DESIGN,
+      { prop: 'open', options: [true, false], default: true },
     ],
   },
   list: {
     name: 'List',
     component: List,
-    props: { style: { width: 360 } },
+    props: { style: { marginHorizontal: 0, width: 360, maxWidth: '100%' } },
     children: [
       <ListItem
         key="notifications"
@@ -342,13 +371,12 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         initial: 'Changes apply on every device.',
         default: null,
       },
-      DESIGN,
     ],
   },
   header: {
     name: 'Header',
     component: Header,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     controls: [
       { prop: 'title', options: ['Settings', 'Ana Ribeiro'], default: null },
       { prop: 'subtitle', options: ['none', 'Last seen 5 min ago'], unset: 'none' },
@@ -370,25 +398,53 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         },
       },
       { prop: 'size', options: ['default', 'large'] },
-      DESIGN,
     ],
   },
   progress: {
     name: 'Progress',
     component: Progress,
-    props: { 'aria-label': 'Upload', style: { width: 280 } },
-    code: 'aria-label="Upload"',
+    props: { label: 'Uploading 5 photos', style: { width: 280, maxWidth: '100%' } },
+    code: 'label="Uploading 5 photos"',
     controls: [
       { prop: 'value', options: ['indeterminate', 0, 25, 60, 100], unset: 'indeterminate', default: null, initial: 60 },
+      { prop: 'showValue', options: [false, true], initial: true },
+      { prop: 'status', options: ['none', 'pending', 'success', 'error'], unset: 'none' },
+      { prop: 'showCompletion', options: [false, true] },
       { prop: 'max', options: [100, 200], default: 100 },
       { prop: 'height', options: ['auto', 4, 8, 12], unset: 'auto' },
-      DESIGN,
+    ],
+  },
+  progressCircle: {
+    name: 'ProgressCircle',
+    component: ProgressCircle,
+    props: { 'aria-label': 'Storage used' },
+    code: 'aria-label="Storage used"',
+    controls: [
+      { prop: 'value', options: ['indeterminate', 0, 25, 60, 100], unset: 'indeterminate', default: null, initial: 60 },
+      { prop: 'showValue', options: [false, true], initial: true },
+      { prop: 'status', options: ['none', 'pending', 'success', 'error'], unset: 'none' },
+      { prop: 'showCompletion', options: [false, true] },
+      { prop: 'size', options: [24, 48, 96], default: 48, initial: 96 },
+      { prop: 'thickness', options: ['auto', 3, 6, 12], unset: 'auto' },
+      { prop: 'color', options: ['primary', 'success', 'warning', 'danger'] },
+    ],
+  },
+  spinner: {
+    name: 'Spinner',
+    component: Spinner,
+    controls: [
+      { prop: 'size', options: ['small', 'large', 64], default: 'small' },
+      { prop: 'animating', options: [true, false], default: true },
+      { prop: 'hidesWhenStopped', options: [true, false], default: true },
+      { prop: 'color', options: ['primary', 'textSecondary', 'success', 'danger'], default: 'primary' },
+      { prop: 'delay', options: [0, 300], default: 0 },
+      { prop: 'aria-label', options: ['Loading', 'Syncing'], default: 'Loading' },
     ],
   },
   emptyState: {
     name: 'EmptyState',
     component: EmptyState,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     controls: [
       { prop: 'title', options: ['No messages yet', 'No results for “bluetooth”'], default: null },
       { prop: 'description', options: ['When someone writes to you, it shows up here.', 'none'], unset: 'none', default: null },
@@ -420,16 +476,19 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
           },
         },
       },
-      DESIGN,
     ],
   },
   messageBubble: {
     name: 'MessageBubble',
     component: MessageBubble,
-    props: { meta: '9:41', style: { width: 320 } },
+    props: { meta: '9:41', style: { width: 320, maxWidth: '100%' } },
     code: 'meta="9:41"',
     children: 'See you at 7 by the river?',
-    controls: [{ prop: 'from', options: ['them', 'me'] }],
+    controls: [
+      { prop: 'from', options: ['them', 'me'] },
+      { prop: 'variant', options: ['bubble', 'plain'] },
+      { prop: 'streaming', options: [false, true] },
+    ],
   },
   skeleton: {
     name: 'Skeleton',
@@ -708,7 +767,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ERROR,
       { prop: 'disabled', options: [false, true] },
       { prop: 'loading', options: [false, true] },
-      DESIGN,
     ],
   },
   selectList: {
@@ -738,7 +796,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'showDialCode', options: [false, true] },
       { prop: 'multiple', options: [false, true] },
       CLEARABLE,
-      { prop: 'locale', options: ['en', 'de', 'he', 'ja'], default: null },
+      { prop: 'locale', options: ['en', 'de', 'ar', 'ja'], default: null },
       { prop: 'disabled', options: [false, true] },
     ],
   },
@@ -753,7 +811,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'showFlag', options: [true, false] },
       { prop: 'multiple', options: [false, true] },
       CLEARABLE,
-      { prop: 'locale', options: ['en', 'de', 'he', 'ja'], default: null },
+      { prop: 'locale', options: ['en', 'de', 'ar', 'ja'], default: null },
       { prop: 'disabled', options: [false, true] },
     ],
   },
@@ -765,7 +823,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     code: "label=\"Phone\" preferred={['US', 'GB', 'DE']} value={phone} onValueChange={setPhone}",
     controls: [
       PRESENTATION,
-      { prop: 'locale', options: ['en', 'de', 'he', 'ja'], default: null },
+      { prop: 'locale', options: ['en', 'de', 'ar', 'ja'], default: null },
       REQUIRED,
       ERROR,
       { prop: 'disabled', options: [false, true] },
@@ -781,7 +839,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       PRESENTATION,
       { prop: 'multiple', options: [false, true] },
       CLEARABLE,
-      { prop: 'locale', options: ['en', 'de', 'he', 'ja'], default: null },
+      { prop: 'locale', options: ['en', 'de', 'ar', 'ja'], default: null },
       { prop: 'disabled', options: [false, true] },
     ],
   },
@@ -828,9 +886,9 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     platforms: false,
     name: 'WheelPicker',
     component: WheelPicker,
-    props: { items: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
+    props: { 'aria-label': 'Size', items: ['XS', 'S', 'M', 'L', 'XL', 'XXL'] },
     value: 'M',
-    code: 'items={sizes} value={size} onValueChange={setSize}',
+    code: 'aria-label="Size" items={sizes} value={size} onValueChange={setSize}',
     controls: [
       { prop: 'variant', options: ['3d', 'flat'] },
       { prop: 'loop', options: [false, true] },
@@ -857,8 +915,8 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     props: {
       separator: ':',
       columns: [
-        { key: 'h', items: twoDigits(24), defaultValue: 9 },
-        { key: 'm', items: twoDigits(60), defaultValue: 41, loop: true },
+        { key: 'h', 'aria-label': 'Hours', items: twoDigits(24), defaultValue: 9 },
+        { key: 'm', 'aria-label': 'Minutes', items: twoDigits(60), defaultValue: 41, loop: true },
       ],
     },
     code: 'columns={columns} separator=":"',
@@ -898,7 +956,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     value: '#E91E63',
     code: 'value={color} onValueChange={setColor}',
     controls: [
-      { prop: 'display', options: ['auto', 'tabs', 'swatches', 'spectrum'], unset: 'auto' },
       { prop: 'showAlpha', options: [false, true] },
       { prop: 'showCustom', options: [true, false] },
     ],
@@ -926,7 +983,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'minimumIcon', options: ['none', 'speaker'], unset: 'none', values: { speaker: icon('volumeOff') } },
       { prop: 'maximumIcon', options: ['none', 'speaker'], unset: 'none', values: { speaker: icon('volume') } },
       DISABLED,
-      DESIGN,
     ],
   },
   rating: {
@@ -961,15 +1017,10 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     name: 'ColorPickerField',
     component: ColorPickerField,
     changeProp: 'onValueChange',
-    props: { label: 'Label colour', placeholder: 'Pick a colour' },
+    props: { label: 'Label color', placeholder: 'Pick a color' },
     value: () => undefined,
-    code: 'label="Label colour" placeholder="Pick a colour" value={color} onValueChange={setColor}',
-    controls: [
-      PRESENTATION,
-      { prop: 'display', options: ['auto', 'tabs', 'swatches', 'spectrum'], unset: 'auto' },
-      { prop: 'showAlpha', options: [false, true] },
-      CLEARABLE,
-    ],
+    code: 'label="Label color" placeholder="Pick a color" value={color} onValueChange={setColor}',
+    controls: [PRESENTATION, { prop: 'showAlpha', options: [false, true] }, CLEARABLE],
   },
   pickerField: {
     name: 'DatePickerField',
@@ -1013,20 +1064,26 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     code: 'open={open} onOpenChange={setOpen} title="Share"',
     controls: [
       { prop: 'presentation', options: ['auto', 'bottomSheet', 'modal'] },
+      {
+        prop: 'snapPoints',
+        options: ['none', 'three', 'content'],
+        unset: 'none',
+        values: {
+          three: { live: [0.3, 0.6, 0.9], code: '[0.3, 0.6, 0.9]' },
+          content: { live: ['content', 0.9], code: "['content', 0.9]" },
+        },
+      },
       { prop: 'enableSwipeToClose', options: [true, false] },
       { prop: 'draggable', options: [true, false], default: null },
       { prop: 'expandable', options: [true, false] },
       { prop: 'closeOnBackdropPress', options: [true, false] },
       { prop: 'showCloseButton', options: [true, false] },
       { prop: 'showHandle', options: [true, false] },
-      DESIGN,
     ],
     children: (
       <View style={styles.sheetActions}>
         {['Copy link', 'Send via message', 'Share to…'].map((action) => (
-          <Text key={action} style={styles.sheetAction}>
-            {action}
-          </Text>
+          <UIText key={action}>{action}</UIText>
         ))}
       </View>
     ),
@@ -1053,10 +1110,11 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       style: { alignSelf: 'center' },
       styles: { trigger: styles.pill },
       actions: [
-        { label: 'Edit', icon: <Icon name="edit" size="sm" /> },
-        { label: 'Duplicate', icon: <Icon name="copy" size="sm" /> },
+        { label: 'Edit', icon: <Icon name="edit" size="sm" />, shortcut: '⌘E' },
+        { label: 'Duplicate', icon: <Icon name="copy" size="sm" />, shortcut: '⌘D' },
+        { label: 'Move to', icon: <Icon name="folder" size="sm" />, actions: [{ label: 'Personal' }, { label: 'Work', selected: true }] },
         { label: 'Pin to top', icon: <Icon name="pin" size="sm" />, selected: true },
-        { label: 'Delete', icon: <Icon name="trash" size="sm" />, destructive: true },
+        { label: 'Delete', icon: <Icon name="trash" size="sm" />, destructive: true, separator: true },
       ],
     },
     code: 'actions={actions} aria-label="Note options"',
@@ -1090,7 +1148,6 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ERROR,
       { prop: 'readOnly', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   textArea: {
@@ -1108,6 +1165,27 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'disabled', options: [false, true] },
     ],
   },
+  tagInput: {
+    name: 'TagInput',
+    component: TagInput,
+    props: { label: 'Topics', placeholder: 'Add a topic', defaultValue: ['Design', 'Accessibility', 'Motion'] },
+    code: 'label="Topics" placeholder="Add a topic" value={topics} onValueChange={setTopics}',
+    controls: [
+      { prop: 'max', options: ['none', 3, 5], unset: 'none' },
+      {
+        prop: 'suggestions',
+        options: ['none', 'set'],
+        unset: 'none',
+        values: { set: { live: ['Color', 'Copywriting', 'Research', 'Typography'], code: 'suggestions' } },
+      },
+      { prop: 'wrap', options: [true, false] },
+      { prop: 'helperText', options: ['none', 'Enter or a comma adds a topic'], unset: 'none', initial: 'Enter or a comma adds a topic' },
+      REQUIRED,
+      ERROR,
+      { prop: 'readOnly', options: [false, true] },
+      DISABLED,
+    ],
+  },
   dialog: {
     name: 'Dialog',
     component: Dialog,
@@ -1118,7 +1196,10 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       actions: [{ label: 'Cancel', variant: 'outline' }, { label: 'Save changes' }],
     },
     code: 'open={open} onOpenChange={setOpen} title="Edit profile" description="Make changes to your profile. Save when you\'re done." actions={actions}',
-    controls: [{ prop: 'dismissible', options: [true, false] }, { prop: 'showCloseButton', options: [true, false] }, DESIGN],
+    controls: [
+      { prop: 'dismissible', options: [true, false] },
+      { prop: 'showCloseButton', options: [true, false] },
+    ],
     children: (
       <Stack gap="sm">
         <TextField label="Name" defaultValue="Ana Ribeiro" />
@@ -1137,12 +1218,12 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       destructive: true,
     },
     code: 'open={open} onOpenChange={setOpen} title="Delete this note?" description="It\'s removed from all your devices. This can\'t be undone." confirmLabel="Delete" destructive',
-    controls: [{ prop: 'dismissible', options: [true, false] }, DESIGN],
+    controls: [{ prop: 'dismissible', options: [true, false] }],
   },
   popover: {
     name: 'PopoverContent',
     component: PopoverDemo,
-    props: { 'aria-label': 'Details', style: { width: 240 } },
+    props: { 'aria-label': 'Details', style: { width: 240, maxWidth: '100%' } },
     code: 'aria-label="Details"',
     controls: [
       { prop: 'side', options: ['bottom', 'top', 'left', 'right'] },
@@ -1176,14 +1257,13 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'max', options: [3, 1, 5] },
       { prop: 'duration', options: [4000, 2000, 8000] },
       { prop: 'closeButton', options: ['auto', true, false], unset: 'auto' },
-      DESIGN,
     ],
   },
   tabs: {
     name: 'Tabs',
     component: Tabs,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       'aria-label': 'Settings',
       items: [
         {
@@ -1216,13 +1296,12 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'variant', options: ['auto', 'pills', 'underline'], unset: 'auto' },
       { prop: 'orientation', options: ['horizontal', 'vertical'] },
-      DESIGN,
     ],
   },
   collapsible: {
     name: 'Collapsible',
     component: CollapsibleDemo,
-    props: { style: { width: 320 } },
+    props: { style: { width: 320, maxWidth: '100%' } },
     controls: [
       { prop: 'iconPosition', options: ['auto', 'start', 'end', 'none'], unset: 'auto' },
       { prop: 'rotation', options: ['auto', false], unset: 'auto' },
@@ -1265,7 +1344,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       type: 'single',
       collapsible: true,
       defaultValue: 'shipping',
-      style: { width: 340 },
+      style: { width: 340, maxWidth: '100%' },
       items: [
         {
           value: 'shipping',
@@ -1277,16 +1356,16 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       ],
     },
     code: 'items={faqs} type="single" collapsible defaultValue="shipping"',
-    controls: [DISABLED, DESIGN],
+    controls: [DISABLED],
   },
   carousel: {
     name: 'Carousel',
     component: Carousel,
-    props: { 'aria-label': 'Featured', style: { width: 340 } },
+    props: { 'aria-label': 'Featured', style: { width: 340, maxWidth: '100%' } },
     code: 'aria-label="Featured"',
     children: SLIDES.map((slide) => (
       <Stack key={slide.photo} gap="xs">
-        <Image src={`https://picsum.photos/id/${slide.photo}/640/360`} height={150} radius="lg" alt={slide.alt} />
+        <Image src={`https://patine.dev/photos/${slide.photo}.webp`} height={150} radius="lg" alt={slide.alt} />
         <UIText weight="medium">{slide.title}</UIText>
       </Stack>
     )),
@@ -1311,8 +1390,9 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   sortableList: {
     name: 'SortableList',
     component: SortableDemo,
-    code: 'data={items} onReorder={setItems} keyExtractor={(item) => item} renderItem={renderRow}',
+    code: 'data={stops} onReorder={setStops} keyExtractor={(stop) => stop.name} canDrag={(stop) => !stop.last} renderItem={renderStop}',
     controls: [
+      { prop: 'variant', options: ['outline', 'plain'] },
       { prop: 'activation', options: ['longPress', 'handle'] },
       { prop: 'disabled', options: [false, true] },
     ],
@@ -1335,10 +1415,11 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   signaturePad: {
     name: 'SignaturePad',
     component: SignaturePad,
-    props: { style: { width: 340 } },
+    props: { style: { width: 340, maxWidth: '100%' } },
     controls: [
       { prop: 'strokeWidth', options: [3, 2, 5] },
       { prop: 'height', options: [200, 160, 260] },
+      { prop: 'showUndo', options: [true, false] },
       { prop: 'disabled', options: [false, true] },
     ],
   },
@@ -1347,7 +1428,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     component: Steps,
     props: {
       steps: [{ title: 'Cart' }, { title: 'Shipping' }, { title: 'Payment' }, { title: 'Review' }],
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
     },
     code: 'steps={steps}',
     controls: [

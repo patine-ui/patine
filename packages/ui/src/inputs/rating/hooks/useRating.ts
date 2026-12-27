@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { LayoutChangeEvent, PointerEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { giveTick } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
@@ -9,7 +10,7 @@ import type { Theme } from '@/core/theme/theme.types';
 import { toFraction } from '@/core/utils/track.utils';
 import { DEFAULT_RATING_MAX, DEFAULT_RATING_SIZE, DEFAULT_RATING_STEP } from '@/inputs/rating/rating.constants';
 import type { RatingProps, RatingState } from '@/inputs/rating/rating.types';
-import { formatRating, getFills, isOnStars, ratingAt, stepRating } from '@/inputs/rating/rating.utils';
+import { fitSize, formatRating, getFills, isHugging, isOnStars, ratingAt, stepRating } from '@/inputs/rating/rating.utils';
 
 /**
  * The rating and what the row shows: a drag previews its value and commits on release, and on the web the pointer
@@ -20,7 +21,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const {
     max = DEFAULT_RATING_MAX,
     step = DEFAULT_RATING_STEP,
-    size = DEFAULT_RATING_SIZE,
+    size: asked = DEFAULT_RATING_SIZE,
     readOnly = false,
     disabled = false,
     formatValue = formatRating,
@@ -29,6 +30,8 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.rating;
   const gap = theme.spacing.xs;
+  const [room, setRoom] = useState(0);
+  const size = fitSize(asked, { gap, max }, room);
   const geometry = {
     size,
     gap,
@@ -45,14 +48,19 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const width = useRef(0);
 
   const set = (next: number) => {
-    if (next !== value) commit(next);
+    if (next === value) return;
+    commit(next);
+    // A drag has ticked its way here.
+    if (drag === null) giveTick(next / max);
   };
   // Touches come in screen coordinates; the stars run from the row's start, which is the right edge in RTL.
   const xAt = (fraction: number) => (rtl ? 1 - fraction : fraction) * width.current;
   const moveTo = (fraction: number) => {
     if (!grabbed.current) return;
-    live.current = ratingAt(xAt(fraction), geometry);
-    setDrag(live.current);
+    const next = ratingAt(xAt(fraction), geometry);
+    if (next !== live.current) giveTick(next / max);
+    live.current = next;
+    setDrag(next);
   };
   const pan = useTrackPan({
     // A row wider than its stars ignores touches in the empty space after them; a drag that starts on a star can still run past it.
@@ -84,6 +92,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
       fill,
     })),
     gap,
+    size,
     interactive,
     a11y: readOnly
       ? {
@@ -95,6 +104,9 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
       : adjustableProps({
           label: accessibilityLabel,
           valueText,
+          now: value,
+          min: 0,
+          max,
           disabled,
           onStep: (direction) => set(stepRating(value, direction, step, max)),
           onMin: () => set(0),
@@ -111,6 +123,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
     onLayout: (e: LayoutChangeEvent) => {
       pan.onLayout(e);
       width.current = e.nativeEvent.layout.width;
+      if (!isHugging(width.current, geometry)) setRoom(width.current);
     },
   };
 };

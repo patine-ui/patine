@@ -28,17 +28,12 @@ export interface SwitchProps extends Omit<PressableProps, 'children' | 'style' |
   styles?: SlotStyles<'label'>;
 }
 
-export interface SwitchDesign {
+export interface SwitchLook {
   trackWidth: number;
   trackHeight: number;
-  /** Thumb size while off and while on (Material grows it when on) */
-  thumbOff: number;
-  thumbOn: number;
-  /** An outline on the off track, as Material draws it */
-  outlinedOff: boolean;
-  /** The loading spinner in the thumb: its diameter and stroke, before the thumb's scale */
+  thumb: number;
+  /** The loading spinner in the thumb: its diameter, before the thumb's scale */
   spinner: number;
-  spinnerStroke: number;
-  /** The spinner's colour on the off thumb; on the on thumb it takes `primary` */
+  /** The spinner's color on the off thumb; on the on thumb it takes `primary` */
   spinnerOff: ThemeColor;
 }

@@ -1,4 +1,5 @@
-import { Text } from 'react-native';
+import { Fragment } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -14,6 +15,12 @@ const keyDown = (key: string) => ({
   preventDefault: jest.fn(),
   stopPropagation: jest.fn(),
 });
+
+const Section = ({ value }: { value: string }) => (
+  <AccordionItem value={value} testID={value}>
+    <AccordionTrigger>{value}</AccordionTrigger>
+  </AccordionItem>
+);
 
 const Items = () => (
   <>
@@ -55,6 +62,26 @@ const finishAnimations = () =>
 describe('Accordion', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
+
+  it('draws a line between sections, and none under the last', async () => {
+    const line = { borderBottomWidth: StyleSheet.hairlineWidth };
+    await render(
+      <Accordion type="single">
+        <AccordionItem value="a" testID="a">
+          <AccordionTrigger>a</AccordionTrigger>
+        </AccordionItem>
+        <Fragment key="rest">
+          <Section value="b" />
+          <AccordionItem value="c" testID="c">
+            <AccordionTrigger>c</AccordionTrigger>
+          </AccordionItem>
+        </Fragment>
+      </Accordion>
+    );
+    expect(screen.getByTestId('a')).toHaveStyle(line);
+    expect(screen.getByTestId('b')).toHaveStyle(line);
+    expect(screen.getByTestId('c')).not.toHaveStyle(line);
+  });
 
   it('opens one item at a time and reports it', async () => {
     const onValueChange = jest.fn();
@@ -138,13 +165,6 @@ describe('Accordion', () => {
     await fireEvent(trigger('Shipping'), 'keyDown', left);
     expect(left.preventDefault).not.toHaveBeenCalled();
     expect(onValueChange).not.toHaveBeenCalled();
-  });
-
-  it('draws every design', async () => {
-    for (const design of ['brand', 'ios', 'material', 'web'] as const) {
-      await render(<FAQ type="single" defaultValue="shipping" design={design} />);
-      expect(trigger('Shipping')).toBeExpanded();
-    }
   });
 
   it('takes any icon on the trigger, on either side or none', async () => {

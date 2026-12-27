@@ -1,29 +1,34 @@
-import { CHECK_MARK } from '@/core/core.constants';
-import { Text } from '@/core/primitives/Text';
+import { FeelView } from '@/core/animation/feel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
+import { CheckMark } from '@/core/components/CheckMark';
+import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
-import { styles, themed } from '@/inputs/select/select.styles';
+import { styles as boxStyles, themed as boxThemed } from '@/inputs/checkbox/checkbox.styles';
+import { themed } from '@/inputs/select/select.styles';
 import type { CheckProps } from '@/inputs/select/select.types';
 
-/** A checkbox for multiple select; for single select, a radio or a tick. */
-export const Check = ({ selected, multiple, radio, theme, style }: CheckProps) => {
+/** The Checkbox's own box, whose fill and mark spring in and out. The row around it is what's pressed. */
+const BoxCheck = ({ selected, theme, style }: Pick<CheckProps, 'selected' | 'theme' | 'style'>) => {
+  const box = boxThemed(theme);
+  const popped = useSpringPop(selected, theme.motion.springs.bounce);
+  return (
+    <View style={[boxStyles.box, box.box, style]}>
+      <FeelView style={[boxStyles.layer, cs.ltr, box.fill, popped]}>
+        <View style={[boxStyles.check, box.check]} />
+      </FeelView>
+    </View>
+  );
+};
+
+/** A checkbox for multiple select; for single select, a tick. */
+export const Check = ({ selected, multiple, theme, style }: CheckProps) => {
   const sheet = themed(theme);
-  if (!multiple && radio) {
+  if (!multiple) {
     return (
-      <View style={[styles.radio, sheet.trailing, selected ? sheet.radioOn : sheet.radioOff, style]}>
-        {selected ? <View style={[styles.radioDot, sheet.dot]} /> : null}
+      <View style={sheet.trailing}>
+        <CheckMark on={selected} style={style} />
       </View>
     );
   }
-  if (!multiple) {
-    return (
-      <Text weight="semibold" color="primary" style={[sheet.trailing, style]}>
-        {CHECK_MARK}
-      </Text>
-    );
-  }
-  return (
-    <View style={[styles.checkBox, sheet.box, sheet.trailing, selected ? sheet.boxOn : sheet.boxOff, style]}>
-      {selected ? <Text style={[styles.checkBoxMark, sheet.mark]}>{CHECK_MARK}</Text> : null}
-    </View>
-  );
+  return <BoxCheck selected={selected} theme={theme} style={[sheet.trailing, style]} />;
 };

@@ -10,6 +10,11 @@ const layout = (height: number) => ({ nativeEvent: { layout: { height } } }) as 
 describe('useCollapse', () => {
   afterEach(() => jest.restoreAllMocks());
 
+  it('clips so that iOS and Android still lay the content out at its own height', async () => {
+    const { result } = await renderHook(() => useCollapse(true, 20));
+    expect(result.current.style.overflow).toBe('scroll');
+  });
+
   it('mounts on open but grows only once the content is measured, then unmounts after closing', async () => {
     const timing = jest.spyOn(utils, 'timing');
     const { result, rerender } = await renderHook(({ open }: { open: boolean }) => useCollapse(open, 20), {
@@ -22,7 +27,8 @@ describe('useCollapse', () => {
     await act(() => result.current.onContentLayout(layout(80)));
     await waitFor(() => expect(timing).toHaveBeenLastCalledWith(expect.anything(), 1, expect.objectContaining({ native: false })));
     await rerender({ open: false });
-    expect(timing).toHaveBeenLastCalledWith(expect.anything(), 0, expect.anything());
+    // Closing also starts after a paint, so a slow frame doesn't eat the start of it.
+    await waitFor(() => expect(timing).toHaveBeenLastCalledWith(expect.anything(), 0, expect.anything()));
     await waitFor(() => expect(result.current.mounted).toBe(false));
   });
 });

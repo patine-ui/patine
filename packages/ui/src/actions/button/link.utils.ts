@@ -1,7 +1,7 @@
 import type { ViewStyle } from 'react-native';
 
 import { FAB_SIZE } from './link.constants';
-import type { FabDesign, FabProps } from './link.types';
+import type { FabProps } from './link.types';
 
 /** Where a placed FAB floats: a corner, or the bottom middle, `offset` in from the edges. */
 export const getFabPlacement = (placement: FabProps['placement'], offset: number): ViewStyle | null => {
@@ -20,12 +20,12 @@ export const copyToWebClipboard = async (text: string) => {
   return true;
 };
 
-/** A FAB's box for its size: a square that grows into a pill with a label, round or rounded as the design draws it. */
-export const getFabBox = (look: FabDesign, size: keyof typeof FAB_SIZE): ViewStyle => {
+/** A FAB's box for its size: a circle that grows into a pill with a label. */
+export const getFabBox = (size: keyof typeof FAB_SIZE): ViewStyle => {
   const box = FAB_SIZE[size];
   return {
     height: box.side,
     minWidth: box.side,
-    borderRadius: look.shape === 'circle' ? box.side / 2 : box.radius,
+    borderRadius: box.side / 2,
   };
 };

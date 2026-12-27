@@ -1,19 +1,9 @@
 import type { PlatformOSType } from 'react-native';
 
-import { PLATFORM } from '@/core/core.constants';
-import { darkTheme, lightTheme } from '@/core/theme/theme.constants';
+import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import type { Theme } from '@/core/theme/theme.types';
 import { TOAST_ACCENT, TOAST_POSITION, TOAST_TYPE } from './toast.constants';
-import type {
-  ToastColors,
-  ToastData,
-  ToastDesign,
-  ToastId,
-  ToastOptions,
-  ToastPosition,
-  ToastPromiseMessages,
-  ToastType,
-} from './toast.types';
+import type { ToastData, ToastId, ToastInsets, ToastOptions, ToastPosition, ToastPromiseMessages, ToastType } from './toast.types';
 
 type Listener = () => void;
 
@@ -36,6 +26,15 @@ export const subscribeToasts = (listener: Listener) => {
 };
 
 export const getToasts = () => toasts;
+
+// The safe area the app gave its own Toaster, so the Toasters inside its screens keep clear of the same bars.
+let appInsets: ToastInsets = {};
+
+export const setAppInsets = (insets: ToastInsets) => {
+  appInsets = insets;
+};
+
+export const getAppInsets = () => appInsets;
 
 /** Adds a toast, or updates the one with `options.id` in place (and reopens it). Returns its id. */
 export const addToast = (message: string, options: ToastOptions, type: ToastType): ToastId => {
@@ -119,34 +118,28 @@ export const getToastAnnouncement = (t: Pick<ToastData, 'message' | 'description
 /** Errors interrupt the screen reader; the rest wait their turn. */
 export const isAssertive = (type: ToastType) => type === TOAST_TYPE.error;
 
-export const getToastColors = (theme: Theme, look: ToastDesign, type: ToastType): ToastColors => {
-  const { colors } = theme;
-  const accent = colors[TOAST_ACCENT[type]];
-  if (look.surface !== 'inverse') {
-    return {
-      background: colors[look.surface],
-      border: colors.border,
-      text: colors.text,
-      secondary: colors.textSecondary,
-      accent,
-      action: colors.primary,
-    };
-  }
-  // ponytail: Material's inverse primary is the other scheme's primary; a custom `primary` doesn't carry over to it.
+/** The status icon's fill, or the spinner's color. */
+export const getToastAccent = (colors: Theme['colors'], type: ToastType) => colors[TOAST_ACCENT[type]];
+
+/**
+ * The toaster's padding: the safe-area insets plus `edge` on every side. The insets are the screen's own sides, and where the
+ * device runs right to left React Native swaps `paddingLeft` and `paddingRight`; `paddingEnd`, the left one there, stays.
+ */
+export const getToasterPadding = (insets: { top?: number; bottom?: number; left?: number; right?: number }, edge: number, rtl: boolean) => {
+  const left = (insets.left ?? 0) + edge;
+  const right = (insets.right ?? 0) + edge;
   return {
-    background: colors.text,
-    border: colors.text,
-    text: colors.background,
-    secondary: colors.background,
-    accent,
-    action: (theme.dark ? lightTheme : darkTheme).colors.primary,
+    paddingTop: (insets.top ?? 0) + edge,
+    paddingBottom: (insets.bottom ?? 0) + edge,
+    ...(rtl && !IS_WEB ? { paddingStart: right, paddingEnd: left } : { paddingLeft: left, paddingRight: right }),
   };
 };
 
-/** The toaster's padding: the safe-area insets plus `edge` on every side. */
-export const getToasterPadding = (insets: { top?: number; bottom?: number; left?: number; right?: number }, edge: number) => ({
-  paddingTop: (insets.top ?? 0) + edge,
-  paddingBottom: (insets.bottom ?? 0) + edge,
-  paddingLeft: (insets.left ?? 0) + edge,
-  paddingRight: (insets.right ?? 0) + edge,
-});
+/** How far a toaster's box runs past the window's safe area above and below, at most its own height. */
+export const getClearance = (box: { y: number; height: number }, windowHeight: number, insets: ToastInsets) => {
+  const within = (past: number) => Math.round(Math.min(Math.max(0, past), box.height));
+  return {
+    top: within((insets.top ?? 0) - box.y),
+    bottom: within(box.y + box.height - (windowHeight - (insets.bottom ?? 0))),
+  };
+};

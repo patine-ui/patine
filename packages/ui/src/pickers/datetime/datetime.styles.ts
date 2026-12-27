@@ -14,7 +14,6 @@ export const styles = StyleSheet.create({
   },
   // A width, not a flex basis: browsers size a centred card from its children's widths and ignore their basis.
   besideCalendar: { width: BESIDE_CALENDAR_WIDTH, maxWidth: '100%' },
-  besideTime: { borderWidth: 0 },
 });
 
 export const themed = createStyles((t) => ({

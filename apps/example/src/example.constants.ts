@@ -1,5 +1,3 @@
-import { DESIGN } from 'patine-ui';
-
 import { CATALOG } from './catalog/catalog.constants';
 import { flattenCatalog } from './catalog/catalog.utils';
 import type { CatalogEntryInfo } from './example.types';
@@ -10,14 +8,6 @@ export const DRAWER_WIDTH = 280;
 /** On wide screens a picker keeps a phone-like width beside its props, as in the docs playgrounds. */
 export const PREVIEW_MAX_WIDTH = 440;
 export const PROPS_WIDTH = 320;
-
-export const DESIGN_OPTIONS = [
-  { label: 'Brand', value: DESIGN.brand },
-  { label: 'Native', value: DESIGN.native },
-  { label: 'iOS', value: DESIGN.ios },
-  { label: 'Material', value: DESIGN.material },
-  { label: 'Web', value: DESIGN.web },
-];
 
 export const MENU_ICON = '☰';
 export const COMPONENTS_LABEL = 'Components';

@@ -44,6 +44,7 @@ const buildExports = () => {
       default: './lib/index.js',
     },
     ...Object.fromEntries(folders.map(([name, folder]) => [`./${name}`, entry(folder)])),
+    './babel': './babel/index.js',
     './package.json': './package.json',
   };
 };
@@ -57,4 +58,4 @@ if (process.argv.includes('--check')) {
 }
 pkg.exports = next;
 fs.writeFileSync(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
-console.log(`package.json exports: ${Object.keys(next).length - 2} component subpaths.`);
+console.log(`package.json exports: ${Object.keys(next).length - 3} component subpaths.`);

@@ -1,22 +1,23 @@
-import { useWindowDimensions } from 'react-native';
-
-import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { usePresence } from '@/core/animation/hooks/usePresence';
+import { FeelView } from '@/core/animation/feel';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { Modal } from '@/core/primitives/Modal';
-import { AnimatedView, Pressable, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
-import { useAnchor } from './hooks/useAnchor';
+import { Pressable, View } from '@/core/primitives/View';
+import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { fromLeft } from '@/core/utils/style.utils';
+import { CloseStop } from './components/CloseStop';
+import { useDropdown } from './hooks/useDropdown';
 import { DROPDOWN_MAX_HEIGHT } from './sheet.constants';
 import { sheetStyles, styles } from './sheet.styles';
 import type { DropdownProps } from './sheet.types';
-import { getDropdownFrame, getRectBox, toLocalRect } from './sheet.utils';
+import { backdropRole, getRectBox } from './sheet.utils';
 
-/** A popover anchored to a field; a tap outside closes it. It fades out, so a row's ripple can finish as it closes. */
+/** A popover anchored to a field; a tap outside closes it. It drops out of the field and fades back, so a row's ripple can finish as it closes. */
 export const Dropdown = ({
   visible,
   anchor,
   onClose,
+  'aria-label': accessibilityLabel,
   children,
   overlay,
   maxHeight = DROPDOWN_MAX_HEIGHT,
@@ -25,37 +26,62 @@ export const Dropdown = ({
   onClosed,
   style,
   theme: themeProp,
-  design,
   testID,
 }: DropdownProps) => {
   const words = useLabels();
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const windowSize = useWindowDimensions();
-  const { mounted, progress } = usePresence({ visible, duration: theme.animation.duration, onHidden: onClosed });
-  // In an app the modal covers the window. A page that pins modals over a smaller area, like a phone preview, moves it.
-  const root = useAnchor();
-  useReturnFocus(mounted);
-  if (!mounted || !anchor) return null;
-  const area = root.rect ?? { x: 0, y: 0, ...windowSize };
-  const field = toLocalRect(anchor, area);
+  const rtl = useDirection() === 'rtl';
+  const theme = useTheme(themeProp);
+  const { mounted, root, list, fade, field, frame, above, arrive } = useDropdown({
+    visible,
+    anchor,
+    ready,
+    maxHeight,
+    minWidth,
+    onClosed,
+    theme,
+  });
+  if (!mounted || !field || !frame) return null;
 
-  // Animated values: the field's overlay fades in, and the list once it's placed.
-  const fade = { opacity: progress };
-  const shown = { opacity: ready && root.rect ? progress : 0 };
+  const dismiss = () => {
+    giveFeedback('drop');
+    onClose();
+  };
   return (
-    <ThemeScope theme={themeOverride}>
-      <Modal visible transparent animationType="none" onRequestClose={onClose} testID={testID}>
+    <ThemeScope theme={themeProp}>
+      <Modal
+        visible
+        transparent
+        animationType="none"
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={dismiss}
+        testID={testID}
+      >
         {/* One view around the field and the list, so arrow keys go between them */}
         <View ref={root.ref} onLayout={root.measure} style={styles.fill} pointerEvents="box-none" {...ARROW_FOCUS}>
-          <Pressable style={styles.fill} onPress={onClose} disabled={!visible} role="button" aria-label={words.close} />
-          {overlay ? <AnimatedView style={[styles.dropdownOverlay, fade, getRectBox(field)]}>{overlay}</AnimatedView> : null}
-          <AnimatedView
+          {/* Escape and the stop after the list close it for a keyboard, so arrows, Home and Tab skip the backdrop */}
+          <Pressable style={styles.fill} onPress={dismiss} disabled={!visible} tabIndex={-1} {...backdropRole(words.close)} />
+          {overlay ? <FeelView style={[styles.dropdownOverlay, fade, fromLeft(getRectBox(field), rtl)]}>{overlay}</FeelView> : null}
+          <FeelView
+            ref={list}
+            role={accessibilityLabel ? 'dialog' : undefined}
+            aria-label={accessibilityLabel}
             pointerEvents={visible ? 'auto' : 'none'}
-            style={[styles.dropdown, shown, getDropdownFrame(field, area, maxHeight, minWidth), sheetStyles(theme).dropdown, style]}
+            style={[
+              styles.dropdown,
+              fromLeft(frame, rtl),
+              above ? styles.fromBottom : styles.fromTop,
+              sheetStyles(theme).dropdown,
+              style,
+              // Once it's placed.
+              ready && root.rect ? arrive : styles.unplaced,
+            ]}
           >
             {children}
-          </AnimatedView>
+          </FeelView>
         </View>
+        {/* Outside the arrow keys' view, so End stays in the list */}
+        <CloseStop onPress={dismiss} theme={theme} />
       </Modal>
     </ThemeScope>
   );

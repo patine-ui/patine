@@ -1,7 +1,8 @@
+import { DragArea, DragRoot } from '@/core/animation/drag';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { MarkLabels } from './components/MarkLabels';
-import { SliderHalo } from './components/SliderHalo';
 import { SliderThumb } from './components/SliderThumb';
 import { SliderTrack } from './components/SliderTrack';
 import { ValueLabel } from './components/ValueLabel';
@@ -9,14 +10,14 @@ import { useSlider } from './hooks/useSlider';
 import { styles, themed } from './slider.styles';
 import type { SliderProps } from './slider.types';
 
-/** A slider drawn the platform's way: iOS's white knob, Material 3's handle with its value bubble, or a browser's range input. One thumb, or two with `range`. */
+/** A slider: one thumb, or two with `range`. A thumb goes exactly where the finger does and springs to its value when let go. */
 export const Slider = (props: SliderProps) => {
-  const { disabled, minimumIcon, maximumIcon, style, styles: slots, theme: themeProp, design, testID } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const slider = useSlider(props, theme);
+  const { disabled, minimumIcon, maximumIcon, style, styles: slots, theme: themeProp, testID } = props;
+  const theme = useTheme(themeProp);
+  const slider = useSlider(props);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         style={[
           styles.row,
@@ -29,45 +30,38 @@ export const Slider = (props: SliderProps) => {
         testID={testID}
       >
         {minimumIcon}
-        <View style={styles.column}>
-          <View
-            style={[styles.track, disabled && styles.noCursor]}
-            onLayout={slider.onLayout}
-            {...slider.panHandlers}
-            {...slider.hoverHandlers}
-            testID={testID ? `${testID}-track` : undefined}
-          >
-            <SliderTrack segments={slider.segments} marks={slider.marks} design={slider.design} theme={theme} slots={slots} />
-            {slider.design.halo
-              ? slider.thumbs.map((thumb) => (
-                  <SliderHalo
-                    key={thumb.key}
-                    x={thumb.x}
-                    level={thumb.halo}
-                    size={slider.design.halo}
-                    theme={theme}
-                    testID={testID ? `${testID}-halo-${thumb.key}` : undefined}
-                  />
-                ))
-              : null}
-            {slider.thumbs.map((thumb) => (
-              <SliderThumb
-                key={thumb.key}
-                thumb={thumb}
-                design={slider.design}
-                theme={theme}
-                slots={slots}
-                testID={testID ? `${testID}-thumb-${thumb.key}` : undefined}
-              />
-            ))}
-            {slider.thumbs.map((thumb) =>
-              thumb.showValueLabel ? (
-                <ValueLabel key={thumb.key} x={thumb.x} text={thumb.valueText} design={slider.design} theme={theme} slots={slots} />
-              ) : null
-            )}
-          </View>
+        {/* Gestures need a root above them; one of its own spares the app from adding it. */}
+        <DragRoot style={styles.column}>
+          <DragArea gesture={slider.touch.gesture} touchAction="pan-y">
+            <View
+              ref={slider.touch.node}
+              style={[styles.track, disabled && styles.noCursor]}
+              onLayout={slider.onLayout}
+              {...slider.touch.hoverHandlers}
+              {...(disabled ? null : GRAB_HAND)}
+              testID={testID ? `${testID}-track` : undefined}
+            >
+              <SliderTrack {...slider.fill} marks={slider.marks} geometry={slider.geometry} theme={theme} slots={slots} />
+              {slider.thumbs.map((thumb) => (
+                <SliderThumb
+                  key={thumb.key}
+                  thumb={thumb}
+                  hover={slider.touch.hover}
+                  geometry={slider.geometry}
+                  theme={theme}
+                  slots={slots}
+                  testID={testID ? `${testID}-thumb-${thumb.key}` : undefined}
+                />
+              ))}
+              {slider.thumbs.map((thumb) =>
+                thumb.showValueLabel ? (
+                  <ValueLabel key={thumb.key} thumb={thumb} geometry={slider.geometry} theme={theme} slots={slots} />
+                ) : null
+              )}
+            </View>
+          </DragArea>
           {slider.markLabels.length > 0 ? <MarkLabels labels={slider.markLabels} slots={slots} /> : null}
-        </View>
+        </DragRoot>
         {maximumIcon}
       </View>
     </ThemeScope>

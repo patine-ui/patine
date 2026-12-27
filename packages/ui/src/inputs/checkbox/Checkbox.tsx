@@ -1,12 +1,17 @@
-import { usePop } from '@/core/animation/hooks/usePop';
+import { FeelView } from '@/core/animation/feel';
+import { withFeel } from '@/core/animation/feel.utils';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useSpringPop } from '@/core/animation/hooks/useSpringPop';
 import { ChoiceRow } from '@/core/components/ChoiceRow';
-import { CHECK_MARK, CONTROL_POSITION } from '@/core/core.constants';
+import { CONTROL_POSITION } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import type { CheckedState } from '@/core/core.types';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
-import { DASH, MIXED } from './checkbox.constants';
+import { View } from '@/core/primitives/View';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { BOX_FEEL, MIXED } from './checkbox.constants';
 import { styles, themed } from './checkbox.styles';
 import type { CheckboxProps } from './checkbox.types';
 import { nextChecked } from './checkbox.utils';
@@ -17,35 +22,41 @@ export const Checkbox = ({
   defaultChecked = false,
   onCheckedChange,
   theme: themeProp,
-  design,
   controlPosition = CONTROL_POSITION.start,
   styles: slots,
   ...rest
 }: CheckboxProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const [checked, setChecked] = useControllableState<CheckedState>(checkedProp, defaultChecked, (next) => onCheckedChange?.(next === true));
   const on = checked !== false;
-  const pop = usePop(on);
+  const feel = usePressFeel(theme, !!rest.disabled);
+  const lifted = useLiftStyle(feel, BOX_FEEL);
+  const warmed = useGlowStyle(feel.hover, { or: feel.held });
+  const popped = useSpringPop(on, theme.motion.springs.bounce);
   const sheet = themed(theme);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <ChoiceRow
         theme={theme}
         role="checkbox"
+        tint={false}
         checked={checked}
+        feedback={nextChecked(checked) ? 'on' : 'off'}
         controlAtEnd={controlPosition === CONTROL_POSITION.end}
         onPress={() => setChecked(nextChecked(checked))}
         control={
-          <View aria-hidden style={[styles.box, sheet.box, on ? sheet.on : sheet.off]}>
-            {/* The fill and mark pop in and out rather than snap. */}
-            <AnimatedView style={[styles.fill, sheet.fill, pop]}>
-              <Text style={[styles.mark, sheet.mark]}>{checked === MIXED ? DASH : CHECK_MARK}</Text>
-            </AnimatedView>
-          </View>
+          <FeelView aria-hidden style={[styles.box, sheet.box, slots?.box, lifted]}>
+            <FeelView style={[styles.layer, styles.warm, sheet.warm, warmed]} />
+            {/* The fill and mark spring in and out rather than snap. */}
+            <FeelView style={[styles.layer, cs.ltr, sheet.fill, popped]}>
+              <View style={checked === MIXED ? [styles.dash, sheet.dash] : [styles.check, sheet.check]} />
+            </FeelView>
+          </FeelView>
         }
         labelStyle={slots?.label}
         {...rest}
+        {...withFeel(feel, rest)}
       />
     </ThemeScope>
   );

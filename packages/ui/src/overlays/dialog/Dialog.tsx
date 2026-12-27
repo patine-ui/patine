@@ -1,11 +1,12 @@
-import { Children, isValidElement, useContext } from 'react';
+import { useContext } from 'react';
 import { KeyboardAvoidingView } from 'react-native';
 
+import { FeelView } from '@/core/animation/feel';
 import { KEYBOARD_AVOID_BEHAVIOR } from '@/core/core.constants';
 import { Modal } from '@/core/primitives/Modal';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
-import { AnimatedView, View } from '@/core/primitives/View';
+import { View } from '@/core/primitives/View';
 import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { Heading } from '@/foundations/text/Heading';
 import type { HeadingProps, TextProps } from '@/foundations/text/text.types';
@@ -13,7 +14,7 @@ import { DialogButton } from './components/DialogButton';
 import { DialogCloseButton } from './components/DialogCloseButton';
 import { PressSlot } from './components/PressSlot';
 import { DialogCloseRoomContext, DialogContext, useDialogContext } from './DialogContext';
-import { DIALOG_FOOTER } from './dialog.constants';
+import { DIALOG_LOOK, DIALOG_RISE } from './dialog.constants';
 import { styles, themed } from './dialog.styles';
 import type {
   DialogAction,
@@ -23,7 +24,6 @@ import type {
   DialogProps,
   DialogSectionProps,
 } from './dialog.types';
-import { getFooterDirection } from './dialog.utils';
 import { useDialog } from './hooks/useDialog';
 import { useDialogContent } from './hooks/useDialogContent';
 
@@ -57,7 +57,7 @@ export const Dialog = ({ children, trigger, title, description, actions, showClo
 export const DialogTrigger = ({ children }: DialogPressSlotProps) => {
   const { open, setOpen } = useDialogContext();
   return (
-    <PressSlot onPress={() => setOpen(true)} aria-expanded={open}>
+    <PressSlot onPress={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog">
       {children}
     </PressSlot>
   );
@@ -74,7 +74,7 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
   const ctx = useDialogContext();
   const { theme, alert } = ctx;
   const showClose = showCloseButton ?? !alert;
-  const content = useDialogContent(ctx);
+  const content = useDialogContent(ctx, { y: DIALOG_RISE, scaleFrom: DIALOG_LOOK.scaleFrom });
   const sheet = themed(theme);
   if (!content.mounted) return null;
 
@@ -84,36 +84,41 @@ export const DialogContent = ({ children, showCloseButton, closeLabel, style, ..
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={content.onRequestClose}
       onShow={content.onShow}
       testID={rest.testID ? `${rest.testID}-modal` : undefined}
     >
-      <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill}>
-        {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the card doesn't close it */}
-        <AnimatedView
-          testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
-          style={[styles.fill, sheet.backdrop, content.fade]}
-          onStartShouldSetResponder={() => !!content.onBackdropPress}
-          onResponderRelease={content.onBackdropPress}
-        />
-        <View style={styles.container} pointerEvents="box-none">
-          <AnimatedView
-            role={alert ? 'alertdialog' : 'dialog'}
-            aria-modal
-            aria-labelledby={ctx.titleId}
-            aria-describedby={ctx.descriptionId}
-            accessibilityViewIsModal
-            onAccessibilityEscape={content.onRequestClose}
-            {...rest}
-            style={[styles.card, sheet.card, alert && sheet.alertCard, content.pop, style]}
-          >
-            <Scroll style={styles.scroll} contentContainerStyle={sheet.body} bounces={false}>
-              <DialogCloseRoomContext.Provider value={showClose}>{children}</DialogCloseRoomContext.Provider>
-            </Scroll>
-            {showClose ? <DialogCloseButton label={closeLabel} /> : null}
-          </AnimatedView>
-        </View>
-      </KeyboardAvoidingView>
+      {/* A responder, not a Pressable: the web's focus trap skips it, and a drag that starts in the card doesn't close it */}
+      <FeelView
+        testID={rest.testID ? `${rest.testID}-backdrop` : undefined}
+        style={[styles.fill, sheet.backdrop, content.fade]}
+        onStartShouldSetResponder={() => !!content.onBackdropPress}
+        onResponderRelease={content.onBackdropPress}
+      />
+      {/* The fade is on a view the keyboard never moves: a card moved by it while fading in would be left at the opacity it
+          started with, so a dialog that opens with a field focused would stay invisible on iOS */}
+      <FeelView style={[styles.fill, content.arrive]} pointerEvents="box-none">
+        <KeyboardAvoidingView behavior={KEYBOARD_AVOID_BEHAVIOR} style={styles.fill} pointerEvents="box-none">
+          <View style={styles.container} pointerEvents="box-none">
+            <View
+              role={alert ? 'alertdialog' : 'dialog'}
+              aria-modal
+              aria-labelledby={ctx.titleId}
+              aria-describedby={ctx.descriptionId}
+              accessibilityViewIsModal
+              onAccessibilityEscape={content.onRequestClose}
+              {...rest}
+              style={[styles.card, sheet.card, alert && sheet.alertCard, style]}
+            >
+              <Scroll style={styles.scroll} contentContainerStyle={sheet.body} bounces={false}>
+                <DialogCloseRoomContext.Provider value={showClose}>{children}</DialogCloseRoomContext.Provider>
+              </Scroll>
+              {showClose ? <DialogCloseButton label={closeLabel} /> : null}
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </FeelView>
     </Modal>
   );
 };
@@ -127,56 +132,18 @@ export const DialogHeader = ({ style, ...rest }: DialogSectionProps) => {
 
 /** The dialog's name: a heading that labels it for screen readers. */
 export const DialogTitle = ({ level = 2, style, ...rest }: HeadingProps) => {
-  const { look, titleId, themeOverride, theme } = useDialogContext();
-  return (
-    <Heading nativeID={titleId} level={level} size={look.titleSize} theme={themeOverride} style={[themed(theme).text, style]} {...rest} />
-  );
+  const { titleId, themeOverride } = useDialogContext();
+  return <Heading nativeID={titleId} level={level} size="lg" theme={themeOverride} style={style} {...rest} />;
 };
 
 /** The detail under the title, read out as the dialog's description. */
 export const DialogDescription = ({ style, ...rest }: TextProps) => {
-  const { look, descriptionId, themeOverride, theme } = useDialogContext();
-  return (
-    <Text
-      nativeID={descriptionId}
-      size={look.descriptionSize}
-      color="textSecondary"
-      theme={themeOverride}
-      style={[themed(theme).text, style]}
-      {...rest}
-    />
-  );
+  const { descriptionId, themeOverride } = useDialogContext();
+  return <Text nativeID={descriptionId} size="sm" color="textSecondary" theme={themeOverride} style={style} {...rest} />;
 };
 
-/** The buttons at the bottom: a row at the end, or iOS's full-width cells split by hairlines. */
-export const DialogFooter = ({ children, style, ...rest }: DialogSectionProps) => {
-  const { look, theme } = useDialogContext();
-  const items = Children.toArray(children);
-  const direction = getFooterDirection(look.footer, items.length);
-  if (look.footer === DIALOG_FOOTER.row)
-    return (
-      <View style={[styles.row, style]} {...rest}>
-        {children}
-      </View>
-    );
-  const sheet = themed(theme);
-
-  return (
-    <View style={[styles.cells, sheet.hairline, direction === 'row' ? styles.rowCells : styles.columnCells, sheet.cells, style]} {...rest}>
-      {items.map((item, i) => (
-        <View
-          key={isValidElement(item) ? item.key : String(item)}
-          style={[
-            direction === 'row' ? styles.cell : styles.stackedCell,
-            i > 0 && [sheet.hairline, direction === 'row' ? styles.cellDivider : styles.cells],
-          ]}
-        >
-          {item}
-        </View>
-      ))}
-    </View>
-  );
-};
+/** The buttons at the bottom, in a row at the end. */
+export const DialogFooter = ({ style, ...rest }: DialogSectionProps) => <View style={[styles.row, style]} {...rest} />;
 
 /** The shorthand's layout, built from the parts above: the trigger, then the content with its header, the body and a footer. */
 export const DialogLayout = ({ trigger, title, description, footer, showCloseButton, children }: DialogLayoutProps) => (
@@ -196,9 +163,8 @@ export const DialogLayout = ({ trigger, title, description, footer, showCloseBut
 );
 
 /**
- * The shorthand's `actions`: a button in the dialog's design for each, that runs its `onPress`, then closes (unless `onPress`
- * calls `event.preventDefault()`). An array, not
- * one element, so DialogFooter can lay each button out in its own iOS cell.
+ * The shorthand's `actions`: a button for each, that runs its `onPress`, then closes (unless `onPress`
+ * calls `event.preventDefault()`).
  */
 export const renderDialogActions = (actions: DialogAction[]) =>
   actions.map(({ label, ...rest }) => (

@@ -1,9 +1,11 @@
 import type React from 'react';
-import type { Animated, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { CarouselLabels } from '@/core/theme/labels.types';
-import type { Theme } from '@/core/theme/theme.types';
+import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 import type { CAROUSEL_ALIGN, ORIENTATION } from './carousel.constants';
 
 export type CarouselOrientation = ValueOf<typeof ORIENTATION>;
@@ -67,7 +69,7 @@ export interface PageIndicatorProps extends ThemableProps {
   testID?: string;
 }
 
-export interface IndicatorDesign {
+export interface IndicatorLook {
   dot: number;
   /** The space each dot takes, its gap included */
   slot: number;
@@ -75,25 +77,26 @@ export interface IndicatorDesign {
   activeWidth: number;
   activeColor: keyof Theme['colors'];
   inactiveColor: keyof Theme['colors'];
-  inactiveOpacity: number;
 }
 
-export interface ArrowDesign {
+export interface ArrowLook {
   size: number;
   fill: keyof Theme['colors'];
-  border: boolean;
   radius: keyof Theme['radius'];
+  shadow: ShadowLevel;
 }
 
-export interface CarouselDesign {
-  indicator: IndicatorDesign;
-  arrow: ArrowDesign;
+export interface CarouselLook {
+  indicator: IndicatorLook;
+  arrow: ArrowLook;
+  /** The slides lean this much toward the arrow under a mouse */
+  lean: number;
 }
 
-/** What the drawn dots need: the page as an animated number (fractional mid-swipe), and how to step. */
+/** What the drawn dots need: the page as a shared value (fractional mid-swipe), and how to step. */
 export interface DotsProps {
   count: number;
-  position: Animated.Value | Animated.AnimatedInterpolation<number>;
+  position: SharedValue<number>;
   value: number;
   label: string;
   theme: Theme;

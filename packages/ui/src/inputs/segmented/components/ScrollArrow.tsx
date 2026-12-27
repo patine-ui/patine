@@ -34,10 +34,7 @@ export const ScrollArrow = ({ side, disabled, overlay, renderArrow, onPress, the
   );
   if (!overlay) return button;
   return (
-    <View
-      pointerEvents="box-none"
-      style={[styles.arrowSlot, side === SCROLL_ARROW_SIDE.left ? styles.arrowSlotLeft : styles.arrowSlotRight]}
-    >
+    <View pointerEvents="box-none" style={[styles.arrowSlot, back ? styles.arrowSlotBack : styles.arrowSlotForward]}>
       {button}
     </View>
   );

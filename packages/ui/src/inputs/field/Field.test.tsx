@@ -11,7 +11,7 @@ describe('Stepper', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     expect(onValueChange).toHaveBeenLastCalledWith(2);
     expect(screen.getByRole('button', { name: 'Increase' })).toBeDisabled();
-    expect(screen.getByText('2', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByLabelText('2', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('answers screen-reader adjust actions', async () => {
@@ -23,9 +23,34 @@ describe('Stepper', () => {
     expect(onValueChange).toHaveBeenCalledWith(4);
   });
 
-  it('hides the value in the iOS design, as UIStepper does', async () => {
-    await render(<Stepper defaultValue={3} design="ios" />);
-    expect(screen.queryByText('3', { includeHiddenElements: true })).toBeNull();
+  it('carries its number and limits, and is a spin button wherever that can be stepped', async () => {
+    await render(<Stepper defaultValue={3} min={1} max={6} formatValue={(v) => `${v} guests`} aria-label="Guests" />);
+    expect(screen.getByLabelText('Guests').props).toMatchObject({
+      'aria-valuenow': 3,
+      'aria-valuemin': 1,
+      'aria-valuemax': 6,
+      'aria-valuetext': '3 guests',
+    });
+    jest.isolateModules(() => {
+      const { Platform } = require('react-native');
+      jest.spyOn(Platform, 'select').mockImplementation((by) => (by as { default?: unknown }).default);
+      expect(require('./field.constants').STEPPER_ROLE).toBe('spinbutton');
+    });
+  });
+
+  it('goes to its ends with Home and End, and steps with the arrows', async () => {
+    const onValueChange = jest.fn();
+    await render(<Stepper defaultValue={3} min={1} max={6} onValueChange={onValueChange} aria-label="Guests" />);
+    for (const key of ['End', 'ArrowDown', 'Home', 'PageUp', 'PageDown']) {
+      const event = { nativeEvent: { key }, preventDefault: jest.fn(), stopPropagation: jest.fn() };
+      await fireEvent(screen.getByLabelText('Guests'), 'keyDown', event);
+    }
+    expect(onValueChange.mock.calls).toEqual([[6], [5], [1], [6], [1]]);
+  });
+
+  it('hides the value with showValue={false}', async () => {
+    await render(<Stepper defaultValue={3} showValue={false} />);
+    expect(screen.queryByLabelText('3', { includeHiddenElements: true })).toBeNull();
   });
 });
 
@@ -44,7 +69,7 @@ describe('NumberField', () => {
 
   it('steps with the buttons and clears to null', async () => {
     const onValueChange = jest.fn();
-    await render(<NumberField label="Seats" defaultValue={2} step={2} onValueChange={onValueChange} design="brand" />);
+    await render(<NumberField label="Seats" defaultValue={2} step={2} onValueChange={onValueChange} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Increase' }));
     expect(onValueChange).toHaveBeenLastCalledWith(4);
     const input = screen.getByLabelText('Seats');
@@ -69,6 +94,26 @@ describe('NumberField', () => {
     await render(<NumberField label="Qty" defaultValue={1} onValueChange={onValueChange} />);
     await fireEvent(screen.getByLabelText('Qty'), 'keyPress', { nativeEvent: { key: 'ArrowUp' }, preventDefault: () => {} });
     expect(onValueChange).toHaveBeenCalledWith(2);
+  });
+
+  it('has a spin button’s other keys: a page, and the ends it has', async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <NumberField label="Qty" defaultValue={5} min={1} max={30} onValueChange={onValueChange} formatValue={(v) => `${v} pcs`} />
+    );
+    const press = (key: string, shiftKey = false) =>
+      fireEvent(screen.getByLabelText('Qty'), 'keyPress', { nativeEvent: { key, shiftKey }, preventDefault: () => {} });
+    for (const key of ['PageUp', 'PageDown', 'End', 'Home']) await press(key);
+    await press('End', true);
+    expect(onValueChange.mock.calls).toEqual([[15], [5], [30], [1]]);
+    expect(screen.getByLabelText('Qty').props['aria-valuetext']).toBe('1 pcs');
+  });
+
+  it('leaves Home and End to the caret with no ends to go to', async () => {
+    const preventDefault = jest.fn();
+    await render(<NumberField label="Qty" defaultValue={5} />);
+    await fireEvent(screen.getByLabelText('Qty'), 'keyPress', { nativeEvent: { key: 'End' }, preventDefault });
+    expect(preventDefault).not.toHaveBeenCalled();
   });
 
   it('reports each keystroke with onValueChanging, and commits with onValueChange only on blur', async () => {

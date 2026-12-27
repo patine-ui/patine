@@ -1,11 +1,11 @@
 import type React from 'react';
-import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
+import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DistributiveOmit, NoInferValue, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { DistributiveOmit, NoInferValue, SearchInputProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type { ChevronInfo, FieldError, FieldStatusProps, PickerFieldSlot, SheetChromeProps } from '@/overlays/sheet';
 import type { FieldTriggerProps } from '@/overlays/sheet/sheet.types';
-import type { SELECT_PRESENTATION, SELECT_ROW_TYPE, SINGLE_INDICATOR } from './select.constants';
+import type { SELECT_PRESENTATION, SELECT_ROW_TYPE } from './select.constants';
 
 export interface SelectOption<T> {
   label: string;
@@ -89,7 +89,7 @@ export type SelectListBaseProps<T> = ThemableProps & {
   query?: string;
   /** Custom filter. Default: case/diacritics-insensitive match on label, description and keywords; with `loadOptions` or `onSearchChange`, none (the server filters) */
   filterOption?: (option: SelectOption<T>, query: string) => boolean;
-  /** Loads the options for what the user typed, e.g. from a server. The list shows the loader from the keystroke until they arrive, and ignores answers to older queries. An empty query shows `options` */
+  /** Loads the options for what the user typed, e.g. from a server. The list shows the loader from the keystroke until they arrive, and ignores answers to older queries. A rejection shows an error with a Try again button. An empty query shows `options` */
   loadOptions?: (query: string) => Promise<ReadonlyArray<SelectOption<T>>>;
   /** Called once the user pauses typing, to search yourself (set `loading` and `options`). Shows the search field even before any options arrive */
   onSearchChange?: (query: string) => void;
@@ -127,6 +127,8 @@ export type SelectListBaseProps<T> = ThemableProps & {
   listHeight?: number;
   /** Focuses the search field when the list opens. Default: false */
   autoFocusSearch?: boolean;
+  /** The list's name for screen readers, on the web. Default: `searchPlaceholder` */
+  'aria-label'?: string;
   /** The list's outer view */
   style?: StyleProp<ViewStyle>;
   /** Per-part style overrides */
@@ -164,10 +166,12 @@ type ServerSearchProp =
 /** A Select over a list built into the library, such as countries or languages. */
 export type BuiltInSelectProps<T> = DistributiveOmit<SelectProps<T>, ServerSearchProp>;
 
-export type SelectProps<T> = Omit<SelectListBaseProps<T>, 'style' | 'styles' | 'query'> &
+export type SelectProps<T> = Omit<SelectListBaseProps<T>, 'style' | 'styles' | 'query' | 'aria-label'> &
   SelectValueProps<T, null> &
   FieldStatusProps &
   TriggeredOpenProps & {
+    /** The field's button, e.g. to `focus()` it from a form. With `renderTrigger`, put a ref on your own */
+    ref?: React.Ref<HostInstance>;
     /** Shown in the field while nothing is selected. Default: 'Select…' */
     placeholder?: string;
     /** Label rendered above the field */
@@ -208,7 +212,47 @@ export interface GroupHeaderProps {
   slots?: SlotStyles<SelectSlot>;
 }
 
-export interface OptionRowProps<T> {
+/** Which row of an open list the keys are on, shared by the list and its search field. */
+export interface ListNav {
+  /** The list's `id` on the page, and the start of its rows' */
+  id: string;
+  /** The highlighted row, -1 for none yet, or null when the list is empty */
+  active: number | null;
+  publish: (active: number | null) => void;
+  subscribe: (listener: () => void) => () => void;
+  /** Handles a key; true when it did something */
+  onKey: (key: string) => boolean;
+  /** The search field lost focus */
+  onLeave: () => void;
+}
+
+export interface ListKeysOptions {
+  count: number;
+  query: string;
+  /** Whether a search field drives the list */
+  hasField: boolean;
+  multiple: boolean;
+  label: string;
+  canPick: (index: number) => boolean;
+  /** Whether typing may highlight the row by itself */
+  isMatch: (index: number) => boolean;
+  isChosen: (index: number) => boolean;
+  /** What a row stands for, whatever its index */
+  keyOf: (index: number) => unknown;
+  isKey: (index: number, key: unknown) => boolean;
+  pick: (index: number) => void;
+}
+
+/** What a row needs from the list's keys, on the web. */
+export interface ListRowProps {
+  id?: string;
+  /** The arrow keys are on it */
+  active: boolean;
+  /** Draw the focus ring on it: the list has focus, from the keyboard */
+  ring: boolean;
+}
+
+export interface OptionRowProps<T> extends ListRowProps {
   option: SelectOption<T>;
   selected: boolean;
   disabled: boolean;
@@ -220,7 +264,7 @@ export interface OptionRowProps<T> {
   slots?: SlotStyles<SelectSlot>;
 }
 
-export interface CreateRowProps {
+export interface CreateRowProps extends ListRowProps {
   text: string;
   label: string;
   onCreate: (text: string) => void;
@@ -235,20 +279,17 @@ export interface LoadingStateProps {
   slots?: SlotStyles<SelectSlot>;
 }
 
-export interface SelectDesign {
-  singleIndicator: ValueOf<typeof SINGLE_INDICATOR>;
-  /** Rows as rounded blocks inset from the edges, or edge to edge */
-  insetRows: boolean;
-  /** Tint the chosen rows, on top of their check */
-  tintSelected: boolean;
-  rowHeight: number;
-  checkbox: { size: number; radius: number; offColor: keyof Theme['colors'] };
+export interface ErrorStateProps {
+  text: string;
+  retryLabel: string;
+  onRetry: () => void;
+  theme: Theme;
+  slots?: SlotStyles<SelectSlot>;
 }
 
 export interface CheckProps {
   selected: boolean;
   multiple: boolean;
-  radio: boolean;
   theme: Theme;
   style?: StyleProp<TextStyle>;
 }
@@ -261,7 +302,10 @@ export type SelectTriggerProps<T> = Omit<FieldTriggerProps, 'displayValue' | 'ic
   slots?: SlotStyles<SelectSlot | SelectTriggerSlot>;
 };
 
+export type ListSearchProps = Omit<SearchInputProps, 'inputProps'> & { nav: ListNav };
+
 export interface SelectSearchFieldProps {
+  nav: ListNav;
   query: string;
   onChangeQuery: (query: string) => void;
   placeholder: string;

@@ -1,7 +1,7 @@
 {
   "name": "patine-ui",
   "version": "0.4.5",
-  "description": "React Native UI components for iOS, Android and web. Zero native code, no Tailwind or Reanimated: runs in Expo Go. shadcn-style API.",
+  "description": "React Native UI components for iOS, Android and web. Built on Reanimated and Gesture Handler, no Skia or Tailwind: runs in Expo Go. shadcn-style API.",
   "license": "MIT",
   "author": "Patine UI <support@patine.dev>",
   "homepage": "https://patine.dev",
@@ -34,6 +34,10 @@
     "./alert": {
       "types": "./lib/feedback/alert/index.d.ts",
       "default": "./lib/feedback/alert/index.js"
+    },
+    "./appshell": {
+      "types": "./lib/navigation/appshell/index.d.ts",
+      "default": "./lib/navigation/appshell/index.js"
     },
     "./avatar": {
       "types": "./lib/display/avatar/index.d.ts",
@@ -79,6 +83,14 @@
       "types": "./lib/pickers/color/index.d.ts",
       "default": "./lib/pickers/color/index.js"
     },
+    "./combobox": {
+      "types": "./lib/inputs/combobox/index.d.ts",
+      "default": "./lib/inputs/combobox/index.js"
+    },
+    "./completion": {
+      "types": "./lib/feedback/completion/index.d.ts",
+      "default": "./lib/feedback/completion/index.js"
+    },
     "./core": {
       "types": "./lib/core/index.d.ts",
       "default": "./lib/core/index.js"
@@ -123,6 +135,10 @@
       "types": "./lib/navigation/header/index.d.ts",
       "default": "./lib/navigation/header/index.js"
     },
+    "./iconbutton": {
+      "types": "./lib/actions/iconbutton/index.d.ts",
+      "default": "./lib/actions/iconbutton/index.js"
+    },
     "./image": {
       "types": "./lib/display/image/index.d.ts",
       "default": "./lib/display/image/index.js"
@@ -155,6 +171,10 @@
       "types": "./lib/pickers/month/index.d.ts",
       "default": "./lib/pickers/month/index.js"
     },
+    "./odometer": {
+      "types": "./lib/display/odometer/index.d.ts",
+      "default": "./lib/display/odometer/index.js"
+    },
     "./otp": {
       "types": "./lib/inputs/otp/index.d.ts",
       "default": "./lib/inputs/otp/index.js"
@@ -162,6 +182,10 @@
     "./pagination": {
       "types": "./lib/navigation/pagination/index.d.ts",
       "default": "./lib/navigation/pagination/index.js"
+    },
+    "./pill": {
+      "types": "./lib/display/pill/index.d.ts",
+      "default": "./lib/display/pill/index.js"
     },
     "./popover": {
       "types": "./lib/overlays/popover/index.d.ts",
@@ -215,6 +239,10 @@
       "types": "./lib/display/sortable/index.d.ts",
       "default": "./lib/display/sortable/index.js"
     },
+    "./spinner": {
+      "types": "./lib/feedback/spinner/index.d.ts",
+      "default": "./lib/feedback/spinner/index.js"
+    },
     "./stack": {
       "types": "./lib/foundations/stack/index.d.ts",
       "default": "./lib/foundations/stack/index.js"
@@ -251,6 +279,10 @@
       "types": "./lib/navigation/tabs/index.d.ts",
       "default": "./lib/navigation/tabs/index.js"
     },
+    "./tags": {
+      "types": "./lib/inputs/tags/index.d.ts",
+      "default": "./lib/inputs/tags/index.js"
+    },
     "./text": {
       "types": "./lib/foundations/text/index.d.ts",
       "default": "./lib/foundations/text/index.js"
@@ -271,6 +303,10 @@
       "types": "./lib/feedback/toast/index.d.ts",
       "default": "./lib/feedback/toast/index.js"
     },
+    "./toolcall": {
+      "types": "./lib/ai/toolcall/index.d.ts",
+      "default": "./lib/ai/toolcall/index.js"
+    },
     "./tooltip": {
       "types": "./lib/overlays/tooltip/index.d.ts",
       "default": "./lib/overlays/tooltip/index.js"
@@ -283,17 +319,21 @@
       "types": "./lib/pickers/wheel/index.d.ts",
       "default": "./lib/pickers/wheel/index.js"
     },
+    "./babel": "./babel/index.js",
     "./package.json": "./package.json"
   },
   "files": [
+    "babel",
     "lib",
     "src",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
+    "!src/**/*.test.js",
     "!src/__tests__",
     "README.md",
     "LICENSE",
-    "llms-full.txt"
+    "llms-full.txt",
+    "skills"
   ],
   "sideEffects": false,
   "keywords": [
@@ -314,20 +354,35 @@
     "date-picker",
     "time-picker",
     "bottom-sheet",
+    "app-shell",
+    "sidebar",
     "select",
     "calendar",
-    "toast"
+    "toast",
+    "reanimated",
+    "gesture-handler"
   ],
   "scripts": {
-    "build": "rm -rf lib && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
-    "sync:exports": "node scripts/sync-exports.js",
+    "build": "rm -rf lib && tsc -p tsconfig.build.json --emitDeclarationOnly && tsc -p tsconfig.build.json --declaration false --declarationMap false --removeComments && tsc-alias -p tsconfig.build.json",
+    "sync:exports": "node scripts/sync-exports.js && node scripts/babel-names.js",
     "gen:emoji": "node scripts/build-emoji-data.js",
     "gen:countries": "node scripts/build-country-data.js",
     "gen:timezones": "node scripts/build-timezone-data.js"
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-native": ">=0.78"
+    "react-native": ">=0.86 <0.90",
+    "react-native-gesture-handler": ">=3.3.0 <4",
+    "react-native-reanimated": ">=4.7.1 <5"
+  },
+  "peerDependenciesMeta": {
+    "expo-haptics": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1"
   },
   "publishConfig": {
     "access": "public"

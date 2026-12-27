@@ -8,7 +8,7 @@ import { normalizeItem } from '@/pickers/wheel/wheel.utils';
 import { DURATION_UNIT, DURATION_UNITS } from './duration.constants';
 import type { DurationColumnSpec, DurationOptions, DurationParts, ResolvedDurationOptions } from './duration.types';
 
-/** Up to 23 h 59 min 59 s, like iOS's countdown timer, or 59 min 59 s without an hours wheel. */
+/** Up to 23 h 59 min 59 s, or 59 min 59 s without an hours wheel. */
 export const getDefaultMaxDuration = (showHours: boolean) => (showHours ? 24 * SECONDS_PER_HOUR : SECONDS_PER_HOUR) - 1;
 
 export const resolveDurationOptions = ({

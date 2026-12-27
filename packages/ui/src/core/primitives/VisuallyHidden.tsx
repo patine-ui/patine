@@ -8,7 +8,7 @@ export interface VisuallyHiddenProps extends TextProps {
 }
 
 // Clipped to nothing rather than hidden, so screen readers still read it. `clip` keeps it out of sight in every browser.
-const HIDDEN: ViewStyle = {
+export const HIDDEN: ViewStyle = {
   position: 'absolute',
   width: 1,
   height: 1,

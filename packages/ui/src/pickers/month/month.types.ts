@@ -21,7 +21,7 @@ export interface MonthPickerProps extends ThemableProps {
   defaultValue?: Date;
   /** Called when the user changes the value; never when `value` changes from your code */
   onValueChange?: (month: Date) => void;
-  /** Month and year wheels, or a grid of months under the year. Default: the design's: wheels on iOS, the grid in brand, Material and on the web */
+  /** Month and year wheels, or a grid of months under the year. Default: 'grid' */
   display?: MonthDisplay;
   /** A BCP 47 language tag for names and formats, e.g. 'en-US'. Default: the device's */
   locale?: Locale;

@@ -3,9 +3,9 @@ import type { RefObject } from 'react';
 import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { ValueOf } from '@/core/core.types';
+import type { FocusGrid, Marker, RovingGroup, ValueOf } from '@/core/core.types';
 import type { FieldValueProps, SheetChromeProps, WithPickerField } from '@/overlays/sheet';
-import type { ACTIVE_TAB, CATEGORY_BAR_POSITION, EMOJI_CATEGORY, EMOJI_ROW_TYPE, EMOJI_SECTION } from './emoji.constants';
+import type { CATEGORY_BAR_POSITION, EMOJI_CATEGORY, EMOJI_ROW_TYPE, EMOJI_SECTION } from './emoji.constants';
 
 export type EmojiCategory = ValueOf<typeof EMOJI_CATEGORY>;
 
@@ -13,14 +13,6 @@ export type CategoryBarPosition = ValueOf<typeof CATEGORY_BAR_POSITION>;
 
 /** Where the bar ends up once `auto` is resolved. */
 export type CategoryBarSide = Exclude<CategoryBarPosition, typeof CATEGORY_BAR_POSITION.auto>;
-
-export type ActiveTab = ValueOf<typeof ACTIVE_TAB>;
-
-export interface EmojiDesign {
-  categoryBarPosition: CategoryBarSide;
-  activeTab: ActiveTab;
-  uppercaseSectionHeaders: boolean;
-}
 
 export interface Emoji {
   emoji: string;
@@ -72,13 +64,13 @@ export interface EmojiPickerProps extends ThemableProps {
   categories?: EmojiCategory[];
   /** Emoji characters to hide */
   exclude?: string[];
-  /** Hide emojis newer than this Emoji version (older Android can't render them). */
+  /** Hide emojis newer than this Emoji version: a font older than them draws empty boxes. Default: what the phone's own font draws, 16 in a browser */
   maxEmojiVersion?: number;
   searchable?: boolean;
   searchPlaceholder?: string;
   emptyText?: string;
   showCategoryBar?: boolean;
-  /** 'auto': at the bottom in the iOS and Material designs, like their emoji keyboards, and on top on the web. Default: 'auto' */
+  /** Over or under the grid; 'auto' is on top. Default: 'auto' */
   categoryBarPosition?: CategoryBarPosition;
   showSectionHeaders?: boolean;
   categoryLabels?: Partial<Record<EmojiSectionKey, string>>;
@@ -156,6 +148,7 @@ export interface EmojiGridOptions {
 }
 
 export interface EmojiCellProps {
+  grid: FocusGrid;
   emoji: Emoji;
   char: string;
   size: number;
@@ -226,6 +219,18 @@ export interface EmojiHeaderProps {
 export interface SkinToneMenuProps {
   tone: SkinTone;
   onSelect: (tone: SkinTone) => void;
+  theme: Theme;
+  slots?: SlotStyles<EmojiPickerSlot>;
+}
+
+export interface CategoryTabProps {
+  category: EmojiTabKey;
+  label: string;
+  icon: React.ReactNode;
+  selected: boolean;
+  marker: Marker;
+  roving: RovingGroup;
+  onPress: () => void;
   theme: Theme;
   slots?: SlotStyles<EmojiPickerSlot>;
 }

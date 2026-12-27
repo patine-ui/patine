@@ -1,14 +1,11 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { CardDesign } from './card.types';
+import type { CardLook } from './card.types';
 
-/**
- * iOS groups content on a filled surface without a border or shadow; Material and the web outline it. A pressable card rises
- * on hover: two steps up the shadow scale and 2pt up in brand and the web, one step in place in Material (its elevated
- * card's hover), and two steps in place on iOS, whose touch screens dim it on press instead.
- */
-export const CARD_DESIGN: Record<Design, CardDesign> = {
-  brand: { radius: 'lg', border: true, shadow: 'xs', hoverSteps: 2, hoverLift: 2, hoverTint: false },
-  ios: { radius: 'md', border: false, shadow: 'none', hoverSteps: 2, hoverLift: 0, hoverTint: true },
-  material: { radius: 'lg', border: true, shadow: 'none', hoverSteps: 1, hoverLift: 0, hoverTint: true },
-  web: { radius: 'md', border: true, shadow: 'xs', hoverSteps: 2, hoverLift: 2, hoverTint: false },
-};
+/** A hairline shows the card on a `background` and on a `surface` page. A pressable card rises on hover, two steps up the shadow scale. */
+export const CARD_LOOK: CardLook = { radius: 'lg', fill: 'background', shadow: 'xs', hoverSteps: 2 };
+
+/** How a pressable card answers: it rises, and a wide surface gives less than a button does. */
+export const CARD_FEEL = { rise: 3, lift: 0.004, give: 0.015 } as const;
+
+/** The bloom's radii, in the logo's proportions: the disc, then the arc around it. */
+export const BLOOM_DISC = 72;
+export const BLOOM_ARC = 86;

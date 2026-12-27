@@ -1,6 +1,6 @@
 import type { PlatformOSType } from 'react-native';
 
-import { PLATFORM } from '@/core/core.constants';
+import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import type { DistributiveOmit } from '@/core/core.types';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import type { Labels } from '@/core/theme/labels.types';
@@ -11,7 +11,6 @@ import {
   DISMISS_DISTANCE,
   DISMISS_HEIGHT_RATIO,
   DISMISS_VELOCITY,
-  DRAG_REACH,
   DRAG_START_DISTANCE,
   DROPDOWN_EDGE_MARGIN,
   DROPDOWN_GAP,
@@ -25,7 +24,6 @@ import {
   SHEET_MAX_WIDTH,
   SHEET_PRESENTATION,
   SHEET_SNAP,
-  SNAP_TOLERANCE,
 } from './sheet.constants';
 import type {
   AnchorRect,
@@ -42,17 +40,23 @@ import type {
   SheetSnap,
 } from './sheet.types';
 
+/** A backdrop is a screen reader's way to close on phones; on the web the overlay's `CloseStop` is, and the backdrop goes unnamed. */
+export const backdropRole = (label: string) => (IS_WEB ? null : ({ role: 'button', 'aria-label': label } as const));
+
 /** `height` is px, or a fraction of the window when <= 1. */
 export const resolveSheetHeight = (height: number | undefined, windowHeight: number) =>
   height === undefined ? undefined : height <= 1 ? windowHeight * height : height;
 
 export const isVerticalDrag = (dx: number, dy: number) => Math.abs(dy) > DRAG_START_DISTANCE && Math.abs(dy) > Math.abs(dx);
 
-export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) =>
-  dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
+export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) => {
+  'worklet';
+  return dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
+};
 
-/** Above `base` the sheet grows (up to `max`); below it, it's pulled down towards closing. */
+/** Above `base` the sheet grows (up to `max`); below it, it's pulled down toward closing. */
 export const getDragFrame = (startHeight: number, dy: number, base: number, max: number, canClose: boolean): SheetDragFrame => {
+  'worklet';
   const height = startHeight - dy;
   return {
     height: clamp(height, base, Math.max(max, base)),
@@ -61,6 +65,7 @@ export const getDragFrame = (startHeight: number, dy: number, base: number, max:
 };
 
 export const getReleaseTarget = (frame: SheetDragFrame, vy: number, base: number, max: number, canClose: boolean): SheetSnap => {
+  'worklet';
   if (frame.offset > 0) return canClose && shouldDismiss(frame.offset, vy, base) ? SHEET_SNAP.close : SHEET_SNAP.base;
   if (max <= base) return SHEET_SNAP.base;
   if (vy < -EXPAND_FLICK_VELOCITY) return SHEET_SNAP.expanded;
@@ -68,27 +73,18 @@ export const getReleaseTarget = (frame: SheetDragFrame, vy: number, base: number
   return frame.height - base > (max - base) / 2 ? SHEET_SNAP.expanded : SHEET_SNAP.base;
 };
 
-/** Where the drag area rests for each snap. With swipe to close it rests `DRAG_REACH` down, so it can scroll the sheet away. */
-export const getDragStops = (base: number, expandedHeight: number, expandable: boolean, swipeToClose: boolean): SheetDragStops => {
-  const rest = swipeToClose ? DRAG_REACH : 0;
-  return {
-    close: rest - base,
-    base: rest,
-    expanded: rest + (expandable ? Math.max(0, expandedHeight - base) : 0),
-  };
+/** How far down from its place the sheet is for a drag frame: negative above it. */
+export const toDragShift = (frame: SheetDragFrame, base: number) => {
+  'worklet';
+  return frame.offset - (frame.height - base);
 };
 
-/** The drag area's snap points, without the close stop when it can't close (it's then below the content). */
-export const getSnapOffsets = ({ close, base, expanded }: SheetDragStops) =>
-  [close, base, expanded].filter((offset, i, all) => offset >= 0 && all.indexOf(offset) === i);
-
-/** The snap a drag area has come to rest on, or null while it's still on its way. Anywhere past the close stop is closed. */
-export const getSettledSnap = (offset: number, stops: SheetDragStops): SheetSnap | null => {
-  if (offset <= stops.close + SNAP_TOLERANCE) return SHEET_SNAP.close;
-  if (stops.expanded > stops.base && Math.abs(offset - stops.expanded) < SNAP_TOLERANCE) return SHEET_SNAP.expanded;
-  if (Math.abs(offset - stops.base) < SNAP_TOLERANCE) return SHEET_SNAP.base;
-  return null;
-};
+/** Where the sheet settles for each snap that keeps it open, down from its place. */
+export const getDragStops = (base: number, max: number): SheetDragStops => ({
+  base: 0,
+  // Not -0.
+  expanded: Math.min(0, base - max) || 0,
+});
 
 /** Wheel up expands, wheel down collapses an expanded sheet or closes one at its base height. */
 export const getWheelTarget = (deltaY: number, expanded: boolean, expandable: boolean, canClose: boolean): SheetSnap | null => {
@@ -173,13 +169,12 @@ export const getDropdownFrame = (
 };
 
 type FieldPropKey = (typeof FIELD_PROP_KEYS)[number];
-type SharedFieldPropKey = 'theme' | 'design' | 'styles';
+type SharedFieldPropKey = 'theme' | 'styles';
 
-/** Splits a `*PickerField`'s props into the field's and its sheet's; both get `theme`, `design` and `styles`. */
+/** Splits a `*PickerField`'s props into the field's and its sheet's; both get `theme` and `styles`. */
 export const splitFieldProps = <P extends PickerFieldBaseProps<string>>(props: P) => {
   const field: Partial<Record<FieldPropKey | SharedFieldPropKey, unknown>> = {
     theme: props.theme,
-    design: props.design,
     styles: props.styles,
   };
   const sheet: Record<string, unknown> = { ...(props as object) };
@@ -195,17 +190,11 @@ export const splitFieldProps = <P extends PickerFieldBaseProps<string>>(props: P
   };
 };
 
-/**
- * Where a raised floating label moves from its resting place, centred in the field: up onto the top border, and left so it
- * still starts at the same edge once scaled down (it scales around its centre).
- */
-export const getFloatingLabelShift = (boxHeight: number, textWidth: number, scale: number, borderWidth: number) => ({
-  x: (-textWidth * (1 - scale)) / 2,
-  y: -(boxHeight + borderWidth) / 2,
-});
-
 /** The line under a field: the `error` message, or the helper text while there's none. */
 export const getFieldMessage = (error?: FieldError, helperText?: string) => (typeof error === 'string' && error ? error : helperText);
+
+/** The id of a field's message, for `aria-describedby`. An error's ends in `-error`, so a form can find its first one. */
+export const getMessageId = (fieldId: string, error?: FieldError) => `${fieldId}-${error ? 'error' : 'help'}`;
 
 /** What a screen reader says on a field: its name and whether it's required, then its value and error. */
 export const getFieldAccessibility = (
@@ -219,6 +208,9 @@ export const getFieldAccessibility = (
   };
 };
 
+/** Says what a field opens. A React Native Web prop, missing from React Native's types; phones have no word for it. */
+export const popupProps = (popup: 'dialog' | 'listbox') => (IS_WEB ? { 'aria-haspopup': popup } : null);
+
 /** The sheet's height: the expanded height while expanded, else its own height up to `maxHeight`. */
 export const getSheetBox = (expanded: boolean, expandedPx: number, maxHeight: number, height: number | undefined) => ({
   maxHeight: expanded ? expandedPx : maxHeight,
@@ -227,6 +219,9 @@ export const getSheetBox = (expanded: boolean, expandedPx: number, maxHeight: nu
 
 /** Room under a sheet's content for the home indicator. */
 export const getBottomInset = (inset: number) => ({ paddingBottom: inset });
+
+/** Keeps the content off the part of the sheet that hangs below the window. */
+export const getSnapCut = (cut: number) => ({ marginBottom: cut });
 
 /** A plain height, from a measured or computed number. */
 export const getHeight = (height: number) => ({ height });
@@ -238,3 +233,12 @@ export const getRectBox = (rect: { x: number; y: number; width: number; height: 
   width: rect.width,
   height: rect.height,
 });
+
+/** Which edges a scroller's content goes on past. Under a point is rounding, and so is a bounce beyond the end. */
+export const getHiddenEdges = (offset: number, box: number, content: number) => {
+  const room = content - box;
+  return {
+    above: Math.min(offset, room) >= 1,
+    below: room - offset >= 1,
+  };
+};

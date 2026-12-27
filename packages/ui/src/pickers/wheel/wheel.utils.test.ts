@@ -4,6 +4,7 @@ import {
   firstItemValue,
   getItemLabel,
   getLoopLayout,
+  getLtrRun,
   getRowFrames,
   getSettleResult,
   isNumericWheel,
@@ -11,6 +12,7 @@ import {
   normalizeItem,
   offsetToIndex,
   resolveSeparator,
+  stepEnabled,
   toOddCount,
   wrapIndex,
 } from './wheel.utils';
@@ -51,6 +53,26 @@ describe('toOddCount / wrapIndex / offsetToIndex', () => {
     expect(offsetToIndex(61, H, 10)).toBe(2);
     expect(offsetToIndex(-30, H, 10)).toBe(0);
     expect(offsetToIndex(9999, H, 10)).toBe(9);
+  });
+});
+
+describe('stepEnabled', () => {
+  const items = [{ disabled: true }, {}, { disabled: true }, { disabled: true }, {}];
+  it('crosses disabled rows, both ways', () => {
+    expect(stepEnabled(items, 1, 1, false)).toBe(4);
+    expect(stepEnabled(items, 4, -1, false)).toBe(1);
+  });
+  it('takes a long step as far as it can', () => {
+    expect(stepEnabled([{}, {}, {}, { disabled: true }], 0, 5, false)).toBe(2);
+  });
+  it('stays where it is with nothing to reach', () => {
+    expect(stepEnabled(items, 1, -1, false)).toBe(1);
+    expect(stepEnabled(items, 4, 1, false)).toBe(4);
+    expect(stepEnabled([{ disabled: true }, { disabled: true }], 1, 1, true)).toBe(1);
+  });
+  it('goes round a loop', () => {
+    expect(stepEnabled(items, 9, 1, true)).toBe(11);
+    expect(stepEnabled(items, 6, -1, true)).toBe(4);
   });
 });
 
@@ -156,6 +178,15 @@ describe('getRowFrames', () => {
     expect(translateY?.[2]).toBeCloseTo(-(translateY?.[4] ?? 0));
     expect(rotateX?.[2]).toBe('-20deg');
     expect(rotateX?.[4]).toBe('20deg');
+  });
+});
+
+describe('getLtrRun', () => {
+  it('is the columns that stay left to right, wherever they stand', () => {
+    const clock = { ltr: true };
+    expect(getLtrRun([{}, clock, clock, {}])).toEqual([1, 3]);
+    expect(getLtrRun([clock, clock])).toEqual([0, 2]);
+    expect(getLtrRun([{}, {}])).toEqual([0, 0]);
   });
 });
 

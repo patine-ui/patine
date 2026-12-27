@@ -9,7 +9,7 @@ export interface SignaturePoint {
   y: number;
 }
 
-/** One pen-down-to-pen-up line, in points from the pad's top left. */
+/** One pen-down-to-pen-up line, in points from the drawing's top left. */
 export type SignatureStroke = readonly SignaturePoint[];
 
 export interface SignaturePadProps extends ThemableProps {
@@ -17,20 +17,22 @@ export interface SignaturePadProps extends ThemableProps {
   value?: readonly SignatureStroke[];
   /** The value at first, when it keeps its own state */
   defaultValue?: readonly SignatureStroke[];
-  /** A stroke is finished, or the pad is cleared. Not called when you change `value` */
+  /** A stroke is finished, taken back, or the pad is cleared. Not called when you change `value` */
   onValueChange?: (strokes: SignatureStroke[]) => void;
   /** The pen touches down: e.g. stop a ScrollView around it from scrolling */
   onBegin?: () => void;
   /** The pen lifts */
   onEnd?: () => void;
-  /** Default: the theme's text colour */
+  /** Default: the theme's text color */
   strokeColor?: string;
-  /** Default: 3 */
+  /** The line at an easy pace, in points: it's thicker where the pen is slow and thinner where it's fast. Default: 3 */
   strokeWidth?: number;
-  /** Default: 200 */
+  /** The drawing's height; the row of buttons is under it. Default: 200 */
   height?: number;
-  /** A Clear button in the corner once something's drawn. Default: true */
+  /** A Clear button under the drawing, for once something's drawn. Default: true */
   showClear?: boolean;
+  /** An Undo button beside it, which takes back the last stroke. Default: true */
+  showUndo?: boolean;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
   /** Its built-in text, for translation */
@@ -40,11 +42,17 @@ export interface SignaturePadProps extends ThemableProps {
   testID?: string;
 }
 
-export interface SignatureDesign {
+export interface SignatureLook {
   fill: keyof Theme['colors'];
-  border: 'dashed' | 'solid' | 'none';
   borderColor: keyof Theme['colors'];
   radius: keyof Theme['radius'];
+}
+
+/** A short piece of ink: a line with round ends, as thick as the pen was slow. */
+export interface InkLine {
+  from: SignaturePoint;
+  to: SignaturePoint;
+  width: number;
 }
 
 /** A drawn segment: a rounded bar from one point to the next. */

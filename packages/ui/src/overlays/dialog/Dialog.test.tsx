@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -44,6 +45,19 @@ describe('Dialog', () => {
   });
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('tells a screen reader that the trigger opens a dialog', async () => {
+    await render(<Example />);
+    const trigger = screen.getByRole('button', { name: 'Edit profile' });
+    expect(trigger.props['aria-haspopup']).toBe('dialog');
+    expect(trigger).toBeCollapsed();
+  });
+
+  // Its keyboard animation resets the opacity of a card it moves mid-fade, and the dialog stays invisible (iOS).
+  it('fades outside the keyboard-avoiding view, never on the card', async () => {
+    await render(<Example defaultOpen />);
+    expect(StyleSheet.flatten(screen.getByTestId('dialog').props.style)).not.toHaveProperty('opacity');
   });
 
   it('opens from its trigger and closes from DialogClose when uncontrolled', async () => {

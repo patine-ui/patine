@@ -17,6 +17,8 @@ export const PLAYGROUND = {
   list: 'list',
   header: 'header',
   progress: 'progress',
+  progressCircle: 'progressCircle',
+  spinner: 'spinner',
   emptyState: 'emptyState',
   messageBubble: 'messageBubble',
   datePicker: 'datePicker',
@@ -62,6 +64,7 @@ export const PLAYGROUND = {
   menu: 'menu',
   textField: 'textField',
   textArea: 'textArea',
+  tagInput: 'tagInput',
   dialog: 'dialog',
   alertDialog: 'alertDialog',
   popover: 'popover',
@@ -87,6 +90,7 @@ export const PLAYGROUND = {
   stepper: 'stepper',
   searchField: 'searchField',
   checkboxGroup: 'checkboxGroup',
+  appShell: 'appShell',
   breadcrumbs: 'breadcrumbs',
   pagination: 'pagination',
   bottomTabBar: 'bottomTabBar',
@@ -100,6 +104,8 @@ export const PLAYGROUND = {
   copyButton: 'copyButton',
   image: 'image',
   typingIndicator: 'typingIndicator',
+  toolCall: 'toolCall',
+  chatStatus: 'chatStatus',
   suggestionChips: 'suggestionChips',
 } as const;
 
@@ -142,6 +148,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     pages: [
       { doc: 'components/text-field', label: 'TextField', playgrounds: [PLAYGROUND.textField] },
       { doc: 'components/text-area', label: 'TextArea', playgrounds: [PLAYGROUND.textArea] },
+      { doc: 'components/tags', label: 'TagInput', playgrounds: [PLAYGROUND.tagInput] },
       { doc: 'components/search-field', label: 'SearchField', playgrounds: [PLAYGROUND.searchField] },
       { doc: 'components/number-field', label: 'NumberField & Stepper', playgrounds: [PLAYGROUND.numberField, PLAYGROUND.stepper] },
       { doc: 'components/phone-field', label: 'PhoneField', playgrounds: [PLAYGROUND.phoneField] },
@@ -242,6 +249,7 @@ export const CATALOG: readonly CatalogEntry[] = [
     label: 'Navigation',
     icon: 'compass',
     pages: [
+      { doc: 'components/appshell', label: 'AppShell', playgrounds: [PLAYGROUND.appShell] },
       { doc: 'components/header', label: 'Header', playgrounds: [PLAYGROUND.header] },
       { doc: 'components/tabs', label: 'Tabs', playgrounds: [PLAYGROUND.tabs] },
       { doc: 'components/bottom-tab-bar', label: 'BottomTabBar & NavigationRail', playgrounds: [PLAYGROUND.bottomTabBar] },
@@ -284,7 +292,8 @@ export const CATALOG: readonly CatalogEntry[] = [
     pages: [
       { doc: 'components/alert', label: 'Alert', playgrounds: [PLAYGROUND.alert] },
       { doc: 'components/toast', label: 'Toast', playgrounds: [PLAYGROUND.toast] },
-      { doc: 'components/progress', label: 'Progress & Spinner', playgrounds: [PLAYGROUND.progress] },
+      { doc: 'components/progress', label: 'Progress', playgrounds: [PLAYGROUND.progress, PLAYGROUND.progressCircle] },
+      { doc: 'components/spinner', label: 'Spinner', playgrounds: [PLAYGROUND.spinner] },
       { doc: 'components/skeleton', label: 'Skeleton', playgrounds: [PLAYGROUND.skeleton] },
       { doc: 'components/empty-state', label: 'EmptyState', playgrounds: [PLAYGROUND.emptyState] },
     ],
@@ -296,8 +305,9 @@ export const CATALOG: readonly CatalogEntry[] = [
       {
         doc: 'components/chat',
         label: 'Chat: bubbles, composer, typing, suggestions',
-        playgrounds: [PLAYGROUND.messageBubble, PLAYGROUND.typingIndicator, PLAYGROUND.suggestionChips],
+        playgrounds: [PLAYGROUND.messageBubble, PLAYGROUND.chatStatus, PLAYGROUND.typingIndicator, PLAYGROUND.suggestionChips],
       },
+      { doc: 'components/tool-call', label: 'ToolCall', playgrounds: [PLAYGROUND.toolCall] },
     ],
   },
 ];

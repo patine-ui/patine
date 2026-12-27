@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { ChoiceList } from './ChoiceList';
 import type { ChoiceItem } from './segmented.types';
 
@@ -19,13 +20,6 @@ describe('ChoiceList', () => {
     expect(screen.getByLabelText('Range').props.accessibilityState).toMatchObject({ checked: true });
     await fireEvent.press(screen.getByLabelText('Multiple'));
     expect(onValueChange).toHaveBeenCalledWith('multiple', items[2]);
-  });
-
-  it('checks the chosen segment in Material, with no sliding thumb', async () => {
-    await render(<ChoiceList items={items} value="range" onValueChange={jest.fn()} design="material" />);
-    expect(screen.getAllByText('✓')).toHaveLength(1);
-    await render(<ChoiceList items={items} value="range" onValueChange={jest.fn()} design="ios" />);
-    expect(screen.queryByText('✓')).toBeNull();
   });
 
   it('puts the icon on the chosen side of the label', async () => {
@@ -50,7 +44,6 @@ describe('ChoiceList', () => {
           { label: 'Week', value: 'week', icon },
         ]}
         value="week"
-        design="ios"
       />
     );
     expect(screen.getByText('on')).toBeTruthy();
@@ -121,6 +114,20 @@ describe('ChoiceList', () => {
     expect(screen.getByLabelText('Scroll left')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Scroll right'));
     expect(screen.queryByLabelText('Scroll right')).toBeNull();
+    scrollTo.mockRestore();
+  });
+
+  it('starts at the right end in a right-to-left provider, so only the left side hides items', async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+    await render(
+      <PatineProvider dir="rtl">
+        <ChoiceList items={items} testID="list" showArrows arrowPosition="overlay" />
+      </PatineProvider>
+    );
+    await measure();
+    expect(screen.queryByLabelText('Scroll right')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Scroll left'));
+    expect(screen.getByLabelText('Scroll right')).toBeTruthy();
     scrollTo.mockRestore();
   });
 

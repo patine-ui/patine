@@ -1,7 +1,8 @@
-import { Linking, Text } from 'react-native';
+import { Linking, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { lightTheme } from '@/core/theme/theme.constants';
 import { CopyButton } from './CopyButton';
 import { Fab } from './Fab';
 import { Link } from './Link';
@@ -24,7 +25,35 @@ describe('Link', () => {
     );
     await fireEvent.press(screen.getByRole('link'), { isDefaultPrevented: () => false });
     expect(onPress).toHaveBeenCalled();
-    expect(screen.getByRole('link')).toHaveTextContent('Status ↗');
+    expect(screen.getByRole('link')).toHaveTextContent('Status ↗\uFE0E');
+  });
+});
+
+describe('Link’s ink', () => {
+  const look = () => StyleSheet.flatten(screen.getByRole('link').props.style);
+
+  it('is the text’s own, with a quiet underline, and takes the accent when asked', async () => {
+    const { rerender } = await render(<Link href="https://patine.dev">Terms</Link>);
+    expect(look()).toMatchObject({
+      color: lightTheme.colors.text,
+      textDecorationLine: 'underline',
+      textDecorationColor: lightTheme.colors.outline,
+    });
+    await rerender(
+      <Link href="https://patine.dev" color="primary" underline="none">
+        Terms
+      </Link>
+    );
+    expect(look().color).toBe(lightTheme.colors.primary);
+    expect(look().textDecorationLine).toBeUndefined();
+  });
+
+  it('steps back while held', async () => {
+    await render(<Link onPress={jest.fn()}>Terms</Link>);
+    await fireEvent(screen.getByRole('link'), 'pressIn');
+    expect(look().color).toBe(lightTheme.colors.textSecondary);
+    await fireEvent(screen.getByRole('link'), 'pressOut');
+    expect(look().color).toBe(lightTheme.colors.text);
   });
 });
 
@@ -37,6 +66,12 @@ describe('Fab', () => {
     await fireEvent.press(fab);
     expect(onPress).toHaveBeenCalled();
   });
+
+  it('answers a press by moving, not with a tint that its strong fill would hide', async () => {
+    await render(<Fab icon={<Text>+</Text>} aria-label="New message" onPress={() => {}} />);
+    const fab = screen.getByRole('button', { name: 'New message' });
+    expect(StyleSheet.flatten(fab.props.style).transform).toEqual([{ translateY: -0 }, { scale: 1 }]);
+  });
 });
 
 describe('CopyButton', () => {
@@ -48,5 +83,18 @@ describe('CopyButton', () => {
     });
     expect(onCopy).toHaveBeenCalledWith('sk_test_123');
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
+  });
+
+  it('says nothing when the copy was refused, or there is no clipboard', async () => {
+    const press = () =>
+      act(async () => {
+        fireEvent.press(screen.getByRole('button', { name: 'Copy' }));
+      });
+    const { rerender } = await render(<CopyButton value="a" onCopy={() => Promise.reject(new Error('denied'))} />);
+    await press();
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+    await rerender(<CopyButton value="a" />);
+    await press();
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
   });
 });

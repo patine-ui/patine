@@ -15,7 +15,7 @@ const ALIGN = [
 ];
 
 describe('ToggleButton', () => {
-  it('flips its pressed state and tints when pressed', async () => {
+  it('flips its pressed state and fills when pressed', async () => {
     const onPressedChange = jest.fn();
     await render(<ToggleButton onPressedChange={onPressedChange}>Bold</ToggleButton>);
     const button = screen.getByRole('button', { name: 'Bold' });
@@ -23,9 +23,7 @@ describe('ToggleButton', () => {
     await fireEvent.press(button);
     expect(onPressedChange).toHaveBeenCalledWith(true);
     expect(screen.getByRole('button', { name: 'Bold' }).props['aria-pressed']).toBe(true);
-    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Bold' }).props.style).backgroundColor).toBe(
-      lightTheme.colors.primaryMuted
-    );
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Bold' }).props.style).backgroundColor).toBe(lightTheme.colors.ripple);
   });
 
   it('does not call onPressedChange when `pressed` changes from outside', async () => {

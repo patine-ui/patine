@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { CarouselDesign } from './carousel.types';
+import type { CarouselLook } from './carousel.types';
 
 export const ORIENTATION = {
   horizontal: 'horizontal',
@@ -17,26 +16,18 @@ export const AUTOPLAY_MS = 4000;
 /** A scroll that stops sending events for this long has come to rest (the web has no momentum-end event). */
 export const SETTLE_MS = 120;
 
-/**
- * iOS: UIPageControl's 7pt dots, the current one in the text colour and the rest faded. Material 3: an 8dp row with the
- * current page a primary pill. The web: plain 8px dots, the current one primary. Brand: a primary pill sliding over soft dots.
- * Arrows: round buttons over the edges; outlined on the web and brand, tonal in Material, a frosted fill on iOS.
- */
-export const CAROUSEL_DESIGN: Record<Design, CarouselDesign> = {
-  brand: {
-    indicator: { dot: 8, slot: 16, activeWidth: 20, activeColor: 'primary', inactiveColor: 'border', inactiveOpacity: 1 },
-    arrow: { size: 40, fill: 'background', border: true, radius: 'full' },
-  },
-  ios: {
-    indicator: { dot: 7, slot: 16, activeWidth: 7, activeColor: 'text', inactiveColor: 'text', inactiveOpacity: 0.3 },
-    arrow: { size: 36, fill: 'surface', border: false, radius: 'full' },
-  },
-  material: {
-    indicator: { dot: 8, slot: 16, activeWidth: 16, activeColor: 'primary', inactiveColor: 'outline', inactiveOpacity: 0.6 },
-    arrow: { size: 40, fill: 'primaryMuted', border: false, radius: 'full' },
-  },
-  web: {
-    indicator: { dot: 8, slot: 18, activeWidth: 8, activeColor: 'primary', inactiveColor: 'border', inactiveOpacity: 1 },
-    arrow: { size: 36, fill: 'background', border: true, radius: 'full' },
-  },
+/** A primary pill sliding over soft dots, and round outlined arrows over the edges. */
+export const CAROUSEL_LOOK: CarouselLook = {
+  indicator: { dot: 8, slot: 16, activeWidth: 16, activeColor: 'primary', inactiveColor: 'border' },
+  arrow: { size: 44, fill: 'background', radius: 'full', shadow: 'sm' },
+  lean: 6,
 };
+
+/** A dot swells under a mouse, since a tint would draw the box around it. */
+export const DOT_FEEL = { rise: 0, lift: 0.3, give: 0.15 } as const;
+
+/** Faster than this, in points per ms, a slide let go of goes on to the next one, however far it was dragged. */
+export const FLING_SPEED = 0.3;
+
+/** Outer loop copies are only there to scroll into: screen readers skip them. */
+export const HIDDEN_COPY = { 'aria-hidden': true };

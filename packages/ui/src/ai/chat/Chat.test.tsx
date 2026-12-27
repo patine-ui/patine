@@ -47,6 +47,12 @@ describe('MessageBubble', () => {
 });
 
 describe('ChatComposer', () => {
+  it('styles its parts', async () => {
+    await render(<ChatComposer onSend={jest.fn()} styles={{ input: { fontSize: 14 }, button: { width: 36 } }} />);
+    expect(screen.getByLabelText('Message')).toHaveStyle({ fontSize: 14 });
+    expect(screen.getByRole('button', { name: 'Send' })).toHaveStyle({ width: 36 });
+  });
+
   it('sends the trimmed text and clears', async () => {
     const onSend = jest.fn();
     await render(<ChatComposer onSend={onSend} />);

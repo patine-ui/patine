@@ -28,7 +28,7 @@ const BenchmarkApp = () => {
 
   return (
     <GestureHandlerRootView style={styles.flex}>
-      <PatineProvider design="material">
+      <PatineProvider>
         <View style={styles.root}>
           <Text style={styles.status} testID="status">
             load {load}ms · JS {fps} fps · {scenario} · {sheetScenario}

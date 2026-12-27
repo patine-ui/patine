@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { clampDate, startOfMonth } from '@/core/utils/date.utils';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
@@ -14,13 +13,11 @@ export const MonthPickerSheet = ({
   showCancel,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   value,
   onConfirm,
   ...rest
 }: MonthPickerSheetProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const [draft, setDraft] = useDraft(startOfMonth(clampDate(value ?? new Date(), rest.minDate, rest.maxDate)), visible, {
     commit: onConfirm,

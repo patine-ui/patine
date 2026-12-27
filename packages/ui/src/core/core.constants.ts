@@ -1,8 +1,5 @@
 import { type KeyboardAvoidingViewProps, Platform, type PlatformOSType, type TextStyle } from 'react-native';
 
-import type { PressFeedback, SearchDesign } from './core.types';
-import type { Design } from './theme/theme.types';
-
 /** The `Platform.OS` values pickers tell apart. Anything else (windows, macos) behaves like native. */
 export const PLATFORM = {
   ios: 'ios',
@@ -15,24 +12,35 @@ export const SHOWS_SCROLL_INDICATOR = Platform.select({ web: false, default: tru
 
 export const IS_WEB = Platform.OS === PLATFORM.web;
 
-/** Android pads custom fonts for accents above the line, which pushes labels off-centre in buttons. */
+/** What it runs on, for what the system itself draws, not for behavior (`usePlatform`). `version` is an API level on Android and "18.4" on iOS. */
+export const SYSTEM = { os: Platform.OS, version: String(Platform.Version ?? '') } as const;
+
+/** Android pads custom fonts for accents above the line, which pushes labels off-center in buttons. */
 export const FONT_PADDING: TextStyle = Platform.OS === PLATFORM.android ? { includeFontPadding: false } : {};
 
-/** iOS lifts a modal's content above the keyboard with padding; Android resizes the window itself. */
-export const KEYBOARD_AVOID_BEHAVIOR: KeyboardAvoidingViewProps['behavior'] = Platform.OS === PLATFORM.ios ? 'padding' : undefined;
+/**
+ * Padding lifts a modal's content above the keyboard, by as much as the keyboard covers: nothing where Android has made the window
+ * smaller by itself, which it doesn't do edge to edge. Browsers move the page themselves.
+ */
+export const KEYBOARD_AVOID_BEHAVIOR: KeyboardAvoidingViewProps['behavior'] = IS_WEB ? undefined : 'padding';
+
+/** The system's fixed-width font, for a theme with no `mono` font of its own. */
+export const SYSTEM_MONO = Platform.select({
+  ios: 'Menlo',
+  android: 'monospace',
+  default: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+});
 
 export const PICKER_DISPLAY = {
   calendar: 'calendar',
   wheel: 'wheel',
 } as const;
 
-/** A text field can't hold the hover tint as a child view, so an inset shadow this wide paints it over the background, under the text. */
-export const HOVER_FILL_SPREAD = 999;
+/** What eases on the web as a control changes state: a toggle pressed, a button that takes another variant. */
+export const COLOR_CHANGES = 'background-color, border-color, color';
 
-export const CHECK_MARK = '✓';
-
-/** The drawn chevron of Accordion, Collapsible and tree rows: its arm length and stroke, in points. */
-export const DISCLOSURE_CHEVRON = { size: 8, stroke: 1.75 } as const;
+/** The drawn chevron of Accordion, Collapsible and tree rows: its arm length and stroke, and how far it dips under a mouse, in points. */
+export const DISCLOSURE_CHEVRON = { size: 8, stroke: 1.75, dip: 2 } as const;
 /** The drawn ✕ of close and clear buttons: the square it fills, per size, and its stroke. Drawn, so every font shows the same mark. */
 export const CLOSE_MARK = { sm: 9, md: 11, stroke: 1.6 } as const;
 
@@ -49,70 +57,19 @@ export const ICON_POSITION = {
   none: 'none',
 } as const;
 
-export const PRESS_FEEDBACK = {
-  ripple: 'ripple',
-  highlight: 'highlight',
-} as const;
+/** How far a button shrinks while held (`pressScale` on Touchable). */
+export const PRESS_SCALE = 0.97;
 
-/** Material ripples from the touch point; iOS and the web dim what's pressed while it's held. */
-export const PRESS_FEEDBACK_DESIGN: Record<Design, PressFeedback> = {
-  brand: PRESS_FEEDBACK.highlight,
-  ios: PRESS_FEEDBACK.highlight,
-  material: PRESS_FEEDBACK.ripple,
-  web: PRESS_FEEDBACK.highlight,
-};
-
-/** How far a button shrinks while held (`pressScale` on Touchable). Material answers with its ripple instead, so it stays put. */
-export const PRESS_SCALE_DESIGN: Record<Design, number> = {
-  brand: 0.97,
-  ios: 0.97,
-  material: 1,
-  web: 0.98,
-};
-
-/** iOS: a short gray search bar. Material: the taller pill of its search bar. The web: an outlined input with a focus ring. */
-export const SEARCH_DESIGN: Record<Design, SearchDesign> = {
-  brand: {
-    height: 44,
-    radius: 'md',
-    outlined: true,
-    focusRing: true,
-    iconInset: 'md',
-  },
-  ios: {
-    height: 36,
-    radius: 'md',
-    outlined: false,
-    focusRing: false,
-    iconInset: 'sm',
-  },
-  material: {
-    height: 48,
-    radius: 'full',
-    outlined: false,
-    focusRing: false,
-    iconInset: 'lg',
-  },
-  web: {
-    height: 38,
-    radius: 'md',
-    outlined: true,
-    focusRing: true,
-    iconInset: 'md',
-  },
-};
-
+/** The search field's height, in points. */
+export const SEARCH_HEIGHT = 44;
 export const SEARCH_ICON_SIZE = 16;
 
-/** A `feedbackColor` layer's strength on hover and while held: Material's state layers, a touch stronger so they read on dark fills. Press adds to hover while held. */
+/** A `feedbackColor` layer's strength on hover and while held, strong enough to read on dark fills. Press adds to hover while held. */
 export const TINT_HOVER_OPACITY = 0.12;
 export const TINT_PRESS_OPACITY = 0.14;
 
-/** The ripple grows over this multiple of the theme's animation duration, and fades out over the other. */
-export const RIPPLE_GROW_RATIO = 1.5;
-export const RIPPLE_FADE_RATIO = 1.25;
-/** On a quick tap the ripple still spreads this far through its growth before it starts fading. */
-export const RIPPLE_MIN_VISIBLE_RATIO = 0.6;
+/** A finger that has held still this long, in ms, lets go with no speed. */
+export const REST_MS = 100;
 
 export const SWIPE = {
   /** Horizontal travel before a pager claims the gesture */
@@ -127,5 +84,5 @@ export const SWIPE = {
 /** How far (px) a new page slides in from. */
 export const SLIDE_DISTANCE = 40;
 
-/** iOS's slider knob: white on any colour, with the theme's `sm` shadow. */
+/** iOS's slider knob: white on any color, with the theme's `sm` shadow. */
 export const KNOB_SIZE = 28;

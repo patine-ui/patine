@@ -18,8 +18,8 @@ export interface TextFieldBaseProps
     ThemableProps,
     FieldStatusProps {
   /**
-   * Above the field, or inside it in Material until it's focused or filled. Screen readers read it as the field's name. A node
-   * (a label with an info tooltip or a tag) is drawn as is, above the field; its words name the field, or set `aria-label`
+   * Above the field. Screen readers read it as the field's name. A node
+   * (a label with an info tooltip or a tag) is drawn as is; its words name the field, or set `aria-label`
    */
   label?: React.ReactNode;
   /** Which way the typed text runs, aligned to its start: 'ltr' for a phone, e-mail or ID field in a right-to-left app. Default: the layout's */
@@ -75,8 +75,8 @@ export interface TextAreaProps extends TextFieldBaseProps {
 export type FieldInputProps = TextFieldProps & Pick<TextAreaProps, 'rows' | 'minRows' | 'maxRows' | 'onSubmit'> & { multiline?: boolean };
 
 export interface FieldButtonProps {
-  /** A word in the primary color, such as Show. Leave it out for the clear button's drawn ✕ in the secondary color */
-  label?: string;
+  /** A word in the primary color, such as Show */
+  label: string;
   spokenLabel: string;
   onPress: () => void;
   theme: Theme;
@@ -96,7 +96,7 @@ export interface SearchFieldProps
   onSubmit?: (text: string) => void;
   /** Shows a Cancel button beside the field while it has focus, as iOS search bars do. It clears the text, closes the keyboard, then calls this */
   onCancel?: () => void;
-  /** Default: 'Search' */
+  /** Default: the provider's `labels.searchField.placeholder`, 'Search' */
   placeholder?: string;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;

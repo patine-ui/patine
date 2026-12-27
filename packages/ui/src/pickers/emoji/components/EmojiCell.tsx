@@ -1,24 +1,21 @@
 import { memo } from 'react';
 
+import { GridCell } from '@/core/components/GridCell';
 import { Text } from '@/core/primitives/Text';
-import { Touchable } from '@/core/primitives/Touchable';
-import { fontSizeOf } from '@/core/utils/style.utils';
-import { styles } from '@/pickers/emoji/emoji.styles';
+import { fontSizeOf, squareOf } from '@/core/utils/style.utils';
+import { EMOJI_FEEL } from '@/pickers/emoji/emoji.constants';
+import { styles, themed } from '@/pickers/emoji/emoji.styles';
 import type { EmojiCellProps } from '@/pickers/emoji/emoji.types';
 
-export const EmojiCell = memo(({ emoji, char, size, fontSize, renderEmoji, onSelect, onLongPress, theme, slots }: EmojiCellProps) => (
-  <Touchable
+export const EmojiCell = memo(({ grid, emoji, char, size, fontSize, renderEmoji, onSelect, onLongPress, theme, slots }: EmojiCellProps) => (
+  <GridCell
+    grid={grid}
     theme={theme}
+    pressFeel={EMOJI_FEEL}
     onPress={() => onSelect(emoji, char)}
     onLongPress={onLongPress && (() => onLongPress(emoji))}
-    role="button"
     aria-label={emoji.name}
-    style={({ pressed }) => [
-      styles.cell,
-      { width: size, height: size, borderRadius: theme.radius.sm },
-      pressed && styles.cellPressed,
-      slots?.emojiCell,
-    ]}
+    style={[styles.cell, squareOf(size), themed(theme).cell, slots?.emojiCell]}
   >
     {renderEmoji ? (
       renderEmoji(char, emoji, fontSize)
@@ -27,5 +24,5 @@ export const EmojiCell = memo(({ emoji, char, size, fontSize, renderEmoji, onSel
         {char}
       </Text>
     )}
-  </Touchable>
+  </GridCell>
 ));

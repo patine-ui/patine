@@ -5,8 +5,6 @@ import {
   CHIP_HEIGHT,
   DISABLED_ITEM_OPACITY,
   ICON_POSITION_DIRECTION,
-  LIST_DESIGN,
-  OUTLINED_SEGMENT_HEIGHT,
   SCROLL_ARROW_SIZE,
   SEGMENT_GAP,
   SEGMENT_HEIGHT,
@@ -23,17 +21,13 @@ export const styles = StyleSheet.create({
   trackContent: { flexGrow: 1, padding: TRACK_PADDING, gap: SEGMENT_GAP },
   segmentSlot: { flexGrow: 1 },
   segment: { height: SEGMENT_HEIGHT },
-  outlinedTrack: { borderWidth: 1 },
-  outlinedContent: { flexGrow: 1 },
-  outlinedSegment: { borderRadius: 0 },
-  outlinedSegmentHeight: { height: OUTLINED_SEGMENT_HEIGHT },
   thumb: { position: 'absolute', top: TRACK_PADDING, bottom: TRACK_PADDING },
   arrowFrame: { flexDirection: 'row', alignItems: 'center' },
   /** Grows and shrinks from its content width: a zero basis (`flex: 1`) collapses it when the frame sizes to its children. */
   arrowFrameList: { flexGrow: 1, flexShrink: 1 },
   arrowSlot: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
-  arrowSlotLeft: { left: 0 },
-  arrowSlotRight: { right: 0 },
+  arrowSlotBack: { start: 0 },
+  arrowSlotForward: { end: 0 },
   arrow: {
     width: SCROLL_ARROW_SIZE,
     height: SCROLL_ARROW_SIZE,
@@ -47,31 +41,30 @@ export const styles = StyleSheet.create({
   top: { flexDirection: ICON_POSITION_DIRECTION.top },
   bottom: { flexDirection: ICON_POSITION_DIRECTION.bottom },
   disabledItem: { opacity: DISABLED_ITEM_OPACITY },
-  divided: { borderStartWidth: 1 },
-  undivided: { borderStartWidth: 0 },
 });
 
-/** The track, thumb, items and labels: a filled track, Material's outlined segments, or chips. */
+/** The track, thumb, items and labels: a quiet track with a raised thumb, or chips. */
 export const themed = createStyles((t) => {
-  const { outlined } = LIST_DESIGN[t.design];
+  // `surface` with a hairline, so it still shows on a `surface` page.
+  const quiet = {
+    backgroundColor: t.colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: t.colors.border,
+  };
   return {
-    track: outlined
-      ? { borderColor: t.colors.textSecondary, borderRadius: t.radius.full }
-      : { backgroundColor: t.colors.border, borderRadius: t.radius.md },
+    track: { ...quiet, borderRadius: t.radius.md },
     chips: { gap: t.spacing.sm },
-    thumb: { backgroundColor: t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
+    /** Dark surfaces rise by getting lighter, and `background` can be the darkest colour there. */
+    thumb: { backgroundColor: t.dark ? t.colors.ripple : t.colors.background, borderRadius: t.radius.sm, boxShadow: t.shadows.xs },
     item: { gap: t.spacing.xs, paddingHorizontal: t.spacing.md },
     stacked: { paddingVertical: t.spacing.xs },
     segment: { borderRadius: t.radius.sm, backgroundColor: 'transparent' },
-    chip: { borderRadius: t.radius.full, backgroundColor: t.colors.surface },
-    chipOn: { backgroundColor: t.colors.primaryMuted },
-    outlinedOn: { backgroundColor: t.colors.primaryMuted, borderColor: t.colors.textSecondary },
-    outlinedOff: { backgroundColor: 'transparent', borderColor: t.colors.textSecondary },
-    outlinedChipOn: { borderRadius: t.radius.sm, borderWidth: 0 },
-    outlinedChipOff: { borderRadius: t.radius.sm, borderWidth: 1 },
+    chip: { ...quiet, borderRadius: t.radius.full },
+    chipOn: { backgroundColor: t.colors.primaryMuted, borderColor: 'transparent' },
     label: { color: t.colors.text },
-    labelOn: { color: outlined ? t.colors.text : t.colors.primary },
-    segmentLabel: { color: outlined ? t.colors.text : t.colors.textSecondary },
+    labelOn: { color: t.colors.primaryText },
+    segmentLabel: { color: t.colors.text },
+    content: { gap: t.spacing.xs },
     arrow: { backgroundColor: t.colors.background, borderColor: t.colors.border, borderRadius: t.radius.full, boxShadow: t.shadows.xs },
     arrowFrame: { gap: t.spacing.xs },
   };

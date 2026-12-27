@@ -1,6 +1,8 @@
 import type { Theme } from '@/core/theme/theme.types';
-import { BUTTON_VARIANT, ICON_BUTTON_SIDE } from './button.constants';
-import type { ButtonColors, ButtonDesign, ButtonSize, ButtonVariant } from './button.types';
+import { BUTTON_STATUS, BUTTON_VARIANT, ICON_BUTTON_SIDE, MARK_STROKE, type MARK_STROKES } from './button.constants';
+import type { ButtonColors, ButtonLook, ButtonSize, ButtonStatus, ButtonVariant } from './button.types';
+
+type MarkStroke = (typeof MARK_STROKES)[keyof typeof MARK_STROKES][number];
 
 const TRANSPARENT = 'transparent';
 
@@ -9,7 +11,7 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
   switch (variant) {
     case BUTTON_VARIANT.secondary:
       return {
-        background: colors.surface,
+        background: colors.fill,
         text: colors.text,
         border: TRANSPARENT,
       };
@@ -34,7 +36,7 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
     case BUTTON_VARIANT.link:
       return {
         background: TRANSPARENT,
-        text: colors.primary,
+        text: colors.text,
         border: TRANSPARENT,
       };
     default:
@@ -46,17 +48,62 @@ export const getButtonColors = (colors: Theme['colors'], variant: ButtonVariant)
   }
 };
 
-/** Ghost and link buttons sit flat on the surface; the others take the design's lift. */
+/** Filled with a strong color, rather than quiet or see-through. */
+export const isFilledVariant = (variant: ButtonVariant) => variant === BUTTON_VARIANT.default || variant === BUTTON_VARIANT.destructive;
+
+/** The check's and the cross's color: green and red where the button has no strong fill of its own, else the label's color. */
+export const getMarkColors = (colors: Theme['colors'], variant: ButtonVariant, text: string) => {
+  const filled = isFilledVariant(variant);
+  return {
+    success: filled ? text : colors.success,
+    error: filled ? text : colors.danger,
+  };
+};
+
+export const isFinished = (status: ButtonStatus | undefined): status is 'success' | 'error' =>
+  status === BUTTON_STATUS.success || status === BUTTON_STATUS.error;
+
+/** What a button with this status draws: a finished one that has been seen is a button again. */
+export const getShownStatus = (status: ButtonStatus | undefined, seen: ButtonStatus | undefined): ButtonStatus =>
+  !status || (isFinished(status) && seen === status) ? BUTTON_STATUS.idle : status;
+
+/** A mark's stroke at another weight, on the same line: its round ends grow about their own middles, so the check's elbow holds. */
+export const weighStroke = ({ x, y, length, angle }: MarkStroke, weight: number) => {
+  const more = (weight - MARK_STROKE) / 2;
+  const turn = (angle * Math.PI) / 180;
+  return {
+    x: x - more * Math.cos(turn),
+    y: y - more * Math.sin(turn) - weight / 2,
+    length: length + 2 * more,
+  };
+};
+
+/** A mark's stroke as a bar that turns and grows about its start; `useStrokeStyle` takes it to its place. */
+export const strokeStyle = (length: number, weight: number, color: string) => ({
+  position: 'absolute' as const,
+  left: 0,
+  top: 0,
+  width: length,
+  height: weight,
+  borderRadius: weight / 2,
+  backgroundColor: color,
+  transformOrigin: 'left center',
+});
+
+/** Ghost and link buttons sit flat on the surface; the others are lifted. */
 export const isRaisedVariant = (variant: ButtonVariant) => variant !== BUTTON_VARIANT.ghost && variant !== BUTTON_VARIANT.link;
 
 /** The text size an icon size matches in height, or null for a text size. */
 export const iconSideOf = (size: ButtonSize) => (size in ICON_BUTTON_SIDE ? ICON_BUTTON_SIDE[size as keyof typeof ICON_BUTTON_SIDE] : null);
 
+/** A filled button has a face for the light to fall on; an outlined one hasn't. */
+export const isReliefVariant = (variant: ButtonVariant) => isRaisedVariant(variant) && variant !== BUTTON_VARIANT.outline;
+
 /** Height and side padding for a size. An icon button is a square as tall as its text size. */
-export const getButtonBox = (design: ButtonDesign, size: ButtonSize) => {
+export const getButtonBox = (look: ButtonLook, size: ButtonSize) => {
   const square = iconSideOf(size);
   if (square) {
-    const side = design.heights[square];
+    const side = look.heights[square];
     return {
       height: side,
       width: side,
@@ -64,8 +111,8 @@ export const getButtonBox = (design: ButtonDesign, size: ButtonSize) => {
     };
   }
   return {
-    height: design.heights[size as keyof typeof design.heights],
+    height: look.heights[size as keyof typeof look.heights],
     width: undefined,
-    paddingHorizontal: design.paddingX[size as keyof typeof design.paddingX],
+    paddingHorizontal: look.paddingX[size as keyof typeof look.paddingX],
   };
 };

@@ -3,16 +3,19 @@ import type { ViewProps } from 'react-native';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { useComponentTheme, useTheme } from '@/core/theme/ThemeProvider';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { hasShorthand } from '@/core/utils/shorthand.utils';
 import { Heading } from '@/foundations/text/Heading';
 import type { HeadingProps, TextProps } from '@/foundations/text/text.types';
 import { CardThemeContext, useCardTheme } from './CardContext';
-import { CARD_DESIGN } from './card.constants';
+import { CARD_FEEL, CARD_LOOK } from './card.constants';
 import { shadowStyles, styles, themed } from './card.styles';
 import type { CardProps, CardSectionProps } from './card.types';
 import { splitCardAction } from './card.utils';
 import { useCardPress } from './hooks/useCardPress';
+
+/** A card a link or a gesture around it handles rises with no handler of its own. */
+const INTERACTIVE_FEEL = { ...CARD_FEEL, always: true };
 
 /**
  * A surface that groups related content. Give it `title`, `description` and `footer` (children are the body), or put
@@ -21,7 +24,6 @@ import { useCardPress } from './hooks/useCardPress';
  */
 export const Card = ({
   theme: themeProp,
-  design,
   title,
   description,
   footer,
@@ -29,6 +31,7 @@ export const Card = ({
   children,
   style,
   shadow,
+  bloom = false,
   onPress,
   onLongPress,
   href,
@@ -39,16 +42,22 @@ export const Card = ({
   onBlur,
   ...rest
 }: CardProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = CARD_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
+  const look = CARD_LOOK;
   const level = shadow ?? look.shadow;
   const press = useCardPress(theme, look, level);
   const sheet = themed(theme);
   const surface = [styles.card, sheet.surface, shadowStyles(theme)[level]];
   const pressable = !!(onPress || onLongPress || href);
-  // Composed parts (CardHeader, CardTitle…) read the Card's theme and design from context.
+  // Composed parts (CardHeader, CardTitle…) read the Card's theme from context.
   const body = (
-    <CardThemeContext.Provider value={themeOverride}>
+    <CardThemeContext.Provider value={themeProp}>
+      {bloom ? (
+        <>
+          <View aria-hidden style={[styles.bloomDisc, sheet.bloomDisc]} />
+          <View aria-hidden style={[styles.bloomArc, sheet.bloomArc]} />
+        </>
+      ) : null}
       {hasShorthand(title, description, footer, action) ? (
         <>
           {title || description || action ? (
@@ -76,6 +85,7 @@ export const Card = ({
   return (
     <Touchable
       theme={press.feedbackTheme}
+      pressFeel={pressable ? CARD_FEEL : INTERACTIVE_FEEL}
       role={pressable ? 'button' : 'none'}
       disabled={disabled}
       onPress={onPress}

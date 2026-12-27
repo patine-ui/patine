@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { RangeEndsLayout, TimeDisplay } from './time.types';
+import type { TimeDisplay } from './time.types';
 
 export const SECONDS_PER_MINUTE = 60;
 export const SECONDS_PER_HOUR = 3600;
@@ -22,45 +21,15 @@ export const TIME_COLUMN = {
   second: 'second',
 } as const;
 
-/** Read before a time panel cell, so screen readers tell an hour from a minute. AM/PM cells say enough on their own. */
-export const TIME_COLUMN_LABEL: Partial<Record<string, string>> = {
-  hour: 'Hour',
-  minute: 'Minute',
-  second: 'Second',
-};
-
 export const TIME_DISPLAY = {
   wheel: 'wheel',
   list: 'list',
   dial: 'dial',
-  /** Material's time input: hour and minute fields to type into, without the dial */
+  /** Hour and minute fields to type into, without the dial */
   input: 'input',
 } as const;
 
-/** iOS scrolls wheels, Material turns a clock dial, and the web picks from a list, like a desktop calendar app. */
-export const TIME_DISPLAY_DESIGN: Record<Design, TimeDisplay> = {
-  brand: TIME_DISPLAY.list,
-  ios: TIME_DISPLAY.wheel,
-  material: TIME_DISPLAY.dial,
-  web: TIME_DISPLAY.list,
-};
-
-export const RANGE_ENDS_LAYOUT = {
-  /** Calendar's rows, each opening its own picker under it */
-  rows: 'rows',
-  /** Large time boxes side by side, labelled above */
-  boxes: 'boxes',
-  /** Outlined cards side by side, labelled inside */
-  cards: 'cards',
-} as const;
-
-/** How a time range shows its Start and End: Calendar's rows on iOS, Material's time boxes, cards on the web. */
-export const RANGE_ENDS_DESIGN: Record<Design, RangeEndsLayout> = {
-  brand: RANGE_ENDS_LAYOUT.boxes,
-  ios: RANGE_ENDS_LAYOUT.rows,
-  material: RANGE_ENDS_LAYOUT.boxes,
-  web: RANGE_ENDS_LAYOUT.cards,
-};
+export const DEFAULT_TIME_DISPLAY: TimeDisplay = TIME_DISPLAY.list;
 
 export const TIME_RANGE_END = {
   start: 'start',
@@ -68,7 +37,6 @@ export const TIME_RANGE_END = {
 } as const;
 
 export const TIME_RANGE_SEPARATOR = ' – ';
-export const TIME_RANGE_ARROW = '→';
 /** After the end of a range that runs into the next day. */
 export const NEXT_DAY_MARK = ' +1';
 /** A new range without a `defaultValue` starts now and lasts this long. */
@@ -79,10 +47,13 @@ export const CLOCK_MODE = {
   minute: 'minute',
 } as const;
 
+/** What is small and pressed here gives a little, without lifting off its box. */
+export const CELL_FEEL = { rise: 0, lift: 0.03, give: 0.06 } as const;
+
 export const DIAL_SIZE = 256;
 /** A number's circle, and the selector at the end of the hand. */
 export const DIAL_NUMBER_SIZE = 44;
-/** From the dial's centre to the outer and (24h) inner ring of numbers. */
+/** From the dial's center to the outer and (24h) inner ring of numbers. */
 export const DIAL_OUTER_RADIUS = 104;
 export const DIAL_INNER_RADIUS = 66;
 export const DIAL_HAND_WIDTH = 2;
@@ -93,9 +64,9 @@ export const DEGREES_PER_MINUTE = 6;
 export const CLOCK_FIELD = { width: 88, height: 72, fontSize: 44 } as const;
 export const CLOCK_PERIOD_WIDTH = 52;
 export const ENTRY_ICON_SIZE = 22;
-export const ENTRY_TOGGLE_SIZE = 40;
+export const ENTRY_TOGGLE_SIZE = 44;
 
-/** The web's time panel: columns of clickable hours, minutes and AM/PM. */
-export const TIME_CELL_HEIGHT = 36;
+/** The time panel: columns of clickable hours, minutes and AM/PM. */
+export const TIME_CELL_HEIGHT = 44;
 export const TIME_COLUMN_WIDTH = 56;
 export const DEFAULT_PANEL_ROWS = 7;

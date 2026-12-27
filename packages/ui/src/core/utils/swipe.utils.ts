@@ -11,3 +11,6 @@ export const getSwipeDelta = (dx: number, vx: number, rtl: boolean) => {
   const delta = dx < 0 ? 1 : -1;
   return rtl ? -delta : delta;
 };
+
+/** How far a pull of `dx` gets against a spring that gives `limit` at most: with the finger at first, then less and less. */
+export const resist = (dx: number, limit: number) => (dx * limit) / (Math.abs(dx) + limit);

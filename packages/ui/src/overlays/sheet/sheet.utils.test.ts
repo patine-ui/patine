@@ -1,4 +1,3 @@
-import { DRAG_REACH } from './sheet.constants';
 import type { ScrollNode } from './sheet.types';
 import {
   canScrollWithin,
@@ -7,11 +6,9 @@ import {
   getDropdownFrame,
   getFieldAccessibility,
   getFieldMessage,
-  getFloatingLabelShift,
+  getHiddenEdges,
   getReleaseTarget,
-  getSettledSnap,
   getSheetDefaults,
-  getSnapOffsets,
   getWheelTarget,
   isVerticalDrag,
   resolveFieldPresentation,
@@ -20,6 +17,7 @@ import {
   shouldCollapseOnPress,
   shouldDismiss,
   splitFieldProps,
+  toDragShift,
   toLocalRect,
 } from './sheet.utils';
 
@@ -59,36 +57,16 @@ describe('getDragFrame', () => {
 });
 
 describe('getDragStops', () => {
-  it('rests DRAG_REACH down with the close stop a sheet height below and the expanded stop the extra height above', () => {
-    expect(getDragStops(400, 760, true, true)).toEqual({ close: DRAG_REACH - 400, base: DRAG_REACH, expanded: DRAG_REACH + 360 });
-  });
-
-  it('rests at the top without swipe to close, and has no room above when not expandable', () => {
-    expect(getDragStops(400, 760, false, false)).toEqual({ close: -400, base: 0, expanded: 0 });
-    expect(getDragStops(800, 760, true, true).expanded).toBe(DRAG_REACH);
+  it('expands up by the extra height, and nowhere without any', () => {
+    expect(getDragStops(400, 760)).toEqual({ base: 0, expanded: -360 });
+    expect(getDragStops(400, 400)).toEqual({ base: 0, expanded: 0 });
   });
 });
 
-describe('getSnapOffsets', () => {
-  it('drops stops below the content and duplicates', () => {
-    expect(getSnapOffsets({ close: 3600, base: 4000, expanded: 4360 })).toEqual([3600, 4000, 4360]);
-    expect(getSnapOffsets({ close: -400, base: 0, expanded: 0 })).toEqual([0]);
-  });
-});
-
-describe('getSettledSnap', () => {
-  const stops = { close: 3600, base: 4000, expanded: 4360 };
-
-  it('names the stop it rests on, counting anywhere past close as closed', () => {
-    expect(getSettledSnap(3600, stops)).toBe('close');
-    expect(getSettledSnap(100, stops)).toBe('close');
-    expect(getSettledSnap(4000.5, stops)).toBe('base');
-    expect(getSettledSnap(4360, stops)).toBe('expanded');
-  });
-
-  it('is null between stops, and never expanded when there is no room to', () => {
-    expect(getSettledSnap(3900, stops)).toBeNull();
-    expect(getSettledSnap(4000, { close: 3600, base: 4000, expanded: 4000 })).toBe('base');
+describe('toDragShift', () => {
+  it('is how far down a drag frame puts the sheet, and negative above its place', () => {
+    expect(toDragShift({ height: 400, offset: 120 }, 400)).toBe(120);
+    expect(toDragShift({ height: 500, offset: 0 }, 400)).toBe(-100);
   });
 });
 
@@ -194,15 +172,15 @@ describe('getDropdownFrame', () => {
   });
 
   it('opens below the field with its width', () => {
-    expect(getDropdownFrame(field(100), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, top: 152, maxHeight: 320 });
+    expect(getDropdownFrame(field(100), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, top: 154, maxHeight: 320 });
   });
 
   it('flips above when there is more room there', () => {
-    expect(getDropdownFrame(field(600), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, bottom: 204, maxHeight: 320 });
+    expect(getDropdownFrame(field(600), { width: 400, height: 800 }, 320)).toEqual({ left: 16, width: 300, bottom: 206, maxHeight: 320 });
   });
 
   it('stays below and shrinks when below still has more room', () => {
-    expect(getDropdownFrame(field(300), { width: 400, height: 800 }, 500)).toEqual({ left: 16, width: 300, top: 352, maxHeight: 440 });
+    expect(getDropdownFrame(field(300), { width: 400, height: 800 }, 500)).toEqual({ left: 16, width: 300, top: 354, maxHeight: 438 });
   });
 
   it('grows to minWidth and shifts left to stay inside the window', () => {
@@ -221,7 +199,7 @@ describe('getDropdownFrame', () => {
 });
 
 describe('splitFieldProps', () => {
-  it('keeps the field props for the field and the rest for the sheet, and gives both the theme and design', () => {
+  it('keeps the field props for the field and the rest for the sheet, and gives both the theme', () => {
     const onOpenChange = jest.fn();
     const theme = { radius: { md: 4 } };
     const styles = { trigger: { padding: 1 } };
@@ -231,10 +209,9 @@ describe('splitFieldProps', () => {
       open: true,
       testID: 'due',
       theme,
-      design: 'material',
       styles,
       title: 'Pick',
-      locale: 'he',
+      locale: 'ar',
     });
     expect(field).toMatchObject({
       label: 'Due',
@@ -242,15 +219,13 @@ describe('splitFieldProps', () => {
       open: true,
       testID: 'due',
       theme,
-      design: 'material',
       styles,
     });
     expect(sheet).toEqual({
       theme,
-      design: 'material',
       styles,
       title: 'Pick',
-      locale: 'he',
+      locale: 'ar',
     });
   });
 });
@@ -292,13 +267,6 @@ describe('getSheetDefaults', () => {
   });
 });
 
-describe('getFloatingLabelShift', () => {
-  it('moves the label onto the top border, and left by what scaling around its centre takes off its start', () => {
-    expect(getFloatingLabelShift(54, 80, 0.75, 2)).toEqual({ x: -10, y: -28 });
-    expect(getFloatingLabelShift(54, 80, 1, 1)).toEqual({ x: -0, y: -27.5 });
-  });
-});
-
 describe('toLocalRect', () => {
   it('moves a window rect into an area that starts elsewhere', () => {
     const area = { x: 100, y: 50, width: 390, height: 844 };
@@ -325,5 +293,27 @@ describe('getFieldAccessibility', () => {
     expect(getFieldAccessibility({ name: 'Date', value: 'Oct 31' }).accessibilityHint).toBe('Oct 31');
     expect(getFieldAccessibility({ name: 'Date', value: 'Oct 31', error: 'Too late' }).accessibilityHint).toBe('Oct 31. Too late');
     expect(getFieldAccessibility({ name: 'Date', error: true }).accessibilityHint).toBe('Invalid');
+  });
+});
+
+describe('getHiddenEdges', () => {
+  const both = (above: boolean, below: boolean) => ({
+    above,
+    below,
+  });
+
+  it('marks nothing when the content fits, give or take a rounding', () => {
+    expect(getHiddenEdges(0, 300, 300)).toEqual(both(false, false));
+    expect(getHiddenEdges(0.4, 300, 300.4)).toEqual(both(false, false));
+  });
+
+  it('marks the side the content goes on past', () => {
+    expect(getHiddenEdges(0, 300, 500)).toEqual(both(false, true));
+    expect(getHiddenEdges(100, 300, 500)).toEqual(both(true, true));
+    expect(getHiddenEdges(200, 300, 500)).toEqual(both(true, false));
+  });
+
+  it('drops the top mark when the content shrinks to fit while scrolled', () => {
+    expect(getHiddenEdges(200, 300, 300)).toEqual(both(false, false));
   });
 });

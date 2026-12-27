@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { TimeRangePicker } from './TimeRangePicker';
 import { TimeRangePickerField } from './TimeRangePickerField';
@@ -10,7 +10,7 @@ const span = ({ start, end }: TimeRange) => [start.getHours(), start.getMinutes(
 
 describe('TimeRangePicker', () => {
   const renderPicker = (props: Partial<React.ComponentProps<typeof TimeRangePicker>> = {}) =>
-    render(<TimeRangePicker value={WORK_DAY} format="24h" locale="en-US" design="web" {...props} />);
+    render(<TimeRangePicker value={WORK_DAY} format="24h" locale="en-US" {...props} />);
 
   it('switches between Start and End, each showing its time, and edits the start first', async () => {
     await renderPicker();
@@ -19,14 +19,6 @@ describe('TimeRangePicker', () => {
     expect(screen.getByLabelText('Hour 09').props.accessibilityState).toMatchObject({ selected: true });
     await fireEvent.press(screen.getByRole('radio', { name: 'End 17:00' }));
     expect(screen.getByLabelText('Hour 17').props.accessibilityState).toMatchObject({ selected: true });
-  });
-
-  it('shows the ends as rows on iOS, folding the wheels closed under one and open under the other', async () => {
-    await renderPicker({ design: 'ios', testID: 'hours' });
-    expect(screen.getByTestId('hours-start')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('radio', { name: 'End 17:00' }));
-    expect(screen.getByTestId('hours-end')).toBeTruthy();
-    await waitFor(() => expect(screen.queryByTestId('hours-start')).toBeNull());
   });
 
   it('carries the end along when the start moves', async () => {
@@ -43,7 +35,7 @@ describe('TimeRangePicker', () => {
     await fireEvent.press(screen.getByLabelText('Hour 21'));
     const overnight = onValueChange.mock.calls[0][0];
     expect(span(overnight)).toEqual([22, 0, 21, 0, 26]);
-    await rerender(<TimeRangePicker value={overnight} format="24h" locale="en-US" design="web" />);
+    await rerender(<TimeRangePicker value={overnight} format="24h" locale="en-US" />);
     expect(screen.getByRole('radio', { name: 'End 21:00 +1' })).toBeTruthy();
   });
 
@@ -66,9 +58,7 @@ describe('TimeRangePicker', () => {
 describe('TimeRangePickerField', () => {
   it('shows the range and confirms the one picked in the sheet', async () => {
     const onConfirm = jest.fn();
-    await render(
-      <TimeRangePickerField label="Opening hours" format="24h" locale="en-US" design="web" value={WORK_DAY} onValueChange={onConfirm} />
-    );
+    await render(<TimeRangePickerField label="Opening hours" format="24h" locale="en-US" value={WORK_DAY} onValueChange={onConfirm} />);
     expect(screen.getByText('09:00 – 17:00')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Opening hours' }));
     await fireEvent.press(screen.getByRole('radio', { name: 'End 17:00' }));

@@ -69,12 +69,18 @@ jobs:
       # Ships the docs in the package so agents read the API offline. The docs site is built from the private repo
       # and deployed before a release, so its copy matches this version.
       - run: pnpm build:llms
+      # The MCP server splits this file into pages; a format change on the site must stop the release, not reach agents.
+      - run: node packages/mcp/scripts/check-docs.js
       # The docs come from the live site, not from a reviewed commit: show their hash so the `npm` approver can match it
       # with the one the site's deploy printed.
       - name: Docs hash
         run: echo "llms-full.txt sha256 $(sha256sum packages/ui/llms-full.txt | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
       # npm shows the package's README and LICENSE; the repo keeps one copy at the root.
       - run: cp README.md LICENSE packages/ui/
+      # The skills ship in the package too, so agents have the props of the version installed (`npx skills sync`). The MCP
+      # server reads its design guides from the same ones.
+      - run: cp -R skills packages/ui/skills
+      - run: node packages/mcp/scripts/copy-skills.js
       - run: node packages/ui/scripts/check-pack.js
       # @patine-ui/icons (built against the patine-ui just built) and @patine-ui/mcp ship with every release, at
       # patine-ui's version: one version for the kit, so the MCP server's docs and the icons match the library.

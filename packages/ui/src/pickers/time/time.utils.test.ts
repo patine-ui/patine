@@ -49,7 +49,7 @@ describe('basics', () => {
     expect(is12HourFormat('12h')).toBe(true);
     expect(is12HourFormat('24h', 'en-US')).toBe(false);
     expect(is12HourFormat('auto', 'en-US')).toBe(true);
-    expect(is12HourFormat('auto', 'he-IL')).toBe(false);
+    expect(is12HourFormat('auto', 'pt-PT')).toBe(false);
   });
   it('defaults bounds to the whole day', () => {
     expect(ALL_DAY).toEqual([0, 86399]);
@@ -184,14 +184,13 @@ describe('formatTimeValue', () => {
 });
 
 describe('time display', () => {
-  it('follows the design unless asked, and turns a dial into wheels when seconds show', () => {
-    expect(resolveTimeDisplay(undefined, 'ios', false)).toBe('wheel');
-    expect(resolveTimeDisplay(undefined, 'material', false)).toBe('dial');
-    expect(resolveTimeDisplay(undefined, 'web', false)).toBe('list');
-    expect(resolveTimeDisplay('list', 'material', false)).toBe('list');
-    expect(resolveTimeDisplay(undefined, 'material', true)).toBe('wheel');
-    expect(resolveTimeDisplay('input', 'web', true)).toBe('wheel');
-    expect(resolveTimeDisplay('input', 'web', false)).toBe('input');
+  it('is the columns unless asked, and turns a dial or time input into wheels when seconds show', () => {
+    expect(resolveTimeDisplay(undefined, false)).toBe('list');
+    expect(resolveTimeDisplay(undefined, true)).toBe('list');
+    expect(resolveTimeDisplay('dial', false)).toBe('dial');
+    expect(resolveTimeDisplay('dial', true)).toBe('wheel');
+    expect(resolveTimeDisplay('input', true)).toBe('wheel');
+    expect(resolveTimeDisplay('input', false)).toBe('input');
   });
 });
 
@@ -287,9 +286,8 @@ describe('getPanelTopRow', () => {
 
 describe('getPanelCellLabel', () => {
   it('names the column, so an hour cell and a minute cell with the same number sound different', () => {
-    expect(getPanelCellLabel({ key: 'hour' }, '09')).toBe('Hour 09');
-    expect(getPanelCellLabel({ key: 'minute' }, '09')).toBe('Minute 09');
-    expect(getPanelCellLabel({ key: 'period' }, 'PM')).toBe('PM');
+    expect(getPanelCellLabel({ key: 'hour', 'aria-label': 'Hour' }, '09')).toBe('Hour 09');
+    expect(getPanelCellLabel({ key: 'period', 'aria-label': 'AM/PM' }, 'PM')).toBe('PM');
     expect(getPanelCellLabel({ key: 'hours', 'aria-label': 'Hours' }, '5')).toBe('Hours 5');
   });
 });

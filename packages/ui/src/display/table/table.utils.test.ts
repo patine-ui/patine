@@ -1,4 +1,14 @@
-import { compareValues, getAriaSort, getCellFont, getColumnBox, getRowKey, getTableWidth, nextSort, sortRows } from './table.utils';
+import {
+  compareValues,
+  getAriaSort,
+  getCellFont,
+  getColumnBox,
+  getRowKey,
+  getRowShifts,
+  getTableWidth,
+  nextSort,
+  sortRows,
+} from './table.utils';
 
 type Row = { name: string; amount: number | null };
 const rows: Row[] = [
@@ -77,5 +87,26 @@ describe('getCellFont', () => {
     expect(getCellFont(12, undefined)).toBe('numeric');
     expect(getCellFont('$1,200', 'end')).toBe('numeric');
     expect(getCellFont('Ana', 'start')).toBe('body');
+  });
+});
+
+describe('getRowShifts', () => {
+  const heights = new Map([
+    ['a', 40],
+    ['b', 60],
+    ['c', 40],
+  ]);
+
+  it('says how far each row was from its place before a sort', () => {
+    expect([...getRowShifts(['a', 'b', 'c'], ['c', 'a', 'b'], heights)]).toEqual([
+      ['c', 100],
+      ['a', -40],
+      ['b', -40],
+    ]);
+  });
+
+  it('moves nothing when rows came or went', () => {
+    expect(getRowShifts(['a', 'b'], ['a', 'c'], heights).size).toBe(0);
+    expect(getRowShifts(['a', 'b'], ['b', 'a', 'c'], heights).size).toBe(0);
   });
 });

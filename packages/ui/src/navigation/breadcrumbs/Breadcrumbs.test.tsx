@@ -21,7 +21,7 @@ describe('Breadcrumbs', () => {
     }));
     await render(<Breadcrumbs items={items} maxItems={3} />);
     expect(screen.queryByText('B')).toBeNull();
-    await fireEvent.press(screen.getByRole('link', { name: 'Show path' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Show path' }));
     expect(screen.getByText('B')).toBeTruthy();
   });
 });

@@ -10,7 +10,7 @@ right on three platforms (charts, scheduler, data grid, editors, media) and comp
 
 | Component | Status | Folder |
 |---|---|---|
-| PatineProvider (theme, color scheme, design) | ✅ | core |
+| PatineProvider (theme, color scheme) | ✅ | core |
 | Touchable (press, hover, focus, ripple) | ✅ | core |
 | Text, Heading | ✅ | text |
 | Stack, HStack, VStack | ✅ | stack |
@@ -86,6 +86,7 @@ right on three platforms (charts, scheduler, data grid, editors, media) and comp
 | Tabs | Free | ✅ | tabs |
 | Header (top app bar, large title) | Free | ✅ | header |
 | BottomTabBar, NavigationRail | Free | ✅ | tabbar |
+| AppShell (sidebar, rail, bottom bar and drawer from one list; AppShellHeader, Sidebar parts) | Free | ✅ | appshell |
 | Drawer (side panel) | Free | ✅ | modal |
 | Sidebar (persistent navigation) | Free | ⬜ | navigation |
 | Steps (stepper: across, down, progress bar) | Free | ✅ | steps |
@@ -149,8 +150,8 @@ right on three platforms (charts, scheduler, data grid, editors, media) and comp
 |---|---|---|
 | MessageBubble, ChatComposer | Free | ✅ |
 | TypingIndicator, SuggestionChips | Free | ✅ |
-| ChatThread | Free | ⬜ |
-| Streaming markdown, tool-call and reasoning panels, citations, attachments tray, voice input | Pro | ⬜ |
+| ChatThread, ChatStatus, ToolCall | Free | ✅ |
+| Streaming markdown, reasoning panels, citations, attachments tray, voice input | Pro | ⬜ |
 
 ## Pro only
 

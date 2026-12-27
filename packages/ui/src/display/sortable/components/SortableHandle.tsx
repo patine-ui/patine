@@ -1,52 +1,53 @@
-import { Pressable, View } from '@/core/primitives/View';
-import { useComponentTheme } from '@/core/theme/ThemeProvider';
+import { useSharedValue } from 'react-native-reanimated';
+
+import { DragArea } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
+import { useGripStyles } from '@/core/animation/hooks/useGripStyles';
+import { softRow } from '@/core/components/softRow.styles';
+import { View } from '@/core/primitives/View';
+import { useTheme } from '@/core/theme/ThemeProvider';
 import { useSortableRow } from '@/display/sortable/SortableContext';
-import { SORTABLE_DESIGN } from '@/display/sortable/sortable.constants';
 import { styles, themed } from '@/display/sortable/sortable.styles';
 import type { SortableHandleProps } from '@/display/sortable/sortable.types';
 
+const DOTS = [styles.dotTop, styles.dotMiddle, styles.dotBottom];
+
 /**
- * Put it in a SortableList row: pressing it lifts the row at once, with no long press. iOS's three-line reorder control,
- * or the six-dot drag indicator of Material and the web. Hidden from screen readers, which move rows with actions instead.
+ * Put it in a SortableList row: it takes the row at once, with no wait. Six dots that run together into one bar in the hand, hidden from
+ * screen readers, which move rows with actions instead. A row that stays has none.
  */
 export const SortableHandle = ({
   'aria-label': accessibilityLabel = 'Drag to reorder',
   theme: themeProp,
-  design,
   style,
   testID,
 }: SortableHandleProps) => {
   const row = useSortableRow();
-  const { theme: own } = useComponentTheme(themeProp, design);
-  const theme = themeProp || design ? own : (row?.theme ?? own);
-  const look = SORTABLE_DESIGN[theme.design];
-  const mark = themed(theme).mark;
-  return (
-    <Pressable
-      accessible={false}
-      tabIndex={-1}
-      aria-hidden
-      aria-label={accessibilityLabel}
-      disabled={!row || row.disabled}
-      onPressIn={row?.lift}
-      onPressOut={row?.release}
-      hitSlop={4}
-      style={[styles.handle, style]}
-      testID={testID}
-    >
-      {look.handle === 'lines' ? (
-        <View style={styles.lines}>
-          {[0, 1, 2].map((i) => (
-            <View key={i} style={[styles.line, mark]} />
-          ))}
-        </View>
-      ) : (
-        <View style={styles.dots}>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <View key={i} style={[styles.dot, mark]} />
-          ))}
-        </View>
-      )}
-    </Pressable>
+  const own = useTheme(themeProp);
+  const theme = themeProp ? own : (row?.theme ?? own);
+  const none = useSharedValue(0);
+  const grip = useGripStyles(
+    { hover: row?.hover ?? none, held: row?.held ?? none },
+    { rest: theme.colors.textSecondary, holding: theme.colors.primary }
   );
+  const sheet = themed(theme);
+  if (row && !row.free) return null;
+  const mark = (
+    <View aria-hidden aria-label={accessibilityLabel} style={[styles.handle, style]} testID={testID}>
+      {row?.up ? <View style={[styles.chevron, styles.chevronUp, sheet.chevron]} /> : null}
+      <FeelView style={[styles.mark, grip.mark]}>
+        {[grip.first, grip.second].map((column, side) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: two columns that never change places
+          <FeelView key={side} style={[styles.column, column]}>
+            {DOTS.map((place) => (
+              <FeelView key={place.top} style={[styles.dot, place, grip.dot]} />
+            ))}
+          </FeelView>
+        ))}
+        <FeelView style={[styles.bar, softRow(theme).bar, sheet.bar, grip.bar]} />
+      </FeelView>
+      {row?.down ? <View style={[styles.chevron, styles.chevronDown, sheet.chevron]} /> : null}
+    </View>
+  );
+  return row ? <DragArea gesture={row.gripGesture}>{mark}</DragArea> : mark;
 };

@@ -1,16 +1,26 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { ProgressDesign } from './progress.types';
+import type { ProgressLook } from './progress.types';
 
-/** iOS and Material 3: a thin 4pt track. The web and brand: an 8px rounded track, as shadcn draws it. */
-export const PROGRESS_DESIGN: Record<Design, ProgressDesign> = {
-  brand: { height: 8, track: 'surface' },
-  ios: { height: 4, track: 'surface' },
-  material: { height: 4, track: 'primaryMuted' },
-  web: { height: 8, track: 'surface' },
+export const PROGRESS_LOOK: ProgressLook = {
+  height: 8,
+  fill: 'primary',
+  track: 'fill',
+  danger: 'danger',
+  /** Critically damped, and not the theme's: a bar that passes its value has lied. */
+  spring: { mass: 1, stiffness: 120, damping: 22 },
+  stallMs: 2500,
+  stallOpacity: 0.55,
+  /** With reduce motion, in place of the breath and of the stroke that runs. */
+  stallStill: 0.7,
+  unknownStill: 0.5,
+  /** How much taller the track is as the bar lands on its end. */
+  thump: 0.3,
 };
 
-/** How much of the track the moving segment covers while indeterminate. */
-export const INDETERMINATE_SHARE = 0.4;
+export const CIRCLE_SIZE = 48;
 
-/** How long the fill takes to reach a new value, in ms. */
-export const PROGRESS_FILL_MS = 250;
+/** A ring smaller than this has no room for a mark. */
+export const CORE_FROM = 32;
+
+/** The amount is gone in this long before the mark comes in its place, and waits this long for the mark to leave, in ms. */
+export const TEXT_OUT_MS = 120;
+export const MARK_OUT_MS = 220;

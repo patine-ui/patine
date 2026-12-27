@@ -1,10 +1,11 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import * as core from '@/core';
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
 import { SHOWS_SCROLL_INDICATOR } from '@/core/core.constants';
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { Input } from './Input';
 import { Portal, PortalHost } from './Portal';
@@ -88,9 +89,43 @@ describe('Input', () => {
     expect(input.props.placeholderTextColor).toBe('#123');
     expect(input).toHaveStyle({ fontSize: lightTheme.typography.sizes.xl });
   });
+
+  it("takes the theme's line height only for many lines, as iOS sinks a single one by it", async () => {
+    const theme = { typography: { lineHeights: { md: 24 } } };
+    await render(
+      <PatineProvider theme={theme}>
+        <Input placeholder="Email" />
+        <Input placeholder="Notes" multiline />
+      </PatineProvider>
+    );
+    expect(StyleSheet.flatten(screen.getByPlaceholderText('Email').props.style).lineHeight).toBeUndefined();
+    expect(screen.getByPlaceholderText('Notes')).toHaveStyle({ lineHeight: 24 });
+  });
+
+  it("starts at the right in a right-to-left layout, where a phone would go by the app's language", async () => {
+    await render(
+      <PatineProvider dir="rtl">
+        <Input placeholder="Search" />
+        <Input placeholder="Code" style={{ textAlign: 'center' }} />
+      </PatineProvider>
+    );
+    expect(screen.getByPlaceholderText('Search')).toHaveStyle({ textAlign: 'right' });
+    expect(screen.getByPlaceholderText('Code')).toHaveStyle({ textAlign: 'center' });
+  });
 });
 
 describe('Scroll', () => {
+  it('centres a capped column inside its content, not as the content iOS would move to the right edge', async () => {
+    const column = { maxWidth: 440, alignSelf: 'center' } as const;
+    await render(
+      <Scroll testID="scroll" contentContainerStyle={column}>
+        <View testID="child" />
+      </Scroll>
+    );
+    expect(screen.getByTestId('scroll').props.contentContainerStyle).not.toMatchObject(column);
+    expect(screen.getByTestId('child').parent?.props.style).toMatchObject(column);
+  });
+
   it('keeps taps while the keyboard is up and hides the track where the platform says', async () => {
     await render(<Scroll testID="scroll" />);
     const scroll = screen.getByTestId('scroll');

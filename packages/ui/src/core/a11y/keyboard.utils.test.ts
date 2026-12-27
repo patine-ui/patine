@@ -1,6 +1,6 @@
 import type { Rect } from '@/core/core.types';
 import { DIRECTION, KEY } from './a11y.constants';
-import { keyboardProps, nearestInDirection, nextFocusIndex } from './keyboard.utils';
+import { keyboardProps, nearestInDirection, nextFocusIndex, typeaheadIndex } from './keyboard.utils';
 
 const SIZE = 40;
 const cell = (column: number, row: number): Rect => ({
@@ -81,5 +81,26 @@ describe('keyboardProps', () => {
   it('lets keys it has no handler for through', () => {
     const event = press(KEY.left, { [KEY.up]: jest.fn() });
     expect(event.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe('typeaheadIndex', () => {
+  const labels = ['Rename', 'Duplicate', 'Show grid', 'Snap to grid', 'Delete'];
+
+  it('goes to the next item that starts with the letter, and round again', () => {
+    expect(typeaheadIndex(labels, 0, 'd')).toBe(1);
+    expect(typeaheadIndex(labels, 1, 'dd')).toBe(4);
+    expect(typeaheadIndex(labels, 4, 'D')).toBe(1);
+  });
+
+  it('narrows a word as it is typed', () => {
+    expect(typeaheadIndex(labels, 0, 's')).toBe(2);
+    expect(typeaheadIndex(labels, 2, 'sh')).toBe(2);
+    expect(typeaheadIndex(labels, 2, 'sn')).toBe(3);
+  });
+
+  it('stays put when nothing matches', () => {
+    expect(typeaheadIndex(labels, 0, 'x')).toBe(-1);
+    expect(typeaheadIndex([], -1, 'x')).toBe(-1);
   });
 });

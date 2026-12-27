@@ -1,8 +1,20 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { SHADOW_LEVEL } from '@/core/theme/theme.constants';
 import { createStyles } from '@/core/theme/theme.utils';
-import { CARD_DESIGN } from './card.constants';
+import { BLOOM_ARC, BLOOM_DISC, CARD_LOOK } from './card.constants';
+
+const circle = (radius: number): ViewStyle => ({
+  position: 'absolute',
+  bottom: -radius,
+  end: -radius,
+  width: radius * 2,
+  height: radius * 2,
+  borderRadius: radius,
+  pointerEvents: 'none',
+});
+
+const bloomArc: ViewStyle = { ...circle(BLOOM_ARC), borderWidth: 1, opacity: 0.4 };
 
 export const styles = StyleSheet.create({
   card: { overflow: 'hidden' },
@@ -10,20 +22,24 @@ export const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'flex-start' },
   headerText: { flex: 1 },
   action: { flexShrink: 0 },
+  bloomDisc: circle(BLOOM_DISC),
+  bloomArc,
 });
 
-/** The design's card surface, its sections' padding, and each shadow level . */
+/** The card's surface and its sections' padding. */
 export const themed = createStyles((t) => {
-  const look = CARD_DESIGN[t.design];
+  const look = CARD_LOOK;
   return {
     surface: {
       borderRadius: t.radius[look.radius],
-      backgroundColor: look.border ? t.colors.background : t.colors.surface,
-      borderWidth: look.border ? StyleSheet.hairlineWidth : 0,
+      backgroundColor: t.colors[look.fill],
+      borderWidth: StyleSheet.hairlineWidth,
       borderColor: t.colors.border,
       paddingVertical: t.spacing.lg,
       gap: t.spacing.lg,
     },
+    bloomDisc: { backgroundColor: t.colors.primaryMuted },
+    bloomArc: { borderColor: t.colors.primary },
     header: { paddingHorizontal: t.spacing.lg, gap: t.spacing.xs },
     headerRow: { gap: t.spacing.md },
     headerText: { gap: t.spacing.xs },

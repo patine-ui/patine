@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
+import { useLabels } from '@/core/theme/ThemeProvider';
 import { clampDate } from '@/core/utils/date.utils';
 import { getYearBounds } from '@/pickers/calendar/calendar.utils';
 import { MultiWheelPicker } from '@/pickers/wheel';
@@ -26,11 +26,10 @@ export const DateWheelPicker = ({
   variant,
   style,
   styles,
-  theme: themeProp,
-  design,
+  theme,
   testID,
 }: DateWheelPickerProps) => {
-  const theme = useDesignOverride(themeProp, design);
+  const { dateColumns: columnNames } = useLabels();
   const [date, commit] = useControllableState(value, () => clampDate(defaultValue ?? new Date(), minDate, maxDate), onValueChange);
 
   const columns = useMemo(() => {
@@ -46,11 +45,12 @@ export const DateWheelPicker = ({
     const dateWith = (part: keyof typeof specs, v: number) => buildWheelDate(date, { [part]: v }, minDate, maxDate);
     return (order ?? getLocaleDateOrder(locale)).map((part) => ({
       ...specs[part],
+      'aria-label': columnNames[part],
       testID: testID ? `${testID}-${part}` : undefined,
       onValueChange: (v: number) => commit(dateWith(part, v)),
       onValueChanging: onValueChanging ? (v: number) => onValueChanging(dateWith(part, v)) : undefined,
     }));
-  }, [commit, date, locale, loop, maxDate, minDate, monthFormat, onValueChanging, order, testID, yearRange]);
+  }, [columnNames, commit, date, locale, loop, maxDate, minDate, monthFormat, onValueChanging, order, testID, yearRange]);
 
   return (
     <MultiWheelPicker

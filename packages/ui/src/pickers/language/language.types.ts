@@ -14,7 +14,7 @@ export interface Language {
   nativeName: string;
   /** The country whose flag stands for it, e.g. 'ES' */
   country: CountryCode;
-  /** Written right to left, such as Arabic and Hebrew */
+  /** Written right to left, such as Arabic and Persian */
   rtl: boolean;
 }
 

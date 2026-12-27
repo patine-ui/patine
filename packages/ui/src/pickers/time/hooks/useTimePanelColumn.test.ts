@@ -18,7 +18,7 @@ describe('useTimePanelColumn', () => {
   it('opens with the chosen cell in the middle, and lays cells out at a fixed height', async () => {
     const { result } = await renderHook(() => useTimePanelColumn(column(30), 3));
     expect(result.current).toMatchObject({ selected: 30, initialIndex: 1 });
-    expect(result.current.getItemLayout(null, 3)).toEqual({ length: 36, offset: 108, index: 3 });
+    expect(result.current.getItemLayout(null, 3)).toEqual({ length: 44, offset: 132, index: 3 });
   });
 
   it('opens at the top when the value is not one of the cells', async () => {
@@ -33,6 +33,6 @@ describe('useTimePanelColumn', () => {
     });
     Object.assign(result.current.ref, { current: { scrollToOffset } });
     await rerender({ value: 45 });
-    expect(scrollToOffset).toHaveBeenCalledWith({ offset: 36, animated: true });
+    expect(scrollToOffset).toHaveBeenCalledWith({ offset: 44, animated: true });
   });
 });

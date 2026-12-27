@@ -5,17 +5,13 @@ import type { ThemableProps } from '@/core/core.types';
 import type { TextSize, Theme } from '@/core/theme/theme.types';
 import type { PopoverPlacementProps } from '@/overlays/popover/popover.types';
 
-export interface TooltipDesign {
+export interface TooltipLook {
   background: keyof Theme['colors'];
   foreground: keyof Theme['colors'];
   radius: keyof Theme['radius'];
   paddingX: number;
   paddingY: number;
   textSize: TextSize;
-  /** A hairline border and a soft shadow, for a light callout rather than a dark chip */
-  raised: boolean;
-  /** Point at the trigger */
-  arrow: boolean;
   sideOffset: number;
 }
 
@@ -53,7 +49,7 @@ export interface TooltipChildProps {
 }
 
 export interface TooltipProps extends PopoverPlacementProps, TooltipStateOptions, ThemableProps {
-  /** What it says. A string is drawn in the design's text style; keep it short and never put buttons or links in it */
+  /** What it says. A string is drawn in the tooltip's text style; keep it short and never put buttons or links in it */
   content: React.ReactNode;
   /** One element that already has its own accessible name, such as an icon Button with an `aria-label` */
   children: React.ReactElement;

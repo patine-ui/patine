@@ -8,7 +8,7 @@ this file is the strategy behind it.
 Two readers, with equal weight:
 
 1. **React Native and Expo developers** shipping a phone app that also runs on the web. They want screens that look
-   finished on day one, finished in the Patine design, or each platform's native look, without native modules, Reanimated or a
+   finished on day one, finished in the Patine design, without native modules of ours or a
    Tailwind setup.
 2. **AI coding agents** writing that app for them. They need names they already know (shadcn/Radix), one file with the
    whole API, typed props that fail the build instead of the screen, and copy-in screens they can adapt.
@@ -19,10 +19,10 @@ validate with five developer interviews before the Pro launch):
 | Need | Developers | Agents | Answered by |
 |---|---|---|---|
 | See it working before installing | Live examples on every page, a playground | — | Live code blocks, prop playgrounds, home page |
-| Trust it on all three platforms | iOS / Material / web switch on every demo | — | `PlatformSwitch`, device frames |
+| Trust it on all three platforms | iOS / Android / web switch on every demo | — | `PlatformSwitch`, device frames |
 | Finished screens, not just parts | Pro screens, recipes | Copy-in code built only on public exports | `@patine-ui/pro` screens, recipes |
 | Exact API, offline, version-matched | API reference | `llms-full.txt` in the package, MCP server | `node_modules/patine-ui/llms-full.txt`, `@patine-ui/mcp` |
-| Know what's coming | Roadmap, changelog | — | This file, `/roadmap`, changelog |
+| Know what's coming | Roadmap, changelog | — | This file, changelog |
 
 ## Benchmark and gaps
 
@@ -77,10 +77,10 @@ Why this split:
 - **Adoption comes from the free core.** Every input, picker, overlay and primitive is free, so Patine is the default
   answer to "which RN component library", and agents reach for it without a licence question.
 - **Pro is time saved, not features withheld.** A free user can build every Pro screen from free components; Pro hands
-  it over designed, accessible, tested on three platforms and in four designs.
+  it over designed, accessible, tested on three platforms.
 - **No lock-in.** Pro screens use only `patine-ui`'s public exports, so they're plain code you own once copied.
 - **One heavy peer at most.** Pro may use `react-native-svg` (charts), which runs in Expo Go and on the web. The free
-  core stays at zero dependencies and zero native code.
+  core has two peers that Expo already ships, Reanimated and Gesture Handler, no Skia and no native code of its own.
 
 | Free (`patine-ui`, MIT) | Pro (`@patine-ui/pro`, commercial) |
 |---|---|
@@ -92,7 +92,7 @@ Why this split:
 | Navigation: Tabs, Header, BottomTabBar, Steps, Breadcrumbs, Pagination, Sidebar | Boards: kanban, timeline, wizard |
 | Display: Card, List, Table, Image, Avatar, Badge, Accordion, Collapsible, static Markdown | AI: streaming markdown, tool-call and reasoning cards, agent activity, usage meter |
 | Feedback: Alert, Progress, Spinner, Skeleton, Toast, EmptyState | Editors and media: rich text, markdown editor, video and audio players, image cropper |
-| Chat primitives: MessageBubble, ChatComposer, TypingIndicator, SuggestionChips; starter icons (`@patine-ui/icons`, 227 outline) | Design assets: Figma kit in all four designs, the full icon set (669 in four variants) and 147 brand logos |
+| Chat primitives: MessageBubble, ChatComposer, TypingIndicator, SuggestionChips; starter icons (`@patine-ui/icons`, 227 outline) | Design assets: Figma kit, the full icon set (669 in four variants) and 147 brand logos |
 | Docs, recipes, showcase, llms.txt, MCP server | Priority support, private Discord channel |
 
 ### Decided: the free tier is right, Pro is under-packaged
@@ -121,7 +121,7 @@ and color variants, the 27 categories and the 147 brand logos. Not all free, not
   so the code an agent writes stays on Patine and upgrades to Pro by changing an import, not by rewriting.
 - **SEO.** A free, indexable page per icon (`/icons/bell`) is the cheapest traffic a UI library gets; Lucide and Tabler
   live on it.
-- **The free core stays at zero dependencies.** Icons need `react-native-svg`, so they ship as their own package with it
+- **The free core doesn't take on SVG.** Icons need `react-native-svg`, so they ship as their own package with it
   as a peer (it runs in Expo Go and on the web). `Icon` has the same props and names in both packages, so moving to Pro is
   a one-line import change. Which 200: everything the free components, recipes and docs draw, plus the most-used names
   across Lucide and SF Symbols (arrows, chevrons, close, check, plus, search, settings, user, bell, heart, star, share,
@@ -134,7 +134,7 @@ A tree view is all Pro, not split into a basic free tree and a Pro upgrade:
 - **The rule puts it in Pro.** What a finished app needs (open and close a section, nest a few) is free:
   `Collapsible` and `Accordion` nest, take any icon, and cover settings groups, FAQs and short outlines. A real tree
   (checkbox cascades with mixed parents, children loaded on demand, a virtualized list for thousands of nodes, WAI-ARIA
-  keyboard focus that follows scrolled-away rows, four designs) is weeks of work to get right on three platforms.
+  keyboard focus that follows scrolled-away rows) is weeks of work to get right on three platforms.
 - **A split would be two components to keep in step.** A "basic" free tree is the Pro tree with props taken away, which
   is features withheld, not time saved. One `TreeView` with everything stays simpler for users and agents.
 - **No lock-in either way.** `TreeView` uses only public exports (`DisclosureIcon`, `Checkbox`, `Spinner`, `useTheme`),
@@ -195,7 +195,7 @@ virtualization, CSV export.
 ### AI and agents (free)
 
 ✅ llms.txt, llms-full.txt (in the npm package), per-page Markdown, AI cheat sheet, `@patine-ui/mcp` (stdio MCP server:
-list, read and search the docs offline) · ⬜ `npx patine add <screen>` CLI and registry, Cursor/Claude rules file
+list, read and search the docs offline) · ⬜ `npx @patine-ui/cli add <screen>` CLI and registry, Cursor/Claude rules file
 generator.
 
 ## Phases
@@ -206,7 +206,7 @@ Effort is one developer's working days. Tier: F free (`patine-ui`), I free icons
 
 | Item | Tier | Scope | Effort | Done when |
 |---|---|---|---|---|
-| Image ✅ | F | `patine-ui/image`: a frame that holds its size, breathing placeholder, fade in, fallback, `alt`, four designs | 1 | Shipped with tests, playground and docs |
+| Image ✅ | F | `patine-ui/image`: a frame that holds its size, breathing placeholder, fade in, fallback, `alt` | 1 | Shipped with tests, playground and docs |
 | Starter icons ✅ | I | `@patine-ui/icons`: 227 outline icons copied from the Pro set, per-icon imports, `Icon` with Pro's props | 4 | Shipped with MCP `search_icons`. Left: the `/icons` gallery with a page per icon, and a Pro test that every free name stays a Pro name |
 | Field | F | `Label`, `FormField`, `HelperText`, `ErrorText` in `field`, wired to every input's `aria-*` | 3 | Errors announced on native and web; shadcn `Field` names; one form recipe uses it |
 | TypingIndicator, SuggestionChips ✅ | F | `patine-ui/typing`, `patine-ui/suggestions`; Pro's `ChatSuggestions` can build on them | 2 | Shipped: reduce motion respected, chips are labelled buttons |
@@ -217,13 +217,13 @@ Effort is one developer's working days. Tier: F free (`patine-ui`), I free icons
 | Item | Tier | Scope | Effort | Done when |
 |---|---|---|---|---|
 | Templates: SaaS admin, Commerce | P | Expo Router apps from the Admin and Commerce suites, `npx create-patine-app --template` | 10 | Runs in Expo Go and the browser, a typed data layer stub, renamed in one command |
-| `npx patine add` + registry | D | MIT CLI, shadcn-compatible registry JSON; Pro items need the licence key | 8 | `npx shadcn add` also works against it; MCP tool `add_component` |
+| `npx @patine-ui/cli add` + registry | D | MIT CLI, shadcn-compatible registry JSON; Pro items need the licence key | 8 | `npx shadcn add` also works against it; MCP tool `add_component` |
 | Data grid | P | Phones: list plus detail sheet; web and tablets: virtualized grid with sort, filter, pin, resize, select, inline edit, CSV | 20 | 10,000 rows scroll smoothly on a mid-range Android; keyboard grid navigation on the web |
 | ContextMenu | F | Long-press menu on phones, right-click on the web, DropdownMenu's item API | 4 | Same items as DropdownMenu, no native code |
 | Sidebar | F | Persistent on tablets and the web, a Drawer on phones, collapses to a rail | 5 | Pro's `AppShell` uses it |
 | Theme builder | D | Docs page: pick primary, radius, font; exports a `PatineProvider` theme | 4 | Shareable URL; agents can read the exported JSON |
 | AI blocks | P | Citations, attachments tray, voice input bar, agent run timeline | 6 | Streams token by token without layout jumps |
-| Figma kit | P | All components and Pro screens in brand plus the three native designs | 15 (designer) | Variables match the theme tokens one to one |
+| Figma kit | P | All components and Pro screens | 15 (designer) | Variables match the theme tokens one to one |
 
 ### This quarter
 
@@ -244,4 +244,4 @@ Effort is one developer's working days. Tier: F free (`patine-ui`), I free icons
 | `@patine-ui/pro` (private repo) | Commercial | Screens, charts, and the Pro list above |
 | `packages/mcp` → `@patine-ui/mcp` | MIT | MCP server that serves the docs to coding agents |
 | `packages/icons` → `@patine-ui/icons` | MIT | The 227 starter icons, `react-native-svg` and `patine-ui` as peers |
-| `packages/cli` (planned) | MIT | `npx patine add` |
+| `packages/cli` (planned) | MIT | `npx @patine-ui/cli add` |

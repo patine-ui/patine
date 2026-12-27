@@ -1,31 +1,32 @@
-import { useMemo } from 'react';
-import type { Animated } from 'react-native';
-
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { usePresence } from '@/core/animation/hooks/usePresence';
+import type { ArriveOptions } from '@/core/animation/animation.types';
+import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
+import { useFieldInView } from '@/core/animation/hooks/useFieldInView';
+import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
 import type { DialogContextValue } from '@/overlays/dialog/dialog.types';
 
 /**
- * Fades the dialog in and out, and wires how it closes: the backdrop (not for an AlertDialog), and Escape, Android back
+ * Brings the window in `from` where it starts, on the `heavy` spring, and out again, turning round if it's reopened on its way.
+ * Wires how it closes: the backdrop (not for an AlertDialog), and Escape, Android back
  * or the iOS screen-reader escape gesture, unless it isn't dismissible. Focus goes back to the opener when it closes, and
  * the web page behind doesn't scroll while it's open.
  */
-export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFocus, theme, look }: DialogContextValue) => {
-  const { mounted, progress }: { mounted: boolean; progress: Animated.Value } = usePresence({
-    visible: open,
-    duration: theme.animation.duration,
-  });
+export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFocus, theme }: DialogContextValue, from: ArriveOptions) => {
+  const { mounted, progress } = useSpringPresence({ visible: open, spring: theme.motion.springs.heavy });
   useReturnFocus(mounted);
   useScrollLock(mounted);
-  const scale: Animated.AnimatedInterpolation<number> = useMemo(
-    () => progress.interpolate({ inputRange: [0, 1], outputRange: [look.scaleFrom, 1] }),
-    [progress, look.scaleFrom]
-  );
+  useFieldInView(mounted);
+  const fade = useGlowStyle(progress);
+  const arrive = useArriveStyle(progress, from);
   // While it fades out, a second press or Escape doesn't report closing again.
   const close = () => {
-    if (open) setOpen(false);
+    if (!open) return;
+    giveFeedback('drop');
+    setOpen(false);
   };
   const onRequestClose = () => {
     if (dismissible) close();
@@ -33,17 +34,15 @@ export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFoc
 
   return {
     mounted,
-    progress,
-    scale,
     /** The backdrop's fade */
-    fade: { opacity: progress },
-    /** The card's fade and grow */
-    pop: { opacity: progress, transform: [{ scale }] },
+    fade,
+    /** The window's way in and out */
+    arrive,
     onRequestClose,
     onBackdropPress: dismissible && !alert ? close : undefined,
-    // The web's modal moves focus to the first control once shown; a frame later, Cancel takes it if there is one.
+    /** The web's modal gives focus to the first control, or to Cancel if there is one */
     onShow: () => {
-      if (IS_WEB) requestAnimationFrame(() => initialFocus.current?.focus());
+      if (IS_WEB) initialFocus.current?.focus();
     },
   };
 };

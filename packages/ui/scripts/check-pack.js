@@ -1,7 +1,8 @@
-// Fails if the npm tarball would ship anything outside the allowlist (tests, configs, secrets, stray files) or if an
-// `exports` target is missing from it. Run after `pnpm build`, in CI and before publishing. Checks patine-ui, or the
+// Fails if the npm tarball would ship anything outside the allowlist (tests, configs, secrets, stray files), if an
+// `exports` target is missing from it, or if patine-ui outgrows its size budget. Run after `pnpm build`, in CI and before publishing. Checks patine-ui, or the
 // package folder given as the first argument (`node packages/ui/scripts/check-pack.js packages/mcp`).
 const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const root = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, '..');
@@ -11,9 +12,19 @@ const ALLOWED = [
   /^README\.md$/,
   /^LICENSE$/,
   /^llms-full\.txt$/,
+  /^babel\/(index\.js|names\.json)$/,
+  /^skills\/[a-z-]+\/(SKILL|references\/[a-z-]+)\.md$/,
   /^lib\/.+\.(js|d\.ts)(\.map)?$/,
   /^src\/.+\.(tsx?|js|json)$/,
 ];
+// patine-ui's budgets in kB, about 10% over what they were when set. Raise one in the PR that needs it, and say why there.
+// Raised for 1.0: what a hand presses or drags carries the sound and haptics layer (11 kB), and the motion that runs on the UI thread is more code
+// than React Native's Animated was. Library code imports each motion hook from its own file, never the `core/animation` barrel.
+// Text is 95: ReadMore, the text that opens, sits beside Text and brings the press, its sound and the unrolling. Text and Heading alone read 43.
+// The JavaScript is built without its comments, which the types and the source both carry: 292 kB that shipped three times.
+const MAX_UNPACKED_KB = 5900;
+// The JavaScript one subpath's import reads: a stray import of a big folder shows up here.
+const MAX_REACH_KB = { './text': 104, './button': 160, './select': 308, './date': 366 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(
@@ -26,12 +37,41 @@ const files = new Set(pack.files.map((f) => f.path));
 const pkgExports = require(path.join(root, 'package.json')).exports ?? {};
 const targets = Object.values(pkgExports).flatMap((t) => (typeof t === 'string' ? [t] : Object.values(t)));
 
+/** The size of a compiled file and everything it imports from the package, in kB. */
+const reachOf = (entry) => {
+  const seen = new Set([path.join(root, entry)]);
+  let bytes = 0;
+  for (const file of seen) {
+    const code = fs.readFileSync(file, 'utf8');
+    bytes += code.length;
+    for (const [, target] of code.matchAll(/(?:from|import)\s*['"](\.[^'"]+)['"]/g)) {
+      const base = path.resolve(path.dirname(file), target);
+      const found = [base, `${base}.js`, path.join(base, 'index.js')].find((f) => fs.statSync(f, { throwIfNoEntry: false })?.isFile());
+      if (!found) throw new Error(`${path.relative(root, file)} imports ${target}, which isn't there`);
+      seen.add(found);
+    }
+  }
+  return bytes / 1024;
+};
+
+const overBudget = (what, size, max) => (size > max ? [`${what} is ${Math.round(size)} kB, over its ${max} kB budget`] : []);
+
+const checkBudgets = () => {
+  // The docs and the skill are written at release and grow with the docs, not the code.
+  const unpacked = pack.files.filter((f) => !/^(llms-full\.txt$|skills\/)/.test(f.path)).reduce((sum, f) => sum + f.size, 0) / 1024;
+  return [
+    ...overBudget('the unpacked package', unpacked, MAX_UNPACKED_KB),
+    ...Object.entries(MAX_REACH_KB).flatMap(([subpath, max]) => overBudget(subpath, reachOf(pkgExports[subpath].default), max)),
+  ];
+};
+
 const errors = [
   ...[...files].filter((f) => FORBIDDEN.test(f) || !ALLOWED.some((re) => re.test(f))).map((f) => `not allowed: ${f}`),
   ...targets
     .map((t) => t.replace(/^\.\//, ''))
     .filter((t) => !files.has(t))
     .map((t) => `exports target missing: ${t}`),
+  ...(pack.name === 'patine-ui' ? checkBudgets() : []),
 ];
 
 if (errors.length > 0) {

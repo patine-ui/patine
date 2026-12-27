@@ -14,6 +14,10 @@ describe('getBadgeColors', () => {
   });
 
   it('tints status variants with their own color', () => {
-    expect(getBadgeColors(colors, 'success')).toEqual({ background: `${colors.success}1F`, text: colors.success, border: 'transparent' });
+    expect(getBadgeColors({ ...colors, success: 'rgb(26, 127, 55)' }, 'success')).toEqual({
+      background: '#1A7F371F',
+      text: 'rgb(26, 127, 55)',
+      border: 'transparent',
+    });
   });
 });

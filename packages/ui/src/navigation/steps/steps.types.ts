@@ -1,6 +1,7 @@
+import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ThemableProps, ValueOf } from '@/core/core.types';
+import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { StepsLabels } from '@/core/theme/labels.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { STEP_STATUS, STEPS_VARIANT } from './steps.constants';
@@ -8,10 +9,14 @@ import type { STEP_STATUS, STEPS_VARIANT } from './steps.constants';
 export type StepStatus = ValueOf<typeof STEP_STATUS>;
 export type StepsVariant = ValueOf<typeof STEPS_VARIANT>;
 
+export type StepsSlot = 'circle' | 'connector' | 'title' | 'description';
+
 export interface StepItem {
   title: string;
   description?: string;
-  /** Marks the step as failed, in the danger colour */
+  /** What the step holds, under its text: a form, a command to copy, a button. Drawn when the steps run down (`orientation="vertical"`) */
+  content?: React.ReactNode;
+  /** Marks the step as failed, in the danger color */
   error?: boolean;
   /** Done but can't be gone back to, such as a payment already made: it stays out of `onValueChange`'s buttons */
   disabled?: boolean;
@@ -31,13 +36,13 @@ export interface StepsProps extends ThemableProps {
   labels?: Partial<StepsLabels>;
   /** The outer view, for layout */
   style?: StyleProp<ViewStyle>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<StepsSlot>;
   testID?: string;
 }
 
-export interface StepsDesign {
+export interface StepsLook {
   size: number;
-  /** The current step's circle: filled like a done one (Material), or a primary ring (the rest) */
-  currentFilled: boolean;
   connector: number;
   upcomingFill: keyof Theme['colors'];
 }

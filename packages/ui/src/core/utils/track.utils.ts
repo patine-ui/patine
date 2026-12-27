@@ -1,6 +1,18 @@
-export const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+export const clamp = (n: number, min: number, max: number) => {
+  'worklet';
+  return Math.min(max, Math.max(min, n));
+};
 
-export const clamp01 = (n: number) => clamp(n, 0, 1);
+/** The value `t` (0 to 1) of the way between two. */
+export const lerp = (from: number, to: number, t: number) => {
+  'worklet';
+  return from + (to - from) * t;
+};
+
+export const clamp01 = (n: number) => {
+  'worklet';
+  return clamp(n, 0, 1);
+};
 
 /** Rounds away float noise, so 0.1 + 0.2 lands on 0.3. */
 export const roundTo = (n: number, decimals: number) => Number(n.toFixed(decimals));

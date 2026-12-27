@@ -145,7 +145,7 @@ export const addErrorCorrection = (data: readonly number[], version: number, ecl
   return result;
 };
 
-/** Centres of the alignment patterns along each axis. */
+/** Centers of the alignment patterns along each axis. */
 export const alignmentPositions = (version: number) => {
   if (version === 1) return [];
   const count = Math.floor(version / 7) + 2;
@@ -390,7 +390,7 @@ export const toRuns = (modules: readonly (readonly boolean[])[]): QRRun[] => {
   return runs;
 };
 
-/** Clears the modules under a centred logo, `share` of the code's width, so it sits on a clean plate. */
+/** Clears the modules under a centered logo, `share` of the code's width, so it sits on a clean plate. */
 export const clearCenter = (modules: readonly (readonly boolean[])[], share: number): boolean[][] => {
   const size = modules.length;
   const span = Math.ceil(size * share);
@@ -400,7 +400,7 @@ export const clearCenter = (modules: readonly (readonly boolean[])[], share: num
   return modules.map((row, y) => row.map((dark, x) => dark && !(x >= start && x < start + side && y >= start && y < start + side)));
 };
 
-/** The code's square, in its background color and the design's corners. */
+/** The code's square, in its background color with rounded corners. */
 export const getQRFrame = (size: number, backgroundColor: string, borderRadius: number): ViewStyle => ({
   width: size,
   height: size,

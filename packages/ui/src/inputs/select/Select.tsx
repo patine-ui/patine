@@ -1,10 +1,11 @@
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { PickerSheet } from '@/overlays/sheet';
 import { FieldFrame } from '@/overlays/sheet/components/FieldFrame';
 import { Dropdown } from '@/overlays/sheet/Dropdown';
 import { SelectSearchField } from './components/SelectSearchField';
 import { SelectTrigger } from './components/SelectTrigger';
+import { ListNavContext, useNewListNav } from './hooks/useListNav';
 import { useSelect } from './hooks/useSelect';
 import { useSelectValue } from './hooks/useSelectValue';
 import { SelectList } from './SelectList';
@@ -15,6 +16,7 @@ import type { SelectListBaseProps, SelectProps } from './select.types';
 export const Select = <T,>(selectProps: SelectProps<T>) => {
   const { props } = useSelectValue<T, SelectProps<T>>(selectProps);
   const {
+    ref,
     placeholder: placeholderProp,
     label,
     disabled = false,
@@ -35,7 +37,6 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     isEqual = Object.is,
     multiple: _multiple,
     value: _value,
@@ -45,44 +46,42 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
   } = props;
   const words = useLabels();
   const placeholder = placeholderProp ?? words.select;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const picker = useSelect(props, isEqual);
+  const nav = useNewListNav();
   const list = (
-    <SelectList<T>
-      {...(listProps as Omit<SelectListBaseProps<T>, 'isEqual' | 'theme' | 'styles'>)}
-      {...picker.valueProps}
-      query={picker.searchInField ? picker.query : undefined}
-      onCreate={picker.onCreate}
-      isEqual={isEqual}
-      theme={themeOverride}
-      styles={slots}
-      style={LIST_STYLE[picker.presentation]}
-    />
+    <ListNavContext.Provider value={nav}>
+      <SelectList<T>
+        {...(listProps as Omit<SelectListBaseProps<T>, 'isEqual' | 'theme' | 'styles'>)}
+        {...picker.valueProps}
+        query={picker.searchInField ? picker.query : undefined}
+        onCreate={picker.onCreate}
+        isEqual={isEqual}
+        theme={themeProp}
+        styles={slots}
+        style={LIST_STYLE[picker.presentation]}
+        aria-label={sheetTitle ?? label ?? placeholder}
+      />
+    </ListNavContext.Provider>
   );
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={style}>
-        <FieldFrame
-          label={label}
-          error={error}
-          helperText={helperText}
-          required={required}
-          customTrigger={!!renderTrigger}
-          theme={theme}
-          slots={slots}
-        >
+        <FieldFrame label={label} error={error} helperText={helperText} required={required} theme={theme} slots={slots}>
           <View ref={picker.anchor.ref} collapsable={false}>
             {renderTrigger ? (
               renderTrigger({ open: picker.toggle, selected: picker.selected, disabled, error })
             ) : (
               <SelectTrigger
+                ref={ref}
                 selected={picker.selected}
                 multiple={!!props.multiple}
                 chips={chips}
                 placeholder={placeholder}
                 label={label}
                 open={picker.open}
+                popup={picker.presentation === SELECT_PRESENTATION.dropdown ? 'listbox' : 'dialog'}
                 disabled={disabled}
                 clearable={clearable}
                 error={error}
@@ -103,10 +102,11 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
             anchor={picker.anchor.rect}
             minWidth={SELECT_DROPDOWN_MIN_WIDTH}
             onClose={picker.hide}
-            theme={themeOverride}
+            theme={themeProp}
             overlay={
               picker.searchInField ? (
                 <SelectSearchField
+                  nav={nav}
                   query={picker.query}
                   onChangeQuery={picker.setQuery}
                   placeholder={(!props.multiple && picker.selected[0]?.label) || listProps.searchPlaceholder || words.search}
@@ -124,7 +124,7 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
             open={picker.open}
             onOpenChange={picker.hide}
             title={sheetTitle ?? label}
-            theme={themeOverride}
+            theme={themeProp}
             presentation={picker.presentation}
             showCancel={false}
             onConfirm={props.multiple || !closeOnSelect ? picker.hide : undefined}

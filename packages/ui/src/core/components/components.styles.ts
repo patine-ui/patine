@@ -1,18 +1,20 @@
 import { StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
+import { cs } from '@/core/core.styles';
 
-/** The chevron drawn with views: two sides of a turned square. */
+/** The chevron drawn with views: two sides of a turned square. Marks like it take `cs.ltr`, as a phone swaps a left and a right border right to left. */
 export const CHEVRON_SIZE = 8;
 
-import { CLOSE_MARK, DISCLOSURE_CHEVRON, HOVER_FILL_SPREAD, SEARCH_DESIGN, SEARCH_ICON_SIZE } from '@/core/core.constants';
+import { CLOSE_MARK, DISCLOSURE_CHEVRON, SEARCH_HEIGHT, SEARCH_ICON_SIZE } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 
 export const styles = StyleSheet.create({
   searchContainer: { justifyContent: 'center' },
-  searchInput: { borderWidth: 1 },
+  /** Android pads an input by itself, which leaves large text no room in a set height. */
+  searchInput: { borderWidth: 1, paddingVertical: 0 },
   searchIconBox: { position: 'absolute' },
-  chevronMark: { width: CHEVRON_SIZE, height: CHEVRON_SIZE, borderTopWidth: 2, borderRightWidth: 2, borderRadius: 1 },
+  chevronMark: { ...cs.ltr, width: CHEVRON_SIZE, height: CHEVRON_SIZE, borderTopWidth: 2, borderRightWidth: 2, borderRadius: 1 },
   chevronForward: { transform: [{ rotate: '45deg' }] },
   chevronBack: { transform: [{ rotate: '-135deg' }] },
   closeMark_sm: { width: CLOSE_MARK.sm, height: CLOSE_MARK.sm, alignItems: 'center', justifyContent: 'center' },
@@ -21,7 +23,25 @@ export const styles = StyleSheet.create({
   closeBar_md: { position: 'absolute', width: CLOSE_MARK.md * Math.SQRT2, height: CLOSE_MARK.stroke, borderRadius: 1 },
   closeBarDown: { transform: [{ rotate: '45deg' }] },
   closeBarUp: { transform: [{ rotate: '-45deg' }] },
-  searchIcon: { width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE },
+  /** One half of a ring of ink: a window half as wide, and a half circle that turns behind it. A ring with two sides coloured is one, a quarter turn askew. */
+  inkHalf: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
+  inkArc: { position: 'absolute', top: 0, borderLeftColor: 'transparent', borderBottomColor: 'transparent' },
+  inkCap: { position: 'absolute' },
+  gridMarker: { position: 'absolute' },
+  hidden: { opacity: 0 },
+  checkMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  /** The Checkbox's check: two sides of a turned box. */
+  checkArms: {
+    ...cs.ltr,
+    width: 7,
+    height: 12,
+    borderRightWidth: 2.2,
+    borderBottomWidth: 2.2,
+    marginTop: -3,
+    transform: [{ rotate: '42deg' }],
+  },
+  /** Left to right always: the lens would move away from its handle. */
+  searchIcon: { ...cs.ltr, width: SEARCH_ICON_SIZE, height: SEARCH_ICON_SIZE },
   searchLens: { width: 11, height: 11, borderRadius: 6, borderWidth: 1.6 },
   searchHandle: { position: 'absolute', left: 10.4, top: 8.7, width: 1.6, height: 5, borderRadius: 1, transform: [{ rotate: '-45deg' }] },
   choiceRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH_TARGET },
@@ -31,6 +51,7 @@ export const styles = StyleSheet.create({
   disclosureIcon: { minWidth: 20, minHeight: 20, alignItems: 'center', justifyContent: 'center' },
   /** Two sides of a square turned 45°: a chevron pointing down, nudged up to sit centred. */
   disclosureChevron: {
+    ...cs.ltr,
     width: DISCLOSURE_CHEVRON.size,
     height: DISCLOSURE_CHEVRON.size,
     borderRightWidth: DISCLOSURE_CHEVRON.stroke,
@@ -41,8 +62,7 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => {
-  const search = SEARCH_DESIGN[t.design];
-  const iconStart = t.spacing[search.iconInset];
+  const iconStart = t.spacing.md;
   return {
     // The hover tint gets room around the text, and the negative margin keeps the label in line with the content around it.
     choiceRow: {
@@ -54,15 +74,13 @@ export const themed = createStyles((t) => {
     },
     disclosureChevron: { borderColor: t.colors.textSecondary },
     search: {
-      height: search.height,
-      backgroundColor: search.outlined ? t.colors.background : t.colors.surface,
-      borderColor: search.outlined ? t.colors.border : 'transparent',
-      borderRadius: t.radius[search.radius],
+      height: SEARCH_HEIGHT,
+      backgroundColor: t.colors.background,
+      borderColor: t.colors.outline,
+      borderRadius: t.radius.md,
       paddingStart: iconStart + SEARCH_ICON_SIZE + t.spacing.sm,
       paddingEnd: t.spacing.md,
     },
-    searchRing: { borderColor: t.colors.primary, boxShadow: `0 0 0 1px ${t.colors.primary}` },
-    searchHover: { boxShadow: `inset 0 0 0 ${HOVER_FILL_SPREAD}px ${t.colors.hover}` },
     searchIcon: { start: iconStart },
   };
 });

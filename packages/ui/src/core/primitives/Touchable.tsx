@@ -1,23 +1,33 @@
-import { useCallback } from 'react';
-import type { HostInstance, PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
+import { useSaidDisabled } from '@/core/a11y/hooks/useSaidDisabled';
+import { useTouchArea } from '@/core/a11y/hooks/useTouchArea';
+import { pressWithKeys } from '@/core/a11y/press.utils';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
+import { feedbackCount, giveFeedback } from '@/core/feedback/feedback';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
 import { touchSize } from '@/core/utils/touch.utils';
+import { FeelPressable } from './FeelPressable';
+import { styles as primStyles } from './primitives.styles';
+import { ScalePressable } from './ScalePressable';
+import { useSpokenHint } from './SpokenHint';
 import { TouchFeedback } from './TouchFeedback';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+/** The one of several that is picked already. Pressing it changes nothing, and says so. */
+const isPicked = (role: TouchableProps['role'], props: Pick<TouchableProps, 'aria-checked' | 'aria-selected'>) =>
+  (role === 'radio' && props['aria-checked'] === true) || (role === 'tab' && props['aria-selected'] === true);
 
 /**
- * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim or ripple, clipped to its own corners; with
- * `pressScale` a slight shrink while held; a focus ring on keyboard focus; the disabled state, announced and dimmed; and on
- * phones a touch area of at least 44pt.
+ * Anything pressable. Built in: the theme's hover tint (unless `hover` is false) and press dim, clipped to its own corners; with
+ * `pressFeel` it rises under a mouse and gives under a press; a focus ring on keyboard focus; the disabled state, announced and dimmed; and under a
+ * finger, on phones and in a browser, a touch area of at least 44pt.
  */
 export const Touchable = ({
   ref,
@@ -26,7 +36,9 @@ export const Touchable = ({
   hover = true,
   feedbackColor,
   pressScale = false,
+  pressFeel = false,
   focusRing = true,
+  feedback: feedbackProp,
   minTarget = true,
   href,
   external = false,
@@ -34,6 +46,7 @@ export const Touchable = ({
   onPress,
   disabled,
   hitSlop,
+  focusable,
   style,
   children,
   onPressIn,
@@ -42,60 +55,76 @@ export const Touchable = ({
   onHoverOut,
   onFocus,
   onBlur,
+  onKeyDown,
   ...rest
 }: TouchableProps) => {
   const theme = useTheme(themeProp);
-  const touch = useTouchFeedback(theme, !!disabled, ripple, pressScale, hover);
+  // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
+  const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
+  const feedback = feedbackProp ?? (isPicked(role, rest) ? 'stay' : 'press');
+  const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable);
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
-  // The ripple measures the view through the internal ref; the caller's ref gets the same view.
-  const setRef = useCallback(
-    (node: HostInstance | null) => {
-      touch.ref.current = node;
-      if (typeof ref === 'function') ref(node);
-      else if (ref) ref.current = node;
-    },
-    [ref, touch.ref]
-  );
+  const areaRef = useTouchArea(IS_WEB && minTarget && pressable && !disabled, ref);
+  const hostRef = useSaidDisabled(IS_WEB && !!rest['aria-disabled'], !!disabled, areaRef);
   const withFocus = (state: PressableStateCallbackType): TouchableState => ({
     ...state,
     focusVisible: focus.focusVisible,
   });
+  const hint = useSpokenHint(rest.accessibilityHint, (rest as { 'aria-describedby'?: string })['aria-describedby']);
   const callerStyle = (state: PressableStateCallbackType) => (typeof style === 'function' ? style(withFocus(state)) : style);
   // Defaults first, so the caller's style can change any of them.
   const styleFor = (state: PressableStateCallbackType): StyleProp<ViewStyle> => [
+    !pressable && primStyles.still,
     disabled && cs.disabled,
-    focusRing && focus.focusVisible && ringStyle(theme.colors.primary),
+    // Where the focus came from code after a press, a browser would draw a ring of its own.
+    focusRing && (focus.focusVisible ? ringStyle(theme.colors.primary) : cs.noOutline),
     focusRing === 'inset' && focus.focusVisible && cs.insetRing,
     callerStyle(state),
   ];
   const slop =
     hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle({ pressed: false })) ?? undefined)) : undefined);
-  // Animated only reads a style object, so the shrink resolves the style here and adds its scale to the caller's transform.
-  const Host = pressScale ? AnimatedPressable : Pressable;
-  const scaled = pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
-  const scaleTransform = [...(scaled?.transform ?? []), { scale: touch.pressScale }] as unknown as ViewStyle['transform'];
+  // Both kinds of motion add to the caller's transform, so they take the style resolved.
+  const Host = pressFeel ? FeelPressable : pressScale ? ScalePressable : Pressable;
+  const scaled = pressFeel || pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
 
   return (
     <Host
-      ref={setRef}
-      disabled={disabled}
+      ref={IS_WEB ? hostRef : ref}
+      // Not `false`: React Native's Pressable would write that over an `aria-disabled` given on its own.
+      disabled={disabled || undefined}
       aria-disabled={!!disabled}
       hitSlop={slop}
       role={href ? 'link' : role}
       {...getAnchorProps(href, external, !!disabled)}
+      focusable={focusable}
+      // React Native Web's Pressable reads `tabIndex` only, so without it a group of radios would be a Tab stop each.
+      tabIndex={focusable === false ? -1 : undefined}
       {...rest}
+      {...hint?.describedBy}
+      {...(pressFeel ? { feel: pressFeel } : null)}
+      onKeyDown={
+        IS_WEB
+          ? (e) => {
+              pressWithKeys(e);
+              onKeyDown?.(e);
+            }
+          : onKeyDown
+      }
       onPress={
         onPress || href
           ? (e) => {
+              const before = feedbackCount();
               onPress?.(e);
               openHref(e, href);
+              // What it did may have an answer of its own (a switch turning on, a row picked): one press, one sound.
+              if (feedback && feedbackCount() === before) giveFeedback(feedback);
             }
           : undefined
       }
       onPressIn={(e) => {
         focus.onPressIn();
-        touch.handlers.onPressIn(e);
+        touch.handlers.onPressIn();
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
@@ -118,12 +147,13 @@ export const Touchable = ({
         focus.onBlur();
         onBlur?.(e);
       }}
-      style={pressScale ? [scaled, { transform: scaleTransform }] : styleFor}
+      style={scaled ?? styleFor}
     >
       {(state) => {
         return (
           <>
             <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
+            {hint?.node}
             {typeof children === 'function' ? children(withFocus(state)) : children}
           </>
         );

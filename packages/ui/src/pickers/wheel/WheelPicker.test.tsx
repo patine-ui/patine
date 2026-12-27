@@ -105,6 +105,17 @@ describe('WheelPicker', () => {
     expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 2 * H, animated: true });
   });
 
+  it('ends on the typed value when a busy page stalls the scroll on the way there', async () => {
+    const onValueChange = jest.fn();
+    await render(<WheelPicker items={[1, 2, 3, 4, 5]} defaultValue={1} onValueChange={onValueChange} testID="wheel" />);
+    await fireEvent.press(screen.getByText('1'));
+    await fireEvent.changeText(screen.getByDisplayValue(''), '5');
+    await scrollTo(2 * H);
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 4 * H, animated: false });
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith(5, 4);
+  });
+
   it('does not open the keyboard when keyboard input is off', async () => {
     await render(<WheelPicker items={[1, 2, 3]} keyboardInput={false} testID="wheel" />);
     await fireEvent.press(screen.getByText('1'));

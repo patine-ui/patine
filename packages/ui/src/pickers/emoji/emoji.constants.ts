@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { EmojiCategory, EmojiDesign, EmojiTabKey, SkinTone } from './emoji.types';
+import type { EmojiCategory, EmojiTabKey, SkinTone } from './emoji.types';
 
 export const EMOJI_CATEGORY = {
   smileys: 'smileys',
@@ -19,46 +18,12 @@ export const EMOJI_SECTION = {
   search: 'search',
 } as const;
 
-/** `auto`: where the design's own emoji picker keeps it. */
+/** `auto`: on top. */
 export const CATEGORY_BAR_POSITION = {
   auto: 'auto',
   top: 'top',
   bottom: 'bottom',
 } as const;
-
-/** How the current category's tab is marked: an underline, a gray rounded fill, or a tinted pill. */
-export const ACTIVE_TAB = {
-  underline: 'underline',
-  fill: 'fill',
-  pill: 'pill',
-} as const;
-
-/**
- * As each platform's own emoji picker: the iOS emoji keyboard and Gboard keep the categories at the bottom, under the thumb,
- * iOS with uppercase section titles; pickers on the web (Slack, GitHub) put them on top as underlined tabs.
- */
-export const EMOJI_DESIGN: Record<Design, EmojiDesign> = {
-  brand: {
-    categoryBarPosition: CATEGORY_BAR_POSITION.top,
-    activeTab: ACTIVE_TAB.underline,
-    uppercaseSectionHeaders: false,
-  },
-  ios: {
-    categoryBarPosition: CATEGORY_BAR_POSITION.bottom,
-    activeTab: ACTIVE_TAB.fill,
-    uppercaseSectionHeaders: true,
-  },
-  material: {
-    categoryBarPosition: CATEGORY_BAR_POSITION.bottom,
-    activeTab: ACTIVE_TAB.pill,
-    uppercaseSectionHeaders: false,
-  },
-  web: {
-    categoryBarPosition: CATEGORY_BAR_POSITION.top,
-    activeTab: ACTIVE_TAB.underline,
-    uppercaseSectionHeaders: false,
-  },
-};
 
 export const EMOJI_ROW_TYPE = {
   header: 'header',
@@ -98,17 +63,48 @@ export const TONE_SWATCHES = ['✋', '✋🏻', '✋🏼', '✋🏽', '✋🏾',
 
 export const SKIN_TONES: SkinTone[] = [0, 1, 2, 3, 4, 5];
 
+/** An emoji pops toward a mouse and gives under a press. */
+export const EMOJI_FEEL = { rise: 0, lift: 0.15, give: 0.12 } as const;
+
 /** Padding inside the long-press popover of an emoji's skin tones, and its gap from the pressed emoji. */
 export const TONE_POPOVER_PADDING = 4;
 export const TONE_POPOVER_GAP = 4;
+/** How far below its place it starts, over the emoji it came from. */
+export const TONE_POPOVER_RISE = 8;
 
 export const DEFAULT_COLUMNS = 8;
 export const DEFAULT_HEIGHT = 380;
 export const DEFAULT_SHEET_HEIGHT = 420;
 export const DEFAULT_MAX_RECENT = 24;
+
+/** The newest emojis shown where the font isn't known, as in a browser: fonts take a year or more to draw a new version. */
+export const DEFAULT_MAX_EMOJI_VERSION = 16;
+/** The newest emojis each system's own font draws, from which version of it on, newest first: past them are empty boxes. */
+export const FONT_EMOJI_VERSIONS: Partial<Record<string, readonly (readonly [since: number, emoji: number])[]>> = {
+  android: [
+    [36, 16],
+    [35, 15.1],
+    [34, 15],
+    [32, 14],
+    [31, 13.1],
+    [30, 13],
+    [29, 12],
+    [28, 11],
+    [26, 5],
+    [0, 4],
+  ],
+  ios: [
+    [18.04, 16],
+    [17.04, 15.1],
+    [16.04, 15],
+    [15.04, 14],
+    [14.05, 13.1],
+    [0, 13],
+  ],
+};
 export const SECTION_HEADER_HEIGHT = 32;
 /** Cell size before the grid has been measured. */
-export const FALLBACK_CELL_SIZE = 40;
+export const FALLBACK_CELL_SIZE = 44;
 export const EMOJI_TO_CELL_RATIO = 0.62;
 /** Extra rows rendered beyond the first screen. */
 export const INITIAL_ROW_BUFFER = 2;
@@ -119,3 +115,4 @@ export const JUMP_LOCK_MS = 450;
 export const SCROLL_PROBE_OFFSET = 4;
 
 export const INACTIVE_TAB_OPACITY = 0.45;
+export const TAB_INDICATOR_WIDTH = 20;

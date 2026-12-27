@@ -1,36 +1,83 @@
 // What only Patine Pro has, for search to point at after the free results. pro.json is written by scripts/pro.js from the
 // private repo, so nothing here imports Pro. Pure, so it's testable.
+const { termsOf } = require('./docs');
 const { searchIcons } = require('./icons');
 const PRO = require('./pro.json');
 
 const PRICING = 'https://patine.dev/pricing';
+const FOLDER = '@/components/patine';
+
+const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** How to get a Pro item, under every Pro result. */
-const PRO_NOTE = `Pro items need a Patine Pro license: ${PRICING}. Install one with \`npx shadcn add @patine-pro/<item>\` (its docs page names the item), then import it from '@/components/patine/<item>' (for example '@/components/patine/kanban'). There is no @patine-ui/pro package.`;
+const PRO_NOTE = `Pro items are source files behind a license (${PRICING}). The user runs \`npx @patine-ui/cli login\` once with their key; then \`npx @patine-ui/cli add <item>\` writes components/patine/<item>.tsx and installs its packages. Import from '${FOLDER}/<item>'. There is no @patine-ui/pro package. The ones tagged Free take the same command, with no license and no login.`;
 
-/** A docs search's Pro matches: charts, blocks, app templates and Pro components, with what they are and where to read more. */
-const searchProPages = (query, limit = 3, exclude = []) =>
-  searchIcons(query, limit + exclude.length, PRO.pages)
-    .filter((page) => !exclude.includes(page.name))
-    .slice(0, limit)
-    .map((page) => `- [Pro ${page.category}] ${page.name}: ${page.description} Docs: ${page.url}`);
+/** The command that adds an item, and the import once it's there. */
+const addCommand = ({ item }) => `npx @patine-ui/cli add ${item}`;
+const importOf = ({ item, exports: [main] }) => `import { ${main} } from '${FOLDER}/${item}'`;
 
-/** An icon search's Pro matches: icons beyond the free set, and brand logos. */
-const searchProIcons = (query, limit = 10) => {
-  const icons = searchIcons(query, limit, PRO.icons).map(
-    (icon) =>
-      `- [Pro] ${icon.name} (${icon.category}): ${icon.tags}. <Icon name="${icon.name}" /> from '@/components/patine/icons' (npx shadcn add @patine-pro/icons)`
+/** A page of the docs that is a Pro item's, by its title, its item name or a component it exports. */
+const proPageOf = (name) => {
+  const wanted = squash(name);
+  return (
+    PRO.pages.find((page) => [page.name, page.item].some((each) => squash(each) === wanted)) ??
+    PRO.pages.find((page) => page.exports.some((each) => squash(each) === wanted)) ??
+    // `ReceiptPaper` is the Receipt page's, whoever made it up.
+    PRO.pages.find((page) => page.name.length > 4 && wanted.startsWith(squash(page.name)))
   );
-  const brands = searchIcons(query, limit, PRO.brands).map(
-    (brand) =>
-      `- [Pro brand logo] ${brand.name} (${brand.category}). <BrandIcon name="${brand.name}" /> from '@/components/patine/brands' (npx shadcn add @patine-pro/brands)`
-  );
-  return [...brands, ...icons].slice(0, limit);
 };
+
+/** What stands at the top of an item's page: all it takes to have it in the app. */
+const proHeader = (page) => {
+  const needs = page.needs.join(' ');
+  return [
+    `Patine ${page.free ? '' : 'Pro '}${page.category}, not part of patine-ui.${page.free ? " It's free and MIT." : ''}`,
+    `Add: \`${addCommand(page)}\` (${page.free ? 'no license needed' : `needs a license: ${PRICING}; the user runs \`npx @patine-ui/cli login\` first`})`,
+    `Import: \`${importOf(page)}\``,
+    `Exports: ${page.exports.join(', ')}`,
+    ...(needs
+      ? [`Native packages: ${needs}. The add command installs what is missing; wrap the app's root in GestureHandlerRootView.`]
+      : []),
+    ...(page.needs.includes('@shopify/react-native-skia') ? ['Web: run `npx setup-skia-web public` once, for Skia.'] : []),
+  ].join('\n');
+};
+
+/** What kind of item it is, and whether it takes a license: the free pieces are added like Pro's, and cost nothing. */
+const tagOf = ({ free, category }) => `[${free ? 'Free' : 'Pro'} ${category}]`;
+
+const toLine = (page) => `- ${tagOf(page)} ${page.name}: ${page.description} \`${addCommand(page)}\``;
+
+/** Whether an item answers a question: one that shares one word of a long question is chance, and it's the item that costs money. */
+const isAbout = (page, query) => {
+  const terms = termsOf(query);
+  const text = `${page.name} ${page.tags} ${page.description}`.toLowerCase();
+  return terms.filter((term) => text.includes(term)).length * 2 >= terms.length;
+};
+
+/** A docs search's Pro matches: pieces, blocks and apps, with what they are and how to add them. */
+const searchProPages = (query, limit = 3, exclude = []) =>
+  searchIcons(termsOf(query).join(' '), PRO.pages.length, PRO.pages)
+    .filter((page) => !exclude.includes(page.name) && isAbout(page, query))
+    .slice(0, limit)
+    .map(toLine);
+
+/** An icon search's Pro matches: icons beyond the free set. */
+const searchProIcons = (query, limit = 10) =>
+  searchIcons(query, limit, PRO.icons).map((icon) => `- [Pro] ${icon.name} (${icon.category}): ${icon.tags}`);
+
+const PRO_ICON_USAGE = `Pro icons: \`npx @patine-ui/cli add icons\` (needs a license: ${PRICING}), then \`import { Icon } from '${FOLDER}/icons'\`. It has the free names too.`;
 
 module.exports = {
   PRO,
+  PRO_ICON_USAGE,
   PRO_NOTE,
+  addCommand,
+  importOf,
+  isAbout,
+  proHeader,
+  proPageOf,
   searchProIcons,
   searchProPages,
+  tagOf,
+  toLine,
 };

@@ -4,7 +4,7 @@ import { styles } from '@/inputs/slider/slider.styles';
 import type { MarkLabelsProps } from '@/inputs/slider/slider.types';
 import { getMarkLabelPlace } from '@/inputs/slider/slider.utils';
 
-/** The marks' labels under the track, each centred on its mark; the ones in the filled part read stronger. */
+/** The marks' labels under the track, each centered on its mark; the ones in the filled part read stronger. */
 export const MarkLabels = ({ labels, slots }: MarkLabelsProps) => (
   <View pointerEvents="none" style={styles.markLabels}>
     {labels.map((mark) => (

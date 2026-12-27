@@ -1,12 +1,13 @@
 import type React from 'react';
-import type { Animated, StyleProp, ViewStyle } from 'react-native';
+import type { HostInstance, StyleProp, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { adjustableProps } from '@/core/a11y/adjustable.utils';
+import type { DragGesture } from '@/core/animation/animation.types';
 import type { ValueOf } from '@/core/core.types';
-import type { HALO_LEVEL, SLIDER_THUMB, SLIDER_VALUE_LABEL } from './slider.constants';
-
-export type SliderThumbKind = ValueOf<typeof SLIDER_THUMB>;
+import type { SLIDER_VALUE_LABEL } from './slider.constants';
 
 /** When the value bubble shows: `never`, `drag` (while dragging) or `always`. */
 export type SliderValueLabel = ValueOf<typeof SLIDER_VALUE_LABEL>;
@@ -17,42 +18,13 @@ export interface SliderMarkInput {
   label?: string;
 }
 
-/** How a design draws the slider. */
-export interface SliderDesign {
-  thumb: SliderThumbKind;
+/** How the slider is drawn. */
+export interface SliderLook {
   thumbWidth: number;
   thumbHeight: number;
-  /** The thumb's width while dragged: Material's handle narrows */
-  pressedThumbWidth: number;
   trackHeight: number;
-  /** The track's corners beside a thumb; its outer ends are fully round */
-  innerRadius: number;
-  /** Space between the thumb and the track on either side */
-  gap: number;
   inactiveTrack: keyof Theme['colors'];
   markSize: number;
-  /** Dots at the track's inactive ends, as Material 3 draws */
-  stopIndicators: boolean;
-  valueLabel: SliderValueLabel;
-  /** A ring of colour around the thumb on hover, focus and press, as browsers draw; 0 for none */
-  halo: number;
-}
-
-export type HaloLevel = ValueOf<typeof HALO_LEVEL>;
-
-/** The halo's animated fade and size. Named so the build can emit the hook returning it. */
-export interface HaloStyle {
-  opacity: Animated.AnimatedInterpolation<number>;
-  transform: [{ scale: Animated.AnimatedInterpolation<number> }];
-}
-
-/** Which thumb is dragged, hovered and focused, by index. */
-export interface HaloState {
-  /** The design draws a halo and the slider isn't disabled */
-  enabled: boolean;
-  dragging: number | null;
-  hovered: number | null;
-  focused: number | null;
 }
 
 export type SliderSlot = 'container' | 'track' | 'activeTrack' | 'thumb' | 'mark' | 'markLabel' | 'valueLabel' | 'valueLabelText';
@@ -74,7 +46,7 @@ interface SliderBaseProps extends ThemableProps {
   marks?: ReadonlyArray<number | SliderMarkInput>;
   /** Only the `marks` can be picked: dragging and keys jump between them. Default: false */
   snapToMarks?: boolean;
-  /** A bubble with the value over the thumb: 'never', 'drag' (while dragging) or 'always'. Default: 'drag' in the Material design, else 'never' */
+  /** A bubble with the value over the thumb: 'never', 'drag' (while dragging) or 'always'. Default: 'never' */
   valueLabel?: SliderValueLabel;
   /** The value as text, for the bubble and screen readers. Default: the number, with the step's decimals */
   formatValue?: (value: number) => string;
@@ -116,17 +88,6 @@ export interface RangeSliderProps extends SliderBaseProps {
 
 export type SliderProps = SingleSliderProps | RangeSliderProps;
 
-/** A piece of the track between its ends and the thumbs, in px from the start. */
-export interface TrackSegment {
-  key: string;
-  start: number;
-  end: number;
-  active: boolean;
-  /** Starts at the track's start rather than beside a thumb */
-  outerStart: boolean;
-  outerEnd: boolean;
-}
-
 export interface SliderMark {
   key: string;
   /** px from the start */
@@ -149,59 +110,79 @@ export interface MarkOptions {
   step: number;
   width: number;
   inset: number;
-  /** The thumbs' centres, px from the start */
+  /** The thumbs' centers, px from the start */
   thumbs: number[];
   range: boolean;
-  /** Marks this close to a thumb hide in its gap */
-  cut: number;
   showSteps: boolean;
-  stopIndicators: boolean;
-  /** The `marks` prop's fractions; they replace the steps and stops */
+  /** The `marks` prop's fractions; they replace the steps */
   custom: number[];
 }
 
 export interface SliderThumbState {
   key: string;
-  /** px from the start */
-  x: number;
-  width: number;
-  dragging: boolean;
+  /** Where it is, 0 to 1 of the way, and whether it's held, on the UI thread */
+  at: SharedValue<number>;
+  held: SharedValue<number>;
   showValueLabel: boolean;
-  halo: HaloLevel;
   valueText: string;
   adjustable: ReturnType<typeof adjustableProps>;
-  onFocus: () => void;
-  onBlur: () => void;
 }
 
-export interface SliderThumbProps {
+/** What the drawn parts of a slider share. */
+export interface SliderGeometry {
+  look: SliderLook;
+  /** How far a thumb goes, in points */
+  span: number;
+  /** Where its center stops, in from either end */
+  inset: number;
+  rtl: boolean;
+}
+
+export interface SliderDragOptions extends Pick<SliderGeometry, 'inset' | 'rtl'> {
+  /** The thumbs' values, 0 to 1 */
+  fractions: number[];
+  /** The track's, in points */
+  width: number;
+  disabled: boolean;
+  theme: Theme;
+  onGrab: (thumb: number) => void;
+  /** Where the finger has the thumb, 0 to 1 */
+  onDrag: (fraction: number) => void;
+  onEnd: () => void;
+}
+
+/** What `useSliderDrag` hands the slider. Named so the build can emit the hook returning it. */
+export interface SliderDrag {
+  /** The track's touch area */
+  node: React.RefObject<HostInstance | null>;
+  gesture: DragGesture;
+  /** How far a thumb goes, in points */
+  span: number;
+  at: { first: SharedValue<number>; second: SharedValue<number> };
+  held: { first: SharedValue<number>; second: SharedValue<number> };
+  hover: SharedValue<number>;
+  hoverHandlers: { onPointerEnter: () => void; onPointerLeave: () => void };
+}
+
+interface SliderPartProps {
+  geometry: SliderGeometry;
+  theme: Theme;
+  slots?: SlotStyles<SliderSlot>;
+}
+
+export interface SliderThumbProps extends SliderPartProps {
   thumb: SliderThumbState;
-  design: SliderDesign;
-  theme: Theme;
-  slots?: SlotStyles<SliderSlot>;
+  hover: SharedValue<number>;
   testID?: string;
 }
 
-export interface SliderHaloProps {
-  x: number;
-  level: HaloLevel;
-  size: number;
-  theme: Theme;
-  testID?: string;
-}
-
-export interface SliderTrackProps {
-  segments: TrackSegment[];
+export interface SliderTrackProps extends SliderPartProps {
+  /** The filled part's ends, 0 to 1. `from` is a range's first thumb */
+  to: SharedValue<number>;
+  from?: SharedValue<number>;
   marks: SliderMark[];
-  design: SliderDesign;
-  theme: Theme;
-  slots?: SlotStyles<SliderSlot>;
 }
 
-export interface ValueLabelProps {
-  x: number;
-  text: string;
-  design: SliderDesign;
-  theme: Theme;
-  slots?: SlotStyles<SliderSlot>;
+export interface ValueLabelProps extends SliderPartProps {
+  thumb: SliderThumbState;
 }

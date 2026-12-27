@@ -1,5 +1,4 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { PopoverDesign, PopoverSide } from './popover.types';
+import type { PopoverLook, PopoverSide } from './popover.types';
 
 export const POPOVER_SIDE = {
   top: 'top',
@@ -36,21 +35,18 @@ export const ARROW_SIDE = ARROW_SIZE * Math.SQRT2;
 export const ARROW_SHADOW_ROOM = 16;
 /** The arrow stays this far from the panel's corners, clear of the rounding. */
 export const ARROW_INSET = 16;
-/** The panel slides this far in from its trigger as it fades in, unless motion is reduced. */
-export const SLIDE_DISTANCE = 4;
+/** How far from its place the panel comes, out of its trigger. */
+const ARRIVE_FROM = 6;
+/** The size it grows from, out of the point facing the trigger. */
+const ARRIVE_SCALE = 0.94;
 
-/** Which way the panel slides in from: away from the trigger, towards where it settles. */
-export const SIDE_SHIFT: Record<PopoverSide, { axis: 'translateX' | 'translateY'; from: number }> = {
-  top: { axis: 'translateY', from: SLIDE_DISTANCE },
-  bottom: { axis: 'translateY', from: -SLIDE_DISTANCE },
-  left: { axis: 'translateX', from: SLIDE_DISTANCE },
-  right: { axis: 'translateX', from: -SLIDE_DISTANCE },
+/** Where the panel arrives from on each side: out of the trigger, toward where it settles. */
+export const PANEL_FROM: Record<PopoverSide, { x?: number; y?: number; scaleFrom: number }> = {
+  top: { y: ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
+  bottom: { y: -ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
+  left: { x: ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
+  right: { x: -ARRIVE_FROM, scaleFrom: ARRIVE_SCALE },
 };
 
-/** iPad popovers point at what opened them; Material, web and brand float a bordered or raised card beside it. */
-export const POPOVER_DESIGN: Record<Design, PopoverDesign> = {
-  brand: { width: 288, padding: 16, radius: 'md', border: true, arrow: false, sideOffset: 6 },
-  ios: { width: 320, padding: 16, radius: 'lg', border: false, arrow: true, sideOffset: 4 },
-  material: { width: 280, padding: 16, radius: 'lg', border: false, arrow: false, sideOffset: 4 },
-  web: { width: 288, padding: 12, radius: 'sm', border: true, arrow: false, sideOffset: 4 },
-};
+/** A bordered card that floats beside its trigger. */
+export const POPOVER_LOOK: PopoverLook = { width: 288, padding: 16, radius: 'md', sideOffset: 6 };

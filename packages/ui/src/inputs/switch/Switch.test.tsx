@@ -1,6 +1,7 @@
 import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Gesture, PointerType } from 'react-native-gesture-handler';
 
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { Switch } from './Switch';
@@ -66,5 +67,36 @@ describe('Switch', () => {
     const thumb = find(screen.toJSON() as Node);
     const { transform } = StyleSheet.flatten(thumb?.props.style) as { transform: { translateX: number }[] };
     expect(transform[0]?.translateX).toBeLessThan(0);
+  });
+
+  it('follows a finger and flips once where it is let go, and springs back short of half way', async () => {
+    const pan = jest.spyOn(Gesture, 'Pan');
+    const onCheckedChange = jest.fn();
+    await render(<Switch label="Wi-Fi" onCheckedChange={onCheckedChange} />);
+    // Held still before letting go, so it isn't a flick.
+    let now = Date.now();
+    const clock = jest.spyOn(Date, 'now').mockImplementation(() => {
+      now += 1000;
+      return now;
+    });
+    const drag = async (by: number) => {
+      for (const [name, translationX] of [
+        ['onBegin', 0],
+        ['onStart', 0],
+        ['onUpdate', by],
+        ['onFinalize', by],
+      ] as const)
+        await act(() => {
+          const { handlers } = (pan.mock.results.slice(-1)[0] as { value: { handlers: Record<string, (e: object) => void> } }).value;
+          handlers[name]?.({ x: 5, y: 5, translationX, translationY: 0, pointerType: PointerType.TOUCH });
+        });
+    };
+    await drag(4);
+    expect(onCheckedChange).not.toHaveBeenCalled();
+    await drag(18);
+    expect(onCheckedChange.mock.calls).toEqual([[true]]);
+    expect(screen.getByRole('switch')).toBeChecked();
+    clock.mockRestore();
+    pan.mockRestore();
   });
 });

@@ -1,4 +1,5 @@
 import type { Theme } from '@/core';
+import { GRID_RANK, KEY } from '@/core/a11y/a11y.constants';
 import { SWIPE } from '@/core/core.constants';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import type { Labels } from '@/core/theme/labels.types';
@@ -20,19 +21,17 @@ import {
   CALENDAR_VIEW,
   DAY_MAX_WIDTH,
   DAY_MS,
-  DAY_SELECTION,
   DAYS_PER_WEEK,
   DEFAULT_YEAR_SPAN,
   EMPTY_RANGE,
   EXPAND_DRAG_COMMIT,
   MAX_DAY_SIZE,
   QUICK_GRID_COLUMNS,
-  TODAY_MARK,
   WEEKDAY_ROW_HEIGHT,
   YEARS_PER_PAGE,
 } from './calendar.constants';
 import type {
-  CalendarDesign,
+  BandSpan,
   CalendarSelection,
   CalendarView,
   DateRange,
@@ -194,13 +193,31 @@ export const getWeekStates = (grid: Date[][], params: Omit<Parameters<typeof get
 export const showsRangeBand = (state: DayState, hasRangeEnd: boolean) =>
   state.inRange || (hasRangeEnd && (state.rangeStart || state.rangeEnd) && !(state.rangeStart && state.rangeEnd));
 
-/** `tinted`: the chosen day is tinted rather than filled, so its number takes the primary colour. */
-export const getDayTextColor = (state: DayState, colors: Theme['colors'], tinted = false) => {
-  if (state.selected) return tinted ? colors.primary : colors.onPrimary;
+/** The bands through one week: one for each run of days a range covers, from the middle of its first day to the middle of its last. */
+export const getWeekBands = (week: DayState[], hasRangeEnd: boolean, showOutsideDays: boolean): BandSpan[] => {
+  const bands: BandSpan[] = [];
+  let open: BandSpan | undefined;
+  week.forEach((day, column) => {
+    if (!showsRangeBand(day, hasRangeEnd) || (day.outside && !showOutsideDays)) {
+      open = undefined;
+      return;
+    }
+    if (!open || day.rangeStart) {
+      open = { start: (column + (day.rangeStart ? 0.5 : 0)) / week.length, end: 0 };
+      bands.push(open);
+    }
+    open.end = (column + (day.rangeEnd ? 0.5 : 1)) / week.length;
+    if (day.rangeEnd) open = undefined;
+  });
+  return bands;
+};
+
+export const getDayTextColor = (state: DayState, colors: Theme['colors']) => {
+  if (state.selected) return colors.onPrimary;
   if (state.disabled) return colors.textDisabled;
   if (state.marking?.textColor !== undefined) return state.marking.textColor;
-  if (state.outside) return colors.textDisabled;
-  return state.today ? colors.primary : colors.text;
+  if (state.outside) return colors.textSecondary;
+  return state.today ? colors.primaryText : colors.text;
 };
 
 export const getDaySize = (dayHeight: number) => Math.min(dayHeight - 4, MAX_DAY_SIZE);
@@ -281,21 +298,41 @@ export const chunkRows = <T>(cells: T[], columns = QUICK_GRID_COLUMNS): T[][] =>
 export const getQuickGridHeight = (dayHeight: number, fixedWeeks: boolean, showWeekdays: boolean) =>
   dayHeight * (fixedWeeks ? 6 : 5) + (showWeekdays ? WEEKDAY_ROW_HEIGHT : 0);
 
-/** How a day is drawn in the design: tinted or filled when chosen (range ends always filled), and how today is marked. */
-export const getDayLook = (state: DayState, design: CalendarDesign) => {
-  const tinted = state.selected && design.selection === DAY_SELECTION.tint && !state.ranged;
-  return {
-    tinted,
-    filled: state.selected && !tinted,
-    todayRing: !state.selected && state.today && design.today === TODAY_MARK.ring,
-    // An opaque square would cut a hole in the range band.
-    todaySurface: !state.selected && !state.inRange && state.today && design.today === TODAY_MARK.surface,
-  };
-};
+/** How a day is drawn: filled when chosen, and today shaded. */
+export const getDayLook = (state: DayState) => ({
+  filled: state.selected,
+  // An opaque square would cut a hole in the range band.
+  todaySurface: !state.selected && !state.inRange && state.today,
+});
 
 /** The first day of the week holding `date`, at midnight. */
 export const getWeekStart = (date: Date, firstDayOfWeek: number) =>
   addDays(startOfDay(date), -((date.getDay() - firstDayOfWeek + DAYS_PER_WEEK) % DAYS_PER_WEEK));
+
+/** The day a key moves to from `date`: a day, a week, the ends of the week, a month, or with Shift a year. None for other keys. */
+export const getDateForKey = (key: string, date: Date, firstDayOfWeek: number, rtl: boolean, shift: boolean): Date | undefined => {
+  const forward = rtl ? -1 : 1;
+  const months = shift ? 12 : 1;
+  const moves: Partial<Record<string, () => Date>> = {
+    [KEY.left]: () => addDays(date, -forward),
+    [KEY.right]: () => addDays(date, forward),
+    [KEY.up]: () => addDays(date, -DAYS_PER_WEEK),
+    [KEY.down]: () => addDays(date, DAYS_PER_WEEK),
+    [KEY.home]: () => getWeekStart(date, firstDayOfWeek),
+    [KEY.end]: () => addDays(getWeekStart(date, firstDayOfWeek), DAYS_PER_WEEK - 1),
+    [KEY.pageUp]: () => addMonths(date, -months),
+    [KEY.pageDown]: () => addMonths(date, months),
+  };
+  return moves[key]?.();
+};
+
+/** Where Tab stops among the days: the chosen one, else today, else the first that can be chosen. */
+export const getDayRank = ({ outside, selected, disabled, today }: DayState) => {
+  if (outside) return GRID_RANK.outside;
+  if (selected) return GRID_RANK.selected;
+  if (disabled) return GRID_RANK.dimmed;
+  return today ? GRID_RANK.today : GRID_RANK.plain;
+};
 
 export const getWeekDays = (weekStart: Date) => Array.from({ length: DAYS_PER_WEEK }, (_, i) => addDays(weekStart, i));
 
@@ -342,14 +379,14 @@ export const shouldExpand = (progress: number, vy: number, from: number) => {
 /** A day cell's row height. */
 export const getCellHeight = (height: number) => ({ height });
 
-/** The range band behind a day, as tall as its circle and centred in the row. */
+/** The range band behind a day, as tall as its circle and centered in the row. */
 export const getBandBox = (height: number, size: number) => ({
   top: (height - size) / 2,
   height: size,
 });
 
 /**
- * A day's circle (or rounded square): `size` across, or less in a narrow cell, always square and clear of its neighbours, so
+ * A day's circle (or rounded square): `size` across, or less in a narrow cell, always square and clear of its neighbors, so
  * separate chosen days never touch and read as a range (a range's band joins them instead).
  */
 // ponytail: in a cell narrower than the day, the range band (sized from `size`) stands a little taller than its ends; measure the cell if that shows
@@ -360,13 +397,13 @@ export const getDayBox = (size: number, radius: number) => ({
   borderRadius: radius,
 });
 
-/** A day number's colour, struck through when it can't be picked (and isn't just outside the month). */
-export const getDayTextStyle = (state: DayState, colors: Theme['colors'], tinted: boolean) => ({
-  color: getDayTextColor(state, colors, tinted),
+/** A day number's color, struck through when it can't be picked (and isn't just outside the month). */
+export const getDayTextStyle = (state: DayState, colors: Theme['colors']) => ({
+  color: getDayTextColor(state, colors),
   textDecorationLine: state.disabled && !state.outside ? ('line-through' as const) : ('none' as const),
 });
 
-/** A marking dot in the app's colour. */
+/** A marking dot in the app's color. */
 export const getDotColor = (color: string) => ({ backgroundColor: color });
 
 /** The quick grid's height, the days grid's it replaces. */

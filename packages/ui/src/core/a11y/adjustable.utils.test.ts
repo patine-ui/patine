@@ -31,6 +31,15 @@ describe('adjustableProps', () => {
     expect(onMax).toHaveBeenCalled();
   });
 
+  it('can be a spin button, with its number and limits', () => {
+    expect(adjustableProps({ role: 'spinbutton', valueText: '2 guests', now: 2, min: 1, max: 6, onStep: jest.fn() })).toMatchObject({
+      role: 'spinbutton',
+      'aria-valuenow': 2,
+      'aria-valuemin': 1,
+      'aria-valuemax': 6,
+    });
+  });
+
   it('ignores steps and keys while disabled', () => {
     const onStep = jest.fn();
     const props = adjustableProps({ valueText: '1', disabled: true, onStep });

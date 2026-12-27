@@ -1,3 +1,13 @@
 export { Text } from '@/core/primitives/Text';
 export { Heading } from './Heading';
-export type { HeadingLevel, HeadingProps, TextProps, ThemeColor } from './text.types';
+export { ReadMore } from './ReadMore';
+export type {
+  HeadingLevel,
+  HeadingProps,
+  ReadMoreProps,
+  TextLeading,
+  TextProps,
+  TextTracking,
+  TextVariant,
+  ThemeColor,
+} from './text.types';

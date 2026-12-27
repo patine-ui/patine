@@ -1,5 +1,10 @@
+import { IS_WEB } from '@/core/core.constants';
+import type { FeedbackEvent } from '@/core/feedback/feedback.types';
 import { BUILT_IN_LIST_SHEET_HEIGHT, SEARCH_THRESHOLD, SELECT_ROW_TYPE } from './select.constants';
 import type { SelectOption, SelectProps, SelectRow } from './select.types';
+
+/** What a pressed row answers with: only a row of a multiple select turns off. */
+export const rowFeedback = (selected: boolean, multiple: boolean): FeedbackEvent => (!selected ? 'select' : multiple ? 'off' : 'stay');
 
 /** Lowercase and strip Latin diacritics and Hebrew niqqud. */
 const fold = (s: string) =>
@@ -50,7 +55,9 @@ export const buildRows = <T>(
   const groups = new Map<string, SelectOption<T>[]>();
   for (const option of query ? options.filter((o) => filter(o, query)) : options) {
     const group = option.group ?? '';
-    groups.set(group, [...(groups.get(group) ?? []), option]);
+    const members = groups.get(group);
+    if (members) members.push(option);
+    else groups.set(group, [option]);
   }
   // Array.from, not spread: Babel's loose mode (e.g. Docusaurus) compiles `[...map]` to `[map]`.
   return Array.from(groups).flatMap(([group, members]) => [
@@ -89,6 +96,9 @@ export const isOptionDisabled = <T>(option: SelectOption<T>, selected: boolean, 
   !!option.disabled || (atMax && !selected);
 
 export const getSelectedLabel = <T>(selected: SelectOption<T>[]) => selected.map((o) => o.label).join(', ');
+
+/** A row of a list that is one Tab stop: the keys go to the list or its search field, so the row has an `id` to point at instead. */
+export const listRow = (id: string | undefined) => (IS_WEB ? { id, tabIndex: -1 as const } : null);
 
 type SheetOptions = SelectProps<unknown>['sheet'];
 

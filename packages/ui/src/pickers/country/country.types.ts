@@ -82,7 +82,7 @@ export interface PhoneFieldProps extends ThemableProps, FieldStatusProps, Omit<C
   /** Default: 'US' */
   defaultCountry?: CountryCode;
   onCountryChange?: (country: CountryCode) => void;
-  /** Above the field, or on its border in Material. Screen readers hear 'Phone number' without one */
+  /** Above the field. Screen readers hear 'Phone number' without one */
   label?: string;
   /** Default: an example in the country's format, e.g. '(123) 456-7890' */
   placeholder?: string;

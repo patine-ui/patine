@@ -14,9 +14,20 @@ export interface ActionSheetAction {
   description?: string;
   /** Shown before the label, such as a 24px icon */
   icon?: React.ReactNode;
-  /** Marks the current choice with a ✓, as in a Sort by sheet */
+  /** Marks the current choice with a ✓, as in a Sort by sheet. For on and off, use `checked` */
   selected?: boolean;
-  /** Drawn in the theme's `danger` colour, for Delete and the like */
+  /** Makes it a checkbox: a ✓ while true. A press calls `onCheckedChange` at once and leaves the menu open */
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  /** Leaves the menu open after a press, and runs `onPress` at once. Default: true with `checked`, else false */
+  keepOpen?: boolean;
+  /** Its own list: a press opens it in place, under a row that goes back */
+  actions?: ActionSheetAction[];
+  /** The keys that do the same, such as '⌘D', shown where there's a mouse or trackpad. Your app listens for them */
+  shortcut?: string;
+  /** A line above it, to set it apart from the ones before */
+  separator?: boolean;
+  /** Drawn in the theme's `danger` color, for Delete and the like */
   destructive?: boolean;
   disabled?: boolean;
   /** Actions sharing a group are gathered under its heading, in the order the groups first appear */
@@ -25,7 +36,6 @@ export interface ActionSheetAction {
 }
 
 export type ActionSheetSlot =
-  | 'group'
   | 'header'
   | 'title'
   | 'message'
@@ -49,7 +59,7 @@ export interface ActionSheetProps extends ThemableProps, TriggeredOpenProps {
   message?: string;
   /** Default: 'Cancel' */
   cancelLabel?: string;
-  /** A Cancel button after the actions. Default: true in the brand and iOS designs; Material and web sheets close on a backdrop tap */
+  /** A Cancel button after the actions. Default: true */
   showCancel?: boolean;
   /** Bottom sheet or centered modal. Default: 'auto' (modal on wide web windows) */
   presentation?: SheetPresentation;
@@ -60,19 +70,11 @@ export interface ActionSheetProps extends ThemableProps, TriggeredOpenProps {
   testID?: string;
 }
 
-export interface ActionSheetDesign {
-  /** Rounded cards floating over the backdrop, Cancel in a card of its own (iOS), or rows on a plain sheet */
-  grouped: boolean;
-  showCancel: boolean;
-  rowHeight: number;
-}
-
 export interface ActionSheetHeaderProps {
   title?: string;
   /** A mouse-driven menu: the title is a quiet small caption */
   compact?: boolean;
   message?: string;
-  grouped: boolean;
   theme: Theme;
   slots?: SlotStyles<ActionSheetSlot>;
 }
@@ -88,18 +90,55 @@ export interface ActionGroupHeadingProps {
 export interface ActionSheetRowProps {
   action: ActionSheetAction;
   onPress: (action: ActionSheetAction) => void;
-  grouped: boolean;
-  /** The Cancel button: bold in the iOS design */
+  /** The Cancel button */
   cancel?: boolean;
-  /** A hairline above the row, between grouped actions */
+  /** A hairline above the row */
   separated: boolean;
   rowHeight: number;
   /** A mouse-driven menu: smaller text and tighter padding */
   compact?: boolean;
-  /** After the label, as iOS menus put it */
-  iconAtEnd?: boolean;
+  /** In a web menu, the row is a `menuitem` rather than a button */
+  menu?: boolean;
   theme: Theme;
   slots?: SlotStyles<ActionSheetSlot>;
+}
+
+export interface ActionBackRowProps {
+  /** The submenu's name */
+  label: string;
+  onPress: () => void;
+  rowHeight: number;
+  compact: boolean;
+  menu: boolean;
+  theme: Theme;
+  slots?: SlotStyles<ActionSheetSlot>;
+}
+
+/** The rows of one level of a menu or sheet, under its title, or under the way back from a submenu. */
+export interface ActionRowsProps {
+  level: ActionLevel;
+  /** The title on the first level; a submenu shows its own label */
+  header: React.ReactNode;
+  hasHeader: boolean;
+  rowHeight: number;
+  compact?: boolean;
+  /** Set in a menu: names the list for screen readers, and its rows are menu items on the web */
+  menuLabel?: string;
+  menu?: boolean;
+  onContentSizeChange?: (width: number, height: number) => void;
+  theme: Theme;
+  slots?: SlotStyles<ActionSheetSlot>;
+}
+
+/** What `useActionLevel` hands the rows. Named so the build can emit the hook returning it. */
+export interface ActionLevel extends ActionPress {
+  rows: ActionSheetAction[];
+  /** The submenu it shows; undefined on the first level */
+  parent: string | undefined;
+  /** The submenu it just came back from, which takes focus again */
+  left: string | undefined;
+  back: () => void;
+  slide: ViewStyle;
 }
 
 /** `show()` takes the sheet's props without `open`; `onOpenChange` is optional. */
@@ -155,7 +194,7 @@ export interface DropdownMenuProps extends ThemableProps, TriggeredOpenProps {
   title?: string;
   /** Default: 'auto' */
   align?: DropdownMenuAlign;
-  /** Default: 250 in the iOS design, 200 otherwise */
+  /** Default: 220 */
   width?: number;
   /** Default: 'menu' */
   presentation?: DropdownMenuPresentation;
@@ -173,18 +212,8 @@ export interface DropdownMenuProps extends ThemableProps, TriggeredOpenProps {
   testID?: string;
 }
 
-export interface DropdownMenuDesign {
-  width: number;
-  rowHeight: number;
-  /** iOS puts icons after the label and a hairline between actions */
-  iconAtEnd: boolean;
-  separators: boolean;
-  /** A small centered title (iOS), or one at the start */
-  centeredTitle: boolean;
-}
-
 /** What `useDropdownMenu` hands the menu. Named so the build can emit the hook returning it. */
-export interface DropdownMenuState extends ActionPress {
+export interface DropdownMenuState {
   anchor: FieldAnchor;
   visible: boolean;
   open: () => void;

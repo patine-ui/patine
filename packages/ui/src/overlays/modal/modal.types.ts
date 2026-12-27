@@ -1,11 +1,10 @@
 import type React from 'react';
-import type { Animated, ScrollViewProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { ScrollViewProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
+import type { ArriveOptions } from '@/core/animation/animation.types';
 import type { ValueOf } from '@/core/core.types';
-import type { DialogDesign, DialogProps } from '@/overlays/dialog/dialog.types';
+import type { DialogLook, DialogProps } from '@/overlays/dialog/dialog.types';
 import type { DRAWER_SIDE, MODAL_LAYOUT, MODAL_SIZE } from './modal.constants';
-
-type AnimatedNumber = Animated.AnimatedInterpolation<number>;
 
 export type ModalSize = keyof typeof MODAL_SIZE;
 export type DrawerSide = ValueOf<typeof DRAWER_SIDE>;
@@ -67,21 +66,14 @@ export interface ModalSectionProps extends ViewProps {
   children?: React.ReactNode;
 }
 
-/** How a design draws a modal. It's a dialog's design (Dialog's title, description and header read it) plus a few more. */
-export interface ModalDesign extends DialogDesign {
-  /** The close button sits on a gray circle, as in iOS sheets */
-  closeFill: boolean;
-  /** Hairlines under the header and over the footer */
-  dividers: boolean;
-  /** The drawer's corners on its open edge, as Material's navigation drawer rounds them */
-  drawerRadius: number;
-}
+/** A modal's card: a dialog's, with its width from `size`. */
+export type ModalLook = Omit<DialogLook, 'maxWidth'>;
 
 /** Where and how the panel sits, worked out from the layout and the screen. */
 export interface ModalFrame {
   layout: ModalLayout;
   container: StyleProp<ViewStyle>;
   panel: StyleProp<ViewStyle>;
-  /** Its entrance: a scale, a rise or a slide from the side */
-  transform: ({ scale: Animated.AnimatedInterpolation<number> } | { translateX: AnimatedNumber } | { translateY: AnimatedNumber })[];
+  /** Where it enters from: smaller, below or beside */
+  from: ArriveOptions;
 }

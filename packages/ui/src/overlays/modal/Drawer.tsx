@@ -4,7 +4,7 @@ import { useDialogContent } from '@/overlays/dialog/hooks/useDialogContent';
 import { ModalPanel } from './components/ModalPanel';
 import { useModalFrame } from './hooks/useModalFrame';
 import { Modal, ModalBody, ModalClose, ModalDescription, ModalFooter, ModalHeader, ModalLayout, ModalTitle, ModalTrigger } from './Modal';
-import { MODAL_DESIGN, MODAL_LAYOUT } from './modal.constants';
+import { MODAL_LAYOUT } from './modal.constants';
 import type { DrawerContentProps, DrawerProps } from './modal.types';
 
 /**
@@ -44,16 +44,13 @@ export const DrawerFooter = ModalFooter;
 /** The side panel. `side` is the edge it slides in from, in the reading direction; `size` its width, at most 85% of the screen. */
 export const DrawerContent = ({ side = 'end', size = 'sm', ...rest }: DrawerContentProps) => {
   const ctx = useDialogContext();
-  const content = useDialogContent(ctx);
   const frame = useModalFrame({
     layout: MODAL_LAYOUT.drawer,
     size,
     side,
     theme: ctx.theme,
-    look: MODAL_DESIGN[ctx.theme.design],
-    progress: content.progress,
-    scale: content.scale,
   });
+  const content = useDialogContent(ctx, frame.from);
   if (!content.mounted) return null;
   return <ModalPanel frame={frame} content={content} {...rest} />;
 };

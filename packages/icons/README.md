@@ -8,8 +8,8 @@ MIT.
 npx expo install @patine-ui/icons react-native-svg
 ```
 
-`patine-ui` and `react-native-svg` are peers. `react-native-svg` runs in Expo Go and on the web; `patine-ui` itself stays
-at zero dependencies.
+`patine-ui` and `react-native-svg` are peers. `react-native-svg` runs in Expo Go and on the web; `patine-ui` itself
+doesn't need it.
 
 ## Use
 
@@ -17,7 +17,7 @@ at zero dependencies.
 import { Icon } from '@patine-ui/icons';
 
 <Icon name="bell" />                                   // decorative, 20pt, the theme's textSecondary
-<Icon name="trash" size="lg" color="danger" accessibilityLabel="Delete" />
+<Icon name="trash" size="lg" color="danger" aria-label="Delete" />
 ```
 
 `Icon` pulls in the whole set. To ship only what you use, import the glyph:
@@ -34,7 +34,7 @@ import { Glyph, iconBell } from '@patine-ui/icons';
 | `size` | `'md'` | `'sm'` (16), `'md'` (20), `'lg'` (24) or points |
 | `color` | `'textSecondary'` | A theme color name or any color |
 | `strokeWidth` | `1.5` | On the 24pt grid |
-| `accessibilityLabel` | — | Names it for screen readers; without it the icon is hidden from them |
+| `aria-label` | — | Names it for screen readers; without it the icon is hidden from them |
 | `mirror` | arrows and other directional icons in RTL | Flips it |
 
 `ICON_META` has a category and search words per icon, for pickers and galleries. Coding agents can search the set with the
@@ -42,8 +42,8 @@ import { Glyph, iconBell } from '@patine-ui/icons';
 
 ## Patine Pro
 
-Patine Pro's `Icon` takes the same names and props, so moving up is an import change. Pro adds 440 more icons, solid,
-duotone and color variants, and 147 brand logos.
+Patine Pro's `Icon` takes the same names and props, so moving up is an import change. Pro adds 443 more icons, and
+solid, duotone and color variants.
 
 ## Maintainers
 

@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
 import { TimeRangePicker } from './TimeRangePicker';
@@ -14,13 +13,11 @@ export const TimeRangePickerSheet = ({
   showCancel,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   value,
   onConfirm,
   ...rest
 }: TimeRangePickerSheetProps) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const commit = (next: TimeRange) =>
     onConfirm({

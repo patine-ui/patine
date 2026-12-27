@@ -23,7 +23,7 @@ export interface CheckboxProps extends Omit<PressableProps, 'children' | 'style'
   styles?: SlotStyles<'label' | 'box'>;
 }
 
-export interface CheckboxDesign {
+export interface CheckboxLook {
   size: number;
   /** A number of points, or 'full' for a circle */
   radius: number | 'full';

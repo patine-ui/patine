@@ -1,7 +1,7 @@
 export { Button } from './Button';
 export { ButtonGroup } from './ButtonGroup';
-export { BUTTON_SIZE, BUTTON_VARIANT } from './button.constants';
-export type { ButtonProps, ButtonSize, ButtonVariant } from './button.types';
+export { BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
+export type { ButtonProps, ButtonSize, ButtonStatus, ButtonVariant } from './button.types';
 export { CopyButton } from './CopyButton';
 export { Fab } from './Fab';
 export { Link } from './Link';

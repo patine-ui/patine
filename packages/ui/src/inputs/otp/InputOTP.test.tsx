@@ -84,6 +84,6 @@ describe('InputOTP', () => {
       </PatineProvider>
     );
     const row = cellText(0).parent;
-    expect(StyleSheet.flatten(row?.props.style).direction).toBe('ltr');
+    expect(StyleSheet.flatten(row?.props.style)).toMatchObject({ direction: 'ltr' });
   });
 });

@@ -1,6 +1,7 @@
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import { getSendableText } from '@/ai/chat/chat.utils';
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { isSubmitKey } from '@/inputs/textfield/textfield.utils';
 
@@ -25,6 +26,7 @@ export const useComposer = ({
   const sendable = getSendableText(text, blocked);
   const send = () => {
     if (sendable === null) return;
+    giveFeedback('send');
     onSend(sendable);
     setText('');
   };

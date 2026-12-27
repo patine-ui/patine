@@ -1,13 +1,20 @@
+import { useState } from 'react';
 import { Linking, StyleSheet, Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DISABLED_OPACITY, FOCUS_RING } from '@/core/a11y/a11y.constants';
+import * as feel from '@/core/animation/feel.utils';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { lightTheme } from '@/core/theme/theme.constants';
 import { Touchable } from './Touchable';
 
 describe('Touchable', () => {
+  it('leaves the Tab order with focusable={false}, on the web too', async () => {
+    await render(<Touchable role="button" aria-label="Later" focusable={false} testID="touch" />);
+    expect(screen.getByTestId('touch').props).toMatchObject({ focusable: false });
+  });
+
   it('keeps the caller’s press and hover handlers alongside its own', async () => {
     const onPress = jest.fn();
     const onPressIn = jest.fn();
@@ -24,6 +31,20 @@ describe('Touchable', () => {
     expect(onPressIn).toHaveBeenCalled();
     expect(onHoverIn).toHaveBeenCalled();
     expect(onPress).toHaveBeenCalled();
+  });
+
+  it('answers a mouse only when a press does something', async () => {
+    const ease = jest.spyOn(feel, 'easeTo');
+    const tints = () => ease.mock.calls.filter(([, target]) => target === 1).length;
+    const { rerender } = await render(<Touchable role="button" aria-label="Save" />);
+    await fireEvent(screen.getByRole('button'), 'hoverIn');
+    expect(tints()).toBe(0);
+    await fireEvent(screen.getByRole('button'), 'hoverOut');
+
+    await rerender(<Touchable role="button" aria-label="Save" onPress={() => {}} />);
+    await fireEvent(screen.getByRole('button'), 'hoverIn');
+    expect(tints()).toBe(1);
+    ease.mockRestore();
   });
 
   it('renders state-driven children and ignores presses when disabled', async () => {
@@ -151,5 +172,61 @@ describe('Touchable with href', () => {
     };
     await fireEvent.press(screen.getByRole('link'), event);
     expect(open).not.toHaveBeenCalled();
+  });
+});
+
+let mounts = 0;
+const Counter = () => {
+  const [count] = useState(() => ++mounts);
+  return <Text>{`Mounted ${count}`}</Text>;
+};
+
+const Retry = () => {
+  const [failed, setFailed] = useState(true);
+  return failed ? (
+    <Touchable role="button" pressScale onPress={() => setFailed(false)}>
+      <Text>Retry</Text>
+    </Touchable>
+  ) : (
+    <Text>Sent</Text>
+  );
+};
+
+describe('Touchable at its first press', () => {
+  it('draws no feedback layers until then, and keeps what is inside mounted', async () => {
+    mounts = 0;
+    await render(
+      <Touchable role="button" aria-label="Save">
+        <Counter />
+      </Touchable>
+    );
+    const button = screen.getByRole('button');
+    expect(button.children).toHaveLength(1);
+    await fireEvent(button, 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    expect(screen.getByRole('button')).toBe(button);
+    expect(button.children).toHaveLength(2);
+    expect(screen.getByText('Mounted 1')).toBeTruthy();
+    await fireEvent(button, 'pressOut');
+    expect(button.children).toHaveLength(2);
+    expect(mounts).toBe(1);
+  });
+
+  it('can unmount on its own press', async () => {
+    await render(<Retry />);
+    const button = screen.getByRole('button');
+    await fireEvent(button, 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    await fireEvent.press(button);
+    expect(screen.getByText('Sent')).toBeTruthy();
+  });
+
+  it('moves with pressFeel only when a press does something', async () => {
+    const transformOf = () => JSON.stringify(StyleSheet.flatten(screen.getByRole('button').props.style).transform);
+    const make = (onPress?: () => void) => <Touchable role="button" pressFeel onPress={onPress} />;
+    const { rerender } = await render(make(jest.fn()));
+    await fireEvent(screen.getByRole('button'), 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    expect(transformOf()).toContain('0.965');
+    await rerender(make());
+    await rerender(make());
+    expect(transformOf()).toContain('"scale":1}');
   });
 });

@@ -1,28 +1,27 @@
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { useAnimatedTo } from '@/core/animation';
+import { FeelScrollView, FeelView } from '@/core/animation/feel';
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
-import { AnimatedScrollView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { View } from '@/core/primitives/View';
+import { ThemeScope, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { extentOf } from '@/core/utils/style.utils';
+import { HIDDEN_COPY } from './carousel.constants';
 import { styles } from './carousel.styles';
 import type { CarouselProps } from './carousel.types';
 import { formatSlideLabel, getTrackStyle } from './carousel.utils';
 import { CarouselArrow } from './components/CarouselArrow';
 import { Dots } from './components/Dots';
+import { useLean } from './hooks/useLean';
 import { usePager } from './hooks/usePager';
-
-/** Outer loop copies are only there to scroll into: screen readers skip them. */
-const HIDDEN = { 'aria-hidden': true };
 
 /**
  * Slides that snap into place, with the next one peeking in when `itemWidth` is under 100%: dots that follow the finger,
- * arrows on the web, loop and autoplay. A paging scroll view, so it swipes natively on iOS and Android and snaps with CSS
- * on the web. Arrow keys, Home and End move it when focused on the web.
+ * arrows on the web, loop and autoplay. A paging scroll view, so it swipes natively on iOS and Android; on the web it snaps with
+ * CSS, and the mouse drags it too and can throw it to the next slide. Arrow keys, Home and End move it when focused on the web.
  */
 export const Carousel = ({
   theme: themeProp,
-  design,
   scrollEnabled = true,
   showIndicator = true,
   showArrows,
@@ -34,19 +33,20 @@ export const Carousel = ({
   testID,
   ...rest
 }: CarouselProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const platform = usePlatform();
   const words = useLabels();
   const labels = { ...words.carousel, ...labelsProp };
-  const pager = usePager({ ...rest, gap: gapProp ?? theme.spacing.md });
-  const fallback = useAnimatedTo(pager.index, { duration: theme.animation.duration });
+  const pager = usePager({ ...rest, scrollEnabled, gap: gapProp ?? theme.spacing.md });
+  const fallback = useSpringTo(pager.index, theme.motion.springs.snap);
   const focus = useFocusVisible();
   const arrows = (showArrows ?? platform === 'web') && pager.count > 1;
+  const { leaning, setToward } = useLean(pager, arrows, theme);
   const sizeKey = pager.horizontal ? 'width' : 'height';
   const snap = rest.align === 'start' ? styles.snapStart : styles.snapCenter;
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         role="region"
         aria-label={accessibilityLabel}
@@ -64,39 +64,45 @@ export const Carousel = ({
         }}
       >
         <View style={styles.viewport}>
-          <AnimatedScrollView
-            ref={pager.scrollRef}
-            horizontal={pager.horizontal}
-            scrollEnabled={scrollEnabled}
-            showsHorizontalScrollIndicator={false}
-            showsVerticalScrollIndicator={false}
-            // The web snaps with CSS; its pagingEnabled wraps each slide in a view that doesn't stretch.
-            pagingEnabled={!IS_WEB && rest.itemWidth === undefined && (gapProp ?? theme.spacing.md) === 0}
-            snapToInterval={IS_WEB || pager.step <= 0 ? undefined : pager.step}
-            decelerationRate="fast"
-            disableIntervalMomentum
-            {...pager.scrollProps}
-            style={pager.horizontal ? styles.snapX : styles.snapY}
-            contentContainerStyle={getTrackStyle(gapProp ?? theme.spacing.md, pager.horizontal, pager.lead, pager.trail)}
-            testID={testID ? `${testID}-scroll` : undefined}
-          >
-            {Array.from({ length: pager.copies }, (_, copy) =>
-              pager.slides.map((slide, i) => (
-                <View
-                  // biome-ignore lint/suspicious/noArrayIndexKey: copies of the same children; copy and position identify each.
-                  key={`${copy}-${i}`}
-                  style={[extentOf(sizeKey, pager.item), snap, slots?.item]}
-                  {...(pager.copies > 1 && copy !== 1
-                    ? HIDDEN
-                    : IS_WEB
-                      ? { role: 'group' as const, 'aria-label': formatSlideLabel(labels.slide, i + 1, pager.count) }
-                      : {})}
-                >
-                  {slide}
-                </View>
-              ))
-            )}
-          </AnimatedScrollView>
+          <FeelView style={[styles.viewport, leaning]}>
+            <FeelScrollView
+              ref={pager.scrollRef}
+              horizontal={pager.horizontal}
+              scrollEnabled={scrollEnabled}
+              showsHorizontalScrollIndicator={false}
+              showsVerticalScrollIndicator={false}
+              // The web snaps with CSS; its pagingEnabled wraps each slide in a view that doesn't stretch.
+              pagingEnabled={!IS_WEB && rest.itemWidth === undefined && (gapProp ?? theme.spacing.md) === 0}
+              snapToInterval={IS_WEB || pager.step <= 0 ? undefined : pager.step}
+              decelerationRate="fast"
+              disableIntervalMomentum
+              {...pager.scrollProps}
+              style={[
+                pager.horizontal ? styles.snapX : styles.snapY,
+                pager.step <= 0 && styles.unmeasured,
+                scrollEnabled && pager.count > 1 && styles.grab,
+              ]}
+              contentContainerStyle={getTrackStyle(gapProp ?? theme.spacing.md, pager.horizontal, pager.lead, pager.trail)}
+              testID={testID ? `${testID}-scroll` : undefined}
+            >
+              {Array.from({ length: pager.copies }, (_, copy) =>
+                pager.slides.map((slide, i) => (
+                  <View
+                    // biome-ignore lint/suspicious/noArrayIndexKey: copies of the same children; copy and position identify each.
+                    key={`${copy}-${i}`}
+                    style={[extentOf(sizeKey, pager.item), snap, pager.oneByOne && styles.snapEach, slots?.item]}
+                    {...(pager.copies > 1 && copy !== 1
+                      ? HIDDEN_COPY
+                      : IS_WEB
+                        ? { role: 'group' as const, 'aria-label': formatSlideLabel(labels.slide, i + 1, pager.count) }
+                        : {})}
+                  >
+                    {slide}
+                  </View>
+                ))
+              )}
+            </FeelScrollView>
+          </FeelView>
           {arrows ? (
             <>
               <CarouselArrow
@@ -105,6 +111,7 @@ export const Carousel = ({
                 label={labels.previous}
                 disabled={!pager.canGoBack}
                 onPress={() => pager.go(-1)}
+                onHover={(on) => setToward(on ? -1 : 0)}
                 theme={theme}
                 style={slots?.arrow}
               />
@@ -114,6 +121,7 @@ export const Carousel = ({
                 label={labels.next}
                 disabled={!pager.canGoForward}
                 onPress={() => pager.go(1)}
+                onHover={(on) => setToward(on ? 1 : 0)}
                 theme={theme}
                 style={slots?.arrow}
               />

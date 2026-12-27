@@ -42,6 +42,8 @@ export const useFocusVisible = () => {
     setFocusVisible(modality.isKeyboard() && Date.now() - lastPress.current > PRESS_FOCUS_MS);
   }, []);
   const onPressIn = useCallback(() => {
+    // Enter and Space press too, and on the web a pointer has already changed the modality by now.
+    if (IS_WEB && modality.isKeyboard()) return;
     lastPress.current = Date.now();
     setFocusVisible(false);
   }, []);
@@ -53,7 +55,7 @@ export const useFocusVisible = () => {
     focusVisible,
     onFocus,
     onBlur,
-    /** Spread on the view's press-in: a press never shows the ring, and a focus right after one doesn't either */
+    /** Spread on the view's press-in: a finger or mouse press never shows the ring, and a focus right after one doesn't either */
     onPressIn,
   };
 };

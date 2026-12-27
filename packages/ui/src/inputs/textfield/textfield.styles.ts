@@ -1,10 +1,12 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet, type ViewStyle } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 import { CLEAR_SIZE, SEARCH_CLEAR_SPACE } from './textfield.constants';
 
 export const styles = StyleSheet.create({
+  /** A click anywhere on the field puts the caret in it, so the whole box says so. */
+  typing: Platform.select({ web: { cursor: 'text' as ViewStyle['cursor'] }, default: {} }),
   /** The box grows to the input's height; icons and buttons sit on its first line. */
   multilineField: { alignItems: 'flex-start' },
   /** Padding sits on the box, so a TextArea's content height is its text's alone. */
@@ -24,9 +26,9 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => ({
+  label: { color: t.colors.text },
   button: { borderRadius: t.radius.sm },
   searchRow: { gap: t.spacing.sm },
   searchClear: { end: t.spacing.xs },
   cancel: { borderRadius: t.radius.sm, paddingHorizontal: t.spacing.xs },
-  counterFloating: { paddingEnd: t.spacing.md },
 }));

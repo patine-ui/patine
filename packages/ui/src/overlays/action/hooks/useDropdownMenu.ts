@@ -3,9 +3,8 @@ import { useEffect } from 'react';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { DropdownMenuProps, DropdownMenuState } from '@/overlays/action/action.types';
 import { useAnchor } from '@/overlays/sheet/hooks/useAnchor';
-import { useActionPress } from './useActionPress';
 
-/** Opens the menu from its measured trigger (its own state, or `open` when controlled), and runs a pressed action once the menu has closed. */
+/** Opens the menu from its measured trigger (its own state, or `open` when controlled). */
 export const useDropdownMenu = ({ disabled, open: openProp, defaultOpen = false, onOpenChange }: DropdownMenuProps): DropdownMenuState => {
   const anchor = useAnchor();
   const [visible, setVisible] = useControllableState(openProp, defaultOpen, onOpenChange);
@@ -20,14 +19,11 @@ export const useDropdownMenu = ({ disabled, open: openProp, defaultOpen = false,
     setVisible(true);
   };
   const close = () => setVisible(false);
-  const { press, onClosed } = useActionPress(close);
 
   return {
     anchor,
     visible,
     open,
     close,
-    press,
-    onClosed,
   };
 };

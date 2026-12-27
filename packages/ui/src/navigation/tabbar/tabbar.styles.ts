@@ -1,16 +1,16 @@
 import { StyleSheet } from 'react-native';
 
 import { createStyles } from '@/core/theme/theme.utils';
-import { INDICATOR, TABBAR_DESIGN } from './tabbar.constants';
+import { TABBAR_LOOK } from './tabbar.constants';
 
 export const styles = StyleSheet.create({
   bar: { flexDirection: 'row' },
   items: { flex: 1, flexDirection: 'row' },
   rail: { alignItems: 'center' },
+  marker: { position: 'absolute' },
   item: { alignItems: 'center', justifyContent: 'center' },
   itemInBar: { flex: 1, alignSelf: 'stretch' },
   icon: { alignItems: 'center', justifyContent: 'center', minWidth: 28, minHeight: 28 },
-  pill: { width: INDICATOR.width, height: INDICATOR.height, borderRadius: INDICATOR.height / 2 },
   badge: {
     position: 'absolute',
     top: -4,
@@ -25,31 +25,33 @@ export const styles = StyleSheet.create({
   badgeText: { fontSize: 10, lineHeight: 14 },
 });
 
-/** The design's bar, rail, items and selected look in the theme's colors. */
+/** The bar, rail, items and selected look in the theme's colors. */
 export const themed = createStyles((t) => {
-  const look = TABBAR_DESIGN[t.design];
+  const look = TABBAR_LOOK;
   return {
     bar: {
       height: look.height,
       paddingHorizontal: t.spacing.xs,
       backgroundColor: t.colors[look.background],
-      borderTopWidth: look.border ? StyleSheet.hairlineWidth : 0,
+      borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: t.colors.border,
     },
     rail: {
       width: look.railWidth,
       gap: t.spacing.lg,
       backgroundColor: t.colors[look.background],
-      borderEndWidth: look.border ? StyleSheet.hairlineWidth : 0,
+      borderEndWidth: StyleSheet.hairlineWidth,
       borderEndColor: t.colors.border,
     },
     railItems: { gap: t.spacing.xs },
-    item: { gap: look.indicator ? 4 : 2, borderRadius: t.radius.md },
+    item: { gap: 2, borderRadius: t.radius.md },
     itemInRail: { width: look.railWidth, paddingVertical: t.spacing.sm },
-    pillOn: { backgroundColor: t.colors.primaryMuted },
-    badge: { backgroundColor: t.colors.danger, start: look.indicator ? INDICATOR.width / 2 + 4 : 18 },
+    marker: { backgroundColor: t.colors[look.marker], borderRadius: t.radius.md },
+    markerInBar: { top: look.markerInset, bottom: look.markerInset },
+    markerInRail: { start: look.markerInset, end: look.markerInset },
+    badge: { backgroundColor: t.colors.danger, start: 18 },
     badgeText: { color: t.colors.onDanger },
     selected: { color: t.colors[look.selectedColor] },
-    unselected: { color: t.colors.textSecondary },
+    unselected: { color: t.colors.text },
   };
 });

@@ -1,4 +1,4 @@
-import { addPoint, isSignatureEmpty, segmentBox, signatureToPath, signatureToSvg, strokeSegments } from './signature.utils';
+import { addPoint, inkLines, isSignatureEmpty, segmentBox, signatureToPath, signatureToSvg } from './signature.utils';
 
 describe('signature utils', () => {
   it('skips points too close to the last one, and rounds to a tenth', () => {
@@ -12,20 +12,39 @@ describe('signature utils', () => {
   });
 
   it('lays a segment as a rotated, capped bar', () => {
-    expect(segmentBox({ x: 0, y: 0 }, { x: 10, y: 0 }, 2)).toEqual({ left: -1, top: -1, width: 12, height: 2, angle: 0 });
-    expect(segmentBox({ x: 0, y: 0 }, { x: 0, y: 10 }, 2).angle).toBe(90);
-    expect(strokeSegments([{ x: 5, y: 5 }], 4)).toEqual([{ left: 3, top: 3, width: 4, height: 4, angle: 0 }]);
-    expect(strokeSegments([], 4)).toEqual([]);
-    expect(
-      strokeSegments(
-        [
-          { x: 0, y: 0 },
-          { x: 3, y: 4 },
-          { x: 6, y: 0 },
-        ],
-        1
-      )
-    ).toHaveLength(2);
+    expect(segmentBox(0, 0, 10, 0, 2)).toEqual({ left: -1, top: -1, width: 12, height: 2, angle: 0 });
+    expect(segmentBox(0, 0, 0, 10, 2).angle).toBe(90);
+  });
+
+  it('draws a tap as one dot, and thins as the pen speeds up', () => {
+    const dot = { x: 5, y: 5 };
+    expect(inkLines([dot], 4)).toEqual([{ from: dot, to: dot, width: 4 }]);
+    expect(inkLines([], 4)).toEqual([]);
+    const lastWidth = (gap: number) => {
+      const lines = inkLines(
+        [0, 1, 2, 3, 4].map((i) => ({
+          x: i * gap,
+          y: 0,
+        })),
+        4
+      );
+      return lines[lines.length - 1]?.width;
+    };
+    expect(lastWidth(2)).toBeGreaterThan(4);
+    expect(lastWidth(30)).toBeLessThan(4);
+  });
+
+  it('curves through every point, and only its end changes as it grows', () => {
+    const points = [
+      { x: 0, y: 0 },
+      { x: 10, y: 10 },
+      { x: 20, y: 0 },
+      { x: 30, y: 10 },
+    ];
+    const ends = inkLines(points, 2).map((ink) => ink.to);
+    for (const point of points.slice(1)) expect(ends).toContainEqual(point);
+    const before = inkLines(points.slice(0, 3), 2);
+    expect(inkLines(points, 2).slice(0, 4)).toEqual(before.slice(0, 4));
   });
 
   it('knows an empty pad', () => {

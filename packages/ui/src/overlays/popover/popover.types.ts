@@ -1,5 +1,7 @@
 import type React from 'react';
-import type { Animated, GestureResponderEvent, HostInstance, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { GestureResponderEvent, HostInstance, StyleProp, ViewProps, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
@@ -39,13 +41,10 @@ export interface Placement {
   arrow: number;
 }
 
-export interface PopoverDesign {
+export interface PopoverLook {
   width: number;
   padding: number;
   radius: keyof Theme['radius'];
-  border: boolean;
-  /** Draw an arrow pointing at the trigger by default */
-  arrow: boolean;
   sideOffset: number;
 }
 
@@ -58,7 +57,7 @@ export interface PopoverContextValue {
 
 /** The shorthand: give `trigger` and the popover draws its own trigger and content, with `children` as the content. */
 export interface PopoverShorthandProps
-  extends Pick<PopoverContentProps, 'side' | 'align' | 'sideOffset' | 'arrow' | 'presentation' | 'aria-label' | 'theme' | 'design'> {
+  extends Pick<PopoverContentProps, 'side' | 'align' | 'sideOffset' | 'arrow' | 'presentation' | 'aria-label' | 'theme'> {
   /** One pressable element, such as a Button, that opens and closes it */
   trigger?: React.ReactElement;
 }
@@ -98,13 +97,13 @@ export interface PopoverPlacementProps {
   side?: PopoverSide;
   /** Which edge of the trigger it lines up with. `start` and `end` follow the layout direction. Default: 'center' */
   align?: PopoverAlign;
-  /** Space from the trigger. Default: the design's */
+  /** Space from the trigger. Default: 6 */
   sideOffset?: number;
 }
 
 export interface PopoverContentProps extends PopoverPlacementProps, ThemableProps {
   children: React.ReactNode;
-  /** An arrow pointing at the trigger. Default: true in the iOS design, false otherwise */
+  /** An arrow pointing at the trigger. Default: false */
   arrow?: boolean;
   /** By the trigger, or a bottom sheet (as `DropdownMenu` does). Default: 'popover' */
   presentation?: PopoverPresentation;
@@ -121,6 +120,8 @@ export interface FloatingModalProps {
   /** False while it fades out: a tap outside then does nothing */
   visible: boolean;
   onClose: () => void;
+  /** Once it's on screen, before focus moves in: focus set here is kept */
+  onShow?: () => void;
   /** Given the modal's own rect in the window, once measured */
   children: (area: FieldAnchor['rect']) => React.ReactNode;
 }
@@ -133,7 +134,7 @@ export interface FloatingPanelProps extends PopoverPlacementProps, Omit<ViewProp
   area: Size;
   sideOffset: number;
   /** 0 hidden, 1 shown */
-  progress: Animated.Value;
+  progress: SharedValue<number>;
   /** The arrow's color, or none */
   arrowColor?: string;
   /** Stay hidden until the area is known. Default: true */

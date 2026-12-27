@@ -3,9 +3,11 @@ import {
   buildMonthGrid,
   clampDate,
   daysInMonth,
+  fromDateKey,
   getFirstDayOfWeek,
   getMonthNames,
   isBetweenDays,
+  isDayPeriodFirst,
   isOutOfRange,
   toDateKey,
   uses12HourClock,
@@ -16,6 +18,10 @@ describe('date utils', () => {
     expect(daysInMonth(2024, 1)).toBe(29);
     expect(daysInMonth(2026, 1)).toBe(28);
     expect(daysInMonth(2026, 11)).toBe(31);
+  });
+  test('fromDateKey is the local midnight of the day toDateKey names', () => {
+    expect(fromDateKey('2026-03-09')).toEqual(new Date(2026, 2, 9));
+    expect(toDateKey(fromDateKey('2024-02-29'))).toBe('2024-02-29');
   });
   test('addMonths clamps the day', () => {
     expect(toDateKey(addMonths(new Date(2026, 0, 31), 1))).toBe('2026-02-28');
@@ -41,8 +47,40 @@ describe('date utils', () => {
   });
   test('locale helpers', () => {
     expect(uses12HourClock('en-US')).toBe(true);
-    expect(uses12HourClock('he-IL')).toBe(false);
+    expect(uses12HourClock('pt-PT')).toBe(false);
     expect(getMonthNames('en-US')[0]).toBe('January');
-    expect([0, 1]).toContain(getFirstDayOfWeek('de-DE') === 1 ? 1 : 0);
+    expect(getFirstDayOfWeek('de-DE')).toBe(1);
   });
+
+  test('getFirstDayOfWeek agrees with Intl where the engine has no Intl.Locale, as Hermes', () => {
+    const locales = [
+      'en-US',
+      'en-GB',
+      'en',
+      'de',
+      'de-DE',
+      'ja',
+      'ja-JP',
+      'ar-EG',
+      'ar-SA',
+      'fa',
+      'pt-PT',
+      'zh-Hant-TW',
+      'fr-CA',
+      'en-GB-u-ca-buddhist',
+    ];
+    const expected = [0, 1, 0, 1, 1, 0, 0, 6, 0, 6, 0, 0, 0, 1];
+    expect(locales.map(getFirstDayOfWeek)).toEqual(expected);
+    const { Locale } = Intl;
+    Object.assign(Intl, { Locale: undefined });
+    try {
+      expect(locales.map(getFirstDayOfWeek)).toEqual(expected);
+    } finally {
+      Object.assign(Intl, { Locale });
+    }
+  });
+});
+
+it('knows where a language writes AM and PM', () => {
+  expect(['en-US', 'he', 'ar', 'ko', 'zh'].map(isDayPeriodFirst)).toEqual([false, false, false, true, true]);
 });

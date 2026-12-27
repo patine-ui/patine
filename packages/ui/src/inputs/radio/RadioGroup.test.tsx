@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { RadioGroup } from './RadioGroup';
@@ -17,7 +19,26 @@ const Plans = (props: Partial<React.ComponentProps<typeof RadioGroup>>) => (
   </RadioGroup>
 );
 
+const mounted = jest.fn();
+const Counted = () => {
+  useState(mounted);
+  return null;
+};
+
 describe('RadioGroup', () => {
+  it('keeps its options mounted when an error comes and goes', async () => {
+    mounted.mockClear();
+    const group = (error?: string) => (
+      <RadioGroup aria-label="Plan" error={error}>
+        <Counted />
+      </RadioGroup>
+    );
+    await render(group());
+    await screen.rerender(group('Pick a plan'));
+    await screen.rerender(group());
+    expect(mounted).toHaveBeenCalledTimes(1);
+  });
+
   it('selects the pressed item and reports its value', async () => {
     const onValueChange = jest.fn();
     await render(<Plans defaultValue="free" onValueChange={onValueChange} />);
@@ -38,10 +59,14 @@ describe('RadioGroup', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('pro');
   });
 
-  it('keeps only the selected item in the Tab order', async () => {
-    await render(<Plans defaultValue="pro" />);
-    expect(screen.getByRole('radio', { name: 'Pro' }).props.focusable).toBe(true);
-    expect(screen.getByRole('radio', { name: 'Free' }).props.focusable).toBe(false);
+  it('names itself by its label and shows its error in place of the helper text', async () => {
+    const options = [{ value: 'free', label: 'Free' }];
+    const { rerender } = await render(<RadioGroup options={options} label="Plan" helperText="Change it any time" />);
+    expect(screen.getByLabelText('Plan').props.role).toBe('radiogroup');
+    expect(screen.getByText('Change it any time')).toBeTruthy();
+    await rerender(<RadioGroup options={options} label="Plan" helperText="Change it any time" error="Pick a plan" variant="card" />);
+    expect(screen.getByText('Pick a plan')).toBeTruthy();
+    expect(screen.queryByText('Change it any time')).toBeNull();
   });
 
   it('does not select a disabled item', async () => {

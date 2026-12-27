@@ -1,29 +1,36 @@
-import { useAnimatedTo, useReducedMotion, useSweep } from '@/core/animation';
-import type { AnimatedInterpolation } from '@/core/animation/animation.types';
-import { INDETERMINATE_SHARE, PROGRESS_FILL_MS } from '@/feedback/progress/progress.constants';
-import { getProgressRatio } from '@/feedback/progress/progress.utils';
+import { useRef } from 'react';
 
-/** The fill's animated width, or the sweeping segment's position while the amount is unknown. */
-export const useProgress = (value: number | null | undefined, max: number) => {
-  const ratio = getProgressRatio(value, max);
-  const indeterminate = ratio === null;
-  const fill = useAnimatedTo(ratio ?? 0, { duration: PROGRESS_FILL_MS, native: false });
-  const sweep = useSweep(indeterminate);
-  const reduced = useReducedMotion();
+import { usePulseStyle } from '@/core/animation/hooks/usePulseStyle';
+import { useStall } from '@/core/animation/hooks/useStall';
+import type { Theme } from '@/core/theme/theme.types';
+import type { CompletionStatus } from '@/feedback/completion/completion.types';
+import { PROGRESS_LOOK } from '@/feedback/progress/progress.constants';
+import { getProgressWork } from '@/feedback/progress/progress.utils';
+
+export interface ProgressOptions {
+  ratio: number | null;
+  status: CompletionStatus | undefined;
+  showCompletion: boolean;
+  theme: Theme;
+}
+
+/** What a bar and a ring share: what the ink does, on which spring, and how it breathes when no new amount comes. */
+export const useProgress = ({ ratio, status, showCompletion, theme }: ProgressOptions) => {
+  const work = getProgressWork({ ratio, status, showCompletion });
+  const { state, at, waiting } = work;
+  const stalled = useStall(ratio, waiting, PROGRESS_LOOK.stallMs);
+  const unknown = state === 'unknown';
+  const breath = usePulseStyle({
+    active: stalled,
+    min: PROGRESS_LOOK.stallOpacity,
+    still: unknown ? PROGRESS_LOOK.unknownStill : stalled ? PROGRESS_LOOK.stallStill : 1,
+  });
+  // Going down is a reset, and plainly one.
+  const was = useRef({ at, down: false });
+  if (was.current.at !== at) was.current = { at, down: at < was.current.at };
   return {
-    ratio,
-    indeterminate,
-    /** The determinate fill's style: its animated width */
-    fill: { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) as AnimatedInterpolation<string> },
-    // Reduced motion holds a still, full-width segment instead of one parked off the end.
-    segment: reduced
-      ? { left: '0%' as const, width: '100%' as const, opacity: 0.5 }
-      : {
-          left: sweep.interpolate({
-            inputRange: [0, 1],
-            outputRange: [`${-INDETERMINATE_SHARE * 100}%`, '100%'],
-          }) as AnimatedInterpolation<string>,
-          width: `${INDETERMINATE_SHARE * 100}%` as const,
-        },
+    ...work,
+    breath,
+    spring: was.current.down ? theme.motion.springs.snap : PROGRESS_LOOK.spring,
   };
 };

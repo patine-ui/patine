@@ -1,18 +1,22 @@
-import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
+import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
+import { DragArea, DragRoot } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
+import { cs } from '@/core/core.styles';
+import { useMarker } from '@/core/hooks/useMarker';
 import { Scroll } from '@/core/primitives/Scroll';
-import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { View } from '@/core/primitives/View';
+import { ThemeScope, useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { ListItem } from './components/ListItem';
 import { ScrollArrow } from './components/ScrollArrow';
 import { useChoiceList } from './hooks/useChoiceList';
 import { useChoiceSelection } from './hooks/useChoiceSelection';
-import { useSegmentThumb } from './hooks/useSegmentThumb';
-import { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, LIST_DESIGN, SCROLL_ARROW_SIDES } from './segmented.constants';
+import { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, SCROLL_ARROW_SIDES } from './segmented.constants';
 import { styles, themed } from './segmented.styles';
 import type { ChoiceListAnyProps } from './segmented.types';
 
 /**
- * A row of choices that scrolls sideways, one selected (radios) or with `type: 'multiple'` any number (checkboxes). Pressing
+ * A row of choices that scrolls sideways, one selected (radios) or with `type: 'multiple'` any number (checkboxes). One Tab
+ * stop: arrow keys move inside it, and select when there's one choice. Pressing
  * an item at the edge scrolls the next one into view, so the user sees there's more.
  */
 export const ChoiceList = <T,>({
@@ -32,16 +36,32 @@ export const ChoiceList = <T,>({
   style,
   styles: slots,
   theme: themeProp,
-  design,
   testID,
 }: ChoiceListAnyProps<T>) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const selection = useChoiceSelection<T>({ items, type, value, defaultValue, onValueChange, isEqual });
   const list = useChoiceList<T>((_, item) => selection.select(item), theme.spacing.lg);
-  const thumb = useSegmentThumb(selection.selectedIndex, theme.animation.duration);
+  const roving = useRovingGroup(items[selection.selectedIndex]?.label, (label) => {
+    const index = items.findIndex((item) => item.label === label);
+    const item = items[index];
+    if (item && !selection.multiple) list.press(item, index);
+  });
+  const rtl = useDirection() === 'rtl';
   const segmented = variant === CHOICE_VARIANT.segmented;
-  const { outlined } = LIST_DESIGN[theme.design];
+  const chosen = items[selection.selectedIndex]?.label;
+  const draggable = segmented && !selection.multiple && !list.hidden.left && !list.hidden.right;
+  const itemNamed = (label: string) => items.find((item) => item.label === label);
+  const thumb = useMarker(chosen, false, theme, {
+    onPick: draggable
+      ? (label) => {
+          const item = itemNamed(label);
+          if (item) selection.select(item);
+        }
+      : undefined,
+    isDisabled: (label) => !!itemNamed(label)?.disabled,
+  });
+
   const overlay = arrowPosition === ARROW_POSITION.overlay;
   const scroller = (
     <Scroll
@@ -56,43 +76,48 @@ export const ChoiceList = <T,>({
       aria-label={accessibilityLabel}
       style={[
         styles.list,
-        segmented && [styles.track, outlined && styles.outlinedTrack, sheet.track],
+        segmented ? [styles.track, sheet.track] : cs.riseRow,
         !showArrows && style,
         showArrows && !overlay && styles.arrowFrameList,
         slots?.container,
       ]}
-      contentContainerStyle={[
-        styles.content,
-        segmented ? (outlined ? styles.outlinedContent : styles.trackContent) : sheet.chips,
-        slots?.content,
-      ]}
-      {...ARROW_FOCUS}
+      contentContainerStyle={[cs.grow, !segmented && cs.riseRoom]}
       testID={testID}
     >
-      {segmented && !outlined && thumb.placed ? <AnimatedView style={[styles.thumb, thumb.style, sheet.thumb, slots?.thumb]} /> : null}
-      {items.map((item, index) => (
-        <ListItem
-          key={item.label}
-          item={item}
-          selected={selection.isSelected(item, index)}
-          multiple={selection.multiple}
-          divided={index > 0}
-          variant={variant}
-          iconPosition={iconPosition}
-          renderItem={renderItem}
-          onPress={() => list.press(item, index)}
-          onLayout={(layout) => {
-            list.onItemLayout(index, layout);
-            thumb.onItemLayout(index, layout);
-          }}
-          theme={theme}
-          slots={slots}
-          testID={testID ? `${testID}-item-${index}` : undefined}
-        />
-      ))}
+      {/* Inside the scroll view, so the list keeps the size and place its own style gives it. */}
+      <DragRoot style={cs.grow}>
+        <DragArea gesture={thumb.drag.gesture} touchAction={draggable ? 'pan-y' : 'auto'}>
+          <View ref={thumb.drag.node} style={[styles.content, segmented ? styles.trackContent : sheet.chips, slots?.content]}>
+            {segmented && thumb.placed ? <FeelView style={[styles.thumb, sheet.thumb, slots?.thumb, thumb.style]} /> : null}
+            {items.map((item, index) => (
+              <ListItem
+                key={item.label}
+                item={item}
+                roving={roving}
+                selected={selection.isSelected(item, index)}
+                multiple={selection.multiple}
+                variant={variant}
+                iconPosition={iconPosition}
+                renderItem={renderItem}
+                onPress={() => list.press(item, index)}
+                lit={segmented && !selection.multiple ? (thumb.near ?? chosen) === item.label : selection.isSelected(item, index)}
+                grab={draggable && item.label === chosen}
+                onLayout={(layout) => {
+                  if (layout) list.onItemLayout(index, layout);
+                  thumb.onItemLayout(item.label, layout);
+                }}
+                onHover={(over) => thumb.onItemHover(item.label, over)}
+                theme={theme}
+                slots={slots}
+                testID={testID ? `${testID}-item-${index}` : undefined}
+              />
+            ))}
+          </View>
+        </DragArea>
+      </DragRoot>
     </Scroll>
   );
-  if (!showArrows) return <ThemeScope theme={themeOverride}>{scroller}</ThemeScope>;
+  if (!showArrows) return <ThemeScope theme={themeProp}>{scroller}</ThemeScope>;
   // Beside the list, both arrows show while it overflows, so it doesn't change width as it scrolls. Overlaid, only where items hide.
   const overflows = list.hidden.left || list.hidden.right;
   const [left, right] = SCROLL_ARROW_SIDES.map((side) =>
@@ -112,7 +137,7 @@ export const ChoiceList = <T,>({
   );
   // The arrows need a frame around the scroll view; `style` lays out that frame.
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       {overlay ? (
         <View style={style}>
           {scroller}
@@ -121,9 +146,9 @@ export const ChoiceList = <T,>({
         </View>
       ) : (
         <View style={[styles.arrowFrame, sheet.arrowFrame, style]}>
-          {left}
+          {rtl ? right : left}
           {scroller}
-          {right}
+          {rtl ? left : right}
         </View>
       )}
     </ThemeScope>

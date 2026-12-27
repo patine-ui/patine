@@ -1,2 +1,2 @@
 export { ImageViewer } from './ImageViewer';
-export type { ImageViewerProps, LightboxImage, LightboxLabels } from './lightbox.types';
+export type { ImageViewerProps, LightboxImage, LightboxLabels, LightboxSlot } from './lightbox.types';

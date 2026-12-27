@@ -26,6 +26,9 @@ export const LOOP_MIN_ROWS = 240;
 /** ms to wait after the last scroll signal before snapping / committing. */
 export const SETTLE_DELAY = { scrollNative: 140, scrollWeb: 110, dragEnd: 140, momentumEnd: 16 } as const;
 
+/** A mouse that lets go at speed carries on as far as it would go in this long, in ms. */
+export const FLING_MS = 180;
+
 /** Offsets within this many px of a row count as aligned. */
 export const ALIGN_TOLERANCE_PX = 1;
 

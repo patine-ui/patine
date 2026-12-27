@@ -25,11 +25,6 @@ body:
       options: [iOS, Android, Web]
     validations:
       required: true
-  - type: dropdown
-    id: design
-    attributes:
-      label: Design
-      options: [auto, ios, material, web]
   - type: input
     id: version
     attributes:

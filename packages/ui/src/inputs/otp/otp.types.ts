@@ -1,5 +1,7 @@
 import type React from 'react';
-import type { Animated, StyleProp, TextInput, ViewStyle } from 'react-native';
+import type { StyleProp, TextInput, ViewStyle } from 'react-native';
+
+import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { ValueOf } from '@/core/core.types';
@@ -65,7 +67,6 @@ export interface InputOTPState {
   code: string;
   length: number;
   cells: OtpCellState[];
-  caretOpacity: Animated.Value;
   changeText: (text: string) => void;
   onFocus: () => void;
   onBlur: () => void;
@@ -74,7 +75,8 @@ export interface InputOTPState {
 
 export interface OtpCellProps {
   cell: OtpCellState;
-  caretOpacity: Animated.Value;
+  /** The mouse over the field, 0 to 1 */
+  hover: SharedValue<number>;
   invalid: boolean;
   theme: Theme;
   slots?: SlotStyles<InputOTPSlot>;

@@ -1,12 +1,12 @@
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
-import { STEP_GLYPH } from '@/inputs/field/field.constants';
+import { STEP_FEEL, STEP_GLYPH } from '@/inputs/field/field.constants';
 import { styles } from '@/inputs/field/field.styles';
 import type { StepButtonProps } from '@/inputs/field/field.types';
 import { useRepeatPress } from '@/inputs/field/hooks/useRepeatPress';
 
 /** A − or + button that steps on a tap and keeps stepping while held. */
-export const StepButton = ({ direction, label, disabled, onStep, theme, style, glyph, focusable, hitSlop }: StepButtonProps) => {
+export const StepButton = ({ direction, label, disabled, onStep, theme, style, focusable, hitSlop }: StepButtonProps) => {
   const repeat = useRepeatPress(onStep, disabled);
   return (
     <Touchable
@@ -16,11 +16,12 @@ export const StepButton = ({ direction, label, disabled, onStep, theme, style, g
       disabled={disabled}
       focusable={focusable}
       hitSlop={hitSlop}
+      pressFeel={STEP_FEEL}
       {...repeat}
       style={[styles.stepButton, style]}
     >
-      <Text size={glyph ? 'sm' : 'lg'} weight="medium" color="text" style={styles.glyph}>
-        {glyph ?? STEP_GLYPH[direction]}
+      <Text size="lg" weight="medium" color="text" style={styles.glyph}>
+        {STEP_GLYPH[direction]}
       </Text>
     </Touchable>
   );

@@ -3,11 +3,8 @@ import type { RefObject } from 'react';
 import type { HostInstance, ViewProps } from 'react-native';
 
 import type { ButtonProps, ButtonVariant } from '@/actions/button/button.types';
-import type { DeepPartial, ThemableProps, ValueOf } from '@/core/core.types';
-import type { ShadowLevel, TextSize, Theme } from '@/core/theme/theme.types';
-import type { ThemeColor } from '@/foundations/text/text.types';
-import type { DIALOG_BUTTONS, DIALOG_FOOTER } from './dialog.constants';
-
+import type { DeepPartial, ThemableProps } from '@/core/core.types';
+import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 export interface DialogPressSlotProps {
   /** One pressable element, such as a Button. Its own `onPress` still runs */
   children: React.ReactElement<{ onPress?: (...args: never[]) => void; 'aria-expanded'?: boolean }>;
@@ -89,36 +86,19 @@ export interface DialogActionProps extends ButtonProps {
   ref?: React.Ref<HostInstance>;
 }
 
-export type DialogFooterLayout = ValueOf<typeof DIALOG_FOOTER>;
-export type DialogButtonStyle = ValueOf<typeof DIALOG_BUTTONS>;
-
-/** How a design draws the dialog. */
-export interface DialogDesign {
-  /** A theme radius, or points */
-  radius: keyof Theme['radius'] | number;
+/** The dialog's card, in points and theme steps. */
+export interface DialogLook {
+  radius: keyof Theme['radius'];
   maxWidth: number;
   padding: number;
   /** Between the header, the body and the footer */
   gap: number;
   /** Between the title and the description */
   headerGap: number;
-  /** The title and description at the line's start (right in right to left), or centred */
-  textAlign: 'start' | 'center';
-  titleSize: TextSize;
-  descriptionSize: TextSize;
   /** A step on the theme's elevation scale */
   shadow: ShadowLevel;
   /** The card grows from this scale as it fades in */
   scaleFrom: number;
-  /** 'row': buttons side by side at the end. 'cells': iOS full-width cells split by hairlines, stacked past two */
-  footer: DialogFooterLayout;
-  /** 'filled': the Button variants. 'text': text buttons in the primary (or danger) color */
-  buttons: DialogButtonStyle;
-}
-
-export interface DialogButtonLook {
-  variant: ButtonVariant;
-  color?: ThemeColor;
 }
 
 export interface DialogContextValue {
@@ -133,5 +113,4 @@ export interface DialogContextValue {
   initialFocus: RefObject<HostInstance | null>;
   theme: Theme;
   themeOverride?: DeepPartial<Theme>;
-  look: DialogDesign;
 }

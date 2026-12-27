@@ -1,6 +1,7 @@
+import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Progress } from '@/feedback/progress/Progress';
 import { StepRow } from './components/StepRow';
 import { STEPS_VARIANT } from './steps.constants';
@@ -20,20 +21,21 @@ export const Steps = ({
   orientation = 'horizontal',
   labels: labelsProp,
   theme: themeProp,
-  design,
   style,
+  styles: slots,
   testID,
 }: StepsProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const words = useLabels();
   const labels = { ...words.steps, ...labelsProp };
   const count = steps.length;
   const current = clampStep(value, count);
+  const reach = useSpringTo(current, theme.motion.springs.snap);
 
   if (variant === STEPS_VARIANT.progress) {
     const caption = formatStep(labels.step, Math.min(current + 1, count), count);
     return (
-      <ThemeScope theme={themeOverride}>
+      <ThemeScope theme={themeProp}>
         <View style={[layoutStyles(theme).progress, style]} testID={testID}>
           <Text size="sm" color="textSecondary">
             {steps[current] ? `${caption} · ${steps[current].title}` : caption}
@@ -45,15 +47,18 @@ export const Steps = ({
   }
 
   return (
-    <ThemeScope theme={themeOverride}>
-      <View style={[orientation === 'vertical' ? styles.column : styles.row, style]} testID={testID}>
+    <ThemeScope theme={themeProp}>
+      <View role="list" style={[orientation === 'vertical' ? styles.column : styles.row, style]} testID={testID}>
         {steps.map((step, i) => (
           <StepRow
-            key={step.title}
+            // biome-ignore lint/suspicious/noArrayIndexKey: two steps may share a title; a step is its place in the flow
+            key={i}
             step={step}
             index={i}
             count={count}
             current={current}
+            reach={reach}
+            slots={slots}
             vertical={orientation === 'vertical'}
             labels={labels}
             theme={theme}

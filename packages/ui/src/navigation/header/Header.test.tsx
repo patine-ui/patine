@@ -18,9 +18,9 @@ describe('Header', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('labels the back button with text on iOS', async () => {
-    await render(<Header title="Profile" design="ios" onBack={() => {}} backLabel="Settings" />);
-    expect(screen.getByText('Settings')).toBeTruthy();
+  it('names the back button with backLabel', async () => {
+    await render(<Header title="Profile" onBack={() => {}} backLabel="Settings" />);
+    expect(screen.getByRole('button', { name: 'Settings' })).toBeTruthy();
   });
 
   it('shows actions and a large title under the bar', async () => {

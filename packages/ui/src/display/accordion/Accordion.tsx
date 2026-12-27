@@ -1,8 +1,9 @@
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { AccordionContent } from './AccordionContent';
 import { AccordionContext } from './AccordionContext';
 import { AccordionItem } from './AccordionItem';
+import { AccordionItems } from './AccordionItems';
 import { AccordionTrigger } from './AccordionTrigger';
 import type { AccordionProps } from './accordion.types';
 import { listItemValue } from './accordion.utils';
@@ -22,28 +23,29 @@ export const Accordion = (props: AccordionProps) => {
     collapsible: _collapsible,
     disabled: _disabled,
     theme: themeProp,
-    design,
     items,
     children,
     ...viewProps
   } = props as AccordionProps & { collapsible?: boolean };
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const ctx = useAccordionState(props, theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <AccordionContext.Provider value={ctx}>
         <View {...viewProps}>
-          {items
-            ? items.map((item, index) => {
-                const value = listItemValue(item, index);
-                return (
-                  <AccordionItem key={value} value={value} disabled={item.disabled}>
-                    <AccordionTrigger>{item.title}</AccordionTrigger>
-                    <AccordionContent>{item.content}</AccordionContent>
-                  </AccordionItem>
-                );
-              })
-            : children}
+          <AccordionItems>
+            {items
+              ? items.map((item, index) => {
+                  const value = listItemValue(item, index);
+                  return (
+                    <AccordionItem key={value} value={value} disabled={item.disabled}>
+                      <AccordionTrigger>{item.title}</AccordionTrigger>
+                      <AccordionContent>{item.content}</AccordionContent>
+                    </AccordionItem>
+                  );
+                })
+              : children}
+          </AccordionItems>
         </View>
       </AccordionContext.Provider>
     </ThemeScope>

@@ -13,6 +13,6 @@ export const styles = StyleSheet.create({
 export const themed = createStyles((t) => ({
   input: { gap: t.spacing.md, paddingVertical: t.spacing.md },
   unit: { gap: t.spacing.xs },
-  field: { borderRadius: t.radius.sm, backgroundColor: t.colors.surface, borderColor: 'transparent' },
+  field: { borderRadius: t.radius.md, backgroundColor: t.colors.surface, borderColor: 'transparent' },
   fieldOn: { borderColor: t.colors.primary },
 }));

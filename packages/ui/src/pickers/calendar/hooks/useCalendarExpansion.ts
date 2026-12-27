@@ -1,7 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { timing } from '@/core/animation/animation.utils';
-import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
+import { useSharedValue } from 'react-native-reanimated';
+
+import type { SpringShape } from '@/core/animation/animation.types';
+import { holdAt, springTo } from '@/core/animation/feel.utils';
+import { useDragClick } from '@/core/animation/hooks/useDragClick';
+import { useRevealStyles } from '@/core/animation/hooks/useRevealStyles';
+import { IS_WEB } from '@/core/core.constants';
+import type { HostRef } from '@/core/core.types';
 import { useDrag } from '@/core/hooks/useDrag';
 import { buildMonthGrid } from '@/core/utils/date.utils';
 import type { CalendarExpansion } from '@/pickers/calendar/calendar.types';
@@ -16,7 +22,7 @@ interface UseCalendarExpansionParams {
   selected: Date | null;
   today: Date;
   rowHeight: number;
-  duration: number;
+  spring: SpringShape;
   showWeek: (date: Date) => void;
   showMonth: (date: Date) => void;
 }
@@ -35,11 +41,11 @@ export const useCalendarExpansion = ({
   selected,
   today,
   rowHeight,
-  duration,
+  spring,
   showWeek,
   showMonth,
 }: UseCalendarExpansionParams): CalendarExpansion => {
-  const progress = useAnimatedValue(expanded ? 1 : 0);
+  const progress = useSharedValue(expanded ? 1 : 0);
   const [showsMonth, setShowsMonth] = useState(expanded);
   const dragFrom = useRef(0);
   const grid = useMemo(() => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek), [firstDayOfWeek, month]);
@@ -50,9 +56,14 @@ export const useCalendarExpansion = ({
     showMonth(getExpandMonth(weekStart, selected));
     setShowsMonth(true);
   };
-  const animateTo = (open: boolean) =>
-    timing(progress, open ? 1 : 0, { duration, native: false }).start(({ finished }) => {
-      if (finished && !open) setShowsMonth(false);
+  const animateTo = (open: boolean, velocity?: number) =>
+    springTo(progress, open ? 1 : 0, spring, {
+      velocity,
+      // Past its place it would show a gap.
+      clamp: true,
+      onEnd: () => {
+        if (!open) setShowsMonth(false);
+      },
     });
 
   const mountedOnce = useRef(false);
@@ -68,30 +79,37 @@ export const useCalendarExpansion = ({
     animateTo(expanded);
   }, [expanded]);
 
+  // A mouse let go on the handle would press it too, and undo the drag.
+  const root = useRef<HostRef>(null);
+  const click = useDragClick(root, IS_WEB);
   const panHandlers = useDrag({
     vertical: true,
     onStart: () => {
-      progress.stopAnimation((value) => {
-        dragFrom.current = value;
-      });
+      click.hold();
+      dragFrom.current = holdAt(progress);
       if (!expanded) openMonth();
     },
-    onMove: ({ dy }) => progress.setValue(getDragProgress(dragFrom.current, dy, travel)),
+    onMove: ({ dy }) => progress.set(getDragProgress(dragFrom.current, dy, travel)),
     onEnd: ({ dy, vy }) => {
+      click.release();
       const open = shouldExpand(getDragProgress(dragFrom.current, dy, travel), vy, dragFrom.current);
-      if (open === expanded) animateTo(open);
+      if (open === expanded) animateTo(open, travel ? vy / travel : 0);
       else setExpanded(open);
     },
-    onCancel: () => animateTo(expanded),
+    onCancel: () => {
+      click.release();
+      animateTo(expanded);
+    },
   });
+
+  const styles = useRevealStyles(progress, { from: rowHeight, to: grid.length * rowHeight, offset: row * rowHeight });
 
   return {
     showsMonth,
     grid,
+    root,
     panHandlers,
-    clipStyle: { height: progress.interpolate({ inputRange: [0, 1], outputRange: [rowHeight, grid.length * rowHeight] }) },
-    gridStyle: showsMonth
-      ? { transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-row * rowHeight, 0] }) }] }
-      : undefined,
+    clipStyle: styles.clip,
+    gridStyle: showsMonth ? styles.content : undefined,
   };
 };

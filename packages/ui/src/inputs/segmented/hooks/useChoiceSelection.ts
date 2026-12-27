@@ -1,3 +1,4 @@
+import { giveFeedback } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { ChoiceItem, ChoiceSelectionOptions } from '@/inputs/segmented/segmented.types';
 import { findItemIndex, toggleChoice } from '@/inputs/segmented/segmented.utils';
@@ -17,6 +18,9 @@ export const useChoiceSelection = <T>({
   const selectedIndex = multiple ? -1 : findItemIndex(items, selected as T | null, isEqual);
   const select = (item: ChoiceItem<T>) => {
     const next = multiple ? toggleChoice(values, item.value, isEqual) : item.value;
+    const on = values.some((v) => isEqual(v, item.value));
+    const same = selectedIndex >= 0 && items[selectedIndex] === item;
+    giveFeedback(multiple ? (on ? 'off' : 'on') : same ? 'stay' : 'select');
     setSelected(next);
     onValueChange?.(next as never, item);
   };

@@ -1,12 +1,10 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { BreadcrumbsDesign } from './breadcrumbs.types';
-
-/** shadcn's gray links and slashes on the web and brand; iOS and Material tint the links and use a chevron. */
-export const BREADCRUMBS_DESIGN: Record<Design, BreadcrumbsDesign> = {
-  brand: { separator: '/', currentWeight: 'medium', primaryLinks: false },
-  ios: { separator: '›', currentWeight: 'semibold', primaryLinks: true },
-  material: { separator: '›', currentWeight: 'medium', primaryLinks: true },
-  web: { separator: '/', currentWeight: 'regular', primaryLinks: false },
-};
-
 export const BREADCRUMB_ELLIPSIS = '…';
+
+/** How strong a level above the page is, before a mouse brings it up to the current one's strength. */
+export const CRUMB_REST = 0.65;
+
+/** A word in a line of text gives under a press, and never leaves its line. */
+export const CRUMB_FEEL = { rise: 0, lift: 0, give: 0.04 } as const;
+
+/** Text links are short; this reaches 44pt above and below. */
+export const CRUMB_SLOP = { top: 12, bottom: 12 };

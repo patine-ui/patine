@@ -63,6 +63,95 @@ describe('Text', () => {
     expect(screen.getByText('Free').props.maxFontSizeMultiplier).toBe(3);
   });
 
+  it('adds nothing to a plain Text', async () => {
+    await render(<Text>Plain</Text>);
+    expect(Object.keys(styleOf('Plain')).sort()).toEqual(['color', 'fontSize', 'fontWeight']);
+    expect(screen.getByText('Plain').props.role).toBeUndefined();
+  });
+
+  it('draws a variant, which any prop beats', async () => {
+    await render(
+      <>
+        <Text variant="overline">Chapter</Text>
+        <Text variant="overline" size="md" tracking="normal" transform="lowercase">
+          Mine
+        </Text>
+        <Text variant="quote">Said</Text>
+        <Text variant="code">pnpm</Text>
+      </>
+    );
+    const { sizes, weights } = lightTheme.typography;
+    expect(styleOf('Chapter')).toMatchObject({
+      fontSize: sizes.xs,
+      fontWeight: weights.semibold,
+      color: lightTheme.colors.textSecondary,
+      textTransform: 'uppercase',
+      letterSpacing: 0.99,
+    });
+    expect(styleOf('Mine')).toMatchObject({ fontSize: sizes.md, textTransform: 'lowercase', letterSpacing: 0 });
+    expect(styleOf('Said')).toMatchObject({ fontStyle: 'italic', borderStartWidth: 3, borderColor: lightTheme.colors.primary });
+    expect(styleOf('pnpm')).toMatchObject({ fontFamily: 'Menlo', fontSize: sizes.md, backgroundColor: lightTheme.colors.fill });
+  });
+
+  it('sets italic, transform, leading, tracking and alignment, with style on top', async () => {
+    await render(
+      <Text italic transform="capitalize" leading="relaxed" tracking="tight" align="end" style={{ lineHeight: 30 }}>
+        Set
+      </Text>
+    );
+    expect(styleOf('Set')).toMatchObject({
+      fontStyle: 'italic',
+      textTransform: 'capitalize',
+      letterSpacing: -0.4,
+      textAlign: 'right',
+      lineHeight: 30,
+    });
+  });
+
+  it('keeps the lines, leading and tracking of the Text around it, by its own size', async () => {
+    await render(
+      <Text underline leading="normal" tracking="wide">
+        Was{' '}
+        <Text strikethrough size="lg">
+          both
+        </Text>{' '}
+        <Text underline={false}>none</Text> <Text weight="bold">plain</Text>
+      </Text>
+    );
+    const { lg } = lightTheme.typography.sizes;
+    expect(styleOf('both')).toMatchObject({
+      textDecorationLine: 'underline line-through',
+      lineHeight: Math.round(lg * 1.4),
+      letterSpacing: 0.57,
+    });
+    expect(styleOf('none').textDecorationLine).toBe('none');
+    expect(styleOf('plain')).not.toHaveProperty('textDecorationLine');
+  });
+
+  it('marks words with a pen they read on, in any theme', async () => {
+    await render(
+      <>
+        <Text highlight>Ours</Text>
+        <PatineProvider theme={{ colors: { primary: '#1D4ED8', onPrimary: '#FFFFFF' } }}>
+          <Text highlight>Blue</Text>
+        </PatineProvider>
+        <PatineProvider colorScheme="dark">
+          <Text highlight>Night</Text>
+        </PatineProvider>
+        <Text highlight="danger">Cut</Text>
+      </>
+    );
+    expect(styleOf('Ours').backgroundColor).toBe(lightTheme.colors.onPrimary);
+    expect(styleOf('Blue').backgroundColor).toMatch(/^#1d4ed8/i);
+    expect(styleOf('Night').backgroundColor).toBe(darkTheme.colors.primaryMuted);
+    expect(styleOf('Cut').backgroundColor).toMatch(/^#b02c23/i);
+  });
+
+  it('asks iOS to keep the last word company', async () => {
+    await render(<Text wrap="pretty">Lines</Text>);
+    expect(screen.getByText('Lines').props.lineBreakStrategyIOS).toBe('push-out');
+  });
+
   it('starts at the layout start on the web whatever the script, with style on top', async () => {
     // The web branch is picked when core.styles loads, so load Text afresh as if on the web.
     let WebText: typeof Text = Text;

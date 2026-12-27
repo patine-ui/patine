@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps } from '@/core/core.types';
 
@@ -20,7 +20,7 @@ export type BreadcrumbsSlot = 'item' | 'current' | 'separator';
 export interface BreadcrumbsProps extends Omit<ViewProps, 'children'>, ThemableProps {
   /** The path from the top level to the current page */
   items: ReadonlyArray<BreadcrumbItem>;
-  /** Between items. Default: the design's ('/' on the web and brand, '›' on iOS and Material) */
+  /** Between items. Default: '/' */
   separator?: React.ReactNode;
   /** Past this many items, the middle ones fold into '…', which unfolds when pressed. Default: no limit */
   maxItems?: number;
@@ -35,12 +35,3 @@ export interface BreadcrumbsProps extends Omit<ViewProps, 'children'>, ThemableP
 }
 
 export type BreadcrumbEntry = { kind: 'item'; item: BreadcrumbItem; index: number } | { kind: 'ellipsis' };
-
-export interface BreadcrumbsDesign {
-  separator: string;
-  /** The current page's weight */
-  currentWeight: 'regular' | 'medium' | 'semibold';
-  /** Links in the primary color, as iOS and Material draw them, rather than gray */
-  primaryLinks: boolean;
-  textStyle?: TextStyle;
-}

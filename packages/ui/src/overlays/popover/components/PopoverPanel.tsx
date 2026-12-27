@@ -1,11 +1,10 @@
-import { useEffect } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
-import { usePresence } from '@/core/animation/hooks/usePresence';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
-import { usePopoverContext } from '@/overlays/popover/hooks/usePopoverContext';
-import { POPOVER_DESIGN } from '@/overlays/popover/popover.constants';
+import { IS_WEB } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { usePopoverPanel } from '@/overlays/popover/hooks/usePopoverPanel';
+import { POPOVER_LOOK } from '@/overlays/popover/popover.constants';
 import { themed } from '@/overlays/popover/popover.styles';
 import type { PopoverContentProps } from '@/overlays/popover/popover.types';
 import { toLocalRect } from '@/overlays/sheet/sheet.utils';
@@ -22,29 +21,22 @@ export const PopoverPanel = ({
   'aria-label': accessibilityLabel,
   style,
   theme: themeProp,
-  design,
   testID,
 }: Omit<PopoverContentProps, 'presentation'>) => {
-  const { open, setOpen, anchor } = usePopoverContext();
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = POPOVER_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const windowSize = useWindowDimensions();
-  const { mounted, progress } = usePresence({ visible: open, duration: theme.animation.duration });
-  useReturnFocus(mounted);
-  const { measure, rect: trigger } = anchor;
-  // Measured on every open, also when `open` is set from outside, since the trigger may have scrolled.
-  useEffect(() => {
-    if (open) measure();
-  }, [open, measure]);
+  const { open, close, mounted, progress, panel, trigger, focusText } = usePopoverPanel(theme);
   if (!mounted || !trigger) return null;
 
   return (
-    <ThemeScope theme={themeOverride}>
-      <FloatingModal visible={open} onClose={() => setOpen(false)}>
+    <ThemeScope theme={themeProp}>
+      <FloatingModal visible={open} onClose={close} onShow={focusText}>
         {(rect) => {
           const area = rect ?? { x: 0, y: 0, ...windowSize };
           return (
             <FloatingPanel
+              ref={panel}
+              tabIndex={IS_WEB ? -1 : undefined}
               role="dialog"
               aria-label={accessibilityLabel}
               testID={testID}
@@ -53,11 +45,11 @@ export const PopoverPanel = ({
               area={area}
               side={side}
               align={align}
-              sideOffset={sideOffset ?? look.sideOffset}
+              sideOffset={sideOffset ?? POPOVER_LOOK.sideOffset}
               progress={progress}
               ready={!!rect}
-              arrowColor={(arrow ?? look.arrow) ? theme.colors.sheet : undefined}
-              style={[themed(theme).panel, style]}
+              arrowColor={arrow ? theme.colors.sheet : undefined}
+              style={[themed(theme).panel, cs.noOutline, style]}
             >
               {children}
             </FloatingPanel>

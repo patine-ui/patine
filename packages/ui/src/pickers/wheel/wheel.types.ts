@@ -1,9 +1,11 @@
 import type React from 'react';
+import type { RefObject } from 'react';
 import type { Animated, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { NoInferValue, ValueOf } from '@/core/core.types';
+import type { HostRef, NoInferValue, ValueOf } from '@/core/core.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
+import type { ActiveRow } from './activeRow';
 import type { SETTLE_KIND, WHEEL_VARIANT } from './wheel.constants';
 
 export interface WheelItem<T> {
@@ -80,6 +82,9 @@ export type WheelColumn<T = any> = Omit<WheelPickerProps<T>, 'itemHeight' | 'vis
   suffix?: string;
 };
 
+/** A clock's own column, and not for apps: right to left, hours, minutes and seconds stay left to right together. */
+export type ClockColumn = WheelColumn & { ltr?: boolean };
+
 export type MultiWheelSlot = 'container' | 'indicator' | 'separator' | WheelPickerSlot;
 
 export interface MultiWheelPickerProps extends ThemableProps {
@@ -112,7 +117,7 @@ export interface WheelRowProps<T> {
   dataIndex: number;
   logicalIndex: number;
   item: WheelItem<T>;
-  selected: boolean;
+  activeRow: ActiveRow;
   itemHeight: number;
   visibleItems: number;
   scrollY: Animated.Value;
@@ -126,7 +131,7 @@ export interface WheelRowProps<T> {
   onSelect?: (dataIndex: number) => void;
 }
 
-/** A looping wheel repeats the items `copies` times; `middle` is where the centre copy starts. */
+/** A looping wheel repeats the items `copies` times; `middle` is where the center copy starts. */
 export interface WheelLayout {
   copies: number;
   middle: number;
@@ -151,11 +156,14 @@ export interface WheelIndicatorProps {
   itemHeight: number;
   theme: Theme;
   style?: StyleProp<TextStyle>;
+  /** From `useTick`: the band's small knock for each row that passes */
+  tickStyle?: StyleProp<ViewStyle>;
   renderIndicator?: (theme: Theme) => React.ReactNode;
 }
 
 export interface WheelTypingInputProps {
   value: string;
+  wheelRef: RefObject<HostRef | null>;
   numeric: boolean;
   itemHeight: number;
   theme: Theme;

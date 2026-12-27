@@ -14,7 +14,7 @@ export type DescriptionListSlot = 'row' | 'term' | 'details';
 
 export interface DescriptionListProps extends Omit<ViewProps, 'children'>, ThemableProps {
   items: ReadonlyArray<DescriptionItem>;
-  /** 'horizontal': the term beside its details. 'vertical': the term above. Default: the design's */
+  /** 'horizontal': the term beside its details. 'vertical': the term above. Default: 'horizontal' */
   orientation?: 'horizontal' | 'vertical';
   /** Hairlines between rows. Default: true */
   dividers?: boolean;
@@ -22,14 +22,4 @@ export interface DescriptionListProps extends Omit<ViewProps, 'children'>, Thema
   style?: StyleProp<ViewStyle>;
   /** Per-part style overrides */
   styles?: SlotStyles<DescriptionListSlot>;
-}
-
-export interface DescriptionListDesign {
-  orientation: 'horizontal' | 'vertical';
-  /** The details at the row's end, as iOS's Settings › About lists them */
-  detailsAtEnd: boolean;
-  /** The term in the secondary color (a label), or the details (a value) */
-  mutedTerm: boolean;
-  /** The term's share of a horizontal row */
-  termWidth: `${number}%`;
 }

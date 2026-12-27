@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { SearchField } from './SearchField';
 
 describe('SearchField', () => {
@@ -32,5 +33,16 @@ describe('SearchField', () => {
     await render(<SearchField value="a" onValueChange={onValueChange} />);
     await screen.rerender(<SearchField value="b" onValueChange={onValueChange} />);
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('takes its words from the provider', async () => {
+    const words = { placeholder: 'Suche', clear: 'Leeren', cancel: 'Abbrechen' };
+    await render(
+      <PatineProvider labels={{ searchField: words }}>
+        <SearchField defaultValue="a" />
+      </PatineProvider>
+    );
+    expect(screen.getByLabelText('Suche').props.placeholder).toBe('Suche');
+    expect(screen.getByRole('button', { name: 'Leeren' })).toBeTruthy();
   });
 });

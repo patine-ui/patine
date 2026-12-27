@@ -1,14 +1,22 @@
-import { startAlign } from '@/core/core.styles';
+import { memo } from 'react';
+
+import { focusRing } from '@/core/a11y/a11y.utils';
+import { GRID_ROLE } from '@/core/a11y/grid.utils';
+import { IS_WEB } from '@/core/core.constants';
+import { cs, startAlign } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useDirection } from '@/core/theme/ThemeProvider';
-import { SELECT_DESIGN, SINGLE_INDICATOR } from '@/inputs/select/select.constants';
 import { styles, themed } from '@/inputs/select/select.styles';
 import type { OptionRowProps } from '@/inputs/select/select.types';
+import { listRow, rowFeedback } from '@/inputs/select/select.utils';
 import { Check } from './Check';
 
-export const OptionRow = <T,>({
+const OptionRowImpl = <T,>({
+  id,
+  active,
+  ring,
   option,
   selected,
   disabled,
@@ -21,21 +29,23 @@ export const OptionRow = <T,>({
 }: OptionRowProps<T>) => {
   const dir = useDirection();
   const sheet = themed(theme);
-  const look = SELECT_DESIGN[theme.design];
-  const radio = !multiple && look.singleIndicator === SINGLE_INDICATOR.radio;
   return (
     <Touchable
+      feedback={rowFeedback(selected, multiple)}
       theme={theme}
       disabled={disabled}
       onPress={() => onToggle(option)}
-      role={multiple ? 'checkbox' : radio ? 'radio' : 'button'}
+      {...listRow(id)}
+      role={IS_WEB ? GRID_ROLE.option : multiple ? 'checkbox' : 'button'}
       aria-selected={selected}
-      aria-checked={multiple || radio ? selected : undefined}
+      aria-checked={!IS_WEB && multiple ? selected : undefined}
       aria-label={option.label}
       style={[
         styles.option,
         sheet.row,
         selected && sheet.rowOn,
+        active && sheet.rowActive,
+        ring && [focusRing(theme.colors.primary), cs.insetRing],
         disabled && styles.disabledOption,
         slots?.option,
         selected && slots?.selectedOption,
@@ -67,11 +77,13 @@ export const OptionRow = <T,>({
               </Text>
             ) : null}
           </View>
-          {showCheckmarks && (multiple || radio || selected) ? (
-            <Check selected={selected} multiple={multiple} radio={radio} theme={theme} style={slots?.check} />
+          {showCheckmarks && (multiple || selected) ? (
+            <Check selected={selected} multiple={multiple} theme={theme} style={slots?.check} />
           ) : null}
         </>
       )}
     </Touchable>
   );
 };
+
+export const OptionRow = memo(OptionRowImpl) as typeof OptionRowImpl;

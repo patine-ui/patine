@@ -1,23 +1,12 @@
 import type React from 'react';
-import type {
-  Animated,
-  HostInstance,
-  KeyDownEvent,
-  LayoutChangeEvent,
-  PressableProps,
-  StyleProp,
-  TextStyle,
-  ViewProps,
-  ViewStyle,
-} from 'react-native';
+import type { LayoutChangeEvent, PressableProps, StyleProp, TextStyle, ViewProps, ViewStyle } from 'react-native';
 
-import type { SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { Marker, RovingGroup, RovingItem, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
-import type { INDICATOR_FIT, TABS_ORIENTATION, TABS_VARIANT } from './tabs.constants';
+import type { TABS_ORIENTATION, TABS_VARIANT } from './tabs.constants';
 
 export type TabsVariant = ValueOf<typeof TABS_VARIANT>;
 export type TabsOrientation = ValueOf<typeof TABS_ORIENTATION>;
-export type IndicatorFit = ValueOf<typeof INDICATOR_FIT>;
 
 export interface TabsProps extends ViewProps, ThemableProps {
   /** The active tab's value, controlled */
@@ -28,7 +17,7 @@ export interface TabsProps extends ViewProps, ThemableProps {
   onValueChange?: (value: string) => void;
   /** 'vertical' puts the list beside the content, and up and down arrows move through it. Default: 'horizontal' */
   orientation?: TabsOrientation;
-  /** 'pills': a muted track with the active tab raised on it. 'underline': a line under the active tab. Default: the design's */
+  /** 'pills': a muted track with the active tab raised on it. 'underline': a line under the active tab. Default: 'pills' */
   variant?: TabsVariant;
   /** Shorthand: the tabs and their panels, so you don't compose TabsList, TabsTrigger and TabsContent. The first enabled one opens first */
   items?: TabsItem[];
@@ -85,52 +74,26 @@ export interface TabsContentProps extends ViewProps {
   children: React.ReactNode;
 }
 
-export interface TabsDesign {
+export interface TabsLook {
   variant: TabsVariant;
-  /** The tabs share the list's width when they fit, as iOS segments and Material tabs do */
-  fullWidth: boolean;
   pillHeight: number;
   underlineHeight: number;
   /** The underline's thickness */
   indicatorSize: number;
-  /** Under the label only, as Material 3's primary tabs do, or under the whole tab */
-  indicatorFit: IndicatorFit;
   /** The pill track's color */
   track: keyof Theme['colors'];
   /** The active label's color under an underline */
   activeLabel: keyof Theme['colors'];
 }
 
-export interface TabLayout {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-export interface TabEntry {
-  value: string;
-  disabled: boolean;
-  ref: React.RefObject<HostInstance | null>;
-}
-
-export interface TabsIndicator {
-  style: { left: Animated.Value; width: Animated.Value } | { top: Animated.Value; height: Animated.Value };
-  /** Whether the active tab has been laid out, so the indicator has somewhere to be */
-  placed: boolean;
-  onTabLayout: (value: string, layout: TabLayout) => void;
-}
-
 /** What `useTabsTrigger` gives a tab. */
-export interface TabsTriggerState {
+export interface TabsTriggerState extends RovingItem {
   tabs: TabsContextValue;
-  ref: React.RefObject<HostInstance | null>;
-  look: TabsDesign;
   selected: boolean;
+  /** Drawn as the active one: it is, or the marker is being slid over it */
+  lit: boolean;
   ids: { tab: string; panel: string };
   onTabLayout: (e: LayoutChangeEvent) => void;
-  onContentLayout: (e: LayoutChangeEvent) => void;
-  keys: { focusable: boolean; onKeyDown: (e: KeyDownEvent) => void };
 }
 
 export interface TabsContextValue {
@@ -141,11 +104,12 @@ export interface TabsContextValue {
   vertical: boolean;
   /** Prefix of the tab and panel ids that link them for screen readers */
   baseId: string;
-  indicator: TabsIndicator;
-  /** Adds a tab in render order and returns the function that removes it */
-  register: (entry: TabEntry) => () => void;
-  /** Selects and focuses the enabled tab `step` places from `from`, wrapping around */
-  move: (from: string, step: number) => void;
-  /** Selects and focuses the first or last enabled tab */
-  moveToEdge: (last: boolean) => void;
+  indicator: Marker;
+  /** The marker can be slid by hand: a row, with every tab in view */
+  draggable: boolean;
+  setFits: (fits: boolean) => void;
+  /** The marker passes a disabled tab and doesn't land on it */
+  markDisabled: (value: string, disabled: boolean) => void;
+  /** The list's one Tab stop, and the arrow keys that move and select */
+  roving: RovingGroup;
 }

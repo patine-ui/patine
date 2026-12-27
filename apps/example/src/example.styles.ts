@@ -9,7 +9,6 @@ export const styles = StyleSheet.create({
   menuButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   menuIcon: { fontSize: 22 },
   title: { flex: 1, fontSize: 20, fontWeight: '700' },
-  design: { paddingHorizontal: 16, paddingBottom: 12 },
   page: { padding: 16, gap: 20 },
   drawer: { width: DRAWER_WIDTH, borderRightWidth: StyleSheet.hairlineWidth },
   drawerOverlay: { ...StyleSheet.absoluteFill, zIndex: 1 },

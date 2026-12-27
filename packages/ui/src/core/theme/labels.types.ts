@@ -25,10 +25,36 @@ export interface TextFieldLabels {
 
 /** What SearchField's buttons say, for translation. */
 export interface SearchFieldLabels {
+  /** What an empty box says. Default: 'Search' */
+  placeholder: string;
   /** The clear button, for screen readers. Default: 'Clear search' */
   clear: string;
   /** Default: 'Cancel' */
   cancel: string;
+}
+
+/** What a Button's `status` says when it ends, for translation. */
+export interface ButtonStatusLabels {
+  /** Announced when the work is done. Default: 'Done' */
+  success: string;
+  /** Announced when it failed. Default: 'Failed' */
+  error: string;
+}
+
+/** What TagInput says, with `{tag}` and `{max}` filled in, for translation. */
+export interface TagInputLabels {
+  /** Announced after an add. Default: '{tag} added' */
+  added: string;
+  /** Announced after a removal. Default: '{tag} removed' */
+  removed: string;
+  /** A tag's ✕, for screen readers. Default: 'Remove {tag}' */
+  remove: string;
+  /** Under the field for a repeated tag. Default: '{tag} is already added' */
+  duplicate: string;
+  /** Under the field past `max`. Default: 'You can add up to {max}' */
+  max: string;
+  /** The suggestions' name for screen readers. Default: 'Suggestions' */
+  suggestions: string;
 }
 
 export interface SignatureLabels {
@@ -36,6 +62,8 @@ export interface SignatureLabels {
   placeholder: string;
   /** Default: 'Clear' */
   clear: string;
+  /** Default: 'Undo' */
+  undo: string;
   /** Read by screen readers. Default: 'Signature' */
   label: string;
   /** The pad's value for screen readers. Defaults: 'Signed', 'Empty' */
@@ -50,6 +78,18 @@ export interface ChatComposerLabels {
   send: string;
   /** The stop button's name, shown while `sending` when there's an `onStop`. Default: 'Stop' */
   stop: string;
+}
+
+/** How a tool call stands, read after its name. */
+export interface ToolCallLabels {
+  /** Default: 'waiting' */
+  waiting: string;
+  /** Default: 'running' */
+  running: string;
+  /** Default: 'done' */
+  done: string;
+  /** Default: 'failed' */
+  error: string;
 }
 
 export interface StepsLabels {
@@ -75,6 +115,35 @@ export interface PaginationLabels {
   status: (page: number, count: number) => string;
 }
 
+export interface TableLabels {
+  /** No rows. Default: 'No results.' */
+  empty: string;
+  /** The header's checkbox, for screen readers. Default: 'Select all rows' */
+  selectAll: string;
+  /** A row's checkbox, with `{row}`, its first column. Default: 'Select {row}' */
+  selectRow: string;
+}
+
+export interface AvatarLabels {
+  /** The status read after the name. Defaults: 'online', 'away', 'busy', 'offline' */
+  online: string;
+  away: string;
+  busy: string;
+  offline: string;
+  /** A whole group, with `{names}` and `{last}`. Default: '{names} and {last}' */
+  pair: string;
+  /** A group with a "+N". Default: 'Maya, Daniel and 3 others' */
+  others: (names: string, count: number) => string;
+}
+
+/** What a screen reader hears while a reply is written, for translation. */
+export interface TypingLabels {
+  /** Default: 'Typing' */
+  typing: string;
+  /** With `{name}`. Default: '{name} is typing' */
+  named: string;
+}
+
 export interface SortableLabels {
   /** The screen-reader action. Default: 'Move up' */
   moveUp: string;
@@ -82,7 +151,13 @@ export interface SortableLabels {
   moveDown: string;
   /** Announced after a move, with `{position}` and `{count}`. Default: 'Moved to position {position} of {count}' */
   moved: string;
-  /** Read on a row on the web: how to move it with keys. Default: 'Press Space to pick up, arrows to move, Space to drop' */
+  /** Announced as the keyboard picks a row up. Default: 'Picked up, position {position} of {count}' */
+  lifted: string;
+  /** Announced as it is put down. Default: 'Dropped at position {position} of {count}' */
+  dropped: string;
+  /** Announced when Escape takes the move back. Default: 'Put back at position {position} of {count}' */
+  cancelled: string;
+  /** Read on a row on the web: how to move it with keys. Default: 'Press Space to pick up, arrows to move, Space to drop, Escape to put back' */
   keyboardHint: string;
 }
 
@@ -218,6 +293,10 @@ export interface ActivityLabels {
 
 /** Pro's AppShell: its sidebar, top bar, drawer and pages. AppShell's own `labels` win over these. */
 export interface ShellLabels {
+  /** The signed-in user's menu, with `{name}`. Default: '{name}, account menu' */
+  account: string;
+  /** A destination's tooltip with its shortcut: `{label}` and its `{key}`. Default: '{label}  ·  G then {key}' */
+  goTo: string;
   /** Default: 'More' */
   more: string;
   /** Default: 'Search' */
@@ -243,6 +322,74 @@ export interface ShellLabels {
   switchWorkspace: string;
   /** Under the workspace's name, with `{plan}`. Default: '{plan} plan' */
   plan: string;
+  /** The command palette's group of destinations. Default: 'Navigation' */
+  navigation: string;
+}
+
+/** Pro's CommandPalette and CommandMenu. "Back" is `back` and "Try again" is `retry`. */
+export interface CommandLabels {
+  /** The palette's spoken name. Default: 'Command menu' */
+  menu: string;
+  /** Default: 'Type a command or search…' */
+  placeholder: string;
+  /** The search field's spoken name. Default: 'Search commands' */
+  search: string;
+  /** The field inside a page of commands, with `{page}`. Default: 'Search {page}' */
+  searchIn: string;
+  /** The list's spoken name. Default: 'Results' */
+  results: string;
+  /** The group of commands run last. Default: 'Recent' */
+  recent: string;
+  /** Default: 'Searching…' */
+  searching: string;
+  /** Default: 'Couldn’t search right now.' */
+  error: string;
+  /** No commands at all. Default: 'Nothing here yet' */
+  empty: string;
+  /** Nothing matches, with `{query}`. Default: 'No results for “{query}”' */
+  noResults: string;
+  /** Default: 'Try a shorter word, or check the spelling.' */
+  noResultsHint: string;
+  /** What ↑ ↓ do. Default: 'Navigate' */
+  navigate: string;
+  /** What ↵ does. Default: 'Select' */
+  select: string;
+  /** What ↵ does on a command with a page of its own. Default: 'Open' */
+  open: string;
+}
+
+/** What a screen reader says for the symbols on keys. */
+export interface KeyLabels {
+  /** ⌘. Default: 'Command' */
+  command: string;
+  /** ⇧ */
+  shift: string;
+  /** ⌥ */
+  option: string;
+  /** ⌃ */
+  control: string;
+  /** ↵ */
+  enter: string;
+  /** ⏎ */
+  return: string;
+  /** ⌫ */
+  delete: string;
+  /** ⎋ */
+  escape: string;
+  /** ⇥ */
+  tab: string;
+  /** ↑ */
+  up: string;
+  /** ↓ */
+  down: string;
+  /** ← */
+  left: string;
+  /** → */
+  right: string;
+  /** ⇪. Default: 'Caps Lock' */
+  capsLock: string;
+  /** ␣ */
+  space: string;
 }
 
 /** Every default word in the library, by component. Give PatineProvider a partial copy in your language. */
@@ -251,12 +398,12 @@ export interface Labels {
   close: string;
   /** Default: 'Cancel' */
   cancel: string;
-  /** Confirms a picker sheet, in every design but Material. Default: 'Done' */
+  /** Confirms a picker sheet. Default: 'Done' */
   done: string;
-  /** Confirms a picker sheet in the Material design. Default: 'OK' */
-  ok: string;
   /** A header's back button. Default: 'Back' */
   back: string;
+  /** A bottom sheet's handle when it has `snapPoints`. Default: 'Sheet height' */
+  sheetHeight: string;
   /** A retry action after something failed to load or send. Default: 'Try again' */
   retry: string;
   /** Clears a field's value, for screen readers. Default: 'Clear' */
@@ -267,6 +414,8 @@ export interface Labels {
   search: string;
   /** A filtered list with no matches. Default: 'No results' */
   noResults: string;
+  /** A searched list whose `loadOptions` failed, next to a `retry` button. Default: 'Couldn’t load results' */
+  loadFailed: string;
   /** Default: 'Loading…' */
   loading: string;
   /** Read after a required field's name. Default: 'required' */
@@ -283,18 +432,49 @@ export interface Labels {
   closeNotification: string;
   breadcrumbs: { nav: string; expand: string };
   tabBar: string;
+  /** An AppShell's navigation, for screen readers. Default: 'Main navigation' */
+  mainNavigation: string;
+  /** Default: 'Expand sidebar' */
+  expandSidebar: string;
+  /** Default: 'Collapse sidebar' */
+  collapseSidebar: string;
+  /** Opens a phone's drawer. Default: 'Open menu' */
+  openMenu: string;
+  /** Default: 'Close menu' */
+  closeMenu: string;
+  /** A phone bar's last tab, when there are more places than fit. Default: 'More' */
+  more: string;
+  /** ReadMore's button while the text is cut. Default: 'Show more' */
+  showMore: string;
+  /** ReadMore's button while the text is open. Default: 'Show less' */
+  showLess: string;
+  /** The link a keyboard reaches first on the web. Default: 'Skip to content' */
+  skipToContent: string;
+  /** Read after a destination's name when it has a badge: a dot, and a count with `{count}`. Defaults: 'new', '{count} new' */
+  badge: { dot: string; count: string };
+  /** Kbd's keys, read aloud */
+  keys: KeyLabels;
   rating: string;
   otp: string;
   suggestions: string;
+  avatar: AvatarLabels;
   alertDialog: { confirm: string; cancel: string };
-  table: { empty: string };
+  table: TableLabels;
   slider: { thumbs: [string, string] };
   emoji: { search: string; empty: string; skinTone: string; categories: Record<EmojiCategoryKey, string> };
   stepper: StepLabels;
   textField: TextFieldLabels;
   searchField: SearchFieldLabels;
+  buttonStatus: ButtonStatusLabels;
+  tagInput: TagInputLabels;
   signature: SignatureLabels;
   composer: ChatComposerLabels;
+  toolCall: ToolCallLabels;
+  /** What a screen reader calls an ActionSheet with no title or message. Default: 'Actions' */
+  actions: string;
+  typingIndicator: TypingLabels;
+  /** What a screen reader calls a QRCode without a label. Default: 'QR code' */
+  qrCode: string;
   steps: StepsLabels;
   pagination: PaginationLabels;
   sortable: SortableLabels;
@@ -313,7 +493,20 @@ export interface Labels {
   country: { placeholder: string; search: string; all: string; phone: string; code: string };
   language: { placeholder: string; search: string; all: string };
   timeZone: { placeholder: string; search: string; current: string; all: string };
-  time: { start: string; end: string; range: string; hour: string; minute: string; toKeyboard: string; toDial: string };
+  time: {
+    start: string;
+    end: string;
+    range: string;
+    /** The hour, minute, second and AM/PM columns' names for screen readers */
+    hour: string;
+    minute: string;
+    second: string;
+    period: string;
+    toKeyboard: string;
+    toDial: string;
+  };
+  /** The date wheels' names for screen readers */
+  dateColumns: Record<'day' | 'month' | 'year', string>;
   /** The duration wheels' names for screen readers */
   durationColumns: Record<'hours' | 'minutes' | 'seconds', string>;
   calendar: {
@@ -336,6 +529,7 @@ export interface Labels {
   wizard?: Partial<WizardLabels>;
   activity?: Partial<ActivityLabels>;
   shell?: Partial<ShellLabels>;
+  command?: Partial<CommandLabels>;
 }
 
 export type EmojiCategoryKey =
@@ -351,19 +545,4 @@ export type EmojiCategoryKey =
   | 'symbols'
   | 'flags';
 
-export type ColorLabelKey =
-  | 'grid'
-  | 'spectrum'
-  | 'sliders'
-  | 'hue'
-  | 'saturation'
-  | 'brightness'
-  | 'opacity'
-  | 'red'
-  | 'green'
-  | 'blue'
-  | 'hex'
-  | 'copy'
-  | 'copied'
-  | 'eyedropper'
-  | 'custom';
+export type ColorLabelKey = 'hue' | 'saturation' | 'brightness' | 'opacity' | 'hex' | 'copy' | 'copied' | 'eyedropper';

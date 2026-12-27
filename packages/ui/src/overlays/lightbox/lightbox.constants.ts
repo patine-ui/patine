@@ -1,6 +1,3 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { LightboxDesign } from './lightbox.types';
-
 export const ZOOM = {
   /** The most an image grows */
   max: 4,
@@ -11,16 +8,11 @@ export const ZOOM = {
 /** Two taps closer than this (ms) are a double tap. */
 export const DOUBLE_TAP_MS = 280;
 
-/** A downward drag past this (pt), or a flick faster than `velocity` (pt/ms), closes the viewer. */
-export const DISMISS = { distance: 120, velocity: 1, fade: 400 } as const;
+/** A downward drag past this (pt), or a flick faster than `velocity` (pt/ms), closes the viewer. By `fade` the backdrop is gone and the image is `small`. */
+export const DISMISS = { distance: 120, velocity: 1, fade: 400, small: 0.85 } as const;
 
-/**
- * iOS and Material put the close button at the start of the top bar, as Photos and Google Photos do; the web and brand at
- * the end, where a browser dialog's close sits.
- */
-export const LIGHTBOX_DESIGN: Record<Design, LightboxDesign> = {
-  brand: { closeSide: 'end', counter: 'center' },
-  ios: { closeSide: 'start', counter: 'center' },
-  material: { closeSide: 'start', counter: 'start' },
-  web: { closeSide: 'end', counter: 'start' },
-};
+/** The size the viewer opens from. */
+export const VIEWER_SCALE = 0.94;
+
+/** The keys that zoom, and how far. */
+export const ZOOM_KEYS: Record<string, number> = { '+': ZOOM.step, '=': ZOOM.step, '-': 1, '0': 1 };

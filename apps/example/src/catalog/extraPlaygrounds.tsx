@@ -1,5 +1,3 @@
-import { Text } from 'react-native';
-
 import {
   AvatarGroup,
   Badge,
@@ -8,6 +6,7 @@ import {
   Breadcrumbs,
   Button,
   ButtonGroup,
+  ChatStatus,
   CheckboxGroup,
   CopyButton,
   DescriptionList,
@@ -23,14 +22,17 @@ import {
   Stepper,
   SuggestionChips,
   Table,
+  Text,
   ToggleButton,
   ToggleGroup,
+  ToolCall,
   TypingIndicator,
 } from 'patine-ui';
 
 import type { IconName } from '@patine-ui/icons';
 import { Icon } from '@patine-ui/icons';
 import type { PlaygroundConfig, PlaygroundControl, PlaygroundKey } from './catalog.types';
+import { AppShellDemo } from './components/AppShellDemo';
 
 /** An icon drawn in the color its owner hands it: a tab's label color, a FAB's on-fill color. */
 const tabIcon =
@@ -46,7 +48,6 @@ const CATEGORIES: { label: string; icon: IconName }[] = [
   { label: 'Music', icon: 'music' },
 ];
 
-const DESIGN = { prop: 'design', options: ['native', 'brand', 'ios', 'material', 'web'], unset: 'native' } as const;
 const DISABLED = { prop: 'disabled', options: [false, true] } as const;
 // Typed on its own: two controls with differently keyed `values` in one array widen to a union TypeScript rejects.
 const ASPECT_RATIO: PlaygroundControl = {
@@ -77,7 +78,7 @@ export const EXTRA_PLAYGROUNDS = {
   grid: {
     name: 'Grid',
     component: Grid,
-    props: { style: { width: 360 } },
+    props: { style: { width: 360, maxWidth: '100%' } },
     children: CATEGORIES.map(({ label, icon }) => (
       <Box key={label} padding="md" background="primaryMuted" radius="md" align="center" gap="xs">
         <Icon name={icon} color="primary" />
@@ -95,7 +96,7 @@ export const EXTRA_PLAYGROUNDS = {
     children: 'Starred',
     props: { defaultPressed: true },
     code: 'defaultPressed',
-    controls: [{ prop: 'variant', options: ['default', 'outline'] }, { prop: 'size', options: ['default', 'sm', 'lg'] }, DISABLED, DESIGN],
+    controls: [{ prop: 'variant', options: ['default', 'outline'] }, { prop: 'size', options: ['default', 'sm', 'lg'] }, DISABLED],
   },
   toggleGroup: {
     name: 'ToggleGroup',
@@ -117,7 +118,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'attached', options: [false, true] },
       { prop: 'orientation', options: ['horizontal', 'vertical'] },
       DISABLED,
-      DESIGN,
     ],
   },
   buttonGroup: {
@@ -138,13 +138,12 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'variant', options: ['outline', 'default', 'secondary', 'ghost'], default: null },
       { prop: 'size', options: ['default', 'sm', 'lg'], default: null },
       { prop: 'orientation', options: ['horizontal', 'vertical'] },
-      DESIGN,
     ],
   },
   numberField: {
     name: 'NumberField',
     component: NumberField,
-    props: { label: 'Quantity', style: { width: 280 } },
+    props: { label: 'Quantity', style: { width: 280, maxWidth: '100%' } },
     value: 1,
     code: 'label="Quantity" value={quantity} onValueChange={setQuantity}',
     controls: [
@@ -153,7 +152,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'step', options: [1, 0.5, 5] },
       { prop: 'hideButtons', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   stepper: {
@@ -162,24 +160,18 @@ export const EXTRA_PLAYGROUNDS = {
     props: { 'aria-label': 'Guests', min: 0, max: 10 },
     value: 2,
     code: 'aria-label="Guests" min={0} max={10} value={guests} onValueChange={setGuests}',
-    controls: [
-      { prop: 'showValue', options: ['auto', true, false], unset: 'auto' },
-      { prop: 'step', options: [1, 2, 5] },
-      DISABLED,
-      DESIGN,
-    ],
+    controls: [{ prop: 'showValue', options: ['auto', true, false], unset: 'auto' }, { prop: 'step', options: [1, 2, 5] }, DISABLED],
   },
   searchField: {
     name: 'SearchField',
     component: SearchField,
-    props: { style: { width: 340 } },
+    props: { style: { width: 340, maxWidth: '100%' } },
     value: '',
     code: 'value={query} onValueChange={setQuery}',
     controls: [
       { prop: 'placeholder', options: ['Search', 'Search contacts'] },
       { prop: 'onCancel', options: ['none', 'set'], unset: 'none', values: { set: { live: () => {}, code: 'closeSearch' } } },
       DISABLED,
-      DESIGN,
     ],
   },
   checkboxGroup: {
@@ -201,7 +193,18 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'orientation', options: ['vertical', 'horizontal'] },
       { prop: 'controlPosition', options: ['start', 'end'] },
       DISABLED,
-      DESIGN,
+    ],
+  },
+  appShell: {
+    name: 'AppShell',
+    component: AppShellDemo,
+    wide: true,
+    code: 'nav={nav} value={route} onValueChange={go} sidebarHeader={<Brand />} sidebarFooter={<Account />}',
+    controls: [
+      { prop: 'form', options: ['auto', 'sidebar', 'rail', 'bar'], unset: 'auto' },
+      { prop: 'collapsible', options: ['icon', 'offcanvas', 'none'] },
+      { prop: 'side', options: ['start', 'end'] },
+      { prop: 'hideNavigation', options: [false, 'bar', true] },
     ],
   },
   breadcrumbs: {
@@ -217,7 +220,7 @@ export const EXTRA_PLAYGROUNDS = {
       ],
     },
     code: 'items={path}',
-    controls: [{ prop: 'maxItems', options: ['none', 3, 4], unset: 'none', default: null }, DESIGN],
+    controls: [{ prop: 'maxItems', options: ['none', 3, 4], unset: 'none', default: null }],
   },
   pagination: {
     name: 'Pagination',
@@ -242,14 +245,13 @@ export const EXTRA_PLAYGROUNDS = {
         },
       },
       DISABLED,
-      DESIGN,
     ],
   },
   bottomTabBar: {
     name: 'BottomTabBar',
     component: BottomTabBar,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       items: [
         { value: 'home', label: 'Home', icon: tabIcon('home') },
         { value: 'search', label: 'Search', icon: tabIcon('search') },
@@ -259,14 +261,17 @@ export const EXTRA_PLAYGROUNDS = {
     },
     value: 'home',
     code: 'items={tabs} value={tab} onValueChange={setTab}',
-    controls: [{ prop: 'bottomInset', options: [0, 34] }, DESIGN],
+    controls: [{ prop: 'bottomInset', options: [0, 34] }],
   },
   kbd: {
     name: 'Kbd',
     component: Kbd,
     props: { keys: ['⌘', 'K'] },
     code: "keys={['⌘', 'K']}",
-    controls: [{ prop: 'size', options: ['md', 'sm'] }, { prop: 'separator', options: ['none', '+'], unset: 'none' }, DESIGN],
+    controls: [
+      { prop: 'size', options: ['md', 'sm'] },
+      { prop: 'separator', options: ['none', '+'], unset: 'none' },
+    ],
   },
   stat: {
     name: 'Stat',
@@ -276,14 +281,13 @@ export const EXTRA_PLAYGROUNDS = {
     controls: [
       { prop: 'change', options: ['+12.5%', '-3.2%', '0%', 'none'], unset: 'none', default: null },
       { prop: 'invertTrend', options: [false, true] },
-      DESIGN,
     ],
   },
   descriptionList: {
     name: 'DescriptionList',
     component: DescriptionList,
     props: {
-      style: { width: 360 },
+      style: { width: 360, maxWidth: '100%' },
       items: [
         { term: 'Model', details: 'iPhone 17 Pro' },
         { term: 'Storage', details: '256 GB' },
@@ -295,18 +299,17 @@ export const EXTRA_PLAYGROUNDS = {
     controls: [
       { prop: 'orientation', options: ['auto', 'horizontal', 'vertical'], unset: 'auto' },
       { prop: 'dividers', options: [true, false] },
-      DESIGN,
     ],
   },
   table: {
     name: 'Table',
     component: Table,
     props: {
-      style: { width: 440 },
+      style: { width: 440, maxWidth: '100%' },
       columns: [
         { key: 'name', title: 'Name', flex: 2, sortable: true },
         { key: 'role', title: 'Role', flex: 2 },
-        { key: 'tasks', title: 'Tasks', align: 'end', sortable: true },
+        { key: 'tasks', title: 'Tasks', align: 'end', width: 76, sortable: true },
       ],
       data: [
         { id: '1', name: 'Sofia Rossi', role: 'Designer', tasks: 12 },
@@ -316,7 +319,12 @@ export const EXTRA_PLAYGROUNDS = {
       ],
     },
     code: 'columns={columns} data={people}',
-    controls: [{ prop: 'striped', options: [false, true] }, DESIGN],
+    controls: [
+      { prop: 'selectable', options: [false, true] },
+      { prop: 'striped', options: [false, true] },
+      { prop: 'loading', options: [false, true] },
+      { prop: 'maxHeight', options: ['none', 160], unset: 'none' },
+    ],
   },
   avatarGroup: {
     name: 'AvatarGroup',
@@ -341,7 +349,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'underline', options: ['auto', 'always', 'hover', 'none'], unset: 'auto' },
       { prop: 'external', options: [false, true] },
       DISABLED,
-      DESIGN,
     ],
   },
   fab: {
@@ -353,7 +360,6 @@ export const EXTRA_PLAYGROUNDS = {
       { prop: 'label', options: ['none', 'Compose'], unset: 'none', default: null },
       { prop: 'size', options: ['md', 'sm', 'lg'] },
       DISABLED,
-      DESIGN,
     ],
   },
   copyButton: {
@@ -364,13 +370,12 @@ export const EXTRA_PLAYGROUNDS = {
     controls: [
       { prop: 'label', options: ['none', 'Copy command'], unset: 'none', default: null },
       { prop: 'variant', options: ['ghost', 'outline', 'secondary', 'default'] },
-      DESIGN,
     ],
   },
   image: {
     name: 'Image',
     component: Image,
-    props: { alt: 'A mountain lake at dawn', style: { width: 320 } },
+    props: { alt: 'A mountain lake at dawn', style: { width: 320, maxWidth: '100%' } },
     code: 'alt="A mountain lake at dawn"',
     controls: [
       {
@@ -379,26 +384,47 @@ export const EXTRA_PLAYGROUNDS = {
         default: null,
         unset: 'none',
         values: {
-          photo: { live: 'https://picsum.photos/id/1036/640/480', code: 'post.imageUrl' },
+          photo: { live: 'https://patine.dev/photos/mountain-lake.webp', code: 'post.imageUrl' },
           broken: { live: 'https://invalid.example/404.png', code: "'https://invalid.example/404.png'" },
         },
       },
       ASPECT_RATIO,
       { prop: 'fit', options: ['cover', 'contain'] },
       { prop: 'radius', options: ['auto', 'sm', 'lg', 'full', 0], unset: 'auto' },
-      DESIGN,
     ],
   },
   typingIndicator: {
     name: 'TypingIndicator',
     component: TypingIndicator,
-    controls: [{ prop: 'name', options: ['none', 'Maya'], unset: 'none', default: null }, DESIGN],
+    controls: [{ prop: 'name', options: ['none', 'Maya'], unset: 'none', default: null }],
+  },
+  toolCall: {
+    name: 'ToolCall',
+    component: ToolCall,
+    props: { name: 'search_docs', args: '"qr code"', style: { width: 320, maxWidth: '100%' } },
+    code: 'name="search_docs" args={\'"qr code"\'}',
+    controls: [
+      { prop: 'status', options: ['running', 'waiting', 'done', 'error'], initial: 'done' },
+      { prop: 'result', options: ['3 pages found', 'none'], unset: 'none', default: null },
+      { prop: 'meta', options: ['0.4 s', 'none'], unset: 'none', default: null },
+    ],
+  },
+  chatStatus: {
+    name: 'ChatStatus',
+    component: ChatStatus,
+    props: { title: 'Connected to patine', style: { width: 320, maxWidth: '100%' } },
+    code: 'title="Connected to patine"',
+    controls: [{ prop: 'description', options: ['5 tools', 'none'], unset: 'none', default: null }],
   },
   suggestionChips: {
     name: 'SuggestionChips',
     component: SuggestionChips,
-    props: { suggestions: ['Track my order', 'Change the address', 'Talk to a person'], onPress: () => {}, style: { width: 360 } },
+    props: {
+      suggestions: ['Track my order', 'Change the address', 'Talk to a person'],
+      onPress: () => {},
+      style: { width: 360, maxWidth: '100%' },
+    },
     code: 'suggestions={replies} onPress={send}',
-    controls: [DISABLED, DESIGN],
+    controls: [DISABLED],
   },
 } satisfies Partial<Record<PlaygroundKey, PlaygroundConfig>>;

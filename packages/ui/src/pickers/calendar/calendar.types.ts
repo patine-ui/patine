@@ -1,10 +1,10 @@
 import type React from 'react';
-import type { Animated, GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
+import type { GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
 
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DeepPartial, ValueOf } from '@/core/core.types';
+import type { DeepPartial, FocusGrid, HostRef, ValueOf } from '@/core/core.types';
 import type { ChoiceListProps } from '@/inputs/segmented/segmented.types';
-import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, DAY_SELECTION, TODAY_MARK, WEEKDAY_FORMAT } from './calendar.constants';
+import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, WEEKDAY_FORMAT } from './calendar.constants';
 
 export interface DateRange {
   start: Date | null;
@@ -98,11 +98,11 @@ export interface CalendarBaseProps extends ThemableProps {
   showOutsideDays?: boolean;
   /** Always render 6 weeks to keep the height stable. Default: true */
   fixedWeeks?: boolean;
-  /** Swipe left/right to change months. Default: true */
+  /** Swipe left or right to change months; a mouse has the arrows. Default: true */
   enableSwipe?: boolean;
   /** Tap the title to jump by month / year. Default: true */
   enableQuickJump?: boolean;
-  /** Default: from the design: 'short' in brand, iOS and the web, 'narrow' (S M T) in Material */
+  /** 'short' (Sun), or 'narrow' (S). Default: 'short' */
   weekdayFormat?: ValueOf<typeof WEEKDAY_FORMAT>;
   /** The row of weekday names over the days. Default: true */
   showWeekdays?: boolean;
@@ -199,16 +199,20 @@ export interface CalendarExpansion {
   /** The month grid is drawn: open, or animating */
   showsMonth: boolean;
   grid: Date[][];
+  /** For the view the handlers are on */
+  root: React.RefObject<HostRef | null>;
   /** Dragging down or up opens or folds the month, which follows the finger */
   panHandlers: GestureResponderHandlers;
   /** Clips the grid to one row folded and all of them open */
-  clipStyle: { height: Animated.AnimatedInterpolation<number> };
+  clipStyle: ViewStyle;
   /** Shifts the month up so the week it opens from or folds into stays in place; none while folded */
-  gridStyle?: { transform: { translateY: Animated.AnimatedInterpolation<number> }[] };
+  gridStyle?: ViewStyle;
 }
 
 export interface ExpandHandleProps {
   expanded: boolean;
+  /** A drag from it opens and folds, so it keeps the touch from a page that scrolls (Android and web) */
+  draggable: boolean;
   onPress: () => void;
   theme: Theme;
   slots?: SlotStyles<CalendarSlot>;
@@ -257,9 +261,15 @@ export interface CalendarHeaderProps {
 }
 
 export interface DayGridProps {
+  /** What the grid is called: its month */
+  label: string;
+  /** More than one day can be chosen */
+  multiple?: boolean;
   weeks: DayState[][];
-  weekdays: Weekday[];
-  showWeekdays: boolean;
+  minDate?: Date;
+  maxDate?: Date;
+  /** Turns to the month or week `date` is in, for the arrow keys */
+  onShowDate: (date: Date) => void;
   showOutsideDays: boolean;
   hasRangeEnd: boolean;
   dayHeight: number;
@@ -270,6 +280,12 @@ export interface DayGridProps {
   slots?: SlotStyles<CalendarSlot>;
 }
 
+/** A range's band through one week, from and to where, 0 to 1 across it in reading order. */
+export interface BandSpan {
+  start: number;
+  end: number;
+}
+
 export interface WeekdayRowProps {
   weekdays: Weekday[];
   theme: Theme;
@@ -277,9 +293,13 @@ export interface WeekdayRowProps {
 }
 
 export interface DayCellProps {
+  grid: FocusGrid;
   state: DayState;
   hidden: boolean;
-  hasRangeEnd: boolean;
+  /** One marker glides behind the chosen day, so the day itself isn't filled */
+  marked: boolean;
+  /** More than one day can be chosen, so pressing a chosen one does something */
+  multiple: boolean;
   height: number;
   locale?: Locale;
   renderDay?: CalendarBaseProps['renderDay'];
@@ -299,22 +319,11 @@ export interface RangePresetsProps {
 }
 
 export interface QuickGridProps {
+  /** What the grid is called: the year, or the years */
+  label: string;
   cells: QuickCell[];
   height: number;
   onSelect: (value: number) => void;
   theme: Theme;
   slots?: SlotStyles<CalendarSlot>;
-}
-
-export interface CalendarDesign {
-  /** The chosen day filled with the primary colour, or tinted with its number in the primary colour */
-  selection: ValueOf<typeof DAY_SELECTION>;
-  today: ValueOf<typeof TODAY_MARK>;
-  /** Rounded squares rather than circles */
-  squareDays: boolean;
-  weekdayFormat: ValueOf<typeof WEEKDAY_FORMAT>;
-  uppercaseWeekdays: boolean;
-  arrowColor: keyof Theme['colors'];
-  /** What the expand handle under the days draws: a grabber, as a sheet has, or a chevron that flips */
-  expandHandle: 'grabber' | 'chevron';
 }

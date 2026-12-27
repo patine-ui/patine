@@ -16,6 +16,7 @@ describe('language data', () => {
 
 describe('isRtlLanguage', () => {
   it('reads the base language of any tag', () => {
+    expect(isRtlLanguage('ar')).toBe(true);
     expect(isRtlLanguage('he')).toBe(true);
     expect(isRtlLanguage('ar-EG')).toBe(true);
     expect(isRtlLanguage('fa_IR')).toBe(true);
@@ -51,11 +52,11 @@ describe('buildLanguageOptions', () => {
   });
 
   it('puts preferred languages first under their header, leaves out excluded ones, and searches by tag and name', () => {
-    const options = buildLanguageOptions({ languages: ['es', 'de', 'he'], exclude: ['de'], preferred: ['he'], locale: 'en' });
+    const options = buildLanguageOptions({ languages: ['es', 'de', 'ar'], exclude: ['de'], preferred: ['ar'], locale: 'en' });
     expect(options.map((o) => [o.value, o.group])).toEqual([
-      ['he', 'Suggested'],
+      ['ar', 'Suggested'],
       ['es', 'All languages'],
     ]);
-    expect(options[0]?.keywords).toEqual(expect.arrayContaining(['he', 'Hebrew']));
+    expect(options[0]?.keywords).toEqual(expect.arrayContaining(['ar', 'Arabic']));
   });
 });

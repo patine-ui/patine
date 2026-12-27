@@ -13,7 +13,7 @@ interface SheetRecentOptions {
 /**
  * Recents kept by the sheet, which outlives the picker inside it, so they last between openings. A pick that closes the
  * sheet still records the emoji, but the grid keeps the recents it opened with until it has faded out, instead of
- * jumping as the new one is added; it shows them on the next open, as the iOS emoji keyboard does.
+ * jumping as the new one is added; it shows them on the next open.
  */
 export const useSheetRecent = ({ visible, closeOnSelect, recent, defaultRecent, onRecentChange }: SheetRecentOptions) => {
   const [value, setValue] = useControllableState(recent, defaultRecent ?? [], onRecentChange);

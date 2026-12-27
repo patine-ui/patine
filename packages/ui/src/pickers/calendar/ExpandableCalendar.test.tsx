@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { ExpandableCalendar } from './ExpandableCalendar';
 
@@ -66,6 +66,15 @@ describe('ExpandableCalendar', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Show week' }));
     await fireEvent.press(screen.getByLabelText('Next'));
     expect(onWeekChange).toHaveBeenCalledWith(day(8, 10));
+  });
+
+  it('keeps a touch on the handle from a scrolling page, unless dragging is off', async () => {
+    const event = { currentTarget: 1, persist: () => {}, nativeEvent: { pageX: 0, pageY: 0, touches: [], changedTouches: [] } };
+    const holds = () => screen.getByRole('button', { name: 'Show month' }).props.onResponderGrant(event);
+    const { rerender } = await render(<ExpandableCalendar {...props} value={day(14)} />);
+    await act(async () => expect(holds()).toBe(true));
+    await rerender(<ExpandableCalendar {...props} value={day(14)} enableSwipe={false} />);
+    await act(async () => expect(holds()).toBe(false));
   });
 
   it('follows a controlled expanded', async () => {

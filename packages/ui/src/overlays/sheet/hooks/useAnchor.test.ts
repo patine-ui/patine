@@ -1,8 +1,8 @@
-import type { HostInstance } from 'react-native';
+import { type HostInstance, Platform, StatusBar } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
-import { useAnchor } from './useAnchor';
+import { useAnchor, useModalRoot } from './useAnchor';
 
 describe('useAnchor', () => {
   it('has no anchor until measured', async () => {
@@ -24,5 +24,22 @@ describe('useAnchor', () => {
       width: 300,
       height: 48,
     });
+  });
+});
+
+describe('useModalRoot', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('starts at the top of the screen, over an app that starts under the status bar', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const bar = StatusBar.currentHeight;
+    StatusBar.currentHeight = 24;
+    const { result } = await renderHook(() => useModalRoot());
+    result.current.ref.current = {
+      measureInWindow: (callback: (x: number, y: number, width: number, height: number) => void) => callback(0, 0, 360, 800),
+    } as unknown as HostInstance;
+    await act(() => result.current.measure());
+    StatusBar.currentHeight = bar;
+    expect(result.current.rect).toEqual({ x: 0, y: -24, width: 360, height: 800 });
   });
 });

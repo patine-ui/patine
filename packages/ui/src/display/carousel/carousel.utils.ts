@@ -1,7 +1,8 @@
 import { clamp } from '@/core/utils/track.utils';
+import { FLING_SPEED } from './carousel.constants';
 import type { ItemSize } from './carousel.types';
 
-/** Loop renders the slides three times and keeps the middle copy in view, so either neighbour is always there. */
+/** Loop renders the slides three times and keeps the middle copy in view, so either neighbor is always there. */
 export const copiesFor = (count: number, loop: boolean) => (loop && count > 1 ? 3 : 1);
 
 /** `itemWidth` in points: a number as is, a percentage of the container. */
@@ -14,6 +15,23 @@ export const edgePadding = (container: number, item: number, center: boolean) =>
 /** The slide nearest a scroll offset, among `total` rendered ones. */
 export const indexAtOffset = (offset: number, step: number, total: number) =>
   step > 0 ? clamp(Math.round(offset / step), 0, total - 1) : 0;
+
+/** How many slides one drag may move by: as many as stand in view, so one at a time when they are as wide as the carousel. */
+export const slidesInView = (size: number, step: number, gap: number) => (step > 0 ? Math.max(1, Math.floor((size + gap) / step)) : 1);
+
+/** The first and the last slide a drag that began at `offset` can reach. */
+export const reachOf = (offset: number, step: number, total: number, most: number): readonly [first: number, last: number] => {
+  const began = indexAtOffset(offset, step, total);
+  return [Math.max(0, began - most), Math.min(Math.max(0, total - 1), began + most)];
+};
+
+/** The slide a drag comes to rest on, within its reach: the nearest, or the next one along when it was let go of at `speed`. */
+export const restIndex = (offset: number, speed: number, step: number, [first, last]: readonly [number, number]) => {
+  if (step <= 0) return 0;
+  const at = offset / step;
+  const slide = Math.abs(speed) < FLING_SPEED ? Math.round(at) : speed > 0 ? Math.ceil(at) : Math.floor(at);
+  return clamp(slide, first, last);
+};
 
 /** A rendered slide's real index. */
 export const toReal = (virtual: number, count: number) => (count > 0 ? ((virtual % count) + count) % count : 0);
@@ -40,29 +58,13 @@ export const stepIndex = (index: number, delta: number, count: number, loop: boo
 export const formatSlideLabel = (template: string, page: number, count: number) =>
   template.replace('{page}', String(page)).replace('{count}', String(count));
 
-/**
- * Maps the scroll offset to the real page, fractional mid-swipe, for the dots to follow. In a loop the step from the last
- * slide to the next copy's first runs the mark back to the start.
- */
-export const positionRange = (count: number, copies: number, step: number) => {
-  const total = count * copies;
-  const inputRange = Array.from({ length: total }, (_, v) => v * step);
-  const outputRange = inputRange.map((_, v) => toReal(v, count));
-  return total > 1 && step > 0
-    ? {
-        inputRange,
-        outputRange,
-      }
-    : null;
-};
-
 /** The track's spacing: the gap between slides, and the room before the first and after the last so they can center. */
 export const getTrackStyle = (gap: number, horizontal: boolean, lead: number, trail: number) =>
   horizontal
     ? {
         gap,
-        paddingLeft: lead,
-        paddingRight: trail,
+        paddingStart: lead,
+        paddingEnd: trail,
       }
     : {
         gap,
@@ -74,4 +76,4 @@ export const getTrackStyle = (gap: number, horizontal: boolean, lead: number, tr
 export const getArrowPlace = (vertical: boolean, forward: boolean, size: number, edge: number) =>
   vertical
     ? { left: '50%' as const, marginLeft: -size / 2, ...(forward ? { bottom: edge } : { top: edge }) }
-    : { top: '50%' as const, marginTop: -size / 2, ...(forward ? { right: edge } : { left: edge }) };
+    : { top: '50%' as const, marginTop: -size / 2, ...(forward ? { end: edge } : { start: edge }) };

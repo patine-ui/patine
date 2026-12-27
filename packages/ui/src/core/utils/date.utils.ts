@@ -41,6 +41,12 @@ export const clampDate = (d: Date, min?: Date | null, max?: Date | null) => {
 export const toDateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** The day a `YYYY-MM-DD` key stands for, at local midnight: `new Date(key)` would read it as UTC. */
+export const fromDateKey = (key: string) => {
+  const [year = 0, month = 1, day = 1] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
 /**
  * 6x7 (or fewer rows) grid of dates for a month view.
  * `firstDayOfWeek`: 0 = Sunday ... 6 = Saturday.
@@ -128,15 +134,29 @@ interface LocaleWeekInfo {
   weekInfo?: { firstDay: number };
 }
 
-/** Best-effort first day of week from the locale (Intl.Locale weekInfo). */
+// Where the week doesn't start on Monday (Unicode CLDR), for engines without `Intl.Locale` week data, as Hermes.
+const SUNDAY_REGIONS =
+  'AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW';
+const SATURDAY_REGIONS = 'AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY';
+const SUNDAY_LANGUAGES = 'af am as bn dz en gu he hi id iw ja km kn ko lo ml mr mt my ne or pa pt ta te th ti tl ur xh zu';
+const SATURDAY_LANGUAGES = 'ar fa ps';
+
+const firstDayFromTables = (locale: string) => {
+  const [language = '', ...rest] = (locale.split(/-[ux]-/i)[0] ?? '').split(/[-_]/);
+  const region = rest.find((part) => part.length === 2)?.toUpperCase();
+  const starts = (list: string) => list.split(' ').includes(region ?? language.toLowerCase());
+  if (starts(region ? SATURDAY_REGIONS : SATURDAY_LANGUAGES)) return 6;
+  return starts(region ? SUNDAY_REGIONS : SUNDAY_LANGUAGES) ? 0 : 1;
+};
+
+/** The locale's first day of the week, 0 (Sunday) to 6; Sunday without a locale. */
 export const getFirstDayOfWeek = (locale?: string): number => {
+  if (!locale) return 0;
   return safe(() => {
-    if (!Intl.Locale || !locale) return 0;
     const loc: Intl.Locale & LocaleWeekInfo = new Intl.Locale(locale);
     const info = loc.getWeekInfo?.() ?? loc.weekInfo;
-    if (!info?.firstDay) return 0;
-    return info.firstDay % 7; // Intl uses 1 = Monday ... 7 = Sunday
-  }, 0);
+    return info?.firstDay ? info.firstDay % 7 : null; // Intl uses 1 = Monday ... 7 = Sunday
+  }, firstDayFromTables(locale));
 };
 
 export const getDayPeriods = (locale?: string): [string, string] => {
@@ -150,3 +170,11 @@ export const getDayPeriods = (locale?: string): [string, string] => {
     );
   return [get(9, 'AM'), get(15, 'PM')];
 };
+
+/** Whether the locale writes AM or PM before the time, as Korean and Chinese do. */
+export const isDayPeriodFirst = (locale?: string): boolean =>
+  safe(() => {
+    const parts = fmt(locale, { hour: 'numeric', hour12: true }).formatToParts(new Date(2021, 0, 1, 9));
+    const period = parts.findIndex((p) => p.type === 'dayPeriod');
+    return period >= 0 && period < parts.findIndex((p) => p.type === 'hour');
+  }, false);

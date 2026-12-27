@@ -1,7 +1,6 @@
 import type React from 'react';
 import type { RefObject } from 'react';
 import type {
-  Animated,
   GestureResponderHandlers,
   HostInstance,
   LayoutChangeEvent,
@@ -12,17 +11,12 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import type { SharedValue } from 'react-native-reanimated';
+
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DistributiveOmit, OpenStateProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
-import type {
-  FIELD_ARROW,
-  FIELD_LABEL,
-  FIELD_PRESENTATION,
-  SHEET_ACTIONS,
-  SHEET_PRESENTATION,
-  SHEET_SNAP,
-  TITLE_ALIGN,
-} from './sheet.constants';
+import type { DragGesture, PressFeel, SpringShape } from '@/core/animation/animation.types';
+import type { DistributiveOmit, OpenStateProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { FIELD_PRESENTATION, SHEET_PRESENTATION, SHEET_SNAP, SNAP_CONTENT } from './sheet.constants';
 
 /** `auto`: a centered modal on web windows wider than the sheet, a bottom sheet everywhere else. */
 export type SheetPresentation = ValueOf<typeof SHEET_PRESENTATION>;
@@ -36,6 +30,9 @@ export interface FieldSheetContextValue {
   anchor: AnchorRect | null;
 }
 
+/** A height a sheet rests at: a fraction of the window when <= 1, px above that, or `'content'`, as tall as what's in it. */
+export type SnapPoint = number | typeof SNAP_CONTENT;
+
 export type BottomSheetSlot = 'backdrop' | 'sheet' | 'handle' | 'header' | 'title' | 'content' | 'footer';
 
 export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
@@ -44,6 +41,8 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
   trigger?: React.ReactElement<{ onPress?: (...args: never[]) => void }>;
   /** The header's title. A string is also the sheet's name for screen readers */
   title?: React.ReactNode;
+  /** The sheet's name for screen readers, when `title` isn't a string */
+  'aria-label'?: string;
   /** Rendered on the right side of the header (e.g. a Done button) */
   headerRight?: React.ReactNode;
   /** Rendered on the left side of the header (e.g. a Cancel button) */
@@ -58,7 +57,18 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
   expandable?: boolean;
   /** Expanded height (px, or a fraction of the window when <= 1). Default: the window below the status bar */
   expandedHeight?: number;
-  /** The grab bar at the top of a bottom sheet. Default: true */
+  /**
+   * Heights the sheet rests at, dragged or stepped between: fractions of the window (<= 1), px, or `'content'`. Takes the
+   * place of `height`, `expandable`, `expandedHeight` and `maxHeightRatio`; ignored in a centered modal
+   */
+  snapPoints?: readonly SnapPoint[];
+  /** The stop it's at, one of `snapPoints`. Leave it out to let the sheet keep its own */
+  activeSnapPoint?: SnapPoint;
+  /** The stop it opens at. Default: the first of `snapPoints` */
+  defaultActiveSnapPoint?: SnapPoint;
+  /** Called with the stop a person moves the sheet to; not when it closes, or when `activeSnapPoint` changes */
+  onActiveSnapPointChange?: (snapPoint: SnapPoint) => void;
+  /** The grab bar at the top of a bottom sheet. With `snapPoints` it's also the control for keyboards and screen readers. Default: true */
   showHandle?: boolean;
   /** Tap the backdrop to dismiss. Default: true */
   closeOnBackdropPress?: boolean;
@@ -86,7 +96,7 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
 export interface SheetChromeProps extends ThemableProps, OpenStateProps {
   /** The header title */
   title?: React.ReactNode;
-  /** Default: `labels.ok` ('OK') in the Material design, else `labels.done` ('Done') */
+  /** Default: `labels.done` ('Done') */
   confirmLabel?: string;
   /** Default: 'Cancel' */
   cancelLabel?: string;
@@ -101,7 +111,7 @@ export interface SheetChromeProps extends ThemableProps, OpenStateProps {
 export interface PickerSheetProps extends Omit<SheetChromeProps, 'presentation'> {
   /** Default: the field's presentation, else 'auto' */
   presentation?: FieldPresentation;
-  /** Called when the user presses Done (OK in Material) */
+  /** Called when the user presses Done */
   onConfirm?: () => void;
   /** Dims Done and blocks it, e.g. until a choice is valid. Default: false */
   confirmDisabled?: boolean;
@@ -119,6 +129,12 @@ export interface SheetContentProps {
   children: React.ReactNode;
   /** Narrower side padding, for content with its own inner spacing (e.g. a calendar). */
   compact?: boolean;
+}
+
+export interface BodyEdgeProps {
+  side: 'top' | 'bottom';
+  /** The content goes on past this side */
+  on: boolean;
 }
 
 export interface SheetHeaderProps {
@@ -146,41 +162,20 @@ export interface SheetButtonProps {
 /** Where a drag or a wheel gesture leaves the sheet. */
 export type SheetSnap = ValueOf<typeof SHEET_SNAP>;
 
-export interface SheetDesign {
-  /** Where Cancel and Done go: beside the title, or in a row at the bottom */
-  actions: ValueOf<typeof SHEET_ACTIONS>;
-  titleAlign: ValueOf<typeof TITLE_ALIGN>;
-  /** Which label confirms: Material's OK, or Done */
-  confirmLabel: 'done' | 'ok';
-}
-
-export interface FieldDesign {
-  /** Above the field, or inside it until there's a value and then on its top border */
-  label: ValueOf<typeof FIELD_LABEL>;
-  /** The open/close indicator: a chevron, or a filled triangle (Material) */
-  arrow: ValueOf<typeof FIELD_ARROW>;
-  minHeight: number;
-  /** The border color while closed */
-  outline: keyof Theme['colors'];
-  /** The border color under a pointer, while closed */
-  hoverOutline: keyof Theme['colors'];
-  /** The border, in the primary color, while open */
-  openBorderWidth: number;
-  /** A soft ring around the field while open */
-  focusRing: boolean;
-}
-
 export interface SheetDragFrame {
   height: number;
-  /** How far the sheet is pulled below its base height, towards closing. */
+  /** How far the sheet is pulled below its base height, toward closing. */
   offset: number;
 }
 
 export interface SheetResizeOptions {
   /** True while the sheet is shown. */
   active: boolean;
-  /** The open and close slide, added to the drag. */
-  slide: Animated.AnimatedInterpolation<number>;
+  /** 0 off the window → 1 in place */
+  progress: SharedValue<number>;
+  spring: SpringShape;
+  /** How far it comes in from. Default: its own height */
+  distance?: number;
   draggable: boolean;
   expandable: boolean;
   swipeToClose: boolean;
@@ -190,31 +185,19 @@ export interface SheetResizeOptions {
 
 /** Scroll offsets of the drag area where the sheet is closed, at its base height and expanded; pulling down lowers it. */
 export interface SheetDragStops {
-  close: number;
   base: number;
   expanded: number;
 }
 
-export interface SheetDragAreaProps {
-  contentHeight: number;
-  initialOffset: number;
-  snapToOffsets: number[];
-  onScroll: ReturnType<typeof Animated.event>;
-  onDragEnd: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
-  /** Cancels the sheet's own drag, so the area stays put under the finger while the sheet moves. */
-  style: { transform: { translateY: Animated.AnimatedSubtraction }[] };
-}
-
 export interface SheetResize {
   sheetRef: RefObject<HostInstance | null>;
-  /** The web's drag: a pointer can't scroll the native drag area. */
-  panHandlers: GestureResponderHandlers | undefined;
+  /** For the `DragArea` around the handle, or the handle and the header */
+  gesture: DragGesture;
   onLayout: (e: LayoutChangeEvent) => void;
   expanded: boolean;
   /** The sheet frame's slide and drag. Expanded, it hangs below the window by the extra height and is lifted back by the drag. */
-  frameStyle: { marginBottom: number; transform: { translateY: Animated.AnimatedAddition }[] };
-  /** The native drag: null on the web and before the sheet is measured. */
-  dragArea: SheetDragAreaProps | null;
+  frameStyle: StyleProp<ViewStyle>;
+  dimStyle: StyleProp<ViewStyle>;
 }
 
 /** The parts of a DOM element the web wheel handling reads; the library builds without DOM typings. */
@@ -231,23 +214,105 @@ export interface WheelEventLike {
   preventDefault: () => void;
 }
 
+export interface TouchEventLike {
+  touches: ArrayLike<{ clientX: number; clientY: number }>;
+  target: ScrollNode | null;
+  cancelable: boolean;
+  preventDefault: () => void;
+}
+
+export interface TouchHost extends ScrollNode {
+  addEventListener: (type: string, listener: (e: TouchEventLike) => void, options: { passive: boolean }) => void;
+  removeEventListener: (type: string, listener: (e: TouchEventLike) => void) => void;
+}
+
+/** What `snapPoints` are measured against, in px. */
+export interface SnapRoom {
+  /** The window, which fractions are of */
+  area: number;
+  /** The tallest a sheet can be now: under the status bar and above the keyboard */
+  room: number;
+  content: number;
+}
+
+export interface SnapLimits {
+  lowest: number;
+  highest: number;
+  /** Below the lowest stop is closed, rather than past the end */
+  canClose: boolean;
+}
+
+export interface SheetSnapOptions
+  extends Pick<BottomSheetProps, 'snapPoints' | 'activeSnapPoint' | 'defaultActiveSnapPoint' | 'onActiveSnapPointChange'> {
+  mounted: boolean;
+  visible: boolean;
+  progress: SharedValue<number>;
+  spring: SpringShape;
+  area: number;
+  /** Kept clear above the sheet, for the status bar */
+  topInset: number;
+  /** What the keyboard takes of the area */
+  keyboard: number;
+  /** The tallest a `'content'` stop gets */
+  maxContent: number;
+  canClose: boolean;
+  onClose: () => void;
+  /** The handle's name for screen readers */
+  label: string;
+}
+
+/** What a scroller inside the sheet tells it, and is told, so one drag can pass between them. */
+export interface SheetScrollContextValue {
+  register: () => () => void;
+  scrollEnabled: boolean;
+  onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => void;
+}
+
+export interface SheetSnapState {
+  sheetRef: RefObject<HostInstance | null>;
+  /** The sheet's own height: its tallest stop's. */
+  box: number;
+  /** How much of it hangs below the window at rest, which the content stays out of. */
+  cut: number;
+  fitsContent: boolean;
+  frameStyle: StyleProp<ViewStyle>;
+  dimStyle: StyleProp<ViewStyle>;
+  footerStyle: StyleProp<ViewStyle>;
+  handleGesture: DragGesture;
+  headerGesture: DragGesture;
+  contentHandlers: GestureResponderHandlers;
+  scrollContext: SheetScrollContextValue | null;
+  /**
+   * Takes a touch nothing in the content wants, on phones. Otherwise React Native's Modal does, and moves are then offered only
+   * to what's above it, never to the sheet. It goes on a view with `display: 'contents'`: that one has no native view, and iOS
+   * doesn't scroll a list inside a native view that holds the touch.
+   */
+  holdsTouch: (() => boolean) | undefined;
+  /** On the space left under the content, which says how tall the content is. */
+  onSpaceLayout: (e: LayoutChangeEvent) => void;
+  handle: Omit<TouchableProps, 'role' | 'children'> & { role: 'slider' };
+}
+
+export interface SnapSheetProps extends Pick<BottomSheetProps, 'title' | 'headerLeft' | 'headerRight' | 'footer' | 'children'> {
+  snap: SheetSnapState;
+  /** What a screen reader calls it */
+  name?: string;
+  showHandle: boolean;
+  draggable: boolean;
+  bottomInset: number;
+  onClose: () => void;
+  theme: Theme;
+  slots?: SlotStyles<BottomSheetSlot>;
+}
+
 export interface WheelHost extends ScrollNode {
   addEventListener: (type: 'wheel', listener: (e: WheelEventLike) => void, options: { passive: boolean }) => void;
   removeEventListener: (type: 'wheel', listener: (e: WheelEventLike) => void) => void;
 }
 
-export interface SheetAnimation {
-  mounted: boolean;
-  progress: Animated.Value;
-  /** How far below its place the sheet is, sliding in or out. */
-  slide: Animated.AnimatedInterpolation<number>;
-}
-
 export interface SheetAnimationOptions {
   visible: boolean;
-  duration: number;
-  /** How far the sheet travels while opening: the window height for a bottom sheet, a short rise for a dialog. */
-  slideDistance: number;
+  theme: Theme;
   onOpened?: () => void;
   onClosed?: () => void;
 }
@@ -265,13 +330,6 @@ export interface AnchorRect {
   y: number;
   width: number;
   height: number;
-}
-
-/** An inline picker's animated height and fade, and the `onLayout` that measures its content. */
-export interface InlineExpand {
-  mounted: boolean;
-  style: { height: Animated.AnimatedInterpolation<number>; opacity: Animated.Value };
-  onLayout: (e: LayoutChangeEvent) => void;
 }
 
 export interface InlinePanelProps {
@@ -293,6 +351,8 @@ export interface DropdownProps extends ThemableProps {
   /** The field the dropdown opens from; nothing renders until it's measured. */
   anchor: AnchorRect | null;
   onClose: () => void;
+  /** Makes it a dialog by this name. Leave it out for a menu or a list, which say what they are themselves */
+  'aria-label'?: string;
   children: React.ReactNode;
   /** Drawn exactly over the anchor field, e.g. an input that stands in for it while open */
   overlay?: React.ReactNode;
@@ -314,6 +374,8 @@ export interface ChevronInfo {
 
 export interface ChevronProps {
   open: boolean;
+  /** 0 → 1 as a mouse comes over what it belongs to: it dips the way it points */
+  hover?: PressFeel['hover'];
   renderChevron?: (info: ChevronInfo) => React.ReactNode;
   theme: Theme;
   style?: StyleProp<ViewStyle>;
@@ -325,6 +387,13 @@ export type PickerFieldSlot = 'label' | 'trigger' | 'triggerText' | 'placeholder
 export type FieldError = string | boolean;
 
 /** A field's validation state, set from your form: the field shows it, it doesn't check the value. */
+/** The three fading layers `FieldEdge` draws, from `useFieldFeel`. */
+export interface FieldEdgeFeel {
+  hover: ViewStyle;
+  focus: ViewStyle;
+  halo: ViewStyle;
+}
+
 export interface FieldStatusProps {
   /** Shows the field as invalid, with the message under it when it's a string */
   error?: FieldError;
@@ -375,7 +444,7 @@ export interface PickerFieldBaseProps<S extends string = never> extends Themable
 export interface PickerFieldProps extends PickerFieldBaseProps {
   /** Called by the clear (✕) button: empty your value here */
   onClear?: () => void;
-  /** Shown before the value, such as a colour swatch or a flag */
+  /** Shown before the value, such as a color swatch or a flag */
   icon?: React.ReactNode;
   /** Render the sheet the field opens: spread the state on it */
   children: (sheet: FieldSheetState) => React.ReactNode;
@@ -409,13 +478,20 @@ export interface FieldLabelProps {
   label: string;
   invalid?: boolean;
   required?: boolean;
-  /** `renderTrigger` replaces the field, and the floating label with it, so the label goes above */
-  customTrigger?: boolean;
   theme: Theme;
   style?: StyleProp<TextStyle>;
 }
 
+export interface CloseStopProps {
+  /** Default: the labels' `close` */
+  label?: string;
+  onPress: () => void;
+  theme: Theme;
+}
+
 export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> {
+  /** The button that opens it */
+  ref?: React.Ref<HostInstance>;
   displayValue: string;
   /** Leading element before `displayValue` */
   icon?: React.ReactNode;
@@ -424,6 +500,8 @@ export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> 
   placeholder: string;
   label?: string;
   open: boolean;
+  /** What it opens, for screen readers on the web. Default: 'dialog' */
+  popup?: 'dialog' | 'listbox';
   disabled: boolean;
   clearable: boolean;
   onOpen: () => void;
@@ -434,21 +512,8 @@ export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> 
   testID?: string;
 }
 
-export interface FloatingLabelProps {
-  label: string;
-  /** On the border, small; otherwise resting inside the empty field */
-  raised: boolean;
-  open: boolean;
-  invalid?: boolean;
-  required?: boolean;
-  borderWidth: number;
-  theme: Theme;
-  style?: StyleProp<TextStyle>;
-}
-
 export interface FieldFrameProps extends FieldStatusProps {
   label?: string;
-  customTrigger?: boolean;
   /** The message centered under the box, for content centered in its row */
   centered?: boolean;
   theme: Theme;
@@ -458,9 +523,10 @@ export interface FieldFrameProps extends FieldStatusProps {
 }
 
 export interface FieldMessageProps extends Omit<FieldStatusProps, 'required'> {
+  /** The field's own id, which the message's is made from (`getMessageId`), so the field can point at it */
+  fieldId?: string;
   /** Under content centered in its row, such as a code's boxes, rather than a field's text */
   centered?: boolean;
-  theme: Theme;
   style?: StyleProp<TextStyle>;
 }
 
@@ -468,4 +534,17 @@ export interface FieldAccessibilityOptions extends Omit<FieldStatusProps, 'helpe
   /** What the field is called: its label, or the placeholder without one */
   name: string;
   value?: string;
+}
+
+export interface ClearButtonProps {
+  /** There is something to clear */
+  shown: boolean;
+  /** What a screen reader calls it */
+  label: string;
+  onPress?: () => void;
+  hitSlop?: TouchableProps['hitSlop'];
+  theme: Theme;
+  style?: StyleProp<ViewStyle>;
+  /** The caller's slot, whose text color the ✕ takes */
+  color?: StyleProp<TextStyle>;
 }

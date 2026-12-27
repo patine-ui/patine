@@ -5,16 +5,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { ImageViewer } from './ImageViewer';
 
-jest.mock('@/core/animation', () => ({
-  ...jest.requireActual('@/core/animation'),
-  timing: (value: { setValue: (v: number) => void }, to: number) => ({
-    start: (done?: (r: { finished: boolean }) => void) => {
-      value.setValue(to);
-      done?.({ finished: true });
-    },
-  }),
-}));
-
 const IMAGES = [
   { src: 'https://example.com/1.jpg', alt: 'Beach' },
   { src: { uri: 'https://example.com/2.jpg' }, alt: 'Forest' },
@@ -39,7 +29,7 @@ describe('ImageViewer', () => {
     const onOpenChange = jest.fn();
     await render(<ImageViewer images={IMAGES} open onOpenChange={onOpenChange} />);
     expect(screen.getByLabelText('Beach')).toBeTruthy();
-    expect(screen.getByText('1 / 2')).toBeTruthy();
+    expect(screen.getByText('\u200E1 / 2')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -51,6 +41,15 @@ describe('ImageViewer', () => {
     const image = screen.getByLabelText('Beach');
     await fireEvent.press(image, { nativeEvent: { locationX: 200, locationY: 400 } });
     await fireEvent.press(image, { nativeEvent: { locationX: 200, locationY: 400 } });
+    expect(screen.getByTestId('viewer-pager-scroll').props.scrollEnabled).toBe(false);
+  });
+
+  it("zooms in on a mouse's one click, and a double click is one too", async () => {
+    await render(<ImageViewer images={IMAGES} open onOpenChange={jest.fn()} testID="viewer" />);
+    const click = { nativeEvent: { locationX: 200, locationY: 400, pointerType: 'mouse' } };
+    await fireEvent.press(screen.getByLabelText('Beach'), click);
+    expect(screen.getByTestId('viewer-pager-scroll').props.scrollEnabled).toBe(false);
+    await fireEvent.press(screen.getByLabelText('Beach'), click);
     expect(screen.getByTestId('viewer-pager-scroll').props.scrollEnabled).toBe(false);
   });
 

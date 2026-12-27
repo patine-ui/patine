@@ -1,4 +1,3 @@
-import { useDesignOverride } from '@/core/theme/ThemeProvider';
 import { PickerSheet, useDraft } from '@/overlays/sheet';
 import { SheetContent } from '@/overlays/sheet/SheetContent';
 import { WheelPicker } from './WheelPicker';
@@ -14,15 +13,14 @@ export const WheelPickerSheet = <T,>({
   showCancel,
   presentation,
   sheetProps,
-  theme: themeProp,
-  design,
+  theme,
   value,
   onConfirm,
   ...rest
 }: WheelPickerSheetProps<T>) => {
-  const theme = useDesignOverride(themeProp, design);
   const onClose = () => onOpenChange?.(false);
   const [draft, setDraft] = useDraft<T>(value ?? (firstItemValue(rest.items) as T), visible, { commit: onConfirm });
+  const name = rest['aria-label'] ?? (typeof title === 'string' ? title : undefined);
   return (
     <PickerSheet
       {...{ open: visible, onOpenChange: onClose, title, confirmLabel, cancelLabel, showCancel, presentation, sheetProps, theme }}
@@ -32,7 +30,7 @@ export const WheelPickerSheet = <T,>({
       }}
     >
       <SheetContent>
-        <WheelPicker<T> {...rest} theme={theme} value={draft} onValueChange={setDraft} />
+        <WheelPicker<T> {...rest} aria-label={name} theme={theme} value={draft} onValueChange={setDraft} />
       </SheetContent>
     </PickerSheet>
   );

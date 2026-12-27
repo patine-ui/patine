@@ -11,7 +11,16 @@ import {
   SETTLE_KIND,
   WHEEL_VARIANT,
 } from './wheel.constants';
-import type { MultiWheelPickerProps, RowFrames, SettleResult, WheelItem, WheelItemInput, WheelLayout, WheelVariant } from './wheel.types';
+import type {
+  ClockColumn,
+  MultiWheelPickerProps,
+  RowFrames,
+  SettleResult,
+  WheelItem,
+  WheelItemInput,
+  WheelLayout,
+  WheelVariant,
+} from './wheel.types';
 
 type Disableable = { disabled?: boolean };
 
@@ -42,6 +51,17 @@ export const nearestEnabled = (items: ReadonlyArray<Disableable>, from: number) 
 
 export const firstEnabled = (items: ReadonlyArray<Disableable>, from: number) =>
   items[from]?.disabled ? nearestEnabled(items, from) : from;
+
+/** The row `delta` away from `from`, or when that's disabled the next one past it, else the last before it; `from` when there is none that way. */
+export const stepEnabled = (items: ReadonlyArray<Disableable>, from: number, delta: number, loop: boolean) => {
+  const count = items.length;
+  const direction = Math.sign(delta);
+  const target = loop ? from + delta : clamp(from + delta, 0, count - 1);
+  for (let i = target; Math.abs(i - target) < count && (loop || (i >= 0 && i < count)); i += direction)
+    if (!items[wrapIndex(i, count)]?.disabled) return i;
+  for (let i = target; i !== from; i -= direction) if (!items[wrapIndex(i, count)]?.disabled) return i;
+  return from;
+};
 
 export const getLoopLayout = (count: number, loop: boolean): WheelLayout => {
   const copies = loop && count > 0 ? Math.max(LOOP_MIN_COPIES, 2 * Math.ceil(LOOP_MIN_ROWS / count) + 1) : 1;
@@ -101,7 +121,7 @@ export const getSettleResult = (params: {
 };
 
 /**
- * Keyframes for one row's scroll-driven animation, sampled one row apart around its centre.
+ * Keyframes for one row's scroll-driven animation, sampled one row apart around its center.
  * The 3d variant projects rows onto a cylinder, so rows bunch up toward the edges.
  */
 export const getRowFrames = (params: {
@@ -118,7 +138,8 @@ export const getRowFrames = (params: {
   const ks: number[] = [];
   for (let k = range; k >= -range; k--) ks.push(k); // y ascending ⇒ k descending
   const inputRange = ks.map((k) => center - k * h);
-  const opacity = ks.map((k) => 1 - (1 - fadeTo) * Math.min(1, Math.abs(k) / range));
+  // The rows beside the centre stay readable, as the ones to reach for next; the fade starts after them.
+  const opacity = ks.map((k) => 1 - ((1 - fadeTo) * Math.max(0, Math.abs(k) - 1)) / (range - 1 || 1));
 
   if (variant === WHEEL_VARIANT.flat) {
     return {
@@ -148,6 +169,14 @@ export const resolveSeparator = (separator: MultiWheelPickerProps['separator'], 
   return node === undefined || node === false ? null : node;
 };
 
+/** Where the columns that read left to right in every language begin and end. */
+export const getLtrRun = (columns: ReadonlyArray<Pick<ClockColumn, 'ltr'>>): [from: number, to: number] => {
+  const from = columns.findIndex((column) => column.ltr);
+  if (from < 0) return [0, 0];
+  const length = columns.slice(from).findIndex((column) => !column.ltr);
+  return [from, length < 0 ? columns.length : from + length];
+};
+
 /** Label of the item holding `value`, or '' when none does. */
 export const getItemLabel = <T>(
   items: ReadonlyArray<WheelItemInput<T>>,
@@ -161,6 +190,9 @@ export const getItemHeight = (height: number) => ({ height });
 /** A column's share of the wheels: a fixed width, or its flex (1 by default). */
 export const getColumnBox = (width: number | undefined, flex: number | undefined) =>
   width !== undefined ? { width } : { flex: flex ?? 1 };
+
+/** What several columns weigh together. */
+export const getFlex = (columns: ReadonlyArray<{ flex?: number }>) => columns.reduce((sum, { flex = 1 }) => sum + flex, 0);
 
 /** Room above the first item and below the last, so both can reach the selection band. */
 export const getListPadding = (padding: number) => ({ paddingVertical: padding });

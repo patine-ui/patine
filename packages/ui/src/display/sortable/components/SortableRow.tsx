@@ -1,123 +1,88 @@
-import { useEffect, useRef } from 'react';
-import type { AccessibilityActionEvent, HostInstance, KeyDownEvent } from 'react-native';
+import { useMemo } from 'react';
 
 import { focusRing } from '@/core/a11y/a11y.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { useAnimatedTo } from '@/core/animation';
-import { IS_WEB } from '@/core/core.constants';
-import { AnimatedView, Pressable } from '@/core/primitives/View';
+import { DragArea } from '@/core/animation/drag';
+import { FeelView } from '@/core/animation/feel';
+import { useCarriedRow } from '@/core/animation/hooks/useCarriedRow';
+import { RowFace, RowGround, RowRing } from '@/core/components/RowLayers';
+import { softRow } from '@/core/components/softRow.styles';
+import { cs } from '@/core/core.styles';
+import { useSpokenHint } from '@/core/primitives/SpokenHint';
+import { GROUNDED, ListRowContext } from '@/display/list/ListRowContext';
+import { useRowKeys } from '@/display/sortable/hooks/useRowKeys';
 import { SortableRowCtx } from '@/display/sortable/SortableContext';
-import { LIFT_DELAY_MS, MOVE_ACTION, SORT_ACTIVATION, SORTABLE_DESIGN } from '@/display/sortable/sortable.constants';
-import { styles, themed } from '@/display/sortable/sortable.styles';
+import { styles } from '@/display/sortable/sortable.styles';
 import type { SortableRowProps } from '@/display/sortable/sortable.types';
 
-const KEYS = { space: ' ', enter: 'Enter', escape: 'Escape', up: 'ArrowUp', down: 'ArrowDown' } as const;
-
 /**
- * One row: it makes way while another is dragged, follows the finger when lifted, and on the web picks up with Space,
- * moves with the arrow keys and drops with Space, Enter or Escape. Screen readers get Move up and Move down actions.
+ * One row: it gives where it's pressed, follows the hand, and makes way while another is in it. On the web the arrows go from row to
+ * row; Space or Enter picks one up and puts it down, the arrows move it, and Escape puts it back.
  */
 export const SortableRow = ({
-  itemKey,
+  id,
   index,
   count,
-  shift,
+  carry,
+  free,
   active,
-  dragging,
   grabbed,
-  drag,
+  outline,
   label,
   labels,
-  activation,
-  disabled,
+  whole,
   theme,
-  onLayout,
-  onLift,
-  onRelease,
-  onMove,
-  onGrab,
+  keyboard,
   children,
 }: SortableRowProps) => {
-  const look = SORTABLE_DESIGN[theme.design];
-  const ref = useRef<HostInstance>(null);
   const focus = useFocusVisible();
-  // Rows jump back to rest once the new order renders; while dragging they glide out of the way.
-  const offset = useAnimatedTo(shift, { duration: theme.animation.duration, instant: !dragging });
-  const scale = useAnimatedTo(active ? look.scale : 1, { duration: theme.animation.duration });
-  const raised = active || grabbed;
-  // Animated values: the row follows the drag, or slides to its new place, and grows while held.
-  const motion = { transform: [{ translateY: active ? drag : offset }, { scale }] };
-
-  // A keyboard move re-renders the row elsewhere in the list: keep focus on it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: refocus when the index changes.
-  useEffect(() => {
-    if (grabbed) (ref.current as unknown as { focus?: () => void } | null)?.focus?.();
-  }, [index, grabbed]);
-
-  const onKeyDown = (e: KeyDownEvent) => {
-    if (disabled || e.target !== e.currentTarget) return;
-    const { key } = e.nativeEvent;
-    const handled =
-      key === KEYS.space || key === KEYS.enter
-        ? () => onGrab(grabbed ? null : itemKey)
-        : key === KEYS.escape && grabbed
-          ? () => onGrab(null)
-          : grabbed && (key === KEYS.up || key === KEYS.down)
-            ? () => onMove(index, key === KEYS.up ? -1 : 1)
-            : null;
-    if (!handled) return;
-    e.preventDefault();
-    e.stopPropagation();
-    handled();
-  };
-
-  const actions = [
-    ...(index > 0 ? [{ name: MOVE_ACTION.up, label: labels.moveUp }] : []),
-    ...(index < count - 1 ? [{ name: MOVE_ACTION.down, label: labels.moveDown }] : []),
-  ];
-  const a11y = IS_WEB
-    ? {
-        role: 'listitem' as const,
-        'aria-label': label,
-        accessibilityHint: disabled ? undefined : labels.keyboardHint,
-        focusable: !disabled,
-        onKeyDown,
-        onFocus: focus.onFocus,
-        onBlur: () => {
-          focus.onBlur();
-          if (grabbed) onGrab(null);
-        },
-      }
-    : {
-        accessible: true,
-        'aria-label': label,
-        accessibilityActions: disabled ? undefined : actions,
-        onAccessibilityAction: (e: AccessibilityActionEvent) => onMove(index, e.nativeEvent.actionName === MOVE_ACTION.up ? -1 : 1),
-      };
+  const hint = useSpokenHint(free ? labels.keyboardHint : undefined);
+  const row = useCarriedRow(carry, { id, index, count, free, whole, grabbed });
+  const { ref } = row;
+  const a11y = useRowKeys({ id, index, count, free, grabbed, label, labels, keyboard, ref, focus, hint });
+  const { hover, held, gripGesture } = row;
+  const context = useMemo(
+    () => ({
+      theme,
+      free,
+      hover,
+      held,
+      gripGesture,
+      up: grabbed && index > 0,
+      down: grabbed && index < count - 1,
+    }),
+    [theme, free, hover, held, gripGesture, grabbed, index, count]
+  );
 
   return (
-    <AnimatedView
-      ref={ref}
-      onLayout={(e) => onLayout(itemKey, { y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height })}
-      style={[raised && [styles.raised, themed(theme).raised], focus.focusVisible && focusRing(theme.colors.primary), motion]}
-      {...a11y}
-    >
-      <SortableRowCtx.Provider value={{ theme, active, disabled, lift: () => onLift(index), release: onRelease }}>
-        {activation === SORT_ACTIVATION.longPress && !disabled ? (
-          <Pressable
-            accessible={false}
-            tabIndex={-1}
-            delayLongPress={LIFT_DELAY_MS}
-            onLongPress={() => onLift(index)}
-            onPressOut={onRelease}
-            style={styles.press}
-          >
-            {children}
-          </Pressable>
-        ) : (
-          children
-        )}
-      </SortableRowCtx.Provider>
-    </AnimatedView>
+    <DragArea gesture={row.gesture} touchAction="pan-y">
+      <FeelView
+        ref={ref}
+        onLayout={({ nativeEvent: { layout } }) => {
+          row.onSize({ width: layout.width, height: layout.height });
+          carry.measured(id, layout.height);
+        }}
+        style={[
+          softRow(theme).corner,
+          // Held by keys, it has a ring of its own, that moves with it.
+          cs.noOutline,
+          free && whole && cs.grab,
+          (active || grabbed) && styles.raised,
+          focus.focusVisible && !grabbed && focusRing(theme.colors.primary),
+        ]}
+        {...a11y}
+      >
+        {hint?.node}
+        <FeelView style={row.bodyStyle}>
+          {outline ? <RowGround theme={theme} hover={hover} held={held} /> : null}
+          <RowFace theme={theme} up={row.up} floats />
+          {grabbed ? <RowRing theme={theme} /> : null}
+          <SortableRowCtx.Provider value={context}>
+            {outline ? <ListRowContext.Provider value={GROUNDED}>{children}</ListRowContext.Provider> : children}
+          </SortableRowCtx.Provider>
+        </FeelView>
+        {outline ? <FeelView pointerEvents="none" style={[softRow(theme).line, row.lineStyle]} /> : null}
+      </FeelView>
+    </DragArea>
   );
 };

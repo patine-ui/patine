@@ -8,13 +8,14 @@ export const SheetButton = ({ label, onPress, primary = false, disabled, theme }
   return (
     <Touchable
       theme={theme}
+      pressFeel
       onPress={onPress}
       disabled={disabled}
       hitSlop={BUTTON_HIT_SLOP}
       role="button"
       style={[styles.button, sheetStyles(theme).button]}
     >
-      <Text weight={primary ? 'semibold' : 'regular'} color={primary ? 'primary' : 'textSecondary'}>
+      <Text weight={primary ? 'semibold' : 'regular'} color={primary ? 'primaryText' : 'textSecondary'}>
         {label}
       </Text>
     </Touchable>

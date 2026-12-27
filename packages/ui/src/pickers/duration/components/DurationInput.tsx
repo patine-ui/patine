@@ -8,7 +8,7 @@ import { useDurationInput } from '@/pickers/duration/hooks/useDurationInput';
 import { styles as timeStyles } from '@/pickers/time/time.styles';
 import { NUMERIC_KEYBOARD_TYPE } from '@/pickers/wheel/wheel.constants';
 
-/** Material's take on a duration: a box per unit to type the number into, the unit beside it, as in its time input. */
+/** A box per unit to type the number into, the unit beside it. */
 export const DurationInput = ({ columns, theme, style, testID }: DurationInputProps) => {
   const input = useDurationInput();
   return (

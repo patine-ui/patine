@@ -28,11 +28,11 @@ export interface RatingProps extends ThemableProps {
   readOnly?: boolean;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
-  /** Each star's width and height. Default: 32 */
+  /** Each star's width and height. A row without room for all of them draws them smaller. Default: 32 */
   size?: number;
   /** The filled stars. Default: gold */
   color?: string;
-  /** The empty stars. Default: the theme's border colour */
+  /** The empty stars. Default: the theme's outline color */
   emptyColor?: string;
   /** Your own icon instead of ★: a heart, a thumb, an image */
   renderIcon?: (info: RatingIconInfo) => React.ReactNode;
@@ -48,11 +48,15 @@ export interface RatingProps extends ThemableProps {
   testID?: string;
 }
 
-/** Where a star sits in the row, for turning a touch into a value. */
-export interface RatingGeometry {
+/** What makes the row's width. */
+export interface RatingRow {
   size: number;
   gap: number;
   max: number;
+}
+
+/** Where a star sits in the row, for turning a touch into a value. */
+export interface RatingGeometry extends RatingRow {
   step: number;
 }
 
@@ -67,6 +71,8 @@ export interface RatingItemState {
 export interface RatingState {
   items: RatingItemState[];
   gap: number;
+  /** What the items are drawn at: `size`, or less where they wouldn't all fit */
+  size: number;
   interactive: boolean;
   a11y: ViewProps;
   panHandlers?: GestureResponderHandlers;
@@ -88,6 +94,7 @@ export interface RatingItemProps {
   size: number;
   color: string;
   emptyColor: string;
+  interactive: boolean;
   renderIcon?: RatingProps['renderIcon'];
   slots?: SlotStyles<RatingSlot>;
   testID?: string;

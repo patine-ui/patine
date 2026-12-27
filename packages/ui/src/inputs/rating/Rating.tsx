@@ -1,42 +1,36 @@
+import { useFocusRing } from '@/core/a11y/hooks/useFocusRing';
+import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { RatingItem } from './components/RatingItem';
 import { useRating } from './hooks/useRating';
-import { DEFAULT_RATING_SIZE } from './rating.constants';
-import { styles } from './rating.styles';
+import { styles, themed } from './rating.styles';
 import type { RatingProps } from './rating.types';
 import { getRatingGap } from './rating.utils';
 
 /** A row of stars to rate with: tap or drag across them, in whole or half steps, or show a score read-only. */
 export const Rating = (props: RatingProps) => {
-  const {
-    size = DEFAULT_RATING_SIZE,
-    color: colorProp,
-    emptyColor,
-    renderIcon,
-    disabled,
-    style,
-    styles: slots,
-    theme: themeProp,
-    design,
-    testID,
-  } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const { color: colorProp, emptyColor, renderIcon, disabled, style, styles: slots, theme: themeProp, testID } = props;
+  const theme = useTheme(themeProp);
   const color = colorProp ?? theme.colors.rating;
   const rating = useRating(props, theme);
+  const ring = useFocusRing(theme);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         style={[
           styles.row,
+          themed(theme).row,
           getRatingGap(rating.gap),
           rating.interactive && styles.pointer,
-          disabled && styles.disabled,
+          disabled && cs.disabled,
+          ring.style,
           slots?.container,
           style,
         ]}
         onLayout={rating.onLayout}
+        {...ring.handlers}
         {...rating.panHandlers}
         {...rating.hoverHandlers}
         {...rating.a11y}
@@ -46,9 +40,10 @@ export const Rating = (props: RatingProps) => {
           <RatingItem
             key={item.key}
             item={item}
-            size={size}
+            size={rating.size}
             color={color}
-            emptyColor={emptyColor ?? theme.colors.border}
+            interactive={rating.interactive}
+            emptyColor={emptyColor ?? theme.colors.outline}
             renderIcon={renderIcon}
             slots={slots}
             testID={testID ? `${testID}-star-${item.index}` : undefined}

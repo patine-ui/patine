@@ -1,7 +1,9 @@
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import type { ReactNode } from 'react';
+import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { View } from '@/core/primitives/View';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { Toaster } from './Toaster';
 import { toast } from './toast.utils';
@@ -142,5 +144,58 @@ describe('Toaster', () => {
     });
     const style = StyleSheet.flatten(screen.root?.props.style);
     expect(style).toMatchObject({ flexDirection: 'column', paddingTop: 57, paddingBottom: 10 });
+  });
+
+  describe('inside a page taller than the screen', () => {
+    const { measureInWindow }: { measureInWindow: jest.Mock } = jest.requireActual(
+      '@react-native/jest-preset/jest/MockNativeMethods'
+    ).default;
+    const placeAt = (y: number, height: number) =>
+      measureInWindow.mockImplementation((done: (...box: number[]) => void) => done(0, y, 390, height));
+    const padding = () => {
+      const [toaster] = screen.getByTestId('page').children;
+      return typeof toaster === 'object' ? StyleSheet.flatten(toaster.props.style) : {};
+    };
+    const { height: windowHeight } = Dimensions.get('window');
+    afterEach(() => {
+      measureInWindow.mockReset();
+    });
+
+    const setup = async (app: ReactNode = null) => {
+      await render(
+        <>
+          {app}
+          <View testID="page">
+            <Toaster id="block" position="bottom" offset={10} />
+          </View>
+        </>
+      );
+      await act(async () => {
+        toast('Deleted', { toasterId: 'block', action: { label: 'Undo', onPress: () => {} } });
+      });
+    };
+
+    it('keeps the toast in the window, and follows once a scroll rests', async () => {
+      placeAt(-100, windowHeight + 500);
+      await setup();
+      expect(padding()).toMatchObject({ paddingBottom: 410, paddingTop: 110 });
+      placeAt(-300, windowHeight + 500);
+      await flush(250);
+      expect(padding().paddingBottom).toBe(410);
+      await flush(250);
+      expect(padding().paddingBottom).toBe(210);
+    });
+
+    it('stays clear of the safe area the app gave its own Toaster', async () => {
+      placeAt(0, windowHeight);
+      await setup(<Toaster insets={{ bottom: 83 }} />);
+      expect(padding().paddingBottom).toBe(93);
+    });
+
+    it('leaves a box that fits as it is', async () => {
+      placeAt(100, 300);
+      await setup();
+      expect(padding()).toMatchObject({ paddingBottom: 10, paddingTop: 10 });
+    });
   });
 });

@@ -1,12 +1,12 @@
 import type React from 'react';
 
-import type { Design } from '@/core/theme/theme.types';
 import { formatDate, uses12HourClock } from '@/core/utils/date.utils';
 import { clamp } from '@/core/utils/track.utils';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
 import {
   CLOCK_MODE,
   DEFAULT_RANGE_MINUTES,
+  DEFAULT_TIME_DISPLAY,
   DEGREES_PER_HOUR,
   DEGREES_PER_MINUTE,
   DIAL_INNER_RADIUS,
@@ -22,9 +22,7 @@ import {
   SECONDS_PER_MINUTE,
   TIME_CELL_HEIGHT,
   TIME_COLUMN,
-  TIME_COLUMN_LABEL,
   TIME_DISPLAY,
-  TIME_DISPLAY_DESIGN,
   TIME_FORMAT,
   TIME_RANGE_END,
   TIME_RANGE_SEPARATOR,
@@ -167,6 +165,7 @@ export const getTimeColumnSpecs = (params: {
   };
   const hour: TimeColumnSpec = {
     key: TIME_COLUMN.hour,
+    ltr: true,
     items: getHourItems({ is12, isPM, padHours, bounds }),
     value: is12 ? parts.hours % 12 : parts.hours,
     loop,
@@ -175,6 +174,7 @@ export const getTimeColumnSpecs = (params: {
   };
   const minute: TimeColumnSpec = {
     key: TIME_COLUMN.minute,
+    ltr: true,
     items: getMinuteItems(parts.hours, minuteInterval, bounds),
     value: parts.minutes,
     loop,
@@ -183,6 +183,7 @@ export const getTimeColumnSpecs = (params: {
   };
   const second: TimeColumnSpec = {
     key: TIME_COLUMN.second,
+    ltr: true,
     items: getSecondItems(secondInterval),
     value: parts.seconds,
     loop,
@@ -210,17 +211,17 @@ export const formatTimeValue = (
     hour12: is12HourFormat(format, locale),
   });
 
-/** The display to draw: the one asked for, else the design's; a dial or time input has no seconds, so it falls back to wheels. */
-export const resolveTimeDisplay = (display: TimeDisplay | undefined, design: Design, showSeconds: boolean): TimeDisplay => {
-  const chosen = display ?? TIME_DISPLAY_DESIGN[design];
+/** The display to draw: the one asked for, else the columns; a dial or time input has no seconds, so it falls back to wheels. */
+export const resolveTimeDisplay = (display: TimeDisplay | undefined, showSeconds: boolean): TimeDisplay => {
+  const chosen = display ?? DEFAULT_TIME_DISPLAY;
   const clock = chosen === TIME_DISPLAY.dial || chosen === TIME_DISPLAY.input;
   return clock && showSeconds ? TIME_DISPLAY.wheel : chosen;
 };
 
-/** Degrees clockwise from 12 o'clock to a point `dx`, `dy` from the dial's centre (y grows downward). */
+/** Degrees clockwise from 12 o'clock to a point `dx`, `dy` from the dial's center (y grows downward). */
 export const getDialAngle = (dx: number, dy: number) => ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360;
 
-/** Where a number at `angle` sits, `radius` from the centre of a dial `size` wide. */
+/** Where a number at `angle` sits, `radius` from the center of a dial `size` wide. */
 export const getDialPoint = (angle: number, radius: number, size: number) => {
   const rad = (angle * Math.PI) / 180;
   return {
@@ -230,7 +231,7 @@ export const getDialPoint = (angle: number, radius: number, size: number) => {
 };
 
 /**
- * The hour under a touch. 12h dials show 12, 1–11 and keep the current half of the day; 24h dials, like Android's, show
+ * The hour under a touch. 12h dials show 12, 1–11 and keep the current half of the day; 24h dials show
  * 12, 1–11 outside and 00, 13–23 on an inner ring.
  */
 export const pickDialHour = (angle: number, distance: number, is12: boolean, isPM: boolean) => {
@@ -315,14 +316,11 @@ export const parseTypedTime = (
 export const getPanelTopRow = (index: number, count: number, rows: number) =>
   Math.max(0, Math.min(index - Math.floor(rows / 2), count - rows));
 
-/** A time panel cell's screen-reader label: its column and value, like "Hour 09". */
-export const getPanelCellLabel = (
-  { key, 'aria-label': accessibilityLabel }: Pick<TimePanelColumn, 'key' | 'aria-label'>,
-  label: string
-) => {
-  const name = accessibilityLabel ?? TIME_COLUMN_LABEL[key];
-  return name ? `${name} ${label}` : label;
-};
+type NamedColumn = Pick<TimePanelColumn, 'key' | 'aria-label'>;
+
+/** A time panel cell's screen-reader label: its column and value, like "Hour 09". AM and PM say enough on their own. */
+export const getPanelCellLabel = ({ key, 'aria-label': name }: NamedColumn, label: string) =>
+  name && key !== TIME_COLUMN.period ? `${name} ${label}` : label;
 
 /** Seconds from the start to the end, into the next day when the end's time of day comes first. */
 export const getTimeRangeSeconds = ({ start, end }: TimeRange) => {
@@ -389,7 +387,7 @@ export const getTimeRangeEndItems = (range: TimeRange, labels: { start: string; 
     },
   ] as const;
 
-/** The dial's hand, from the centre out to `radius`. */
+/** The dial's hand, from the center out to `radius`. */
 export const getHandBox = (radius: number) => ({
   top: DIAL_SIZE / 2 - radius,
   height: radius,
@@ -398,7 +396,7 @@ export const getHandBox = (radius: number) => ({
 /** The selector circle at the hand's tip. */
 export const getSelectorPlace = (radius: number) => ({ top: DIAL_SIZE / 2 - radius - DIAL_NUMBER_SIZE / 2 });
 
-/** A dial number centred on its point. */
+/** A dial number centered on its point. */
 export const getNumberPlace = (x: number, y: number) => ({
   left: x - DIAL_NUMBER_SIZE / 2,
   top: y - DIAL_NUMBER_SIZE / 2,
@@ -406,6 +404,3 @@ export const getNumberPlace = (x: number, y: number) => ({
 
 /** A time panel column as tall as its visible rows. */
 export const getColumnHeight = (rows: number) => ({ height: TIME_CELL_HEIGHT * rows });
-
-/** The dial's turn, an animated angle. */
-export const getTurn = <T>(rotate: T) => ({ transform: [{ rotate }] });

@@ -1,20 +1,22 @@
-import { useState } from 'react';
 import { Keyboard } from 'react-native';
 
 import { useFocus } from '@/core/a11y/hooks/useFocus';
-import { SearchInput } from '@/core/components/SearchInput';
+import { FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
-import { FieldButton } from './components/FieldButton';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { ClearButton } from '@/overlays/sheet/components/ClearButton';
+import { SearchInput } from '@/overlays/sheet/components/SearchInput';
+import { useCancel } from './hooks/useCancel';
+import { ACTION_HIT_SLOP } from './textfield.constants';
 import { styles, themed } from './textfield.styles';
 import type { SearchFieldProps } from './textfield.types';
 
 /**
- * A search box drawn as the design's own: iOS's gray search bar, Material's pill, an outlined web input. A magnifier,
+ * A search box: a magnifier,
  * a clear button while there's text, the keyboard's Search key, and an optional iOS-style Cancel.
  */
 export const SearchField = ({
@@ -23,36 +25,32 @@ export const SearchField = ({
   onValueChange,
   onSubmit,
   onCancel,
-  placeholder = 'Search',
+  placeholder,
   disabled = false,
   autoFocus,
   labels: labelsProp,
   style,
   styles: slots,
   theme: themeProp,
-  design,
   onFocus,
   onBlur,
   ...rest
 }: SearchFieldProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const sheet = themed(theme);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const focus = useFocus();
   const words = useLabels();
   const labels = { ...words.searchField, ...labelsProp };
-  const showClear = !disabled && value !== '';
-  // A press on Cancel blurs the field first (on the web, on pointer down), so it stays while held, or it'd vanish mid-press.
-  const [holding, setHolding] = useState(false);
-  const showCancel = !!onCancel && (focus.focused || holding);
+  const { showCancel, mounted, arrive, hold } = useCancel(!!onCancel && focus.focused, theme);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[styles.searchRow, sheet.searchRow, disabled && cs.disabled, style]}>
         <SearchInput
           theme={theme}
           value={value}
           onChangeText={setValue}
-          placeholder={placeholder}
+          placeholder={placeholder ?? labels.placeholder}
           autoFocus={autoFocus}
           containerStyle={styles.searchInput}
           style={[styles.searchInputPad, slots?.input]}
@@ -73,27 +71,33 @@ export const SearchField = ({
             },
           }}
         >
-          {showClear ? (
-            <View style={[styles.searchClear, sheet.searchClear]}>
-              <FieldButton spokenLabel={labels.clear} onPress={() => setValue('')} theme={theme} />
-            </View>
-          ) : null}
+          <View style={[styles.searchClear, sheet.searchClear]} pointerEvents="box-none">
+            <ClearButton
+              shown={!disabled && value !== ''}
+              label={labels.clear}
+              onPress={() => setValue('')}
+              hitSlop={ACTION_HIT_SLOP}
+              theme={theme}
+              style={styles.clear}
+            />
+          </View>
         </SearchInput>
-        {showCancel ? (
-          <Touchable
-            theme={theme}
-            role="button"
-            onPressIn={() => setHolding(true)}
-            onPressOut={() => setHolding(false)}
-            onPress={() => {
-              setValue('');
-              Keyboard.dismiss();
-              onCancel?.();
-            }}
-            style={[styles.cancel, sheet.cancel]}
-          >
-            <Text color="primary">{labels.cancel}</Text>
-          </Touchable>
+        {mounted ? (
+          <FeelView style={arrive} pointerEvents={showCancel ? 'auto' : 'none'} aria-hidden={!showCancel}>
+            <Touchable
+              theme={theme}
+              role="button"
+              {...hold}
+              onPress={() => {
+                setValue('');
+                Keyboard.dismiss();
+                onCancel?.();
+              }}
+              style={[styles.cancel, sheet.cancel]}
+            >
+              <Text color="primaryText">{labels.cancel}</Text>
+            </Touchable>
+          </FeelView>
         ) : null}
       </View>
     </ThemeScope>

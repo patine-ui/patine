@@ -1,19 +1,38 @@
-import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { SearchInput } from '@/core/components/SearchInput';
+import { useRef } from 'react';
+import type { FlatList } from 'react-native';
+
+import { optionId } from '@/core/a11y/listbox.utils';
+import { IS_WEB } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
+import { giveFeedback } from '@/core/feedback/feedback';
+import { OwnScroll } from '@/core/primitives/OwnScroll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { VirtualList } from '@/core/primitives/VirtualList';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { CreateRow } from './components/CreateRow';
+import { ErrorState } from './components/ErrorState';
 import { GroupHeader } from './components/GroupHeader';
+import { ListSearch } from './components/ListSearch';
 import { LoadingState } from './components/LoadingState';
 import { OptionRow } from './components/OptionRow';
+import { useListKeys } from './hooks/useListKeys';
+import { useListNav } from './hooks/useListNav';
 import { useSelectList } from './hooks/useSelectList';
 import { useSelectValue } from './hooks/useSelectValue';
 import { DEFAULT_SEARCH_PROMPT, NO_OPTIONS, SELECT_ROW_TYPE } from './select.constants';
 import { styles, themed } from './select.styles';
 import type { SelectListProps, SelectRow } from './select.types';
-import { defaultFilter, getEmptyMessage, getListHeight, getRowKey, isOptionDisabled, keepAll, shouldShowSearch } from './select.utils';
+import {
+  defaultFilter,
+  getEmptyMessage,
+  getListHeight,
+  getRowKey,
+  isOptionDisabled,
+  keepAll,
+  rowFeedback,
+  shouldShowSearch,
+} from './select.utils';
 
 export const SelectList = <T,>(listProps: SelectListProps<T>) => {
   const { props } = useSelectValue<T, SelectListProps<T>>(listProps);
@@ -38,7 +57,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
+    'aria-label': accessibilityLabel,
     testID,
   } = props;
   const words = useLabels();
@@ -46,26 +65,73 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
   const loadingText = loadingTextProp ?? words.loading;
   const emptyText = emptyTextProp ?? words.noResults;
   const searchPlaceholder = searchPlaceholderProp ?? words.search;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const { query, setQuery, rows, pending, atMax, isSelected, toggle, create } = useSelectList(props, filterOption, isEqual);
+  const theme = useTheme(themeProp);
+  const { query, setQuery, rows, pending, failed, listRef, retry, atMax, isSelected, toggle, create } = useSelectList(
+    props,
+    filterOption,
+    isEqual
+  );
   const showLoader = loading || pending;
   const remote = !!(props.loadOptions || props.onSearchChange);
+  const ownSearch = props.query === undefined && shouldShowSearch(searchable, options.length, remote);
+
+  const rowState = (index: number) => {
+    const row = rows[index];
+    const selected = row?.type === SELECT_ROW_TYPE.option && isSelected(row.option.value);
+    return {
+      selected,
+      disabled: row?.type === SELECT_ROW_TYPE.option && isOptionDisabled(row.option, selected, atMax),
+    };
+  };
+  const { nav, shared } = useListNav();
+  const list = useRef<FlatList<SelectRow<T>>>(null);
+  const keys = useListKeys(nav, list, {
+    count: rows.length,
+    query,
+    hasField: ownSearch || (shared && props.query !== undefined),
+    multiple: !!props.multiple,
+    label: accessibilityLabel ?? searchPlaceholder,
+    canPick: (index) => rows[index]?.type !== SELECT_ROW_TYPE.header && !rowState(index).disabled,
+    isMatch: (index) => {
+      const row = rows[index];
+      // The app searches: until its answer comes, these are still the last search's results.
+      const stale = !!props.onSearchChange && !props.loadOptions && filterOption === keepAll;
+      return !stale || (row?.type === SELECT_ROW_TYPE.option && defaultFilter(row.option, query));
+    },
+    isChosen: (index) => rowState(index).selected,
+    keyOf: (index) => rows[index],
+    isKey: (index, key) => {
+      const row = rows[index];
+      const was = key as SelectRow<T>;
+      if (row?.type !== SELECT_ROW_TYPE.option || was.type !== SELECT_ROW_TYPE.option) return row?.type === was.type;
+      return isEqual(row.option.value, was.option.value);
+    },
+    pick: (index) => {
+      const row = rows[index];
+      if (row?.type === SELECT_ROW_TYPE.option) toggle(row.option);
+      if (row?.type === SELECT_ROW_TYPE.create) create(row.text);
+      giveFeedback(rowFeedback(rowState(index).selected, !!props.multiple));
+    },
+  });
 
   const loader = <LoadingState text={loadingText} renderLoading={renderLoading} theme={theme} slots={slots} />;
 
-  const renderRow = ({ item }: { item: SelectRow<T> }) => {
+  const renderRow = ({ item, index }: { item: SelectRow<T>; index: number }) => {
     if (item.type === SELECT_ROW_TYPE.header) {
       return <GroupHeader group={item.group} renderGroupHeader={renderGroupHeader} theme={theme} slots={slots} />;
     }
+    const active = index === keys.active;
+    const row = { id: optionId(nav.id, index), active, ring: active && keys.ring };
     if (item.type === SELECT_ROW_TYPE.create) {
-      return <CreateRow text={item.text} label={createLabel(item.text)} onCreate={create} theme={theme} slots={slots} />;
+      return <CreateRow {...row} text={item.text} label={createLabel(item.text)} onCreate={create} theme={theme} slots={slots} />;
     }
-    const selected = isSelected(item.option.value);
+    const { selected, disabled } = rowState(index);
     return (
       <OptionRow
+        {...row}
         option={item.option}
         selected={selected}
-        disabled={isOptionDisabled(item.option, selected, atMax)}
+        disabled={disabled}
         multiple={!!props.multiple}
         showCheckmarks={showCheckmarks}
         renderOption={renderOption}
@@ -76,12 +142,40 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
     );
   };
 
+  const rowsView = (
+    <VirtualList
+      ref={list}
+      data={rows}
+      nestedScrollEnabled
+      {...keys.listProps}
+      keyExtractor={getRowKey}
+      renderItem={renderRow}
+      onEndReached={onEndReached}
+      ListFooterComponent={showLoader && rows.length > 0 ? loader : undefined}
+      style={[cs.noOutline, getListHeight(listHeight), slots?.list]}
+      ListEmptyComponent={
+        showLoader ? (
+          loader
+        ) : failed ? (
+          <ErrorState text={words.loadFailed} retryLabel={words.retry} onRetry={() => retry(loadingText)} theme={theme} slots={slots} />
+        ) : (
+          <View style={[styles.empty, themed(theme).empty, slots?.empty]}>
+            <Text color="textSecondary" style={slots?.emptyText}>
+              {getEmptyMessage(remote, query, searchPrompt, emptyText)}
+            </Text>
+          </View>
+        )
+      }
+    />
+  );
+
   return (
-    <ThemeScope theme={themeOverride}>
-      <View style={[style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
-        {props.query === undefined && shouldShowSearch(searchable, options.length, remote) && (
+    <ThemeScope theme={themeProp}>
+      <View ref={listRef} tabIndex={remote && IS_WEB ? -1 : undefined} style={[style, slots?.container]} testID={testID}>
+        {ownSearch && (
           <View style={[themed(theme).search, slots?.search]}>
-            <SearchInput
+            <ListSearch
+              nav={nav}
               value={query}
               onChangeText={setQuery}
               placeholder={searchPlaceholder}
@@ -91,25 +185,7 @@ export const SelectList = <T,>(listProps: SelectListProps<T>) => {
             />
           </View>
         )}
-        <VirtualList
-          data={rows}
-          keyExtractor={getRowKey}
-          renderItem={renderRow}
-          onEndReached={onEndReached}
-          ListFooterComponent={showLoader && rows.length > 0 ? loader : undefined}
-          style={[getListHeight(listHeight), slots?.list]}
-          ListEmptyComponent={
-            showLoader ? (
-              loader
-            ) : (
-              <View style={[styles.empty, themed(theme).empty, slots?.empty]}>
-                <Text color="textSecondary" style={slots?.emptyText}>
-                  {getEmptyMessage(remote, query, searchPrompt, emptyText)}
-                </Text>
-              </View>
-            )
-          }
-        />
+        {listHeight === undefined ? rowsView : <OwnScroll>{rowsView}</OwnScroll>}
       </View>
     </ThemeScope>
   );

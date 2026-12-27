@@ -6,7 +6,7 @@ import type { TimePanelColumn } from '@/pickers/time/time.types';
 import { getPanelTopRow } from '@/pickers/time/time.utils';
 import { normalizeItem } from '@/pickers/wheel/wheel.utils';
 
-/** A panel column's cells, which one is chosen, and a list that keeps it in the middle, with its neighbours either side. */
+/** A panel column's cells, which one is chosen, and a list that keeps it in the middle, with its neighbors either side. */
 export const useTimePanelColumn = (column: TimePanelColumn, visibleRows: number) => {
   const items = useMemo(() => column.items.map(normalizeItem), [column.items]);
   const selectedIndex = Math.max(

@@ -1,9 +1,11 @@
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { animatedMultiply } from '@/core/animation/animated';
+import { FeelView } from '@/core/animation/feel';
+import { useRideStyle } from '@/core/animation/hooks/useRideStyle';
 import { IS_WEB } from '@/core/core.constants';
 import { Touchable } from '@/core/primitives/Touchable';
-import { AnimatedView, View } from '@/core/primitives/View';
-import { CAROUSEL_DESIGN } from '@/display/carousel/carousel.constants';
+import { View } from '@/core/primitives/View';
+import { useDirection } from '@/core/theme/ThemeProvider';
+import { CAROUSEL_LOOK, DOT_FEEL } from '@/display/carousel/carousel.constants';
 import { styles, themed } from '@/display/carousel/carousel.styles';
 import type { DotsProps } from '@/display/carousel/carousel.types';
 import { formatSlideLabel, stepIndex } from '@/display/carousel/carousel.utils';
@@ -14,10 +16,10 @@ import { formatSlideLabel, stepIndex } from '@/display/carousel/carousel.utils';
  * pointer-only there.
  */
 export const Dots = ({ count, position, value, label, theme, onValueChange, style, testID }: DotsProps) => {
-  const look = CAROUSEL_DESIGN[theme.design].indicator;
+  const look = CAROUSEL_LOOK.indicator;
   const sheet = themed(theme);
-  // An animated value: the mark follows the scroll.
-  const slide = { transform: [{ translateX: animatedMultiply(position, look.slot) }] };
+  // One dot's place is one step of the way.
+  const slide = useRideStyle(position, { span: look.slot, rtl: useDirection() === 'rtl' });
   const valueText = formatSlideLabel(label, value + 1, count);
   const a11y = IS_WEB
     ? { 'aria-hidden': true }
@@ -36,6 +38,8 @@ export const Dots = ({ count, position, value, label, theme, onValueChange, styl
           tabIndex={-1}
           focusRing={false}
           ripple={false}
+          hover={false}
+          pressFeel={DOT_FEEL}
           disabled={!onValueChange}
           onPress={() => onValueChange?.(i)}
           style={[styles.dotSlot, sheet.slot, !onValueChange && styles.undimmed]}
@@ -44,7 +48,7 @@ export const Dots = ({ count, position, value, label, theme, onValueChange, styl
           <View style={sheet.dot} />
         </Touchable>
       ))}
-      <AnimatedView pointerEvents="none" style={[styles.activeDot, sheet.activeDot, slide]} />
+      <FeelView pointerEvents="none" style={[styles.activeDot, sheet.activeDot, slide]} />
     </View>
   );
 };

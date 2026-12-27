@@ -1,11 +1,12 @@
 import { useCallback, useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
-import { AnimatedView, View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { FeelView } from '@/core/animation/feel';
+import { View } from '@/core/primitives/View';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
-import { CALENDAR_DESIGN, CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT } from './calendar.constants';
-import { themed } from './calendar.styles';
+import { CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT, WEEKDAY_FORMAT } from './calendar.constants';
+import { styles, themed } from './calendar.styles';
 import type { CalendarProps } from './calendar.types';
 import {
   getAnchorMonth,
@@ -23,6 +24,7 @@ import { CalendarHeader } from './components/CalendarHeader';
 import { DayGrid } from './components/DayGrid';
 import { QuickGrid } from './components/QuickGrid';
 import { RangePresets } from './components/RangePresets';
+import { WeekdayRow } from './components/WeekdayRow';
 import { useCalendarSelection } from './hooks/useCalendarSelection';
 import { useMonthNavigation } from './hooks/useMonthNavigation';
 
@@ -49,11 +51,10 @@ export const Calendar = (props: CalendarProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const weekdayFormat = weekdayFormatProp ?? CALENDAR_DESIGN[theme.design].weekdayFormat;
+  const theme = useTheme(themeProp);
+  const weekdayFormat = weekdayFormatProp ?? WEEKDAY_FORMAT.short;
   const firstDayOfWeek = props.firstDayOfWeek ?? getFirstDayOfWeek(locale);
   const today = useMemo(() => new Date(), []);
 
@@ -69,7 +70,7 @@ export const Calendar = (props: CalendarProps) => {
     minDate,
     maxDate,
     onMonthChange,
-    animationDuration: theme.animation.duration,
+    spring: theme.motion.springs.snap,
   });
   const { month, view } = nav;
 
@@ -93,7 +94,7 @@ export const Calendar = (props: CalendarProps) => {
   const quickGridHeight = getQuickGridHeight(dayHeight, fixedWeeks, showWeekdays);
 
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View style={[themed(theme).container, style, slots?.container]} {...ARROW_FOCUS} testID={testID}>
         {range?.presets?.length ? (
           <RangePresets
@@ -102,7 +103,7 @@ export const Calendar = (props: CalendarProps) => {
             rules={range}
             isDisabled={isDisabled}
             onSelect={selectRange}
-            theme={themeOverride}
+            theme={themeProp}
             listProps={range.presetsProps}
           />
         ) : null}
@@ -120,6 +121,7 @@ export const Calendar = (props: CalendarProps) => {
         />
         {view === CALENDAR_VIEW.months && (
           <QuickGrid
+            label={getHeaderLabel(view, month, title)}
             cells={getMonthCells(month, getMonthNames(locale, 'short'), minDate, maxDate)}
             height={quickGridHeight}
             onSelect={nav.pickMonth}
@@ -129,6 +131,7 @@ export const Calendar = (props: CalendarProps) => {
         )}
         {view === CALENDAR_VIEW.years && (
           <QuickGrid
+            label={getHeaderLabel(view, month, title)}
             cells={getYearCells(month, getYearBounds(today, yearRange, minDate, maxDate))}
             height={quickGridHeight}
             onSelect={nav.pickYear}
@@ -137,21 +140,28 @@ export const Calendar = (props: CalendarProps) => {
           />
         )}
         {view === CALENDAR_VIEW.days && (
-          <AnimatedView style={nav.slideStyle} {...(enableSwipe ? nav.panHandlers : {})}>
-            <DayGrid
-              weeks={weeks}
-              weekdays={weekdays}
-              showWeekdays={showWeekdays}
-              showOutsideDays={showOutsideDays}
-              hasRangeEnd={hasRangeEnd(selection)}
-              dayHeight={dayHeight}
-              locale={locale}
-              renderDay={renderDay}
-              onDayPress={select}
-              theme={theme}
-              slots={slots}
-            />
-          </AnimatedView>
+          <View style={enableSwipe && styles.turnable} {...(enableSwipe ? nav.panHandlers : {})}>
+            {/* Still while the days turn: the names are the same in every month. */}
+            {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
+            <FeelView style={nav.slideStyle}>
+              <DayGrid
+                label={title}
+                multiple={selection.mode !== CALENDAR_MODE.single}
+                minDate={minDate}
+                maxDate={maxDate}
+                onShowDate={nav.goToDate}
+                weeks={weeks}
+                showOutsideDays={showOutsideDays}
+                hasRangeEnd={hasRangeEnd(selection)}
+                dayHeight={dayHeight}
+                locale={locale}
+                renderDay={renderDay}
+                onDayPress={select}
+                theme={theme}
+                slots={slots}
+              />
+            </FeelView>
+          </View>
         )}
       </View>
     </ThemeScope>

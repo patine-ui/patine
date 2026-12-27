@@ -5,6 +5,9 @@ import type { AccordionContextValue, AccordionItemContextValue } from './accordi
 export const AccordionContext = createContext<AccordionContextValue | null>(null);
 export const AccordionItemContext = createContext<AccordionItemContextValue | null>(null);
 
+/** The section with nothing under it to be separated from. */
+export const LastItemContext = createContext(false);
+
 export const useAccordion = () => {
   const ctx = useContext(AccordionContext);
   if (!ctx) throw new Error('AccordionItem must be rendered inside an Accordion.');

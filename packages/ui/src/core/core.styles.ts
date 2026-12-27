@@ -1,7 +1,11 @@
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, type ViewStyle } from 'react-native';
 
 import { DISABLED_OPACITY, FOCUS_RING } from '@/core/a11y/a11y.constants';
+import { IS_WEB } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
+
+/** What a button needs above and below it to rise and to draw its focus ring. */
+const RISE_ROOM = 6;
 
 /** Common static styles: a style goes here once three or more folders use it. */
 export const cs = StyleSheet.create({
@@ -17,8 +21,18 @@ export const cs = StyleSheet.create({
   wrap: { flexWrap: 'wrap' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   clip: { overflow: 'hidden' },
+  /** A row of buttons that scrolls sideways clips above and below: `riseRow` on the scroll view and `riseRoom` on its content leave room for a button that rises, and take none on the page. */
+  riseRow: { marginVertical: -RISE_ROOM },
+  riseRoom: { paddingVertical: RISE_ROOM },
+  /**
+   * For drawings placed by the point (a QR code, a clock face, ink), which aren't mirrored right to left: everything inside
+   * lays out from the left. React Native Web spells CSS `direction` as `writingDirection`.
+   */
+  ltr: (IS_WEB ? { writingDirection: 'ltr' } : { direction: 'ltr' }) as Pick<ViewStyle, 'direction'>,
   /** Drops the browser's focus ring; inputs show focus with a theme-colored border instead. */
   noOutline: Platform.select({ web: { outlineStyle: 'solid', outlineWidth: 0 }, default: {} }),
+  /** What a mouse can pick up and drag. */
+  grab: Platform.select({ web: { cursor: 'grab' } as object, default: {} }),
   disabled: { opacity: DISABLED_OPACITY },
   /** The focus ring drawn inside the control, for controls in a container that clips. */
   insetRing: { outlineOffset: -FOCUS_RING.width },
@@ -38,7 +52,7 @@ export const commonStyles = createStyles((t) => ({
 
 /**
  * Text aligned to the start of the line on the web, by `useDirection()`: React Native Web renders Text with dir="auto", so
- * each label would otherwise align by its own script (Hebrew right, English left). Native already aligns to the start.
+ * each label would otherwise align by its own script (Arabic right, English left). Native already aligns to the start.
  */
 export const startAlign = StyleSheet.create({
   ltr: Platform.select({ web: { textAlign: 'left' }, default: {} }),

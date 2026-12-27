@@ -1,6 +1,7 @@
-import type { Animated } from 'react-native';
+import { createElement } from 'react';
+import { Animated } from 'react-native';
 
-import { renderHook } from '@testing-library/react-native';
+import { render, renderHook } from '@testing-library/react-native';
 
 import * as utils from '@/core/animation/animation.utils';
 import { useAnimatedTo } from './useAnimatedTo';
@@ -25,4 +26,18 @@ describe('useAnimatedTo', () => {
     expect(timing).toHaveBeenCalledTimes(calls);
     expect(currentValue(result.current)).toBe(20);
   });
+});
+
+const Mark = ({ on }: { on: boolean }) => {
+  const opacity = useAnimatedTo(on ? 1 : 0, { duration: 100, native: true });
+  return on ? null : createElement(Animated.View, { style: { opacity } });
+};
+
+it('runs nothing at rest, and survives losing its view in the commit that moves it', async () => {
+  const spy = jest.spyOn(Animated, 'timing');
+  const { rerender } = await render(createElement(Mark, { on: false }));
+  expect(spy).not.toHaveBeenCalled();
+  await rerender(createElement(Mark, { on: true }));
+  expect(spy).toHaveBeenCalledTimes(1);
+  spy.mockRestore();
 });

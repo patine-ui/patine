@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { Button } from '@/actions/button/Button';
 import { Steps } from './Steps';
 
 const STEPS = [{ title: 'Cart' }, { title: 'Shipping' }, { title: 'Payment' }];
@@ -32,6 +33,20 @@ describe('Steps', () => {
     expect(screen.queryByRole('button', { name: 'Step 1 of 3: Cart, completed' })).toBeNull();
     expect(screen.getByLabelText('Step 1 of 3: Cart, completed')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Step 2 of 3: Shipping, completed' })).toBeTruthy();
+  });
+
+  it('holds content under a step, beside its button and not inside it', async () => {
+    const onValueChange = jest.fn();
+    const onCopy = jest.fn();
+    const steps = [{ title: 'Install', content: <Button onPress={onCopy}>Copy</Button> }, { title: 'Import' }];
+    const { rerender } = await render(<Steps steps={steps} value={1} onValueChange={onValueChange} orientation="vertical" />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Copy' }));
+    expect(onCopy).toHaveBeenCalledTimes(1);
+    expect(onValueChange).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Step 1 of 2: Install, completed' }));
+    expect(onValueChange).toHaveBeenCalledWith(0);
+    await rerender(<Steps steps={steps} value={0} />);
+    expect(screen.queryByText('Copy')).toBeNull();
   });
 
   it('shows a progress bar with the step in the progress variant', async () => {

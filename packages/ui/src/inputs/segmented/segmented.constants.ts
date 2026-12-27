@@ -1,7 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
-import type { Design } from '@/core/theme/theme.types';
-import type { ChoiceArrowSide, ChoiceIconPosition, ListDesign } from './segmented.types';
+import type { ChoiceArrowSide, ChoiceIconPosition } from './segmented.types';
 
 export const CHOICE_VARIANT = {
   segmented: 'segmented',
@@ -24,20 +23,13 @@ export const ICON_POSITION_DIRECTION: Record<ChoiceIconPosition, ViewStyle['flex
 };
 
 export const CHIP_HEIGHT = 34;
-export const SEGMENT_HEIGHT = 30;
+export const SEGMENT_HEIGHT = 34;
 /** Space between the segmented track's edge and its items. */
 export const TRACK_PADDING = 3;
 export const SEGMENT_GAP = 2;
+/** How strong a label that isn't chosen is, before a mouse brings it up. */
+export const LABEL_REST = 0.7;
 export const DISABLED_ITEM_OPACITY = 0.45;
-
-/** Material outlines the segments and chips and marks the chosen one with a check; iOS and the web slide a raised thumb. */
-export const LIST_DESIGN: Record<Design, ListDesign> = {
-  brand: { outlined: false },
-  ios: { outlined: false },
-  material: { outlined: true },
-  web: { outlined: false },
-};
-export const OUTLINED_SEGMENT_HEIGHT = 40;
 
 /** Physical sides, like scroll offsets: the left arrow always scrolls toward x = 0. */
 export const SCROLL_ARROW_SIDE = {

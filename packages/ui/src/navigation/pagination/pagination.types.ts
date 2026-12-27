@@ -1,8 +1,10 @@
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { ButtonVariant } from '@/actions/button/button.types';
-import type { ThemableProps } from '@/core/core.types';
+import type { SlotStyles, ThemableProps } from '@/core/core.types';
 import type { PaginationLabels } from '@/core/theme/labels.types';
+import type { Theme } from '@/core/theme/theme.types';
+
+export type PaginationSlot = 'page' | 'pageLabel' | 'marker' | 'status';
 
 export interface PaginationProps extends Omit<ViewProps, 'children'>, ThemableProps {
   /** How many pages there are */
@@ -27,18 +29,33 @@ export interface PaginationProps extends Omit<ViewProps, 'children'>, ThemablePr
   labels?: Partial<PaginationLabels>;
   /** The outer view, for layout */
   style?: StyleProp<ViewStyle>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<PaginationSlot>;
+}
+
+export interface PaginationLook {
+  /** A page's height, and its width while the number fits */
+  side: number;
+  /** The room a digit takes, and the space around the number */
+  digit: number;
+  padding: number;
+  radius: keyof Theme['radius'];
+  /** What slides behind the current page, and that page's number */
+  marker: keyof Theme['colors'];
+  current: keyof Theme['colors'];
+}
+
+/** The grid the pages stand in: every place the same size, so the marker's is known without measuring each. */
+export interface PageGrid {
+  /** The pages' own width, once laid out */
+  room: number;
+  width: number;
+  height: number;
+  gap: number;
+  rtl: boolean;
 }
 
 /** A page number, or a gap of pages left out. */
 export type PageItem = number | 'start-ellipsis' | 'end-ellipsis';
-
-export interface PaginationDesign {
-  /** The current page's button */
-  current: ButtonVariant;
-  /** The other pages' and the arrows' buttons */
-  other: ButtonVariant;
-  /** Round page buttons, as Material draws them */
-  round: boolean;
-}
 
 export type { PaginationLabels } from '@/core/theme/labels.types';

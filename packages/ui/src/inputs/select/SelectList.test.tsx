@@ -1,40 +1,62 @@
-import { StyleSheet, Text } from 'react-native';
+import type React from 'react';
+import { AccessibilityInfo, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
-import { lightTheme } from '@/core';
+import { lightTheme, PatineProvider } from '@/core';
 import { SelectList } from './SelectList';
 import type { SelectOption } from './select.types';
 
 const countries: SelectOption<string>[] = [
-  { label: 'Israel', value: 'IL', group: 'Middle East', keywords: ['ישראל'] },
+  { label: 'Egypt', value: 'EG', group: 'Middle East', keywords: ['مصر'] },
   { label: 'Jordan', value: 'JO', group: 'Middle East' },
   { label: 'France', value: 'FR', group: 'Europe', description: 'République française' },
   { label: 'Spain', value: 'ES', group: 'Europe', disabled: true },
 ];
+// The tick is drawn with views; this one can be counted.
+jest.mock('@/core/components/CheckMark', () => {
+  const { Text } = require('react-native');
+  return { CheckMark: ({ on }: { on: boolean }) => (on ? <Text>✓</Text> : null) };
+});
+
 const tags: SelectOption<string>[] = ['React', 'TypeScript', 'Expo'].map((label) => ({
   label,
   value: label.toLowerCase(),
 }));
 
+// What a ScrollView tells the lists inside it; Jest's own ScrollView doesn't.
+const Page = (ScrollView as unknown as { Context: React.Context<unknown> }).Context;
+
 describe('SelectList', () => {
+  it('with a height of its own, sits in a page that scrolls without a warning', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await render(
+      <Page.Provider value={{ horizontal: false }}>
+        <SelectList options={countries} listHeight={200} />
+      </Page.Provider>
+    );
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it('renders group headers and descriptions', async () => {
     await render(<SelectList options={countries} />);
     expect(screen.getByText('Middle East')).toBeTruthy();
     expect(screen.getByText('République française')).toBeTruthy();
   });
 
-  it('marks single choices with radios in the Material design', async () => {
-    await render(<SelectList options={tags} value="react" design="material" />);
-    expect(screen.getAllByRole('radio')).toHaveLength(3);
-    expect(screen.getByRole('radio', { name: 'React' }).props.accessibilityState).toMatchObject({ checked: true });
-    expect(screen.getByRole('radio', { name: 'Expo' }).props.accessibilityState).toMatchObject({ checked: false });
+  it('marks the single choice as selected, with a tick', async () => {
+    await render(<SelectList options={tags} value="react" />);
+    expect(screen.getByRole('button', { name: 'React' }).props.accessibilityState).toMatchObject({ selected: true });
+    expect(screen.getByRole('button', { name: 'Expo' }).props.accessibilityState).toMatchObject({ selected: false });
+    expect(screen.getByRole('button', { name: 'React' })).toHaveTextContent('React✓');
+    expect(screen.getByRole('button', { name: 'Expo' })).toHaveTextContent('Expo');
   });
 
   it('selects one option', async () => {
     const onValueChange = jest.fn();
-    await render(<SelectList options={countries} value="IL" onValueChange={onValueChange} />);
-    expect(screen.getByLabelText('Israel').props.accessibilityState).toMatchObject({ selected: true });
+    await render(<SelectList options={countries} value="EG" onValueChange={onValueChange} />);
+    expect(screen.getByLabelText('Egypt').props.accessibilityState).toMatchObject({ selected: true });
     await fireEvent.press(screen.getByLabelText('France'));
     expect(onValueChange).toHaveBeenCalledWith('FR', countries[2]);
   });
@@ -140,8 +162,8 @@ describe('SelectList', () => {
 
   it('filters by search and shows the empty text', async () => {
     await render(<SelectList options={countries} searchable emptyText="Nothing here" />);
-    await fireEvent.changeText(screen.getByLabelText('Search'), 'ישראל');
-    expect(screen.getByText('Israel')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Search'), 'مصر');
+    expect(screen.getByText('Egypt')).toBeTruthy();
     expect(screen.queryByText('France')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Search'), 'zzz');
     expect(screen.getByText('Nothing here')).toBeTruthy();
@@ -274,11 +296,33 @@ describe('SelectList', () => {
         expect(screen.queryByText('Type a city')).toBeNull();
       });
 
-      it('shows the empty text when the request fails', async () => {
-        await render(<SelectList loadOptions={() => Promise.reject(new Error('offline'))} searchDebounce={0} />);
+      it('says the request failed, reads it out and retries', async () => {
+        const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+        const loadOptions = jest.fn((query: string) => Promise.resolve(cities(query)));
+        loadOptions.mockReturnValueOnce(Promise.reject(new Error('offline')));
+        await render(<SelectList loadOptions={loadOptions} searchDebounce={0} onCreate={jest.fn()} />);
         await type('par');
         await wait(0);
-        expect(screen.getByText('No results')).toBeTruthy();
+        expect(screen.queryByText('No results')).toBeNull();
+        expect(screen.queryByText(/^Add/)).toBeNull();
+        expect(screen.getByText('Couldn’t load results')).toBeTruthy();
+        expect(announce).toHaveBeenCalledWith('Couldn’t load results', expect.anything());
+        await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+        await wait(0);
+        expect(screen.getByLabelText('par City')).toBeTruthy();
+        expect(screen.queryByText('Couldn’t load results')).toBeNull();
+      });
+
+      it('takes the failure’s words from the provider', async () => {
+        await render(
+          <PatineProvider labels={{ loadFailed: 'Échec', retry: 'Réessayer' }}>
+            <SelectList loadOptions={() => Promise.reject(new Error('offline'))} searchDebounce={0} />
+          </PatineProvider>
+        );
+        await type('par');
+        await wait(0);
+        expect(screen.getByText('Échec')).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy();
       });
     });
   });

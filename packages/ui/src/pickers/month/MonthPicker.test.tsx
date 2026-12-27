@@ -8,9 +8,9 @@ describe('MonthPicker', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('scrolls month and year wheels on iOS, and reports the first of the month', async () => {
+  it('scrolls month and year wheels with display="wheel", and reports the first of the month', async () => {
     const onValueChange = jest.fn();
-    await render(<MonthPicker value={oct2026} onValueChange={onValueChange} locale="en-US" loop={false} design="ios" testID="month" />);
+    await render(<MonthPicker value={oct2026} onValueChange={onValueChange} locale="en-US" loop={false} display="wheel" testID="month" />);
     expect(screen.queryByTestId('month-day')).toBeNull();
     expect(screen.getByTestId('month-month').props['aria-valuetext']).toBe('October');
     await fireEvent.scroll(screen.getByTestId('month-month-list'), { nativeEvent: { contentOffset: { y: 2 * 40 } } });
@@ -18,9 +18,9 @@ describe('MonthPicker', () => {
     expect(onValueChange).toHaveBeenCalledWith(new Date(2026, 2, 1));
   });
 
-  it('picks from a grid of months in Material, and jumps through the years from the title', async () => {
+  it('picks from a grid of months by default, and jumps through the years from the title', async () => {
     const onValueChange = jest.fn();
-    await render(<MonthPicker value={oct2026} onValueChange={onValueChange} locale="en-US" design="material" />);
+    await render(<MonthPicker value={oct2026} onValueChange={onValueChange} locale="en-US" />);
     expect(screen.getByRole('button', { name: 'Oct' }).props.accessibilityState).toMatchObject({ selected: true });
     await fireEvent.press(screen.getByLabelText('Next'));
     expect(screen.getByText('2027')).toBeTruthy();
@@ -35,13 +35,7 @@ describe('MonthPicker', () => {
   it('starts uncontrolled on the current month, within min/max', async () => {
     const onValueChange = jest.fn();
     await render(
-      <MonthPicker
-        onValueChange={onValueChange}
-        minDate={new Date(2099, 4, 20)}
-        maxDate={new Date(2099, 11, 1)}
-        locale="en-US"
-        design="web"
-      />
+      <MonthPicker onValueChange={onValueChange} minDate={new Date(2099, 4, 20)} maxDate={new Date(2099, 11, 1)} locale="en-US" />
     );
     expect(screen.getByText('2099')).toBeTruthy();
     expect(screen.getByLabelText('Previous').props.accessibilityState).toMatchObject({ disabled: true });

@@ -1,4 +1,4 @@
-import { formatRating, getFills, isOnStars, ratingAt, stepRating } from './rating.utils';
+import { fitSize, formatRating, getFills, isHugging, isOnStars, ratingAt, stepRating } from './rating.utils';
 
 const stars = {
   size: 30,
@@ -45,6 +45,25 @@ describe('stepRating', () => {
   it('lands on the step grid from a value between steps', () => {
     expect(stepRating(3.3, 1, 1, 5)).toBe(4);
     expect(stepRating(3.3, -1, 1, 5)).toBe(3);
+  });
+});
+
+describe('isHugging', () => {
+  it('is a row as wide as its stars, give or take the rounding', () => {
+    expect(isHugging(176, { size: 32, gap: 4, max: 5 })).toBe(true);
+    expect(isHugging(305.6, { size: 27, gap: 4, max: 10 })).toBe(true);
+    expect(isHugging(306, { size: 32, gap: 4, max: 10 })).toBe(false);
+  });
+});
+
+describe('fitSize', () => {
+  it('keeps the size asked for where there is room, and before the row is measured', () => {
+    expect(fitSize(32, { gap: 4, max: 5 }, 306)).toBe(32);
+    expect(fitSize(32, { gap: 4, max: 10 }, 0)).toBe(32);
+  });
+
+  it('draws smaller where they would run off', () => {
+    expect(fitSize(32, { gap: 4, max: 10 }, 306)).toBe(27);
   });
 });
 

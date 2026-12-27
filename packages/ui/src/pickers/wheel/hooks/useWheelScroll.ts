@@ -1,12 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { FlatList, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 
 import { animatedEvent } from '@/core/animation/animated';
 import { USE_NATIVE_DRIVER } from '@/core/animation/animation.constants';
+import type { ScrollElement } from '@/core/animation/animation.types';
 import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
-import { SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+import { useScrollDrag } from '@/core/animation/hooks/useScrollDrag';
+import { IS_WEB } from '@/core/core.constants';
+import { giveFeedback, giveTick } from '@/core/feedback/feedback';
+import { clamp } from '@/core/utils/track.utils';
+import { createActiveRow } from '@/pickers/wheel/activeRow';
+import { FLING_MS, SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
-import { alignToLap, firstEnabled, getLoopLayout, getSettleResult, offsetToIndex, wrapIndex } from '@/pickers/wheel/wheel.utils';
+import {
+  alignToLap,
+  firstEnabled,
+  getLoopLayout,
+  getSettleResult,
+  offsetToIndex,
+  stepEnabled,
+  wrapIndex,
+} from '@/pickers/wheel/wheel.utils';
 
 interface UseWheelScrollParams<T> {
   items: WheelItem<T>[];
@@ -18,11 +33,14 @@ interface UseWheelScrollParams<T> {
   onValueChange?: (value: T, index: number) => void;
   onValueChanging?: (value: T, index: number) => void;
   onDragStart?: () => void;
+  /** Each row that passes under the band */
+  onTick?: () => void;
+  scrollEnabled: boolean;
 }
 
 /**
  * Drives a snapping wheel list. The scroll position lives in a ref so scroll events never re-render;
- * only the row under the band (`active`) is state. A loop wheel renders several copies and silently
+ * only the row under the band is, and the rows listen to `activeRow` themselves, so a tick doesn't draw the list again. A loop wheel renders several copies and silently
  * jumps back to the middle copy once it settles near an edge.
  */
 export const useWheelScroll = <T>({
@@ -35,6 +53,8 @@ export const useWheelScroll = <T>({
   onValueChange,
   onValueChanging,
   onDragStart,
+  onTick,
+  scrollEnabled,
 }: UseWheelScrollParams<T>) => {
   const count = items.length;
   const layout = getLoopLayout(count, loop);
@@ -49,7 +69,9 @@ export const useWheelScroll = <T>({
 
   const listRef = useRef<FlatList<number>>(null);
   const scrollY = useAnimatedValue(initialDataIndex * h);
-  const [active, setActive] = useState(initialDataIndex);
+  const [activeRow] = useState(() => createActiveRow(initialDataIndex));
+  const active = useSyncExternalStore(activeRow.subscribe, activeRow.get, activeRow.get);
+  const setActive = activeRow.set;
   const st = useRef({
     tick: initialDataIndex,
     committed: initialDataIndex % Math.max(count, 1),
@@ -60,14 +82,39 @@ export const useWheelScroll = <T>({
     mounted: false,
     // Where an animated scroll is going, so a second key press steps on from there rather than from the row passing by.
     heading: null as number | null,
+    // Placed, or on its way to a value the app set: nobody's hand is on it, so it makes no sound.
+    byCode: true,
   }).current;
 
-  const callbacks = useRef({ onValueChange, onValueChanging, onDragStart });
-  callbacks.current = { onValueChange, onValueChanging, onDragStart };
+  const callbacks = useRef({ onValueChange, onValueChanging, onDragStart, onTick });
+  callbacks.current = { onValueChange, onValueChanging, onDragStart, onTick };
+
+  const reduced = useReducedMotion();
+
+  // On the web the mouse drags it and lets go at speed, as a finger does, and every step there springs.
+  const drag = useScrollDrag({
+    enabled: IS_WEB,
+    draggable: scrollEnabled && count > 1,
+    horizontal: false,
+    getElement: () => listRef.current?.getScrollableNode() as ScrollElement | null | undefined,
+    onRelease: (offset, speed) => {
+      const target = firstEnabled(items, wrapIndex(offsetToIndex(offset + speed * FLING_MS, h, layout.total), Math.max(count, 1)));
+      const dataIndex = alignToLap(offsetToIndex(offset + speed * FLING_MS, h, layout.total), target, count, loop);
+      st.heading = dataIndex;
+      st.byCode = false;
+      return dataIndex * h;
+    },
+  });
 
   const scrollToData = useCallback(
     (dataIndex: number, animated: boolean) => {
-      listRef.current?.scrollToOffset({ offset: dataIndex * h, animated });
+      if (animated) st.byCode = false;
+      if (IS_WEB && animated && !reduced) drag.glideTo(dataIndex * h);
+      else {
+        // A glide still landing would pull the jump back.
+        drag.stop();
+        listRef.current?.scrollToOffset({ offset: dataIndex * h, animated: animated && !reduced });
+      }
       st.heading = animated ? dataIndex : null;
       if (!animated) {
         st.y = dataIndex * h;
@@ -75,7 +122,7 @@ export const useWheelScroll = <T>({
         setActive(dataIndex);
       }
     },
-    [h, st]
+    [drag, h, reduced, setActive, st]
   );
 
   const scrollToLogical = useCallback(
@@ -84,20 +131,24 @@ export const useWheelScroll = <T>({
   );
 
   const settle = useCallback(() => {
-    if (count === 0 || st.dragging || st.momentum) return;
+    if (count === 0 || st.dragging || st.momentum || drag.isHeld()) return;
+    // A busy page can stall the browser's smooth scroll long enough to look settled on a row it was only passing.
+    if (st.heading !== null && st.tick !== st.heading) scrollToData(clamp(st.heading, 0, layout.total - 1), false);
     const result = getSettleResult({ y: st.y, itemHeight: h, items, committed: st.committed, loop, layout });
     if (result.kind === SETTLE_KIND.snap) {
       scrollToData(result.dataIndex, true);
       return;
     }
     st.heading = null;
+    st.byCode = false;
     if (result.changed) {
+      giveFeedback('detent', { volume: 0.7 });
       st.committed = result.logicalIndex;
       const item = items[result.logicalIndex];
       if (item) callbacks.current.onValueChange?.(item.value, result.logicalIndex);
     }
     if (result.recenterTo !== null) scrollToData(result.recenterTo, false);
-  }, [count, h, items, layout, loop, scrollToData, st]);
+  }, [count, drag, h, items, layout, loop, scrollToData, st]);
 
   const scheduleSettle = useCallback(
     (delay: number) => {
@@ -125,14 +176,17 @@ export const useWheelScroll = <T>({
           if (dataIndex !== st.tick) {
             st.tick = dataIndex;
             setActive(dataIndex);
+            callbacks.current.onTick?.();
             const logicalIndex = wrapIndex(dataIndex, count);
+            // Higher the further along, as a dial; a wheel that goes round has no end to climb to.
+            if (!st.byCode || drag.isHeld()) giveTick(loop ? undefined : logicalIndex / Math.max(1, count - 1));
             const item = items[logicalIndex];
             if (item && !item.disabled) callbacks.current.onValueChanging?.(item.value, logicalIndex);
           }
           scheduleSettle(USE_NATIVE_DRIVER ? SETTLE_DELAY.scrollNative : SETTLE_DELAY.scrollWeb);
         },
       }),
-    [count, h, items, layout.total, scheduleSettle, scrollY, st]
+    [count, drag, h, items, layout.total, loop, scheduleSettle, scrollY, setActive, st]
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new value or new items should move the wheel, not a re-render mid-drag.
@@ -145,6 +199,7 @@ export const useWheelScroll = <T>({
     }
     st.committed = logicalIndex;
     scrollToLogical(logicalIndex, st.mounted);
+    st.byCode = true;
   }, [value, items]);
 
   // contentOffset is not honoured on every platform, so position once the list has a size.
@@ -156,21 +211,31 @@ export const useWheelScroll = <T>({
 
   const move = useCallback(
     (delta: number) => {
-      const target = (st.heading ?? st.tick) + delta;
-      if (!loop && (target < 0 || target >= count)) return;
+      const from = st.heading ?? st.tick;
+      const target = stepEnabled(items, from, delta, loop);
+      if (target === from) return;
       scrollToData(target, true);
     },
-    [count, loop, scrollToData, st]
+    [items, loop, scrollToData, st]
   );
 
+  const toLogical = useCallback((dataIndex: number) => wrapIndex(dataIndex, count), [count]);
+
   const data = useMemo(() => Array.from({ length: layout.total }, (_, i) => i), [layout.total]);
+
+  const takeOver = useCallback(() => {
+    st.heading = null;
+    st.byCode = false;
+  }, [st]);
 
   const scrollHandlers = useMemo(
     () => ({
       onScroll,
+      // The web has no drag events: a mouse wheel or a finger takes over from an animated scroll here.
+      ...(IS_WEB && { onWheel: takeOver, onTouchStart: takeOver }),
       onScrollBeginDrag: () => {
         st.dragging = true;
-        st.heading = null;
+        takeOver();
         callbacks.current.onDragStart?.();
       },
       onScrollEndDrag: () => {
@@ -185,7 +250,7 @@ export const useWheelScroll = <T>({
         scheduleSettle(SETTLE_DELAY.momentumEnd);
       },
     }),
-    [onScroll, scheduleSettle, st]
+    [onScroll, scheduleSettle, st, takeOver]
   );
 
   return {
@@ -195,7 +260,8 @@ export const useWheelScroll = <T>({
     active,
     activeItem: items[wrapIndex(active, Math.max(count, 1))],
     initialDataIndex,
-    toLogical: (dataIndex: number) => wrapIndex(dataIndex, count),
+    activeRow,
+    toLogical,
     scrollToData,
     scrollToLogical,
     move,

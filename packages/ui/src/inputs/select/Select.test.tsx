@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { type HostInstance, Text } from 'react-native';
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -217,4 +217,11 @@ describe('Select', () => {
       expect(onValueChange).not.toHaveBeenCalled();
     });
   });
+});
+
+it('hands its ref to the field’s button, so a form can focus it', async () => {
+  const ref = React.createRef<HostInstance>();
+  await render(<Select ref={ref} label="Stack" options={options} />);
+  expect(ref.current).toBeTruthy();
+  expect((ref.current as unknown as { props: object }).props).toMatchObject({ accessibilityLabel: 'Stack' });
 });

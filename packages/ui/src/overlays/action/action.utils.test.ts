@@ -1,4 +1,4 @@
-import { getMenuAnchor, groupActions } from './action.utils';
+import { getLevel, getMenuAnchor, groupActions } from './action.utils';
 
 const trigger = (x: number) => ({
   x,
@@ -24,5 +24,14 @@ describe('groupActions', () => {
   it('gathers each group at its first appearance and leaves ungrouped actions in place', () => {
     const actions = [{ label: 'a', group: 'x' }, { label: 'b' }, { label: 'c', group: 'y' }, { label: 'd', group: 'x' }];
     expect(groupActions(actions).map((a) => a.label)).toEqual(['a', 'd', 'b', 'c']);
+  });
+});
+
+describe('getLevel', () => {
+  it('follows the labels pressed so far', () => {
+    const actions = [{ label: 'Rename' }, { label: 'Move', actions: [{ label: 'Archive', actions: [{ label: '2026' }] }] }];
+    expect(getLevel(actions, []).map((a) => a.label)).toEqual(['Rename', 'Move']);
+    expect(getLevel(actions, ['Move', 'Archive']).map((a) => a.label)).toEqual(['2026']);
+    expect(getLevel(actions, ['Gone'])).toEqual([]);
   });
 });

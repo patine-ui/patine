@@ -1,12 +1,11 @@
-import { lightTheme } from '@/core/theme/theme.constants';
-import { TOAST_DESIGN, TOAST_TYPE } from './toast.constants';
+import { TOAST_TYPE } from './toast.constants';
 import type { ToastData } from './toast.types';
 import {
   dismissToast,
   getDefaultPosition,
   getToastAnnouncement,
-  getToastColors,
   getToastDuration,
+  getToasterPadding,
   getToasts,
   isPersistent,
   subscribeToasts,
@@ -120,14 +119,13 @@ describe('toast utils', () => {
     expect(getDefaultPosition('android')).toBe('bottom');
     expect(getDefaultPosition('web')).toBe('bottom');
   });
+});
 
-  it('draws Material on the inverse surface', () => {
-    const material = getToastColors(lightTheme, TOAST_DESIGN.material, TOAST_TYPE.error);
-    expect(material).toMatchObject({
-      background: lightTheme.colors.text,
-      text: lightTheme.colors.background,
-      accent: lightTheme.colors.danger,
-    });
-    expect(getToastColors(lightTheme, TOAST_DESIGN.brand, TOAST_TYPE.default).background).toBe(lightTheme.colors.background);
+describe('getToasterPadding', () => {
+  it('adds each inset to its own side, also right to left on iOS and Android', () => {
+    const insets = { top: 1, left: 40, right: 5 };
+    expect(getToasterPadding(insets, 10, false)).toEqual({ paddingTop: 11, paddingBottom: 10, paddingLeft: 50, paddingRight: 15 });
+    // React Native swaps left and right there, so the right inset goes on the start.
+    expect(getToasterPadding(insets, 10, true)).toEqual({ paddingTop: 11, paddingBottom: 10, paddingStart: 15, paddingEnd: 50 });
   });
 });

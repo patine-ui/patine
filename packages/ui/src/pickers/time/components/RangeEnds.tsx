@@ -1,21 +1,27 @@
-import { Fragment } from 'react';
-
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import { useRovingGroup, useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
+import { ChevronMark } from '@/core/components/ChevronMark';
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { useLabels } from '@/core/theme/ThemeProvider';
-import { InlinePanel } from '@/overlays/sheet/components/InlinePanel';
-import { RANGE_ENDS_DESIGN, RANGE_ENDS_LAYOUT, TIME_RANGE_ARROW } from '@/pickers/time/time.constants';
+import { CELL_FEEL } from '@/pickers/time/time.constants';
 import { styles, themed } from '@/pickers/time/time.styles';
 import type { RangeEndsProps } from '@/pickers/time/time.types';
 
 type RangeEndItem = RangeEndsProps['items'][number];
 
-/** Start and End as each platform shows them: Calendar's rows on iOS, large time boxes on Material, side-by-side cards on the web. */
+/** Start and End as large time boxes side by side, labeled above. */
 export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPicker, testID }: RangeEndsProps) => {
   const words = useLabels();
-  const layout = RANGE_ENDS_DESIGN[theme.design];
+  const [start, end] = items;
+  const roving = useRovingGroup(active, (next) => onSelect(next === end.end ? end.end : start.end));
+  const startStop = useRovingItem(roving, start.end, false, ROVING_AXIS.horizontal);
+  const endStop = useRovingItem(roving, end.end, false, ROVING_AXIS.horizontal);
   const radio = (item: RangeEndItem) => ({
+    ref: (item === start ? startStop : endStop).ref,
+    ...(item === start ? startStop : endStop).itemProps,
     onPress: () => onSelect(item.end),
     role: 'radio' as const,
     'aria-label': `${item.label} ${item.time}`,
@@ -23,47 +29,29 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
     testID: testID && `${testID}-${item.end}`,
   });
 
-  if (layout === RANGE_ENDS_LAYOUT.rows) {
-    return (
-      <View role="radiogroup" aria-label={words.time.range} testID={testID}>
-        {items.map((item, index) => (
-          <Fragment key={item.end}>
-            {index > 0 ? <View style={[styles.rangeSeparator, themed(theme).separator]} /> : null}
-            <Touchable theme={theme} {...radio(item)} style={styles.rangeRow}>
-              <Text theme={theme}>{item.label}</Text>
-              <View style={[styles.rangePill, themed(theme).pill]}>
-                <Text theme={theme} color={item.end === active ? 'primary' : 'text'}>
-                  {item.time}
-                </Text>
-              </View>
-            </Touchable>
-            <InlinePanel visible={item.end === active} theme={theme}>
-              {renderPicker(item.end)}
-            </InlinePanel>
-          </Fragment>
-        ))}
-      </View>
-    );
-  }
-
-  const web = layout === RANGE_ENDS_LAYOUT.cards;
   const box = (item: RangeEndItem) => {
     const on = item.end === active;
-    const label = (
-      <Text theme={theme} size="xs" weight="medium" color={on ? 'primary' : 'textSecondary'}>
-        {item.label}
-      </Text>
-    );
     return (
-      <View style={themed(theme).gapXs}>
-        {web ? null : label}
+      <View style={[cs.shrink, themed(theme).gapXs]}>
+        <Text theme={theme} size="xs" weight="medium" color={on ? 'primaryText' : 'textSecondary'}>
+          {item.label}
+        </Text>
         <Touchable
           theme={theme}
+          pressFeel={CELL_FEEL}
           {...radio(item)}
-          style={[styles.rangeBox, web ? [themed(theme).card, on && themed(theme).cardOn] : [themed(theme).box, on && themed(theme).boxOn]]}
+          style={[styles.rangeBox, themed(theme).box, on && themed(theme).boxOn]}
         >
-          {web ? label : null}
-          <Text theme={theme} size={web ? 'md' : 'lg'} weight="medium" color={on && !web ? 'primary' : 'text'}>
+          {/* Large text gets smaller before the two boxes run off a narrow phone. */}
+          <Text
+            theme={theme}
+            size="lg"
+            font="numeric"
+            weight="medium"
+            color={on ? 'primaryText' : 'text'}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
             {item.time}
           </Text>
         </Touchable>
@@ -75,9 +63,7 @@ export const RangeEnds = ({ items, active, onSelect, duration, theme, renderPick
       <View role="radiogroup" aria-label={words.time.range} style={styles.rangeBoxes} testID={testID}>
         {box(items[0])}
         <View style={styles.rangeArrow}>
-          <Text theme={theme} color="textSecondary">
-            {TIME_RANGE_ARROW}
-          </Text>
+          <ChevronMark />
           <Text theme={theme} size="xs" color="textSecondary">
             {duration}
           </Text>

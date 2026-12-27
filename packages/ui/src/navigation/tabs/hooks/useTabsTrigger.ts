@@ -1,55 +1,36 @@
-import { useLayoutEffect, useRef } from 'react';
-import type { HostInstance, LayoutChangeEvent } from 'react-native';
+import { useEffect } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
 
-import { KEY } from '@/core/a11y/a11y.constants';
-import { keyboardProps } from '@/core/a11y/keyboard.utils';
+import { ROVING_AXIS } from '@/core/a11y/a11y.constants';
+import { useRovingItem } from '@/core/a11y/hooks/useRovingFocus';
+import type { RovingItemOwnProps } from '@/core/core.types';
 import { useTabs } from '@/navigation/tabs/TabsContext';
-import { INDICATOR_FIT, TABS_DESIGN, TABS_VARIANT } from '@/navigation/tabs/tabs.constants';
-import type { TabEntry, TabLayout, TabsTriggerState } from '@/navigation/tabs/tabs.types';
-import { indicatorBox, tabIds } from '@/navigation/tabs/tabs.utils';
+import type { TabsTriggerState } from '@/navigation/tabs/tabs.types';
+import { tabIds } from '@/navigation/tabs/tabs.utils';
 
-/** A tab's state, its registration for arrow keys, its ids, and the layout it reports to the indicator. */
-export const useTabsTrigger = (value: string, disabled: boolean): TabsTriggerState => {
+/** A tab's state, its place in the group's keyboard order, its ids, and the layout it reports to the indicator. */
+export const useTabsTrigger = (value: string, disabled: boolean, own: RovingItemOwnProps): TabsTriggerState => {
   const tabs = useTabs();
-  const ref = useRef<HostInstance>(null);
-  const boxes = useRef<{ tab?: TabLayout; content?: TabLayout }>({});
-  const look = TABS_DESIGN[tabs.theme.design];
-  // Material 3 puts the line under the label only; the pill and vertical bars cover the whole tab.
-  const fitContent = tabs.variant === TABS_VARIANT.underline && !tabs.vertical && look.indicatorFit === INDICATOR_FIT.content;
+  const { ref, itemProps } = useRovingItem(
+    tabs.roving,
+    value,
+    disabled,
+    tabs.vertical ? ROVING_AXIS.vertical : ROVING_AXIS.horizontal,
+    own
+  );
 
-  // One entry for the tab's life, kept current, so it keeps its place in the order when it's disabled or renamed.
-  const entry = useRef<TabEntry>({ value, disabled, ref }).current;
-  entry.value = value;
-  entry.disabled = disabled;
-  useLayoutEffect(() => tabs.register(entry), [tabs.register, entry]);
-
-  const report = () => {
-    const { tab, content } = boxes.current;
-    if (!tab || (fitContent && !content)) return;
-    tabs.indicator.onTabLayout(value, indicatorBox(tab, fitContent ? content : undefined));
-  };
-  const [prev, next] = tabs.vertical ? [KEY.up, KEY.down] : [KEY.left, KEY.right];
+  const { indicator, markDisabled } = tabs;
+  useEffect(() => markDisabled(value, disabled));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a tab that goes gives up its place
+  useEffect(() => () => indicator.onItemLayout(value, null), [value]);
 
   return {
     tabs,
     ref,
-    look,
     selected: tabs.value === value,
+    lit: (indicator.near ?? tabs.value) === value,
     ids: tabIds(tabs.baseId, value),
-    onTabLayout: (e: LayoutChangeEvent) => {
-      boxes.current.tab = e.nativeEvent.layout;
-      report();
-    },
-    onContentLayout: (e: LayoutChangeEvent) => {
-      boxes.current.content = e.nativeEvent.layout;
-      report();
-    },
-    // ponytail: left and right don't swap in RTL; read the layout direction if RTL apps need it.
-    keys: keyboardProps({
-      [prev]: () => tabs.move(value, -1),
-      [next]: () => tabs.move(value, 1),
-      [KEY.home]: () => tabs.moveToEdge(false),
-      [KEY.end]: () => tabs.moveToEdge(true),
-    }),
+    onTabLayout: (e: LayoutChangeEvent) => tabs.indicator.onItemLayout(value, e.nativeEvent.layout),
+    itemProps,
   };
 };

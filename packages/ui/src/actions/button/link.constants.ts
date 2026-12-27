@@ -1,38 +1,23 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { FabDesign, LinkDesign } from './link.types';
-
 export const LINK_UNDERLINE = {
   always: 'always',
   hover: 'hover',
   none: 'none',
 } as const;
 
-/** iOS tints links without a line; Material underlines them; brand and the web underline on hover, as shadcn does. */
-export const LINK_DESIGN: Record<Design, LinkDesign> = {
-  brand: { underline: LINK_UNDERLINE.hover, weight: 'medium' },
-  ios: { underline: LINK_UNDERLINE.none, weight: 'regular' },
-  material: { underline: LINK_UNDERLINE.always, weight: 'medium' },
-  web: { underline: LINK_UNDERLINE.hover, weight: 'medium' },
-};
+/** What eases on the web as a link answers a mouse. */
+export const LINK_TRANSITION = 'color, text-decoration-color';
 
-export const EXTERNAL_MARK = ' ↗';
+/** U+FE0E asks for the plain arrow: iOS and Android would draw the emoji, a blue square. */
+export const EXTERNAL_MARK = ' ↗\uFE0E';
 
-/** Material 3's FAB sizes: small 40, regular 56, large 96; the icon grows with it. */
+/** The FAB's sizes; the icon grows with it. */
 export const FAB_SIZE = {
-  sm: { side: 40, radius: 12, icon: 24 },
-  md: { side: 56, radius: 16, icon: 24 },
-  lg: { side: 96, radius: 28, icon: 36 },
+  sm: { side: 40, icon: 24 },
+  md: { side: 56, icon: 24 },
+  lg: { side: 96, icon: 36 },
 } as const;
-
-/** Material 3: a rounded square on the tonal primary container. The others: a primary circle that floats. */
-export const FAB_DESIGN: Record<Design, FabDesign> = {
-  brand: { shape: 'circle', fill: 'primary', onFill: 'onPrimary', shadow: 'lg' },
-  ios: { shape: 'circle', fill: 'primary', onFill: 'onPrimary', shadow: 'lg' },
-  material: { shape: 'rounded', fill: 'primaryMuted', onFill: 'primary', shadow: 'md' },
-  web: { shape: 'circle', fill: 'primary', onFill: 'onPrimary', shadow: 'lg' },
-};
 
 export const DEFAULT_FAB_OFFSET = 16;
 export const COPY_TIMEOUT = 2000;
-export const COPY_GLYPH = '⧉';
-export const COPIED_GLYPH = '✓';
+/** The drawn copy mark: two sheets, one behind the other, in a check's box. */
+export const COPY_MARK = { sheet: 11, offset: 3.5, inset: 1.75, radius: 3, stroke: 1.5 } as const;

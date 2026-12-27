@@ -1,11 +1,11 @@
-import { Children, cloneElement, type ReactElement, type Ref, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Children, cloneElement, type ReactElement, type Ref, useCallback, useId } from 'react';
 import { type HostInstance, useWindowDimensions } from 'react-native';
 
-import { usePresence } from '@/core/animation/hooks/usePresence';
+import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { IS_WEB } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FloatingModal } from '@/overlays/popover/components/FloatingModal';
 import { FloatingPanel } from '@/overlays/popover/components/FloatingPanel';
 import { POPOVER_SIDE } from '@/overlays/popover/popover.constants';
@@ -14,7 +14,8 @@ import { chain, liftToTopLayer, type TopLayerNode } from '@/overlays/popover/pop
 import type { AnchorRect } from '@/overlays/sheet/sheet.types';
 import { toLocalRect } from '@/overlays/sheet/sheet.utils';
 import { useTooltip } from './hooks/useTooltip';
-import { TOOLTIP_DESIGN } from './tooltip.constants';
+import { useTriggerRect } from './hooks/useTriggerRect';
+import { TOOLTIP_LOOK } from './tooltip.constants';
 import { styles, themed } from './tooltip.styles';
 import type { TooltipChildProps, TooltipProps } from './tooltip.types';
 
@@ -34,43 +35,17 @@ export const Tooltip = ({
   delayDuration,
   style,
   theme: themeProp,
-  design,
   testID,
 }: TooltipProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
-  const look = TOOLTIP_DESIGN[theme.design];
+  const theme = useTheme(themeProp);
   const tooltip = useTooltip({ open, defaultOpen, onOpenChange, delayDuration });
-  const { mounted, progress } = usePresence({ visible: tooltip.open, duration: theme.animation.duration });
+  const { mounted, progress } = useSpringPresence({ visible: tooltip.open, spring: theme.motion.springs.snap });
   const windowSize = useWindowDimensions();
   const id = useId();
   const child = Children.only(children) as ReactElement<TooltipChildProps & { ref?: Ref<HostInstance> }>;
   const own = child.props;
   const ours = tooltip.triggerProps;
-  // The trigger itself is measured, not the view around it: a trigger placed on its own (a floating button, absolutely
-  // positioned) leaves that view empty at the parent's edge. The wrapper is the fallback for a child that doesn't pass refs.
-  const wrapper = useRef<HostInstance>(null);
-  const node = useRef<HostInstance | null>(null);
-  const triggerRef = useCallback(
-    (el: HostInstance | null) => {
-      node.current = el;
-      const theirs = own.ref;
-      if (typeof theirs === 'function') theirs(el);
-      else if (theirs) (theirs as { current: HostInstance | null }).current = el;
-    },
-    [own.ref]
-  );
-  const [rect, setRect] = useState<AnchorRect | null>(null);
-  useEffect(() => {
-    if (tooltip.open)
-      (node.current ?? wrapper.current)?.measureInWindow((x, y, width, height) =>
-        setRect({
-          x,
-          y,
-          width,
-          height,
-        })
-      );
-  }, [tooltip.open]);
+  const { wrapper, triggerRef, rect } = useTriggerRect(own.ref, tooltip.open);
   // On the web the bubble goes to the browser's top layer, so no bar or card it's inside can cover or clip it.
   const lift = useCallback((el: HostInstance | null) => {
     liftToTopLayer(el as unknown as TopLayerNode | null);
@@ -98,14 +73,13 @@ export const Tooltip = ({
       area={area}
       side={side}
       align={align}
-      sideOffset={sideOffset ?? look.sideOffset}
+      sideOffset={sideOffset ?? TOOLTIP_LOOK.sideOffset}
       progress={progress}
       ready={ready}
-      arrowColor={look.arrow ? theme.colors[look.background] : undefined}
-      style={[IS_WEB && styles.webFixed, look.raised && [styles.raised, themed(theme).raised], themed(theme).bubble, style]}
+      style={[IS_WEB && styles.webFixed, themed(theme).bubble, style]}
     >
       {typeof content === 'string' || typeof content === 'number' ? (
-        <Text theme={themeOverride} size={look.textSize} color={look.foreground}>
+        <Text theme={themeProp} size={TOOLTIP_LOOK.textSize} color={TOOLTIP_LOOK.foreground}>
           {content}
         </Text>
       ) : (
@@ -116,7 +90,7 @@ export const Tooltip = ({
 
   const screenArea = { x: 0, y: 0, ...windowSize };
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View ref={wrapper} collapsable={false}>
         {trigger}
       </View>

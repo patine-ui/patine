@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { ViewProps } from 'react-native';
 
-import type { ThemableProps, ValueOf } from '@/core/core.types';
+import type { RovingGroup, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { ButtonProps, ButtonSize, ButtonVariant } from './button.types';
 import type { TOGGLE_VARIANT } from './toggle.constants';
@@ -10,7 +10,7 @@ export type ToggleVariant = ValueOf<typeof TOGGLE_VARIANT>;
 
 type ColorKey = keyof Theme['colors'];
 
-export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loading' | 'onPress'> {
+export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loading' | 'status' | 'statusLabels' | 'onPress'> {
   /** Controlled state */
   pressed?: boolean;
   /** Initial state when uncontrolled. Default: false */
@@ -22,12 +22,11 @@ export interface ToggleButtonProps extends Omit<ButtonProps, 'variant' | 'loadin
   onPress?: ButtonProps['onPress'];
 }
 
-/** How a design colors a toggle, as theme color names. */
-export interface ToggleDesign {
-  /** The fill while off; null leaves it clear */
-  offFill: ColorKey | null;
+/** A toggle's colors, as theme color names. */
+export interface ToggleLook {
   onFill: ColorKey;
   onText: ColorKey;
+  offText: ColorKey;
 }
 
 export interface ToggleGroupItemData<T extends string = string> {
@@ -84,6 +83,8 @@ export interface ToggleGroupItemProps extends Omit<ToggleButtonProps, 'pressed' 
 
 export interface ToggleGroupContextValue {
   type: 'single' | 'multiple';
+  /** Its one Tab stop, and the arrow keys that move between the buttons without pressing them */
+  roving: RovingGroup;
   isPressed: (value: string) => boolean;
   toggle: (value: string) => void;
   variant?: ToggleVariant;
@@ -102,11 +103,4 @@ export interface ButtonGroupProps extends ViewProps, ThemableProps {
   size?: ButtonSize;
   /** Default: 'horizontal' */
   orientation?: 'horizontal' | 'vertical';
-}
-
-/** How a design joins a button group: Material 3 leaves a gap and softens inner corners; the others share an edge. */
-export interface ButtonGroupDesign {
-  gap: number;
-  /** The corners where two buttons meet */
-  innerRadius: number;
 }

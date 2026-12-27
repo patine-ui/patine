@@ -8,3 +8,6 @@ export const ACTION_HIT_SLOP = 10;
 export const SEARCH_CLEAR_SPACE = 36;
 /** The clear ✕ button's round box, in points; its hit slop takes the touch area to 44. */
 export const CLEAR_SIZE = 28;
+
+/** Cancel comes in from the end of the search row, as it does on iOS. */
+export const CANCEL_FROM = 16;

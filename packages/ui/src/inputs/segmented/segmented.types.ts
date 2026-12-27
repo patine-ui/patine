@@ -1,8 +1,8 @@
 import type React from 'react';
-import type { Animated, StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { NoInferValue, ValueOf } from '@/core/core.types';
+import type { MarkerLayout, NoInferValue, RovingGroup, ValueOf } from '@/core/core.types';
 import type { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, SCROLL_ARROW_SIDE } from './segmented.constants';
 
 /** What an item's icon can match: its state and its label's color. */
@@ -113,13 +113,6 @@ export interface ItemLayout {
   width: number;
 }
 
-/** The segmented control's sliding thumb: its animated position, whether it has a place yet, and the items' layout callback. */
-export interface SegmentThumb {
-  style: { left: Animated.Value; width: Animated.Value };
-  placed: boolean;
-  onItemLayout: (index: number, layout: ItemLayout) => void;
-}
-
 /** The visible window of a horizontal scroll view over its content. */
 export interface ScrollFrame {
   offset: number;
@@ -127,23 +120,22 @@ export interface ScrollFrame {
   contentWidth: number;
 }
 
-export interface ListDesign {
-  /** Outlined segments and chips, the chosen one filled and checked, instead of a sliding thumb */
-  outlined: boolean;
-}
-
 export interface ListItemProps<T> {
   item: ChoiceItem<T>;
+  roving: RovingGroup;
   selected: boolean;
+  /** Drawn as the chosen one: it is, or the thumb is being slid over it */
+  lit: boolean;
+  /** The thumb is on it and can be slid */
+  grab: boolean;
   /** Any number can be selected, so the item is a checkbox, not a radio */
   multiple: boolean;
-  /** Not the first item, so an outlined segment draws a divider before it */
-  divided: boolean;
   variant: ChoiceVariant;
   iconPosition: ChoiceIconPosition;
   renderItem?: ChoiceListProps<T>['renderItem'];
   onPress: () => void;
-  onLayout: (layout: ItemLayout) => void;
+  onLayout: (layout: MarkerLayout | null) => void;
+  onHover: (over: boolean) => void;
   theme: Theme;
   slots?: SlotStyles<ChoiceSlot>;
   testID?: string;

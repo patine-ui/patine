@@ -5,14 +5,13 @@ import type { Locale, SlotStyles, ThemableProps } from '@/core';
 import type { ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
-import type { MultiWheelSlot, WheelColumn, WheelVariant } from '@/pickers/wheel/wheel.types';
+import type { ClockColumn, MultiWheelSlot, WheelColumn, WheelVariant } from '@/pickers/wheel/wheel.types';
 import type { useClockDial } from './hooks/useClockDial';
-import type { CLOCK_MODE, RANGE_ENDS_LAYOUT, TIME_COLUMN, TIME_DISPLAY, TIME_FORMAT, TIME_RANGE_END } from './time.constants';
+import type { CLOCK_MODE, TIME_COLUMN, TIME_DISPLAY, TIME_FORMAT, TIME_RANGE_END } from './time.constants';
 import type { getTimeRangeEndItems } from './time.utils';
 
 export type TimeFormat = ValueOf<typeof TIME_FORMAT>;
 export type TimeDisplay = ValueOf<typeof TIME_DISPLAY>;
-export type RangeEndsLayout = ValueOf<typeof RANGE_ENDS_LAYOUT>;
 export type ClockMode = ValueOf<typeof CLOCK_MODE>;
 
 export interface TimePickerProps extends ThemableProps {
@@ -24,7 +23,7 @@ export interface TimePickerProps extends ThemableProps {
   onValueChange?: (date: Date) => void;
   /** Fires on every tick while scrolling (for haptics). */
   onValueChanging?: (date: Date) => void;
-  /** Wheels, a clock dial, hour and minute fields to type into, or columns of clickable hours and minutes. Default: the design's: the columns in brand and on the web, wheels on iOS, a dial in Material. With `showSeconds`, a dial or input falls back to wheels */
+  /** Wheels, a clock dial, hour and minute fields to type into, or columns of clickable hours and minutes. Default: 'list', the columns. With `showSeconds`, a dial or input falls back to wheels */
   display?: TimeDisplay;
   /** Default: 'auto' (from locale) */
   format?: TimeFormat;
@@ -46,7 +45,7 @@ export interface TimePickerProps extends ThemableProps {
   padHours?: boolean;
   /** Labels for AM/PM. Default: from locale */
   dayPeriodLabels?: [string, string];
-  /** Put AM/PM before the hours (e.g. zh, ko). Default: false */
+  /** Put AM/PM before the hours (e.g. zh, ko). Default: from locale */
   dayPeriodFirst?: boolean;
   /** Separator between columns. Default: ':' */
   separator?: React.ReactNode;
@@ -136,12 +135,13 @@ export type TimeColumnKey = ValueOf<typeof TIME_COLUMN>;
 
 /** A time wheel column before its change handlers are attached; `toPatch` maps a wheel value to the time parts it sets. */
 export type TimeColumnSpec = Omit<WheelColumn<number>, 'onValueChange' | 'onValueChanging' | 'key'> & {
+  ltr?: boolean;
   key: TimeColumnKey;
   toPatch: (value: number) => Partial<TimeParts>;
 };
 
 /** A column of cells to click on the web: a time or duration wheel column with its handler attached. */
-export type TimePanelColumn = Pick<WheelColumn<number>, 'items' | 'aria-label' | 'suffix' | 'testID'> & {
+export type TimePanelColumn = Pick<ClockColumn, 'items' | 'aria-label' | 'suffix' | 'ltr' | 'testID'> & {
   key: string;
   value?: number;
   onValueChange: (value: number) => void;
@@ -165,7 +165,7 @@ export interface DialNumber {
   /** An hour of the day (12h: 1–12) or a minute */
   value: number;
   label: string;
-  /** The number's centre on the dial */
+  /** The number's center on the dial */
   x: number;
   y: number;
   /** On the inner ring of a 24h dial */
@@ -200,10 +200,10 @@ export interface RangeEndsProps {
   items: ReturnType<typeof getTimeRangeEndItems>;
   active: TimeRangeEnd;
   onSelect: (end: TimeRangeEnd) => void;
-  /** The range's length, such as "8 h", between the ends in the designs that show it */
+  /** The range's length, such as "8 h", between the ends */
   duration: string;
   theme: Theme;
-  /** The picker for an end: under each row on iOS, folding open for the active one, and under both ends elsewhere */
+  /** The picker for an end, under both */
   renderPicker: (end: TimeRangeEnd) => React.ReactNode;
   testID?: string;
 }

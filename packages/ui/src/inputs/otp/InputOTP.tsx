@@ -1,7 +1,10 @@
+import { FeelView } from '@/core/animation/feel';
+import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
+import { useShake } from '@/core/animation/hooks/useShake';
 import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldFrame } from '@/overlays/sheet/components/FieldFrame';
 import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
 import { OtpCell } from './components/OtpCell';
@@ -23,31 +26,32 @@ export const InputOTP = (props: InputOTPProps) => {
     style,
     styles: slots,
     theme: themeProp,
-    design,
     testID,
   } = props;
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.otp;
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const otp = useInputOTP(props);
+  const feel = usePressFeel(theme, disabled);
+  const shake = useShake(error, theme.motion.springs.bounce);
 
   return (
-    <ThemeScope theme={themeOverride}>
-      <View style={[disabled && cs.disabled, style]}>
+    <ThemeScope theme={themeProp}>
+      <View onPointerEnter={feel.handlers.onHoverIn} onPointerLeave={feel.handlers.onHoverOut} style={[disabled && cs.disabled, style]}>
         <FieldFrame error={error} helperText={helperText} centered theme={theme} slots={slots}>
-          <View style={[styles.row, themed(theme).row, slots?.container]} aria-hidden>
+          <FeelView style={[styles.row, themed(theme).row, slots?.container, shake]} aria-hidden>
             {otp.cells.map((cell) => (
               <OtpCell
                 key={cell.key}
                 cell={cell}
-                caretOpacity={otp.caretOpacity}
+                hover={feel.hover}
                 invalid={!!error}
                 theme={theme}
                 slots={slots}
                 testID={testID ? `${testID}-cell-${cell.key}` : undefined}
               />
             ))}
-          </View>
+          </FeelView>
         </FieldFrame>
         <Input
           ref={otp.inputRef}

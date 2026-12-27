@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { giveStep } from '@/core/feedback/feedback';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { NumberFieldProps, NumberRange } from '@/inputs/field/field.types';
 import { clampValue, parseNumber, stepValue } from '@/inputs/field/field.utils';
@@ -25,6 +26,11 @@ export const useNumberField = (
   };
   const read = () => (draft === null ? current : parseNumber(draft, current));
   const clamp = (parsed: number | null) => (parsed === null ? null : clampValue(parsed, range));
+  const jump = (next: number) => {
+    if (draft !== null) setDraft(String(next));
+    if (next !== current) giveStep(next - (current ?? 0));
+    set(next);
+  };
   return {
     value: current,
     text: draft ?? (current === null ? '' : formatValue(current)),
@@ -38,10 +44,7 @@ export const useNumberField = (
       setDraft(null);
       set(clamp(parsed));
     },
-    step: (direction: 1 | -1) => {
-      const next = stepValue(read(), direction, range);
-      if (draft !== null) setDraft(String(next));
-      set(next);
-    },
+    step: (steps: number) => jump(stepValue(read(), steps, range)),
+    jump,
   };
 };

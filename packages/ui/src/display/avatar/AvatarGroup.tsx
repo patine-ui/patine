@@ -1,8 +1,9 @@
+import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme } from '@/core/theme/ThemeProvider';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Avatar } from './Avatar';
-import { DEFAULT_OVERLAP, GROUP_RING, INITIALS_SCALE } from './avatar.constants';
+import { AVATAR_LOOK, DEFAULT_OVERLAP, GROUP_RING } from './avatar.constants';
 import { styles, themed } from './avatar.styles';
 import type { AvatarGroupProps } from './avatar.types';
 import { describeGroup, getAvatarBox, getInitialsSize, getTuck, splitAvatars, toAvatarSize } from './avatar.utils';
@@ -19,42 +20,39 @@ export const AvatarGroup = ({
   overlap = DEFAULT_OVERLAP,
   'aria-label': accessibilityLabel,
   theme: themeProp,
-  design,
   style,
   ...rest
 }: AvatarGroupProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
+  const words = useLabels();
   const { shown, rest: more } = splitAvatars(avatars, max);
   const side = toAvatarSize(size);
   const sheet = themed(theme);
   const ringed = side + GROUP_RING * 2;
+  const box = getAvatarBox(ringed, shape === 'circle', theme.radius.md);
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <View
         accessible
         role="img"
-        aria-label={accessibilityLabel ?? describeGroup(avatars.map((a) => a.name).slice(0, shown.length), more)}
+        aria-label={accessibilityLabel ?? describeGroup(avatars.map((a) => a.name).slice(0, shown.length), more, words.avatar)}
         style={[styles.group, style]}
         {...rest}
       >
         {shown.map((avatar, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: two people can share a name; the order is the identity.
-          <View key={i} aria-hidden style={getTuck(i, side, overlap)}>
+          <View key={i} aria-hidden style={[box, sheet.backing, getTuck(i, side, overlap)]}>
             <Avatar {...avatar} size={ringed} shape={shape} style={sheet.ring} />
           </View>
         ))}
         {more > 0 ? (
-          <View
-            aria-hidden
-            style={[
-              sheet.ring,
-              getTuck(1, side, overlap),
-              getAvatarBox(ringed, shape === 'circle', theme.radius.md),
-              styles.more,
-              sheet.moreFill,
-            ]}
-          >
-            <Text weight="medium" color="textSecondary" maxFontSizeMultiplier={1} style={getInitialsSize(side, INITIALS_SCALE * 0.9)}>
+          <View aria-hidden style={[sheet.ring, getTuck(1, side, overlap), box, styles.more, sheet.moreFill]}>
+            <Text
+              weight={AVATAR_LOOK.weight}
+              color="textSecondary"
+              allowFontScaling={false}
+              style={[cs.ltr, getInitialsSize(side, AVATAR_LOOK.more)]}
+            >
               {`+${more}`}
             </Text>
           </View>

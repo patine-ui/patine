@@ -1,22 +1,21 @@
 import type { TextInputKeyPressEvent } from 'react-native';
 
-import { A11Y_ACTION, ADJUSTABLE_ACTIONS, KEY } from '@/core/a11y/a11y.constants';
-import { View } from '@/core/primitives/View';
-import { ThemeScope, useComponentTheme, useLabels } from '@/core/theme/ThemeProvider';
+import { A11Y_ACTION, ADJUSTABLE_ACTIONS } from '@/core/a11y/a11y.constants';
+import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { stepDecimals } from '@/core/utils/track.utils';
 import { TextField } from '@/inputs/textfield/TextField';
 import { StepButton } from './components/StepButton';
-import { NUMBER_BUTTONS, NUMBER_FIELD_DESIGN, STACKED_GLYPH } from './field.constants';
 import { styles, themed } from './field.styles';
 import type { NumberFieldProps } from './field.types';
-import { canStep } from './field.utils';
+import { canStep, getFieldKeys } from './field.utils';
 import { useNumberField } from './hooks/useNumberField';
 
 const STEP_SLOP = 6;
 
 /**
  * A text field for a number, with − and + buttons: quantity, age, price. Typing is read on blur or Enter and kept within
- * `min` and `max`; the buttons, arrow keys and screen-reader adjust actions step it. Label, helper text and error work
+ * `min` and `max`; the buttons, arrow keys, Page Up and Page Down and screen-reader adjust actions step it, and Home and End go to
+ * `min` and `max`. Label, helper text and error work
  * as in TextField.
  */
 export const NumberField = ({
@@ -37,50 +36,35 @@ export const NumberField = ({
   onSubmitEditing,
   onKeyPress,
   theme: themeProp,
-  design,
   ...rest
 }: NumberFieldProps) => {
-  const { theme, themeOverride } = useComponentTheme(themeProp, design);
+  const theme = useTheme(themeProp);
   const range = { min, max, step };
   const field = useNumberField({ value, defaultValue, onValueChange, onValueChanging, formatValue }, range);
   const words = useLabels();
   const labels = { ...words.stepper, ...stepLabels };
-  const layout = NUMBER_FIELD_DESIGN[theme.design].buttons;
+
   const sheet = themed(theme);
   const blocked = disabled || readOnly;
-  const button = (direction: 1 | -1, stacked = false) => (
+  const button = (direction: 1 | -1) => (
     <StepButton
       direction={direction}
       label={direction === 1 ? labels.increment : labels.decrement}
       disabled={blocked || !canStep(field.value, direction, range)}
       onStep={() => field.step(direction)}
+      // The field is the Tab stop: a spin button whose keys do what these do, and more.
       focusable={false}
-      hitSlop={stacked ? undefined : STEP_SLOP}
-      glyph={stacked ? STACKED_GLYPH[direction] : undefined}
+      hitSlop={STEP_SLOP}
       theme={theme}
-      style={[stacked ? styles.stackedButton : styles.splitButton, sheet.numberButton]}
+      style={[styles.splitButton, sheet.numberButton]}
     />
   );
-  const buttons = hideButtons
-    ? {}
-    : layout === NUMBER_BUTTONS.split
-      ? { startIcon: button(-1), endIcon: button(1) }
-      : layout === NUMBER_BUTTONS.stacked
-        ? { endIcon: <View style={[styles.stacked, sheet.numberStack]}>{[button(1, true), button(-1, true)]}</View> }
-        : {
-            endIcon: (
-              <View style={[styles.stepper, sheet.numberPill]}>
-                {button(-1)}
-                <View style={[styles.divider, styles.stepDivider, sheet.rule]} />
-                {button(1)}
-              </View>
-            ),
-          };
+  const buttons = hideButtons ? {} : { startIcon: button(-1), endIcon: button(1) };
   const decimals = stepDecimals(step) > 0;
   return (
-    <ThemeScope theme={themeOverride}>
+    <ThemeScope theme={themeProp}>
       <TextField
-        theme={themeOverride}
+        theme={themeProp}
         value={field.text}
         onValueChange={field.onChangeText}
         disabled={disabled}
@@ -91,6 +75,7 @@ export const NumberField = ({
         aria-valuenow={field.value ?? undefined}
         aria-valuemin={min}
         aria-valuemax={max}
+        aria-valuetext={formatValue && field.value !== null ? formatValue(field.value) : undefined}
         accessibilityActions={blocked ? undefined : ADJUSTABLE_ACTIONS}
         onAccessibilityAction={(e) => field.step(e.nativeEvent.actionName === A11Y_ACTION.increment ? 1 : -1)}
         onFocus={(e) => {
@@ -106,10 +91,11 @@ export const NumberField = ({
           onSubmitEditing?.(e);
         }}
         onKeyPress={(e: TextInputKeyPressEvent) => {
-          const { key } = e.nativeEvent;
-          if (!blocked && (key === KEY.up || key === KEY.down)) {
+          const move = blocked ? undefined : getFieldKeys(field, range)[e.nativeEvent.key];
+          // With Shift, Home and End select the text.
+          if (move && !(e.nativeEvent as { shiftKey?: boolean }).shiftKey) {
             e.preventDefault();
-            field.step(key === KEY.up ? 1 : -1);
+            move();
           }
           onKeyPress?.(e);
         }}

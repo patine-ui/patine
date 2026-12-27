@@ -1,22 +1,40 @@
-import { Text } from '@/core/primitives/Text';
-import { FIELD_DESIGN, FIELD_LABEL } from '@/overlays/sheet/sheet.constants';
-import { sheetStyles, styles } from '@/overlays/sheet/sheet.styles';
-import type { FieldMessageProps } from '@/overlays/sheet/sheet.types';
-import { getFieldMessage } from '@/overlays/sheet/sheet.utils';
+import { useEffect, useId, useRef } from 'react';
 
-/** The line under a field: the error message, or the helper text. Announced as it changes. */
-export const FieldMessage = ({ error, helperText, centered = false, theme, style }: FieldMessageProps) => {
+import { FeelView } from '@/core/animation/feel';
+import { useArriveOn } from '@/core/animation/hooks/useArriveOn';
+import { giveFeedback } from '@/core/feedback/feedback';
+import { Text } from '@/core/primitives/Text';
+import { useTheme } from '@/core/theme/ThemeProvider';
+import { MESSAGE_ARRIVE } from '@/overlays/sheet/sheet.constants';
+import { styles } from '@/overlays/sheet/sheet.styles';
+import type { FieldMessageProps } from '@/overlays/sheet/sheet.types';
+import { getFieldMessage, getMessageId } from '@/overlays/sheet/sheet.utils';
+
+/**
+ * The line under a field: the error message, or the helper text. Announced as it changes, and a new one settles into place from
+ * under the field. An error's `id` ends in `-error`, so a form can find its first one and scroll there.
+ */
+export const FieldMessage = ({ fieldId, error, helperText, centered = false, style }: FieldMessageProps) => {
+  const id = useId();
   const message = getFieldMessage(error, helperText);
+  const arrive = useArriveOn(message, useTheme().motion.springs.snap, MESSAGE_ARRIVE);
+  const wrong = useRef(!!error);
+  useEffect(() => {
+    if (error && !wrong.current) giveFeedback('error', { volume: 0.7 });
+    wrong.current = !!error;
+  }, [error]);
   if (!message) return null;
-  const inset = !centered && FIELD_DESIGN[theme.design].label === FIELD_LABEL.floating;
   return (
-    <Text
-      size="sm"
-      color={error ? 'danger' : 'textSecondary'}
-      aria-live="polite"
-      style={[styles.fieldMessage, centered && styles.centeredMessage, inset && sheetStyles(theme).messageInset, style]}
-    >
-      {message}
-    </Text>
+    <FeelView style={arrive}>
+      <Text
+        id={getMessageId(fieldId ?? id, error)}
+        size="sm"
+        color={error ? 'danger' : 'textSecondary'}
+        aria-live="polite"
+        style={[styles.fieldMessage, centered && styles.centeredMessage, style]}
+      >
+        {message}
+      </Text>
+    </FeelView>
   );
 };

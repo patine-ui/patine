@@ -1,36 +1,29 @@
-import type { Design } from '@/core/theme/theme.types';
-import type { NumberFieldDesign, StepperDesign } from './field.types';
+import { Platform } from 'react-native';
 
-export const NUMBER_BUTTONS = {
-  split: 'split',
-  end: 'end',
-  stacked: 'stacked',
-} as const;
+import { PRESS_FEEL } from '@/core/animation/animation.constants';
+import type { PressFeelOptions } from '@/core/core.types';
+import type { StepperLook } from './field.types';
 
 export const STEP_GLYPH = { [-1]: '−', 1: '+' } as const;
-export const STACKED_GLYPH = { [-1]: '▾', 1: '▴' } as const;
 
-/**
- * ios: UIStepper, a 94×32 gray track split by a hairline, without the value. material: two tonal round icon buttons around
- * the value. web: a compact outlined group. brand: an outlined pill with 44pt buttons.
- */
-export const STEPPER_DESIGN: Record<Design, StepperDesign> = {
-  brand: { height: 44, buttonWidth: 44, radius: 'full', shape: 'outlined', showValue: true },
-  ios: { height: 32, buttonWidth: 47, radius: 'sm', shape: 'filled', showValue: false },
-  material: { height: 40, buttonWidth: 40, radius: 'full', shape: 'separate', showValue: true },
-  web: { height: 36, buttonWidth: 36, radius: 'sm', shape: 'outlined', showValue: true },
-};
+/** An outlined pill with 44pt buttons. */
+export const STEPPER_LOOK: StepperLook = { height: 44, buttonWidth: 44, radius: 'full' };
 
-export const NUMBER_FIELD_DESIGN: Record<Design, NumberFieldDesign> = {
-  brand: { buttons: NUMBER_BUTTONS.split },
-  ios: { buttons: NUMBER_BUTTONS.end },
-  material: { buttons: NUMBER_BUTTONS.split },
-  web: { buttons: NUMBER_BUTTONS.stacked },
-};
+/** A spin button. On iOS `slider`: VoiceOver's swipe up and down only steps what has its adjustable trait, which a spin button hasn't there. */
+export const STEPPER_ROLE = Platform.select({ ios: 'slider', default: 'spinbutton' } as const);
+
+/** The standard give, without the rise: the button is an end of the pill, which would cut it off. */
+export const STEP_FEEL: PressFeelOptions = { rise: 0, lift: PRESS_FEEL.lift, give: PRESS_FEEL.give };
+
+/** Text whose characters can be drawn one by one, so it can roll: not Arabic or anything else that joins or reorders. */
+export const ROLLING_TEXT = /^[ -\u058F\u2000-\u22FF]*$/;
 
 /** Holding a step button steps once, waits this long, then repeats at the interval, as UIStepper does. */
 export const REPEAT_DELAY = 400;
 export const REPEAT_INTERVAL = 80;
 
-/** NumberField's step buttons: 32pt squares, or three quarters as wide when stacked. */
+/** NumberField's step buttons: 32pt squares. */
 export const STEP_SIZE = 32;
+
+/** How many steps Page Up and Page Down take. */
+export const PAGE_STEPS = 10;

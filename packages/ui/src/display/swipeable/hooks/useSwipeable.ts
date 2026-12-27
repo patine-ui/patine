@@ -1,14 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
-import type { KeyDownEvent, LayoutChangeEvent } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { AccessibilityActionEvent, KeyDownEvent, PointerEvent } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
-import { EASE_OUT, timing, useAnimatedValue } from '@/core/animation';
+import { useDragClick } from '@/core/animation/hooks/useDragClick';
+import { useSwipeRow } from '@/core/animation/hooks/useSwipeRow';
+import type { SwipeWay } from '@/core/animation/swipe.types';
 import { IS_WEB } from '@/core/core.constants';
-import { useDrag } from '@/core/hooks/useDrag';
+import type { HostRef } from '@/core/core.types';
+import { giveFeedback } from '@/core/feedback/feedback';
+import { useDirection } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
-import { SWIPE_DESIGN, SWIPE_SIDE } from '@/display/swipeable/swipeable.constants';
-import type { SwipeAction, SwipeableRowProps, SwipeSide } from '@/display/swipeable/swipeable.types';
-import { clampOffset, isFullSwipe, openOffset, releaseSwipe } from '@/display/swipeable/swipeable.utils';
+import { holdCursor } from '@/core/utils/holdCursor';
+import { toLayoutScale } from '@/core/utils/touch.utils';
+import { SWIPE_LOOK } from '@/display/swipeable/swipeable.constants';
+import type { SwipeAction, SwipeableRowProps } from '@/display/swipeable/swipeable.types';
+import { insideOf, nearestSide, nextAction, sideOf } from '@/display/swipeable/swipeable.utils';
 
 interface OpenRow {
   close: () => void;
@@ -20,11 +26,23 @@ let openRow: OpenRow | null = null;
 const NO_ACTIONS: readonly SwipeAction[] = [];
 
 type Params = Pick<SwipeableRowProps, 'leadingActions' | 'trailingActions' | 'fullSwipe' | 'disabled' | 'onOpenChange'> & { theme: Theme };
+type Focusable = { focus?: (options?: { preventScroll: boolean }) => void } | null;
 
-/**
- * A row's swipe: it follows the finger up to its actions and resists past them, opens or closes on release, runs the
- * outermost action on a long swipe, and closes any other open row as it opens. Arrow keys open it on the web.
- */
+const focusOn = (node: unknown) => (node as Focusable)?.focus?.({ preventScroll: true });
+const root = IS_WEB ? (globalThis as { document?: { documentElement: object } }).document?.documentElement : undefined;
+
+/** 1 for the right arrow, -1 for the left. */
+const stepOf = (e: KeyDownEvent) => (e.nativeEvent.key === KEY.left ? -1 : e.nativeEvent.key === KEY.right ? 1 : 0);
+
+/** Whether a key pressed inside the row is the row's to answer: it, a button or a link in it, not a field or a slider that has its own use for arrows. */
+const leavesArrows = (e: KeyDownEvent) => {
+  const target = e.target as unknown as { getAttribute?: (name: string) => string | null; tagName?: string };
+  return (
+    e.target === e.currentTarget || target.tagName === 'A' || target.tagName === 'BUTTON' || target.getAttribute?.('role') === 'button'
+  );
+};
+
+/** What a SwipeableRow knows: the side that is open, what each side holds, and what a hand, a mouse, a key or a screen reader does to it. */
 export const useSwipeable = ({
   leadingActions = NO_ACTIONS,
   trailingActions = NO_ACTIONS,
@@ -33,115 +51,182 @@ export const useSwipeable = ({
   onOpenChange,
   theme,
 }: Params) => {
-  const look = SWIPE_DESIGN[theme.design];
-  const [width, setWidth] = useState(0);
-  const [open, setOpen] = useState<SwipeSide | null>(null);
-  const [revealed, setRevealed] = useState<SwipeSide | null>(null);
-  const [armed, setArmed] = useState(false);
-  const x = useAnimatedValue(0);
-  const offset = useRef({ base: 0, current: 0 }).current;
-  const bounds = {
-    leading: leadingActions.length * look.actionWidth,
-    trailing: trailingActions.length * look.actionWidth,
-    width,
+  const rtl = useDirection() === 'rtl';
+  const [left, right] = rtl ? [trailingActions, leadingActions] : [leadingActions, trailingActions];
+  const at = (way: SwipeWay) => (way > 0 ? left : right);
+  const [open, setOpen] = useState<SwipeWay | 0>(0);
+  /** The side a mouse can press open. */
+  const [tab, setTab] = useState<SwipeWay | 0>(0);
+  const rootRef = useRef<HostRef>(null);
+  const frontRef = useRef<HostRef>(null);
+  /** A link or a button inside takes the Tab key, and hands the row its arrows: the row is no stop of its own. */
+  const [inner, setInner] = useState(false);
+  useEffect(() => {
+    if (IS_WEB) setInner(!!insideOf(frontRef.current));
+  });
+  const nodes = useRef(new Map<string, unknown>()).current;
+  const click = useDragClick(rootRef, IS_WEB);
+  const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(rootRef.current) : undefined), []);
+  const self = useRef<OpenRow>({ close: () => undefined }).current;
+
+  const alone = () => {
+    if (openRow && openRow !== self) openRow.close();
+  };
+  const row = useSwipeRow({
+    enabled: !disabled && left.length + right.length > 0,
+    left: left.length,
+    right: right.length,
     full: fullSwipe,
-    resistance: look.resistance,
-  };
-  const duration = theme.animation.duration;
-
-  const moveTo = (to: number, done?: () => void) => {
-    offset.current = to;
-    timing(x, to, { duration, easing: EASE_OUT }).start(({ finished }) => {
-      if (finished) done?.();
-    });
-  };
-
-  const self = useRef<OpenRow>({ close: () => {} }).current;
-  const settle = (side: SwipeSide | null) => {
-    moveTo(openOffset(side, bounds), side ? undefined : () => setRevealed(null));
-    setArmed(false);
-    if (side) {
-      setRevealed(side);
-      if (openRow && openRow !== self) openRow.close();
-      openRow = self;
-    } else if (openRow === self) openRow = null;
-    if (side !== open) {
-      setOpen(side);
-      onOpenChange?.(side);
-    }
-  };
-  self.close = () => settle(null);
+    slot: SWIPE_LOOK.actionWidth,
+    springs: theme.motion.springs,
+    scaleOf,
+    rtl,
+    onHold: (on) => {
+      if (!on) {
+        holdCursor(root, false);
+        click.release();
+      }
+    },
+    onLift: () => {
+      holdCursor(root, true);
+      click.hold();
+      setTab(0);
+      alone();
+    },
+    onArm: (armed) => giveFeedback(armed ? 'pop' : 'tick'),
+    onRest: (way) => {
+      if (way) {
+        alone();
+        openRow = self;
+      } else if (openRow === self) openRow = null;
+      setTab(0);
+      if (way === open) return;
+      setOpen(way);
+      giveFeedback(way ? 'detent' : 'tick', { volume: 0.6 });
+      onOpenChange?.(sideOf(way, rtl));
+    },
+    onLeave: (way) => giveFeedback(at(way)[0]?.variant === 'destructive' ? 'delete' : 'dismiss'),
+    onGone: (way) => {
+      at(way)[0]?.onPress();
+      // In case the row stays.
+      row.go(0);
+    },
+  });
+  self.close = () => row.go(0);
   useEffect(
     () => () => {
       if (openRow === self) openRow = null;
+      // Gone from under a hand that held it: the page would keep it closed.
+      holdCursor(root, false);
     },
     [self]
   );
 
   const run = (action: SwipeAction) => {
-    settle(null);
+    row.go(0);
     action.onPress();
   };
 
-  // The edge action takes the whole row: slide it out, run the action, then come back in case the row stays.
-  const runFull = (side: SwipeSide) => {
-    const action = (side === SWIPE_SIDE.leading ? leadingActions : trailingActions)[0];
-    if (!action) return settle(null);
-    moveTo(side === SWIPE_SIDE.leading ? width : -width, () => {
-      action.onPress();
-      settle(null);
-    });
+  /** Which action takes the focus once the side it is on has opened. */
+  const wanted = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open || wanted.current === null) return;
+    focusOn(nodes.get(wanted.current));
+    wanted.current = null;
+  }, [open, nodes]);
+  const innermost = (way: SwipeWay) => `${way}${at(way).length - 1}`;
+  const reveal = (way: SwipeWay) => {
+    wanted.current = innermost(way);
+    row.go(way);
   };
-
-  const drag = useDrag({
-    onStart: () => {
-      offset.base = offset.current;
-      if (openRow && openRow !== self) openRow.close();
-    },
-    onMove: ({ dx }) => {
-      const next = clampOffset(offset.base + dx, bounds);
-      offset.current = next;
-      x.setValue(next);
-      const side = next > 0 ? SWIPE_SIDE.leading : next < 0 ? SWIPE_SIDE.trailing : revealed;
-      if (side !== revealed) setRevealed(side);
-      const full = isFullSwipe(next, bounds);
-      if (full !== armed) setArmed(full);
-    },
-    onEnd: ({ vx }) => {
-      const release = releaseSwipe(offset.current, vx, bounds);
-      if (release.kind === 'full') runFull(release.side);
-      else settle(release.kind === 'open' ? release.side : null);
-    },
-    onCancel: () => settle(open),
-  });
-
+  const close = () => {
+    row.go(0);
+    focusOn(insideOf(frontRef.current) ?? frontRef.current);
+  };
   const onKeyDown = (e: KeyDownEvent) => {
-    if (e.target !== e.currentTarget) return;
-    const { key } = e.nativeEvent;
-    // ponytail: left and right don't swap in RTL; read the layout direction if RTL web apps need it.
-    const side =
-      key === KEY.left && trailingActions.length
-        ? SWIPE_SIDE.trailing
-        : key === KEY.right && leadingActions.length
-          ? SWIPE_SIDE.leading
-          : key === 'Escape' && open
-            ? null
-            : undefined;
-    if (side === undefined) return;
+    const way = stepOf(e);
+    if (!way || !leavesArrows(e)) return;
+    if (open === -way) close();
+    else if (at(way).length) {
+      if (open === way) focusOn(nodes.get(innermost(way)));
+      else reveal(way);
+    } else return;
     e.preventDefault();
-    settle(side === open ? null : side);
   };
+  const onActionKey = (e: KeyDownEvent, way: SwipeWay, index: number) => {
+    const step = stepOf(e);
+    if (!step) return;
+    e.preventDefault();
+    const next = nextAction(index, at(way).length, step, way);
+    if (next === null) close();
+    else focusOn(nodes.get(`${way}${next}`));
+  };
+  const onEscape = (e: KeyDownEvent) => {
+    if (e.nativeEvent.key !== KEY.escape || !open) return;
+    // A sheet round the list would close with it.
+    e.stopPropagation();
+    close();
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (e.nativeEvent.pointerType === 'touch') return;
+    const shown = rootRef.current as unknown as { getBoundingClientRect?: () => { left: number; width: number } } | null;
+    const box = shown?.getBoundingClientRect?.();
+    if (!box) return;
+    const place = nearestSide(
+      (e.nativeEvent.clientX - box.left) * toLayoutScale(shown),
+      box.width * toLayoutScale(shown),
+      left.length,
+      right.length
+    );
+    row.onPoint(place);
+    setTab(place.close && !open ? place.way : 0);
+  };
+  const actions = [...leadingActions, ...trailingActions];
+  const on = !disabled && actions.length > 0;
 
   return {
-    x,
+    row,
+    rtl,
     open,
-    revealed,
-    armed,
-    look,
+    tab,
+    sides: [
+      { way: 1 as const, actions: left },
+      { way: -1 as const, actions: right },
+    ],
+    rootRef,
+    frontRef,
     run,
-    close: () => settle(null),
-    panHandlers: disabled ? {} : drag,
-    keys: IS_WEB && !disabled ? { focusable: true, onKeyDown } : {},
-    onLayout: (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width),
+    reveal,
+    close: () => row.go(0),
+    onActionKey,
+    join: (way: SwipeWay, index: number) => (node: unknown) => {
+      nodes.set(`${way}${index}`, node);
+    },
+    rootProps:
+      IS_WEB && on
+        ? {
+            onPointerMove,
+            onPointerLeave: () => {
+              row.onPoint(null);
+              setTab(0);
+            },
+            onKeyDown: onEscape,
+          }
+        : null,
+    frontProps: !on
+      ? null
+      : IS_WEB
+        ? { role: 'group' as const, tabIndex: inner ? (-1 as const) : (0 as const), onKeyDown }
+        : {
+            accessibilityActions: actions.map(({ label }) => ({
+              name: label,
+              label,
+            })),
+            onAccessibilityAction: (e: AccessibilityActionEvent) => {
+              const action = actions.find(({ label }) => label === e.nativeEvent.actionName);
+              if (action) run(action);
+            },
+          },
   };
 };
