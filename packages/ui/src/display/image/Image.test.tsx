@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { lightTheme } from '@/core/theme/theme.constants';
 import { Image } from './Image';
+import { styles } from './image.styles';
 
 // A decorative image is hidden from screen readers, so queries for it have to look at hidden elements too.
 const hidden = { includeHiddenElements: true };
@@ -18,6 +19,12 @@ describe('Image', () => {
     await fireEvent(screen.getByTestId('photo-image'), 'load');
     expect(onLoad).toHaveBeenCalled();
     expect(screen.getByLabelText('A red bicycle')).toHaveProp('aria-busy', false);
+  });
+
+  it('fills its frame with a picture from the app, whatever size the file is', async () => {
+    await render(<Image testID="photo" src={{ uri: 'local.webp', width: 576, height: 1024 }} alt="A tram" />);
+    expect(screen.getByRole('img', { includeHiddenElements: true })).toBeTruthy();
+    expect(styles.picture).toMatchObject({ width: '100%', height: '100%' });
   });
 
   it('is decorative without alt', async () => {

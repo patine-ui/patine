@@ -64,7 +64,7 @@ export const Image = ({
             {...getImageAlt(alt)}
             onLoad={handleLoad}
             onError={handleError}
-            style={styles.fill}
+            style={styles.picture}
             testID={testID ? `${testID}-image` : undefined}
           />
         </FeelView>
