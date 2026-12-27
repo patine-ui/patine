@@ -1,6 +1,122 @@
 {
   "pages": [
     {
+      "name": "Theater",
+      "item": "theater",
+      "category": "signature piece",
+      "tags": "react native cinema seat picker",
+      "description": "A curtain the user pulls open, and the view from any seat before they book it.",
+      "exports": ["Theater"],
+      "needs": ["@shopify/react-native-skia", "react-native-gesture-handler", "react-native-reanimated", "react-native-worklets"],
+      "url": "https://patine.dev/signature/theater"
+    },
+    {
+      "name": "Cabin Window",
+      "item": "cabin-window",
+      "category": "signature piece",
+      "tags": "react native flight progress tracker",
+      "description": "A flight seen from its window: the sky at that hour, and how far it has come.",
+      "exports": ["CabinWindow"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/cabin-window"
+    },
+    {
+      "name": "House",
+      "item": "house",
+      "category": "signature piece",
+      "tags": "react native smart home dashboard",
+      "description": "A home as a small model: go into a room, and tap each lamp to light it.",
+      "exports": ["House"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/house"
+    },
+    {
+      "name": "Barbell",
+      "item": "barbell",
+      "category": "signature piece",
+      "tags": "react native barbell plate calculator",
+      "description": "A bar the user loads with plates and lifts: every lift is a rep.",
+      "exports": ["Barbell"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/barbell"
+    },
+    {
+      "name": "Turntable",
+      "item": "turntable",
+      "category": "signature piece",
+      "tags": "react native vinyl record player",
+      "description": "A record on a deck: move the arm to seek, hold the record to stop it.",
+      "exports": ["Turntable"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/signature/turntable"
+    },
+    {
+      "name": "Jar",
+      "item": "jar",
+      "category": "signature piece",
+      "tags": "react native savings goal tracker",
+      "description": "A savings goal as a glass jar of coins that fall, roll and pile up.",
+      "exports": ["Jar"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/jar"
+    },
+    {
+      "name": "Dust",
+      "item": "dust",
+      "category": "signature piece",
+      "tags": "react native spoiler text",
+      "description": "Covers a message or a photo with drifting grains until it is tapped, held or wiped.",
+      "exports": ["Dust"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/dust"
+    },
+    {
+      "name": "Parcel",
+      "item": "parcel",
+      "category": "signature piece",
+      "tags": "react native unboxing animation",
+      "description": "An order the user opens by hand, then checks off item by item.",
+      "exports": ["Parcel"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/signature/parcel"
+    },
+    {
       "name": "Product Gallery",
       "item": "product-gallery",
       "category": "signature piece",
@@ -506,6 +622,8 @@
         "BankRefusal",
         "ActivityView",
         "CardView",
+        "GoalsView",
+        "GoalView",
         "HomeView",
         "InsightsView",
         "LockView",
@@ -516,7 +634,9 @@
         "TransactionView"
       ],
       "needs": [
+        "@expo-google-fonts/red-hat-display",
         "@shopify/react-native-skia",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -544,7 +664,9 @@
         "TripsView"
       ],
       "needs": [
+        "@expo-google-fonts/barlow-semi-condensed",
         "@shopify/react-native-skia",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -572,7 +694,9 @@
         "SavedView"
       ],
       "needs": [
+        "@expo-google-fonts/instrument-sans",
         "@shopify/react-native-skia",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -599,7 +723,11 @@
         "TrackingView"
       ],
       "needs": [
+        "@expo-google-fonts/gabarito",
         "@shopify/react-native-skia",
+        "expo-asset",
+        "expo-audio",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -627,7 +755,9 @@
         "WorkoutView"
       ],
       "needs": [
+        "@expo-google-fonts/sofia-sans-extra-condensed",
         "@shopify/react-native-skia",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -653,8 +783,11 @@
         "SearchView"
       ],
       "needs": [
+        "@expo-google-fonts/bricolage-grotesque",
         "@shopify/react-native-skia",
+        "expo-asset",
         "expo-audio",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -709,7 +842,9 @@
         "SceneView"
       ],
       "needs": [
+        "@expo-google-fonts/rubik",
         "@shopify/react-native-skia",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
@@ -725,8 +860,11 @@
       "description": "Hold to record, let go to send, and answer a story in the chat.",
       "exports": ["ChatScreen", "ChatProvider", "Bell", "Stories", "ArchivedView", "ChatsView", "PeopleView", "SettingsView", "ThreadView"],
       "needs": [
+        "@expo-google-fonts/atkinson-hyperlegible-next",
         "@shopify/react-native-skia",
+        "expo-asset",
         "expo-audio",
+        "expo-font",
         "react-native-gesture-handler",
         "react-native-reanimated",
         "react-native-svg",
