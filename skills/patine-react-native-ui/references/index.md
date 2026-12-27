@@ -46,7 +46,7 @@ By kind: the import path, then what it exports. The props are in `<path>.md` bes
 - layout: AspectRatio, Box, Center, Container, Grid, Spacer
 - separator: Separator
 - stack: HStack, Stack, VStack
-- text: Text, Heading
+- text: Text, Heading, ReadMore
 
 **inputs**
 - checkbox: Checkbox, CheckboxGroup

@@ -25,7 +25,7 @@ disabled?: boolean
 ```ts
 icon?: React.ReactNode
 renderIcon?: (state: { open: boolean }) => React.ReactNode
-iconPosition?: 'none' | 'end' | 'start'
+iconPosition?: 'none' | 'start' | 'end'
 rotation?: DisclosureRotation | false
 ```
 

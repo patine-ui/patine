@@ -17,6 +17,7 @@
     "Every platform gets the same Patine design, with each platform's behavior. There is no design prop: change the look with theme on PatineProvider or on one component; styles and explicit props win over the theme.",
     "Fonts go in theme.typography.fonts by role (body, heading, display, numeric, mono), one family name per weight ({ regular: 'Inter_400Regular', semibold: 'Inter_600SemiBold' }); a missing role uses body, then the system font.",
     "Patine ships no fonts: load them with Expo's useFonts and pass the names. Text takes font='numeric' for amounts (tabular figures); Heading uses 'heading'.",
+    "Text takes variant (lead, caption, overline, quote, code), highlight, italic, underline, strikethrough, align, leading, tracking, transform and wrap. ReadMore opens long text. A link is Link, not an underlined Text.",
     "Text sizes are xs, sm, md, lg, xl, 2xl, 3xl, display, hero; weights regular, medium, semibold, bold. typography.lineHeights and tracking set each step; theme.density is 'comfortable' or 'compact'.",
     "Every shadow comes from theme.shadows (none, xs, sm, md, lg, xl, as CSS box-shadow strings): override them in PatineProvider to restyle all components at once, or pick a level with a component's shadow prop.",
     "Use Dialog for short content, AlertDialog to confirm, and Modal (full screen on phones, sizes, nests) or Drawer (side panel) for rich content.",

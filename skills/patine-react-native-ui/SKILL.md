@@ -50,7 +50,7 @@ The provider is where the theme, the words and the direction are set; without it
 
 Everything is a named export of `patine-ui`. In a native app, the component's own path (`patine-ui/date`) keeps the bundle small. Pick one style per project and match what's there.
 
-**Text goes in `<Text>`.** A bare string in a layout crashes iOS and Android. `Button`, `Badge` and `CardTitle` take a string as their only child.
+**Text goes in `<Text>`.** A bare string in a layout crashes iOS and Android. `Button`, `Badge` and `CardTitle` take a string as their only child. How it looks is props, not `style`: `variant` (`lead`, `caption`, `overline`, `quote`, `code`), `highlight`, `italic`, `underline`, `strikethrough`, `align`, `leading`, `tracking`, `transform`, `wrap`. Long text that opens is `ReadMore`; words that go somewhere are `Link`.
 
 ```tsx
 // Wrong

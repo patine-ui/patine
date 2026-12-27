@@ -10,8 +10,8 @@ onOpenChange?: (open: boolean) => void
 trigger?: React.ReactElement
 'aria-label'?: string
 presentation?: 'sheet' | 'popover'
+align?: 'start' | 'center' | 'end'
 arrow?: boolean
-align?: 'end' | 'start' | 'center'
 side?: 'bottom' | 'left' | 'right' | 'top'
 sideOffset?: number
 ```
@@ -25,7 +25,7 @@ presentation?: 'sheet' | 'popover'
 showCloseButton?: boolean
 'aria-label'?: string
 side?: 'bottom' | 'left' | 'right' | 'top'
-align?: 'end' | 'start' | 'center'
+align?: 'start' | 'center' | 'end'
 sideOffset?: number
 ```
 

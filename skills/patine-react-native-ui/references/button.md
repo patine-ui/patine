@@ -52,9 +52,18 @@ onPress?: (event: GestureResponderEvent) => void
 external?: boolean
 underline?: 'none' | 'always' | 'hover'
 disabled?: boolean
+variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
+font?: 'heading' | 'body' | 'display' | 'mono' | 'numeric'
+italic?: boolean
+strikethrough?: boolean
+highlight?: boolean | 'success' | 'warning' | 'danger'
+align?: 'start' | 'center' | 'end'
+leading?: 'normal' | 'tight' | 'relaxed'
+tracking?: 'normal' | 'tight' | 'wider' | 'wide'
+transform?: 'uppercase' | 'lowercase' | 'capitalize'
+wrap?: 'balance' | 'pretty'
 ```
 
 **ToggleButton**

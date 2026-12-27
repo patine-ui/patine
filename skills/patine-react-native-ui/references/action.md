@@ -21,7 +21,7 @@ onOpenChange?: (open: boolean) => void
 ```ts
 actions: DropdownMenuAction[]
 title?: string
-align?: 'auto' | 'end' | 'start'
+align?: 'auto' | 'start' | 'end'
 width?: number
 presentation?: 'menu' | 'sheet'
 openOnLongPress?: boolean

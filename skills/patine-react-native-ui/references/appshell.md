@@ -15,7 +15,7 @@ open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
 collapsible?: 'icon' | 'none' | 'offcanvas'
-side?: 'end' | 'start'
+side?: 'start' | 'end'
 sidebarHeader?: AppShellEnd
 sidebarFooter?: AppShellEnd
 sidebar?: React.ReactNode

@@ -15,18 +15,38 @@ action?: React.ReactNode
 
 **AlertDescription**
 ```ts
+variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
+font?: 'heading' | 'body' | 'display' | 'mono' | 'numeric'
 color?: ThemeColor
+italic?: boolean
+underline?: boolean
+strikethrough?: boolean
+highlight?: boolean | 'success' | 'warning' | 'danger'
+align?: 'start' | 'center' | 'end'
+leading?: 'normal' | 'tight' | 'relaxed'
+tracking?: 'normal' | 'tight' | 'wider' | 'wide'
+transform?: 'uppercase' | 'lowercase' | 'capitalize'
+wrap?: 'balance' | 'pretty'
 ```
 
 **AlertTitle**
 ```ts
+variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
-font?: 'heading' | 'body' | 'display' | 'numeric' | 'mono'
+font?: 'heading' | 'body' | 'display' | 'mono' | 'numeric'
 color?: ThemeColor
+italic?: boolean
+underline?: boolean
+strikethrough?: boolean
+highlight?: boolean | 'success' | 'warning' | 'danger'
+align?: 'start' | 'center' | 'end'
+leading?: 'normal' | 'tight' | 'relaxed'
+tracking?: 'normal' | 'tight' | 'wider' | 'wide'
+transform?: 'uppercase' | 'lowercase' | 'capitalize'
+wrap?: 'balance' | 'pretty'
 ```
 
 Import these types from `patine-ui`, not from this path: ThemeColor.

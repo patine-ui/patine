@@ -6,7 +6,7 @@
 ```ts
 content: React.ReactNode
 side?: 'bottom' | 'left' | 'right' | 'top'
-align?: 'end' | 'start' | 'center'
+align?: 'start' | 'center' | 'end'
 sideOffset?: number
 open?: boolean
 defaultOpen?: boolean

@@ -9,7 +9,7 @@ defaultChecked?: boolean
 onCheckedChange?: (checked: boolean) => void
 label?: React.ReactNode
 description?: React.ReactNode
-controlPosition?: 'end' | 'start'
+controlPosition?: 'start' | 'end'
 ```
 
 **CheckboxGroup**
@@ -21,7 +21,7 @@ onValueChange?: (value: string[]) => void
 selectAllLabel?: React.ReactNode
 disabled?: boolean
 orientation?: 'horizontal' | 'vertical'
-controlPosition?: 'end' | 'start'
+controlPosition?: 'start' | 'end'
 ```
 
 Types

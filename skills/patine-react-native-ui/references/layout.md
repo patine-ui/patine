@@ -25,8 +25,8 @@ flex?: number
 row?: boolean
 direction?: 'row' | 'column'
 wrap?: boolean
-align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline'
-justify?: 'flex-start' | 'flex-end' | 'center' | 'space-between' | 'space-around' | 'space-evenly'
+align?: 'center' | 'flex-start' | 'flex-end' | 'stretch' | 'baseline'
+justify?: 'center' | 'flex-start' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'
 ```
 
 **Center**

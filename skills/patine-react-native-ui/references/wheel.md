@@ -28,7 +28,7 @@ fadeTo?: number
 renderItem?: (info: WheelRenderItemInfo<T>) => React.ReactNode
 showIndicator?: boolean
 renderIndicator?: (theme: Theme) => React.ReactNode
-textAlign?: 'auto' | 'end' | 'left' | 'right' | 'start' | 'center' | 'justify'
+textAlign?: 'auto' | 'start' | 'center' | 'end' | 'left' | 'right' | 'justify'
 disabled?: boolean
 isEqual?: (a: T, b: T) => boolean
 'aria-label'?: string
@@ -39,7 +39,7 @@ isEqual?: (a: T, b: T) => boolean
 items: ReadonlyArray<WheelItemInput<T>>
 'aria-label'?: string
 variant?: 'flat' | '3d'
-textAlign?: 'auto' | 'end' | 'left' | 'right' | 'start' | 'center' | 'justify'
+textAlign?: 'auto' | 'start' | 'center' | 'end' | 'left' | 'right' | 'justify'
 title?: React.ReactNode
 rotation?: number
 showIndicator?: boolean
@@ -90,7 +90,7 @@ onOpenChange?: (open: boolean) => void
 'aria-label'?: string
 disabled?: boolean
 variant?: 'flat' | '3d'
-textAlign?: 'auto' | 'end' | 'left' | 'right' | 'start' | 'center' | 'justify'
+textAlign?: 'auto' | 'start' | 'center' | 'end' | 'left' | 'right' | 'justify'
 rotation?: number
 showIndicator?: boolean
 loop?: boolean
