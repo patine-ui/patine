@@ -94,6 +94,37 @@ describe('ThemeScope', () => {
   });
 });
 
+describe('a scope in a scheme of its own', () => {
+  it('is dark in a light app, and light in a dark one, with every override round it kept', async () => {
+    const theme = { colors: { primary: '#123456' } };
+    const darkOwn = { colors: { primary: '#abcdef' } };
+    const within =
+      (outside: 'light' | 'dark', inside: 'light' | 'dark') =>
+      ({ children }: { children: ReactNode }) => (
+        <PatineProvider colorScheme={outside} theme={theme} darkTheme={darkOwn}>
+          <ThemeScope theme={{ radius: { md: 3 } }}>
+            <ThemeScope colorScheme={inside} theme={{ radius: { sm: 1 } }}>
+              {children}
+            </ThemeScope>
+          </ThemeScope>
+        </PatineProvider>
+      );
+    for (const outside of ['light', 'dark'] as const) {
+      const dark = (await renderHook(() => useTheme(), { wrapper: within(outside, 'dark') })).result.current;
+      expect(dark).toMatchObject({ dark: true, radius: { md: 3, sm: 1 }, colors: { primary: '#abcdef' } });
+      expect(dark.colors.background).toBe(darkTheme.colors.background);
+      const light = (await renderHook(() => useTheme(), { wrapper: within(outside, 'light') })).result.current;
+      expect(light).toMatchObject({ dark: false, radius: { md: 3, sm: 1 }, colors: { primary: '#123456' } });
+      expect(light.colors.background).toBe(lightTheme.colors.background);
+    }
+  });
+
+  it('works without a provider', async () => {
+    const wrapper = ({ children }: { children: ReactNode }) => <ThemeScope colorScheme="dark">{children}</ThemeScope>;
+    expect((await renderHook(() => useTheme(), { wrapper })).result.current).toBe(darkTheme);
+  });
+});
+
 describe('useLabels', () => {
   it('gives the English defaults without a provider', async () => {
     const { result } = await renderHook(() => useLabels());

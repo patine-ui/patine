@@ -1,4 +1,4 @@
-import { createContext, memo, type ReactNode, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
+import { createContext, memo, type ReactNode, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Appearance, Platform, useColorScheme, type ViewProps } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
@@ -10,7 +10,7 @@ import { DEFAULT_LABELS } from './labels.constants';
 import type { Labels } from './labels.types';
 import { COLOR_SCHEME, darkTheme, lightTheme } from './theme.constants';
 import { styles } from './theme.styles';
-import type { LayoutDirection, PatineProviderProps, PlatformOS, Theme } from './theme.types';
+import type { ColorScheme, LayoutDirection, PatineProviderProps, PlatformOS, Theme } from './theme.types';
 import { getSystemDirection, mergeTheme, watchDirection, withFill, withReadablePrimary } from './theme.utils';
 
 interface ThemeContextValue {
@@ -21,6 +21,8 @@ interface ThemeContextValue {
   labels: Labels;
   /** Which way text runs */
   dir: LayoutDirection;
+  /** The same theme, every override in it, in the scheme asked for */
+  inScheme: (dark: boolean) => Theme;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -60,16 +62,24 @@ export const PatineProvider = ({
   const system = useColorScheme();
   const inherited = useDirection();
   const isDark = colorScheme === COLOR_SCHEME.auto ? system === COLOR_SCHEME.dark : colorScheme === COLOR_SCHEME.dark;
-  const provided = isDark ? (dark ?? theme) : theme;
   const words = useMemo(() => mergeTheme(DEFAULT_LABELS, labels), [labels]);
+  const inScheme = useCallback(
+    (asked: boolean) => {
+      const own = asked ? (dark ?? theme) : theme;
+      return withReadablePrimary(mergeTheme(asked ? darkTheme : lightTheme, withFill(own)), own);
+    },
+    [theme, dark]
+  );
+  const resolved = useMemo(() => inScheme(isDark), [inScheme, isDark]);
   const value = useMemo<ThemeContextValue>(
     () => ({
       platform,
-      resolved: withReadablePrimary(mergeTheme(isDark ? darkTheme : lightTheme, withFill(provided)), provided),
+      resolved,
       labels: words,
       dir: dir ?? inherited,
+      inScheme,
     }),
-    [isDark, provided, platform, words, dir, inherited]
+    [resolved, platform, words, dir, inherited, inScheme]
   );
   useEffect(() => {
     // One mixer for the page: a provider inside another says nothing, unless it was asked to.
@@ -143,13 +153,32 @@ export const useTheme = (override?: DeepPartial<Theme>): Theme => {
   return useMemo(() => (override === base ? base : withReadablePrimary(mergeTheme(base, override), override)), [base, override]);
 };
 
+interface ThemeScopeProps {
+  theme?: DeepPartial<Theme>;
+  colorScheme?: Exclude<ColorScheme, 'auto'>;
+  children: ReactNode;
+}
+
+const bareScheme = (dark: boolean) => (dark ? darkTheme : lightTheme);
+
 /**
  * Hands a component's theme override down to everything inside it, the way PatineProvider does: its parts and the app's
- * children then draw the same tokens without a `theme` prop. Renders no provider when there's nothing to change.
+ * children then draw the same tokens without a `theme` prop. Renders no provider when there's nothing to change. `colorScheme` puts
+ * what is inside in light or dark, whatever the app is in, with every override round it kept.
  */
-export const ThemeScope = ({ theme: override, children }: { theme?: DeepPartial<Theme>; children: ReactNode }) => {
+export const ThemeScope = ({ theme: override, colorScheme, children }: ThemeScopeProps) => {
   const ctx = useContext(ThemeContext);
-  const resolved = useTheme(override);
+  const around = useTheme(override);
+  const parent = ctx?.inScheme ?? bareScheme;
+  const inScheme = useCallback(
+    (dark: boolean) => {
+      const base = parent(dark);
+      return override ? withReadablePrimary(mergeTheme(base, override), override) : base;
+    },
+    [parent, override]
+  );
+  const other = colorScheme !== undefined && (colorScheme === COLOR_SCHEME.dark) !== around.dark;
+  const resolved = useMemo(() => (other ? inScheme(!around.dark) : around), [other, inScheme, around]);
   const dir = useDirection();
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -157,10 +186,12 @@ export const ThemeScope = ({ theme: override, children }: { theme?: DeepPartial<
       labels: ctx?.labels ?? DEFAULT_LABELS,
       dir,
       resolved,
+      inScheme,
     }),
-    [ctx?.platform, ctx?.labels, dir, resolved]
+    [ctx?.platform, ctx?.labels, dir, resolved, inScheme]
   );
-  if (!override || resolved === ctx?.resolved) return children;
+  // Asked for a scheme it stays, even the one round it: were it to come later, everything inside would start again.
+  if (!colorScheme && (!override || resolved === ctx?.resolved)) return children;
   return (
     <ThemeContext.Provider value={value}>
       {IS_WEB ? <WebDirection dir={value.dir}>{children}</WebDirection> : children}
