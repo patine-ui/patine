@@ -1,5 +1,5 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { getActionContent, getActionFill, getChip, nearestSide, nextAction, sideOf, wayOf } from './swipeable.utils';
+import { getActionContent, getActionFill, getChip, insideOf, nearestSide, nextAction, sideOf, wayOf } from './swipeable.utils';
 
 const { colors } = lightTheme;
 const onPress = () => undefined;
@@ -35,4 +35,17 @@ it('colours an action by its variant, or its own colour', () => {
 it('marks a neutral action with a handle, and one alone with a longer mark', () => {
   expect(getChip({ label: 'a', onPress }, false, colors)).toEqual({ height: 13, backgroundColor: colors.handle });
   expect(getChip({ label: 'a', variant: 'primary', onPress }, true, colors)).toEqual({ height: 24, backgroundColor: colors.primary });
+});
+
+describe('insideOf', () => {
+  it('finds the row its own link or button, so the row is no second Tab stop', () => {
+    const button = {};
+    const querySelector = jest.fn(() => button);
+    expect(insideOf({ querySelector })).toBe(button);
+    // One that is out of the tab order, or a field with its own use for arrows, doesn't count.
+    expect(querySelector).toHaveBeenCalledWith(
+      'a[href]:not([tabindex="-1"]),button:not([tabindex="-1"]),[role="button"]:not([tabindex="-1"])'
+    );
+    expect(insideOf(null)).toBeNull();
+  });
 });

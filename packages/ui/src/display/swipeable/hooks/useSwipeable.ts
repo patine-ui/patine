@@ -14,7 +14,7 @@ import { holdCursor } from '@/core/utils/holdCursor';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { SWIPE_LOOK } from '@/display/swipeable/swipeable.constants';
 import type { SwipeAction, SwipeableRowProps } from '@/display/swipeable/swipeable.types';
-import { nearestSide, nextAction, sideOf } from '@/display/swipeable/swipeable.utils';
+import { insideOf, nearestSide, nextAction, sideOf } from '@/display/swipeable/swipeable.utils';
 
 interface OpenRow {
   close: () => void;
@@ -59,6 +59,11 @@ export const useSwipeable = ({
   const [tab, setTab] = useState<SwipeWay | 0>(0);
   const rootRef = useRef<HostRef>(null);
   const frontRef = useRef<HostRef>(null);
+  /** A link or a button inside takes the Tab key, and hands the row its arrows: the row is no stop of its own. */
+  const [inner, setInner] = useState(false);
+  useEffect(() => {
+    if (IS_WEB) setInner(!!insideOf(frontRef.current));
+  });
   const nodes = useRef(new Map<string, unknown>()).current;
   const click = useDragClick(rootRef, IS_WEB);
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(rootRef.current) : undefined), []);
@@ -136,7 +141,7 @@ export const useSwipeable = ({
   };
   const close = () => {
     row.go(0);
-    focusOn(frontRef.current);
+    focusOn(insideOf(frontRef.current) ?? frontRef.current);
   };
   const onKeyDown = (e: KeyDownEvent) => {
     const way = stepOf(e);
@@ -212,7 +217,7 @@ export const useSwipeable = ({
     frontProps: !on
       ? null
       : IS_WEB
-        ? { role: 'group' as const, tabIndex: 0 as const, onKeyDown }
+        ? { role: 'group' as const, tabIndex: inner ? (-1 as const) : (0 as const), onKeyDown }
         : {
             accessibilityActions: actions.map(({ label }) => ({
               name: label,

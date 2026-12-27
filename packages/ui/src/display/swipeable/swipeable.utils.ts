@@ -66,6 +66,13 @@ export const getSheet = (action: SwipeAction, index: number, count: number, colo
 export const cornerOf = (style: ViewStyle | null | undefined): ViewStyle | null =>
   style?.borderRadius === undefined ? null : { borderRadius: style.borderRadius };
 
+/** What in a row takes the keyboard and leaves it its arrows: a link or a button. */
+const HOLDS_KEYS = ['a[href]', 'button', '[role="button"]'].map((one) => `${one}:not([tabindex="-1"])`).join();
+
+/** The row's own link or button on the web, if it has one. */
+export const insideOf = (front: unknown) =>
+  (front as { querySelector?: (selector: string) => unknown } | null)?.querySelector?.(HOLDS_KEYS) ?? null;
+
 /** A ring in the action's own ink. */
 export const edgeOf = (color: string, theme: Theme): ViewStyle => ({
   borderColor: color,
