@@ -106,6 +106,7 @@ Every component folder has the same layout:
 | Text | `Text` from `@/core/primitives/Text` (`size` / `weight` / `color` tokens) |
 | Anything pressable | `Touchable` (`role` required; focus ring, disabled and 44pt built in; `href` makes it a real link on the web) |
 | Backdrops, drag handles, gesture surfaces | `Pressable` from `@/core/primitives/View` |
+| A button that acts | `Button` with a `startIcon` that says what it does: never a plain box with a word, never a hand-drawn one. Words alone only for `ghost` and `link` |
 | Text entry | `Input` |
 | Scrolling / long lists | `Scroll` / `VirtualList` |
 | Motion | `core/animation` hooks, rendered with `AnimatedView` / `AnimatedText` |

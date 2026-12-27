@@ -122,7 +122,7 @@ export { InertView } from './primitives/InertView';
 export { Touchable } from './primitives/Touchable';
 export { useBackButton } from './primitives/useBackButton';
 export { ContentColor, useContentColor } from './theme/ContentColor';
-export { SIGNATURE_ACCENTS, SIGNATURE_INK, SIGNATURE_RADII } from './theme/kit.constants';
+export { RELIEF, SIGNATURE_ACCENTS, SIGNATURE_INK, SIGNATURE_RADII } from './theme/kit.constants';
 export type { KitAccent, KitColor, KitInk, KitTones } from './theme/kit.types';
 export { contrastOf, mixColors, standOut, toTones, wash } from './theme/kit.utils';
 export { DEFAULT_LABELS } from './theme/labels.constants';

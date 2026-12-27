@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 import { IS_WEB } from '@/core/core.constants';
+import { RELIEF } from '@/core/theme/kit.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 import { BUTTON_LOOK, BUTTON_VARIANT, MARK_SIZE } from './button.constants';
 import { getButtonColors } from './button.utils';
@@ -51,6 +52,9 @@ export const styles = StyleSheet.create({
     borderLeftColor: 'transparent',
     borderBottomColor: 'transparent',
   },
+  /** The label's own color, thin, is the ground of its icon. */
+  socket: { alignItems: 'center', justifyContent: 'center' },
+  hollow: { ...StyleSheet.absoluteFill, borderRadius: 9999, opacity: 0.12 },
   underline: { textDecorationLine: 'underline' },
   fab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   groupRow: { flexDirection: 'row', alignItems: 'center' },
@@ -64,9 +68,10 @@ export const styles = StyleSheet.create({
 export const buttonStyles = createStyles((t) => {
   const look = BUTTON_LOOK;
   return {
-    root: { gap: t.spacing.sm, borderRadius: t.radius[look.radius] },
+    root: { gap: t.spacing.sm, borderRadius: t.radius.md ? t.radius[look.radius] : 0 },
     content: { gap: t.spacing.sm },
     raised: { boxShadow: t.shadows[look.shadow] },
+    relief: { boxShadow: `${RELIEF.face}, ${t.shadows[look.shadow]}` },
     ...Object.fromEntries(
       Object.values(BUTTON_VARIANT).flatMap((variant) => {
         const colors = getButtonColors(t.colors, variant);

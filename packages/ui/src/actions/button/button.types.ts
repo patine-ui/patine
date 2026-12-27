@@ -72,7 +72,10 @@ export interface ButtonColors {
 export interface ButtonLook {
   heights: Record<TextButtonSize, number>;
   paddingX: Record<TextButtonSize, number>;
+  /** Square corners in a theme whose own are */
   radius: keyof Theme['radius'];
+  /** The round ground of a `startIcon` before a label */
+  sockets: Record<TextButtonSize, number>;
   textSize: Record<TextButtonSize, TextSize>;
   weight: TextWeight;
   /** The lift under a filled or outlined button, as shadcn's `shadow-xs`. Ghost and link buttons stay flat */

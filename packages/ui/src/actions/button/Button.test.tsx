@@ -37,7 +37,7 @@ describe('Button', () => {
     expect(boxOf('Save')).toMatchObject({
       backgroundColor: lightTheme.colors.primary,
       height: 44,
-      borderRadius: lightTheme.radius.md,
+      borderRadius: lightTheme.radius.full,
     });
   });
 
@@ -57,8 +57,23 @@ describe('Button', () => {
         <Button variant="ghost">Skip</Button>
       </>
     );
-    expect(boxOf('Save').boxShadow).toBe(lightTheme.shadows.xs);
+    expect(boxOf('Save').boxShadow).toContain(lightTheme.shadows.sm);
     expect(boxOf('Skip').boxShadow).toBeUndefined();
+  });
+
+  it('sets the icon before a label in a socket, as near the start as the top, and leaves a ghost button’s plain', async () => {
+    await render(
+      <>
+        <Button aria-label="Save" startIcon={<Swatch />}>
+          Save
+        </Button>
+        <Button aria-label="Skip" variant="ghost" startIcon={<Swatch />}>
+          Skip
+        </Button>
+      </>
+    );
+    expect(boxOf('Save').paddingStart).toBe(7);
+    expect(boxOf('Skip').paddingStart).toBeUndefined();
   });
 
   it('grows a small button to a 44pt touch area', async () => {

@@ -96,6 +96,19 @@ export const isRaisedVariant = (variant: ButtonVariant) => variant !== BUTTON_VA
 /** The text size an icon size matches in height, or null for a text size. */
 export const iconSideOf = (size: ButtonSize) => (size in ICON_BUTTON_SIDE ? ICON_BUTTON_SIDE[size as keyof typeof ICON_BUTTON_SIDE] : null);
 
+/** A filled button has a face for the light to fall on; an outlined one hasn't. */
+export const isReliefVariant = (variant: ButtonVariant) => isRaisedVariant(variant) && variant !== BUTTON_VARIANT.outline;
+
+/** The round ground of the icon before a label, and how far it stands from the button's start: as far as from its top. */
+export const getSocket = (look: ButtonLook, size: ButtonSize, variant: ButtonVariant) => {
+  if (iconSideOf(size) || !isRaisedVariant(variant)) return undefined;
+  const side = look.sockets[size as keyof typeof look.sockets];
+  return {
+    box: { width: side, height: side },
+    button: { paddingStart: (look.heights[size as keyof typeof look.heights] - side) / 2 - 1 },
+  };
+};
+
 /** Height and side padding for a size. An icon button is a square as tall as its text size. */
 export const getButtonBox = (look: ButtonLook, size: ButtonSize) => {
   const square = iconSideOf(size);

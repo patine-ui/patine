@@ -8,13 +8,25 @@ import { SpinRing } from '@/core/components/SpinRing';
 import { COLOR_CHANGES } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
+import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
+import { fillOf } from '@/core/utils/style.utils';
 import { isTextContent } from '@/core/utils/text.utils';
 import { BUTTON_LOOK, BUTTON_SIZE, BUTTON_STATUS, BUTTON_VARIANT } from './button.constants';
 import { buttonStyles, styles } from './button.styles';
 import type { ButtonProps } from './button.types';
-import { getButtonBox, getButtonColors, getMarkColors, getShownStatus, iconSideOf, isFilledVariant, isRaisedVariant } from './button.utils';
+import {
+  getButtonBox,
+  getButtonColors,
+  getMarkColors,
+  getShownStatus,
+  getSocket,
+  iconSideOf,
+  isFilledVariant,
+  isRaisedVariant,
+  isReliefVariant,
+} from './button.utils';
 import { ButtonStatusContent } from './components/ButtonStatusContent';
 
 /**
@@ -71,9 +83,18 @@ export const Button = ({
   const reduced = useReducedMotion();
   const tinted = reduced || !isFilledVariant(variant);
   const spinning = loading && !status;
+  const start = spinning ? <SpinRing color={contentColor} /> : startIcon;
+  const socket = start && isTextContent(children) ? getSocket(look, size, variant) : undefined;
   const content = (
     <>
-      {spinning ? <SpinRing color={contentColor} /> : startIcon}
+      {socket ? (
+        <View style={[styles.socket, socket.box]}>
+          <View style={[styles.hollow, fillOf(contentColor)]} />
+          {start}
+        </View>
+      ) : (
+        start
+      )}
       {square && spinning ? null : label}
       {endIcon}
     </>
@@ -95,7 +116,16 @@ export const Button = ({
         feedback={held ? false : feedback}
         onPress={held ? (e) => e?.preventDefault?.() : onPress}
         onLongPress={held ? undefined : onLongPress}
-        style={[styles.button, eased, box, sheet.root, sheet[variant], isRaisedVariant(variant) && !blocked && sheet.raised, style]}
+        style={[
+          styles.button,
+          eased,
+          box,
+          sheet.root,
+          sheet[variant],
+          socket?.button,
+          isRaisedVariant(variant) && !blocked && sheet[isReliefVariant(variant) ? 'relief' : 'raised'],
+          style,
+        ]}
       >
         <ContentColor color={contentColor}>
           {working ? (
