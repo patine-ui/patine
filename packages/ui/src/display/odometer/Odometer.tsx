@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
@@ -15,12 +17,15 @@ import type { OdometerProps } from './odometer.types';
 export const Odometer = (props: OdometerProps) => {
   const { value: _value, format: _format, size: _size, weight = 'semibold', color = 'text', theme, style, ...rest } = props;
   const { text, places, height, look: type } = useOdometer(props);
-  const look = {
-    size: type.size,
-    weight,
-    color,
-    style: type.line,
-  };
+  const look = useMemo(
+    () => ({
+      size: type.size,
+      weight,
+      color,
+      style: type.line,
+    }),
+    [type, weight, color]
+  );
   return (
     <ThemeScope theme={theme}>
       {/* A number reads left to right in every language. */}
