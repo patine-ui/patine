@@ -381,8 +381,8 @@
     }
   },
   "devDependencies": {
-    "react-native-gesture-handler": "~3.3.0",
-    "react-native-reanimated": "4.7.1"
+    "react-native-gesture-handler": "~3.5.2",
+    "react-native-reanimated": "4.9.0"
   },
   "publishConfig": {
     "access": "public"
