@@ -126,11 +126,13 @@ export const EXTRA_PLAYGROUNDS = {
     props: { 'aria-label': 'Pages' },
     code: 'aria-label="Pages"',
     children: [
-      <Button key="prev" startIcon={<Icon name="chevronLeft" size="sm" />}>
+      <Button key="prev" startIcon={<Icon name="chevronLeft" size="sm" />} onPress={() => {}}>
         Prev
       </Button>,
-      <Button key="today">Today</Button>,
-      <Button key="next" endIcon={<Icon name="chevronRight" size="sm" />}>
+      <Button key="today" onPress={() => {}}>
+        Today
+      </Button>,
+      <Button key="next" endIcon={<Icon name="chevronRight" size="sm" />} onPress={() => {}}>
         Next
       </Button>,
     ],

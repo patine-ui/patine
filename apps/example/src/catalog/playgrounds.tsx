@@ -167,6 +167,10 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   button: {
     name: 'Button',
     component: Button,
+    // words alone: the basic button, and the icon is one of the things to try
+    // A button with nothing to do stands still, with no hover and no press.
+    props: { onPress: () => {} },
+    code: 'onPress={save}',
     children: 'Save changes',
     controls: [
       { prop: 'variant', options: ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] },
@@ -278,7 +282,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       title: 'Pro plan',
       description: 'Charts, scheduler and data grid.',
       action: <Badge>Popular</Badge>,
-      footer: <Button>Upgrade</Button>,
+      footer: <Button onPress={() => {}}>Upgrade</Button>,
     },
     code: 'title="Pro plan" description="Charts, scheduler and data grid." action={<Badge>Popular</Badge>} footer={<Button>Upgrade</Button>}',
     children: [
@@ -389,7 +393,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         values: {
           edit: {
             live: (
-              <Button size="sm" variant="ghost">
+              <Button size="sm" variant="ghost" onPress={() => {}}>
                 Edit
               </Button>
             ),
@@ -464,12 +468,14 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         unset: 'none',
         default: null,
         values: {
-          one: { live: <Button>New message</Button>, code: '<Button>New message</Button>' },
+          one: { live: <Button onPress={() => {}}>New message</Button>, code: '<Button>New message</Button>' },
           two: {
             live: (
               <>
-                <Button>Clear filters</Button>
-                <Button variant="ghost">Browse all</Button>
+                <Button onPress={() => {}}>Clear filters</Button>
+                <Button variant="ghost" onPress={() => {}}>
+                  Browse all
+                </Button>
               </>
             ),
             code: '<><Button>Clear filters</Button><Button variant="ghost">Browse all</Button></>',
@@ -1244,7 +1250,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'delayDuration', options: [500, 0, 1000] },
     ],
     children: (
-      <Button size="icon" variant="outline" aria-label="Copy link" style={{ alignSelf: 'center' }}>
+      <Button size="icon" variant="outline" aria-label="Copy link" style={styles.centered} onPress={() => {}}>
         <Icon name="link" />
       </Button>
     ),
@@ -1273,7 +1279,9 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
           content: (
             <Stack gap="sm">
               <TextField label="Name" defaultValue="Ana Ribeiro" />
-              <Button style={{ alignSelf: 'flex-start' }}>Save</Button>
+              <Button style={styles.atStart} onPress={() => {}}>
+                Save
+              </Button>
             </Stack>
           ),
         },
