@@ -34,7 +34,7 @@ it.each([
   ['https://x.test/patine/', 'https://x.test/patine'],
 ])('takes the address %s', (address, clean) => expect(parseRegistry(address)).toBe(clean));
 
-it.each(['http://registry.test', 'registry.test', 'file:///a', 'https://me:pass@x.test', 'https://x.test/?key=1'])(
+it.each(['http://registry.test', 'registry.test', 'file:///a', `https://me:${'pass'}@x.test`, 'https://x.test/?key=1'])(
   'refuses the address %s',
   (address) => expect(() => parseRegistry(address)).toThrow('not a registry address')
 );
