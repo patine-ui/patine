@@ -11,15 +11,15 @@ React Native components that move under your finger, on iOS, Android and the web
 
 <p align="center">
   <a href="https://patine.dev/components/calendar"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/calendar.webp" width="24%" alt="Calendar: a range of days is picked and the month slides"></a>
+  <a href="https://patine.dev/components/swipeable-row"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/swipeable-row.webp" width="24%" alt="Swipeable Row: a row is pulled to show its actions, springs back, and is swiped away"></a>
   <a href="https://patine.dev/components/wheel-picker"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/wheel-picker.webp" width="24%" alt="Wheel Picker: a height wheel is spun and settles"></a>
   <a href="https://patine.dev/components/time-picker"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/clock.webp" width="24%" alt="Time Picker: a clock hand is dragged around the dial"></a>
-  <a href="https://patine.dev/components/color-picker"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/color-picker.webp" width="24%" alt="Color Picker: a finger drags across the color square and the hue slider"></a>
 </p>
 <p align="center">
-  <a href="https://patine.dev/components/table"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/table.webp" width="24%" alt="Table: rows are selected and sorted with a mouse"></a>
-  <a href="https://patine.dev/components/bottom-sheet"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/bottom-sheet.webp" width="24%" alt="Bottom Sheet: a sheet is dragged between its two heights"></a>
-  <a href="https://patine.dev/components/sortable-list"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/sortable-list.webp" width="24%" alt="Sortable List: rows are dragged into a new order"></a>
   <a href="https://patine.dev/components/slider"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/slider.webp" width="24%" alt="Slider: dragging it dims and lights a room"></a>
+  <a href="https://patine.dev/components/table"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/table.webp" width="24%" alt="Table: rows are selected and sorted with a mouse"></a>
+  <a href="https://patine.dev/components/sortable-list"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/sortable-list.webp" width="24%" alt="Sortable List: rows are dragged into a new order"></a>
+  <a href="https://patine.dev/components/bottom-sheet"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/bottom-sheet.webp" width="24%" alt="Bottom Sheet: a sheet is dragged between its two heights"></a>
 </p>
 <p align="center">
   <a href="https://patine.dev/components/combobox"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/combobox.webp" width="24%" alt="Combobox: typing filters a list of airports on the web"></a>
