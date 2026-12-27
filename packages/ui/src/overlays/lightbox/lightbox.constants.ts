@@ -9,7 +9,7 @@ export const ZOOM = {
 export const DOUBLE_TAP_MS = 280;
 
 /** A downward drag past this (pt), or a flick faster than `velocity` (pt/ms), closes the viewer. By `fade` the backdrop is gone and the image is `small`. */
-export const DISMISS = { distance: 120, velocity: 1, fade: 400, small: 0.85 } as const;
+export const DISMISS = { distance: 120, velocity: 1, back: 0.1, fade: 400, small: 0.85 } as const;
 
 /** The size the viewer opens from. */
 export const VIEWER_SCALE = 0.94;

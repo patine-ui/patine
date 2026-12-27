@@ -20,6 +20,7 @@ import {
   FIELD_PROP_KEYS,
   FIELD_VALUE_KEYS,
   IOS_BOTTOM_INSET,
+  RETURN_VELOCITY,
   SCROLLABLE_OVERFLOW,
   SHEET_MAX_WIDTH,
   SHEET_PRESENTATION,
@@ -51,6 +52,7 @@ export const isVerticalDrag = (dx: number, dy: number) => Math.abs(dy) > DRAG_ST
 
 export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) => {
   'worklet';
+  if (vy < -RETURN_VELOCITY) return false;
   return dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
 };
 

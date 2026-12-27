@@ -17,6 +17,10 @@ describe('swipe', () => {
     expect(getSwipeDelta(-60, 0, true)).toBe(-1);
     expect(getSwipeDelta(-20, -0.1, false)).toBe(0);
   });
+  it('changes nothing when the finger is on its way back, however far it is', () => {
+    expect(getSwipeDelta(-120, 0.3, false)).toBe(0);
+    expect(getSwipeDelta(120, -0.3, true)).toBe(0);
+  });
   it('gives way with the finger at first, and never past its limit', () => {
     expect(resist(0, 40)).toBe(0);
     expect(resist(2, 40)).toBeCloseTo(1.9, 1);

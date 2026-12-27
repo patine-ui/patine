@@ -79,6 +79,8 @@ export const SWIPE = {
   /** A release past either threshold changes the page */
   minDistance: 50,
   minVelocity: 0.5,
+  /** Faster than this back towards where it began, it changes nothing: the finger changed its mind */
+  backVelocity: 0.1,
 } as const;
 
 /** How far (px) a new page slides in from. */

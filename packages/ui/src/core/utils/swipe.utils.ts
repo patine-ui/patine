@@ -7,6 +7,7 @@ export const isVerticalSwipe = (dx: number, dy: number) => isHorizontalSwipe(dy,
 
 /** Page delta for a released swipe: swiping left goes forward, mirrored in RTL; 0 when too short and slow. */
 export const getSwipeDelta = (dx: number, vx: number, rtl: boolean) => {
+  if (dx * vx < 0 && Math.abs(vx) > SWIPE.backVelocity) return 0;
   if (Math.abs(dx) <= SWIPE.minDistance && Math.abs(vx) <= SWIPE.minVelocity) return 0;
   const delta = dx < 0 ? 1 : -1;
   return rtl ? -delta : delta;
