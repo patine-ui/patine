@@ -13,6 +13,9 @@ onlyBuiltDependencies:
 # Patched versions of transitive dev and docs dependencies that their parents haven't picked up yet. None of
 # them ships in the package. Drop an entry once `pnpm why <name>` shows the parent resolves a patched version.
 overrides:
+  # react-native-svg asks for css-select 5, whose css-what and domutils have no patched release on their line.
+  # 7 keeps the default export react-native-svg calls, and only the example app and tests resolve it here.
+  css-select@>=5.0.0 <7.0.0: ^7.0.0
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   es-toolkit@<1.53.1: ^1.53.1
   glob@>=9.0.0 <14.0.6: ^14.0.6
@@ -38,7 +41,3 @@ auditConfig:
     # minimatch 3, through Jest's coverage (test-exclude) and the docs dev server (serve-handler): the fix is
     # minimatch 11, whose exports glob 7 and serve-handler can't load, and both only match the repo's own patterns.
     - GHSA-g3hv-75wg-m249
-    # domutils 3 and css-what 6, through react-native-svg's css-select: the fix is a major that is ESM only, which
-    # css-select 5 doesn't accept. They read the CSS inside an SVG string (SvgCss), which nothing here uses.
-    - GHSA-42h4-gpjh-8xhf
-    - GHSA-67qx-9g9r-35qr

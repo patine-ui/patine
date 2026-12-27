@@ -533,16 +533,6 @@ export interface Labels {
 }
 
 export type EmojiCategoryKey =
-  | 'recent'
-  | 'search'
-  | 'smileys'
-  | 'people'
-  | 'animals'
-  | 'food'
-  | 'travel'
-  | 'activities'
-  | 'objects'
-  | 'symbols'
-  | 'flags';
+  'recent' | 'search' | 'smileys' | 'people' | 'animals' | 'food' | 'travel' | 'activities' | 'objects' | 'symbols' | 'flags';
 
 export type ColorLabelKey = 'hue' | 'saturation' | 'brightness' | 'opacity' | 'hex' | 'copy' | 'copied' | 'eyedropper';

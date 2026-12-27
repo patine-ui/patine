@@ -36,16 +36,7 @@ export interface ActionSheetAction {
 }
 
 export type ActionSheetSlot =
-  | 'header'
-  | 'title'
-  | 'message'
-  | 'groupHeading'
-  | 'action'
-  | 'actionLabel'
-  | 'actionDescription'
-  | 'check'
-  | 'cancel'
-  | 'cancelLabel';
+  'header' | 'title' | 'message' | 'groupHeading' | 'action' | 'actionLabel' | 'actionDescription' | 'check' | 'cancel' | 'cancelLabel';
 
 /** `onOpenChange(false)` is called on Cancel, a backdrop tap, a swipe down or Back, and before any action runs. */
 export interface ActionSheetProps extends ThemableProps, TriggeredOpenProps {
@@ -172,15 +163,7 @@ export interface DropdownMenuTriggerInfo {
 }
 
 export type DropdownMenuSlot =
-  | 'trigger'
-  | 'menu'
-  | 'header'
-  | 'title'
-  | 'groupHeading'
-  | 'action'
-  | 'actionLabel'
-  | 'actionDescription'
-  | 'check';
+  'trigger' | 'menu' | 'header' | 'title' | 'groupHeading' | 'action' | 'actionLabel' | 'actionDescription' | 'check';
 
 export interface DropdownMenuProps extends ThemableProps, TriggeredOpenProps {
   /** The items, in order. A press closes the menu and runs the item */
