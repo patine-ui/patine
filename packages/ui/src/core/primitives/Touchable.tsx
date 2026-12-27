@@ -10,7 +10,8 @@ import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
-import { feedbackCount } from '@/core/feedback/feedback';
+import { feedbackCount, hapticCount } from '@/core/feedback/feedback';
+import { EVENTS } from '@/core/feedback/feedback.constants';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
@@ -59,7 +60,7 @@ export const Touchable = ({
   onKeyDown,
   ...rest
 }: TouchableProps) => {
-  const { giveFeedback } = useFeedback();
+  const { giveFeedback, playHaptic, playSound } = useFeedback();
   const theme = useTheme(themeProp);
   // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
   const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
@@ -116,11 +117,18 @@ export const Touchable = ({
       onPress={
         onPress || href
           ? (e) => {
-              const before = feedbackCount();
+              const given = feedbackCount();
+              const felt = hapticCount();
               onPress?.(e);
               openHref(e, href);
               // What it did may have an answer of its own (a switch turning on, a row picked): one press, one sound.
-              if (feedback && feedbackCount() === before) giveFeedback(feedback);
+              // Where that was a sound alone (`playSound`), the press is still felt, and after a haptic alone still heard.
+              const silent = feedbackCount() === given;
+              const unfelt = hapticCount() === felt;
+              if (!feedback) return;
+              if (silent && unfelt) giveFeedback(feedback);
+              else if (unfelt) playHaptic(EVENTS[feedback].haptic);
+              else if (silent) playSound(EVENTS[feedback].sound, { volume: EVENTS[feedback].volume });
             }
           : undefined
       }

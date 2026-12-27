@@ -5,7 +5,7 @@ import { Stepper } from '@/inputs/field/Stepper';
 import { SegmentedControl } from '@/inputs/segmented/SegmentedControl';
 import { Dialog } from '@/overlays/dialog/Dialog';
 import { FeedbackScope, type FeedbackScopeProps, useFeedback } from './FeedbackScope';
-import { setFeedback } from './feedback';
+import { playSound as giveSound, setFeedback } from './feedback';
 import type { FeedbackOptions } from './feedback.types';
 
 const playSound = jest.fn();
@@ -65,6 +65,56 @@ const Own = () => {
     </Button>
   );
 };
+
+const Mine = ({ does }: { does: (own: ReturnType<typeof useFeedback>) => void }) => {
+  const own = useFeedback();
+  return <Button onPress={() => does(own)}>Mine</Button>;
+};
+
+describe('a press that does something with a sound of its own', () => {
+  it('is still felt, once', async () => {
+    await render(<Mine does={(own) => own.playSound('coin')} />);
+    expect(await press('Mine')).toEqual({ sounds: [0.5], haptics: [0.5] });
+  });
+
+  it('adds nothing to a haptic of its own, whichever way it asked for it', async () => {
+    await render(<Mine does={(own) => own.playHaptic('medium')} />);
+    expect(await press('Mine')).toEqual({ sounds: [0.3], haptics: [0.5] });
+    await screen.rerender(
+      <Mine
+        does={(own) => {
+          own.playSound('coin');
+          own.playHaptic('medium');
+        }}
+      />
+    );
+    expect(await press('Mine')).toEqual({ sounds: [0.5], haptics: [0.5] });
+    await screen.rerender(<Mine does={(own) => own.giveFeedback('on')} />);
+    expect((await press('Mine')).haptics).toHaveLength(1);
+    await screen.rerender(<Mine does={(own) => own.giveFeedback('success')} />);
+    expect((await press('Mine')).haptics).toHaveLength(1);
+  });
+
+  it('is not felt where haptics are off: in a scope, in the app, or for the button', async () => {
+    const sounds = (own: ReturnType<typeof useFeedback>) => own.playSound('coin');
+    await render(
+      <FeedbackScope haptics={false}>
+        <Mine does={sounds} />
+      </FeedbackScope>
+    );
+    expect((await press('Mine')).haptics).toEqual([]);
+    app({ haptics: false });
+    await screen.rerender(<Mine does={sounds} />);
+    expect((await press('Mine')).haptics).toEqual([]);
+    app({ haptics: undefined });
+    await screen.rerender(
+      <Button feedback={false} onPress={() => giveSound('coin')}>
+        Mine
+      </Button>
+    );
+    expect((await press('Mine')).haptics).toEqual([]);
+  });
+});
 
 it('turns off the haptics of one component, and leaves its sounds and the others', async () => {
   await render(

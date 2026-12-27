@@ -29,6 +29,7 @@ import { synth } from './sound.utils';
 export { canPlayHaptics, canPlaySounds, getFeedback, isSoundOn, setFeedback, watchFeedback } from './settings';
 
 let given = 0;
+let felt = 0;
 let hapticAt = 0;
 let tickedAt = 0;
 const last = new Map<string, number>();
@@ -43,6 +44,9 @@ const samplesOf = (name: string, voices: SoundVoice[]) => {
 
 /** How many times something has answered so far: a press compares it before and after, and stays quiet when its handler spoke. */
 export const feedbackCount = () => given;
+
+/** How many of those asked for a haptic, given or not: one that is turned off is not to be made up for. */
+export const hapticCount = () => felt;
 
 /** What gives the feedback, with the options of the scope it is given in. They are read each time. */
 export const createFeedback = (scope: () => ScopedFeedback = () => ({})) => {
@@ -61,6 +65,7 @@ export const createFeedback = (scope: () => ScopedFeedback = () => ({})) => {
   };
 
   const playHaptic = (name: HapticName, { strength = 1 }: HapticOptions = {}) => {
+    felt += 1;
     const app = getFeedback();
     const own = scope();
     const player = app.playHaptic ?? defaultPlayers.playHaptic;
@@ -79,6 +84,7 @@ export const createFeedback = (scope: () => ScopedFeedback = () => ({})) => {
       const now = Date.now();
       if (now - (told.get(event) ?? 0) < NEWS_GAP_MS) {
         given += 1;
+        felt += 1;
         return;
       }
       told.set(event, now);
