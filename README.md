@@ -1,17 +1,36 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://patine.dev/img/wordmark-dark.svg">
-    <img src="https://patine.dev/img/wordmark.svg" alt="Patine" height="44">
+    <source media="(prefers-color-scheme: dark)" srcset="https://patine.dev/img/wordmark-lime-dark.svg">
+    <img src="https://patine.dev/img/wordmark-lime.svg" alt="Patine" height="44">
   </picture>
 </h1>
 
 [![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](LICENSE) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/patine-ui/patine/badge)](https://scorecard.dev/viewer/?uri=github.com/patine-ui/patine)
 
-React Native components for iOS, Android and the web from one codebase: 73 of them, MIT, with no native code of their own. One design on every platform, with each platform's behavior, motion that follows the finger and an API that follows shadcn/ui.
+React Native components that move under your finger, on iOS, Android and the web from one codebase. 73 of them, MIT, with no native code of their own.
 
-<a href="https://patine.dev/components">
-  <img src="https://patine.dev/img/og/components.jpg" alt="Patine components: switches, a rating, sliders, a chart, an order list and a player in dark mode" width="720">
-</a>
+<p align="center">
+  <a href="https://patine.dev/components/calendar"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/calendar.webp" width="24%" alt="Calendar: a range of days is picked and the month slides"></a>
+  <a href="https://patine.dev/components/wheel-picker"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/wheel-picker.webp" width="24%" alt="Wheel Picker: a height wheel is spun and settles"></a>
+  <a href="https://patine.dev/components/time-picker"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/clock.webp" width="24%" alt="Time Picker: a clock hand is dragged around the dial"></a>
+  <a href="https://patine.dev/components/color-picker"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/color-picker.webp" width="24%" alt="Color Picker: a finger drags across the color square and the hue slider"></a>
+</p>
+<p align="center">
+  <a href="https://patine.dev/components/table"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/table.webp" width="24%" alt="Table: rows are selected and sorted with a mouse"></a>
+  <a href="https://patine.dev/components/bottom-sheet"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/bottom-sheet.webp" width="24%" alt="Bottom Sheet: a sheet is dragged between its two heights"></a>
+  <a href="https://patine.dev/components/sortable-list"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/sortable-list.webp" width="24%" alt="Sortable List: rows are dragged into a new order"></a>
+  <a href="https://patine.dev/components/slider"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/slider.webp" width="24%" alt="Slider: dragging it dims and lights a room"></a>
+</p>
+<p align="center">
+  <a href="https://patine.dev/components/combobox"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/combobox.webp" width="24%" alt="Combobox: typing filters a list of airports on the web"></a>
+  <a href="https://patine.dev/components/completion"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/completion.webp" width="24%" alt="Completion: a payment spins and closes on a check"></a>
+  <a href="https://patine.dev/components/switch"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/switch.webp" width="24%" alt="Switch: settings are flipped and dragged on and off"></a>
+  <a href="https://patine.dev/components/otp-input"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/otp-input.webp" width="24%" alt="OTP Input: a six digit code is typed, box by box"></a>
+</p>
+
+## What it is
+
+One design on every platform, with each platform's behavior: sheets and gestures on a phone, hover, keyboard and dropdowns on the web. Theming, dark mode, right to left and accessibility are built in, and the API follows shadcn/ui.
 
 ## Install
 
@@ -49,13 +68,15 @@ module.exports = (api) => {
 };
 ```
 
-## Free and Pro
+## What is inside
 
-| | What you get |
-|---|---|
-| Free, in this repo (MIT) | `patine-ui`: the 73 components, theming, dark mode, right to left and accessibility. [`@patine-ui/icons`](packages/icons): 227 icons. [`@patine-ui/mcp`](packages/mcp): the server for coding agents. |
-| Free, on the site | 4 signature pieces: Passcode, Ticket, Liquid Tabs and Pull to Refresh |
-| [Patine Pro](https://patine.dev/pricing) (paid) | The other [signature pieces](https://patine.dev/signature) (46 in all), 11 [blocks](https://patine.dev/blocks), 9 [apps](https://patine.dev/apps) and 670 icons |
+- **Pickers**: calendar, date, time, duration, wheel, color, country, emoji
+- **Inputs**: fields, select, combobox, slider, switch, OTP, rating, signature
+- **Overlays**: bottom sheet, dialog, menu, popover, tooltip
+- **Data and lists**: table, sortable and swipeable lists, carousel, stat, odometer
+- **Around them**: navigation, feedback, chat, layout and text
+
+The [full list](COMPONENTS.md), and each one live on [patine.dev/components](https://patine.dev/components). Also free: [`@patine-ui/icons`](packages/icons) (227 icons), [`@patine-ui/mcp`](packages/mcp) for coding agents, and four signature pieces on the site (Passcode, Ticket, Liquid Tabs, Pull to Refresh).
 
 ## For coding agents
 
@@ -70,5 +91,7 @@ npx -y @patine-ui/mcp check src                  # finds props and imports that 
 [Documentation](https://patine.dev/docs/intro) · [Quick start](https://patine.dev/docs/getting-started/quick-start) · [Components](https://patine.dev/components) · [API reference](https://patine.dev/docs/api/reference) · [Changelog](https://patine.dev/changelog) · [llms.txt](https://patine.dev/llms.txt)
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · support@patine.dev
+
+[Patine Pro](https://patine.dev/pricing), paid, adds signature pieces, blocks and whole apps.
 
 Emoji data comes from [emojibase](https://emojibase.dev) (MIT). Patine is MIT licensed.
