@@ -70,6 +70,8 @@ Everything is a named export of `patine-ui`. In a native app, the component's ow
 <Button size="icon" aria-label="Alerts"><Icon name="bell" /></Button>
 ```
 
+A button that acts has a `startIcon` that says what it does. Words alone suit `ghost` and `link`.
+
 **Fixed slots are props on the root.** Use `CardHeader` or `DialogContent` only for a layout the props can't draw.
 
 ```tsx

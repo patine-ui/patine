@@ -35,7 +35,7 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>,
   statusLabels?: Partial<Record<Exclude<ButtonStatus, 'idle'>, string>>;
   /** Dims the button and blocks presses. Default: false */
   disabled?: boolean;
-  /** Before the label, e.g. an icon */
+  /** Before the label, e.g. an icon. It stands in a round socket, unless the button is `ghost` or `link` */
   startIcon?: React.ReactNode;
   /** After the label */
   endIcon?: React.ReactNode;
