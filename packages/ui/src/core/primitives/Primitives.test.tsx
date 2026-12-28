@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import * as core from '@/core';
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
-import { SHOWS_SCROLL_INDICATOR } from '@/core/core.constants';
+import { SELECTION_OPACITY, SHOWS_SCROLL_INDICATOR } from '@/core/core.constants';
+import { contrastOf, mixColors } from '@/core/theme/kit.utils';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
-import { lightTheme } from '@/core/theme/theme.constants';
+import { darkTheme, lightTheme } from '@/core/theme/theme.constants';
+import { fade } from '@/core/utils/color.utils';
 import { Input } from './Input';
 import { Portal, PortalHost } from './Portal';
 import { Scroll } from './Scroll';
@@ -81,6 +83,23 @@ describe('Input', () => {
     expect(input.props.cursorColor).toBe(lightTheme.colors.primary);
     expect(input.props.maxFontSizeMultiplier).toBe(MAX_FONT_SCALE);
     expect(input).toHaveStyle({ fontSize: lightTheme.typography.sizes.md, color: lightTheme.colors.text, letterSpacing: 1 });
+  });
+
+  it.each([lightTheme, darkTheme])('keeps selected text readable on Android, where the color is a solid fill', async (theme) => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    const { primary, background, text } = theme.colors;
+    await render(<Input placeholder="Name" theme={theme} />);
+    const { selectionColor, selectionHandleColor, cursorColor } = screen.getByPlaceholderText('Name').props;
+    expect(selectionColor).toBe(fade(primary, SELECTION_OPACITY));
+    expect([selectionHandleColor, cursorColor]).toEqual([primary, primary]);
+    const behind = mixColors(background, primary, SELECTION_OPACITY);
+    expect(contrastOf(text, behind)).toBeGreaterThan(4.5);
+    os.restore();
+  });
+
+  it('gives the handles the color a caller selects with', async () => {
+    await render(<Input placeholder="Code" selectionColor="transparent" />);
+    expect(screen.getByPlaceholderText('Code').props.selectionHandleColor).toBe('transparent');
   });
 
   it('lets the caller change any default', async () => {

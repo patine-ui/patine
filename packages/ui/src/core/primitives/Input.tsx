@@ -1,10 +1,11 @@
-import { TextInput } from 'react-native';
+import { Platform, TextInput } from 'react-native';
 
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
-import { IS_WEB } from '@/core/core.constants';
+import { IS_WEB, PLATFORM, SELECTION_OPACITY } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
+import { fade } from '@/core/utils/color.utils';
 import { styles } from './primitives.styles';
 import type { InputProps } from './primitives.types';
 
@@ -26,6 +27,7 @@ export const Input = ({
   style,
   placeholderTextColor,
   selectionColor,
+  selectionHandleColor,
   cursorColor,
   maxFontSizeMultiplier = MAX_FONT_SCALE,
   submitBehavior,
@@ -33,13 +35,17 @@ export const Input = ({
 }: InputProps) => {
   const theme = useTheme(themeProp);
   const rtl = useDirection() === 'rtl';
+  const { primary } = theme.colors;
+  // Android fills the selection with the color as it is given, over the letters' ground. iOS thins it by itself, and draws the caret in it.
+  const selected = Platform.OS === PLATFORM.android ? fade(primary, SELECTION_OPACITY) : primary;
   const stays = IS_WEB && !rest.multiline && submitBehavior !== 'blurAndSubmit';
   return (
     <TextInput
       ref={ref}
       placeholderTextColor={placeholderTextColor ?? theme.colors.textSecondary}
-      selectionColor={selectionColor ?? theme.colors.primary}
-      cursorColor={cursorColor ?? theme.colors.primary}
+      selectionColor={selectionColor ?? selected}
+      selectionHandleColor={selectionHandleColor ?? selectionColor ?? primary}
+      cursorColor={cursorColor ?? primary}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
       submitBehavior={submitBehavior ?? (stays ? 'submit' : undefined)}
       {...(stays ? STAYS : null)}
