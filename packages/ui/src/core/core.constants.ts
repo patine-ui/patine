@@ -11,6 +11,7 @@ export const PLATFORM = {
 export const SHOWS_SCROLL_INDICATOR = Platform.select({ web: false, default: true });
 
 export const IS_WEB = Platform.OS === PLATFORM.web;
+export const IS_ANDROID = Platform.OS === PLATFORM.android;
 
 /** What it runs on, for what the system itself draws, not for behavior (`usePlatform`). `version` is an API level on Android and "18.4" on iOS. */
 export const SYSTEM = { os: Platform.OS, version: String(Platform.Version ?? '') } as const;
