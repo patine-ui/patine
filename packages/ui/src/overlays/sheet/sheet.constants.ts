@@ -53,6 +53,8 @@ export const DISMISS_HEIGHT_RATIO = 0.3;
 export const DISMISS_VELOCITY = 0.9;
 /** On its way back up faster than this (px/ms), it stays open however low it is: the finger changed its mind. */
 export const RETURN_VELOCITY = 0.1;
+/** Brought back up this many px from its lowest point, it stays open too, even if the finger rests before it lets go. */
+export const RETURN_DISTANCE = 40;
 
 /** Room kept above an expanded sheet for the status bar. */
 export const EXPANDED_TOP_INSET: Partial<Record<PlatformOSType, number>> = {

@@ -38,6 +38,8 @@ export const useSheetResize = ({
   const y = useSharedValue(0);
   /** The sheet's height under the finger when it was picked up. */
   const start = useSharedValue(0);
+  /** The furthest down the finger has been in this drag. */
+  const lowest = useSharedValue(0);
   const sheetRef = useRef<HostInstance>(null);
   const closing = useRef(false);
   const still = useReducedMotion();
@@ -107,9 +109,11 @@ export const useSheetResize = ({
           y.set(at);
           progress.set(1);
           start.set(base - at);
+          lowest.set(0);
         },
         onMove: (moved: number) => {
           'worklet';
+          lowest.set(Math.max(lowest.get(), moved));
           y.set(shiftAt(start.get(), moved));
         },
         onRelease: (moved: number, speed: number) => {
@@ -117,11 +121,12 @@ export const useSheetResize = ({
           const from = start.get();
           const frame = getDragFrame(from, moved, base, max, swipeToClose);
           // How far the sheet itself would go in the next ms: nothing when it's held at a limit.
-          goTo(getReleaseTarget(frame, speed, base, max, swipeToClose), shiftAt(from, moved + speed) - shiftAt(from, moved));
+          const target = getReleaseTarget(frame, speed, base, max, swipeToClose, lowest.get() - moved);
+          goTo(target, shiftAt(from, moved + speed) - shiftAt(from, moved));
         },
       },
     };
-  }, [base, commit, distance, landed, max, progress, spring, start, still, swipeToClose, y]);
+  }, [base, commit, distance, landed, lowest, max, progress, spring, start, still, swipeToClose, y]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(sheetRef.current) : undefined), []);
   const gesture = useDragGesture({
