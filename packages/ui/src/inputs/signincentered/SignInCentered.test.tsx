@@ -1,4 +1,4 @@
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -41,6 +41,19 @@ describe('SignInCentered', () => {
     expect(onSignedIn).not.toHaveBeenCalled();
     await pass(IN_MS);
     expect(onSignedIn).toHaveBeenCalledWith({ name: 'Ana' });
+  });
+
+  it('keeps the email field on Android, unseen, until the code has the focus: the keyboard would close with it', async () => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    const there = () => screen.queryByLabelText('Email', { includeHiddenElements: true });
+    await show();
+    await fireEvent(screen.getByLabelText('Email'), 'focus');
+    await toCode();
+    expect(there()).toBeTruthy();
+    expect(screen.queryByLabelText('Email')).toBeNull();
+    await fireEvent(there() as NonNullable<ReturnType<typeof there>>, 'blur');
+    expect(there()).toBeNull();
+    os.restore();
   });
 
   it('says once what is wrong with an address, and sends nothing', async () => {

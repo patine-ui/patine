@@ -1,4 +1,3 @@
-import { useFocus } from '@/core/a11y/hooks/useFocus';
 import { CheckMark } from '@/core/components/CheckMark';
 import { cs } from '@/core/core.styles';
 import { Scroll } from '@/core/primitives/Scroll';
@@ -11,6 +10,7 @@ import { EmailRow } from './components/EmailRow';
 import { Head } from './components/Head';
 import { TheBox } from './components/TheBox';
 import { Ways } from './components/Ways';
+import { useEmailField } from './hooks/useEmailField';
 import { usePage } from './hooks/usePage';
 import { useSaidSignIn } from './hooks/useSaidSignIn';
 import { SIGN_IN_LOOK, SIGN_IN_PROVIDERS } from './signin.constants';
@@ -30,7 +30,17 @@ export const SignInCentered = (props: SignInCenteredProps) => {
   const { state, labels, head, moment } = useSaidSignIn(props);
   const { step, problem, person } = state;
   const size = boxOf(moment, page);
-  const email = useFocus();
+  const field = useEmailField(step);
+  const email = (
+    <EmailRow
+      state={state}
+      labels={labels}
+      wide={wide}
+      error={problem?.work === 'email' ? head.line : undefined}
+      onFocus={field.onFocus}
+      onBlur={field.onBlur}
+    />
+  );
   return (
     <ThemeScope theme={themeProp}>
       <View ref={page.ref} onLayout={page.onLayout} style={[styles.page, themed(theme).page, style]} testID={testID}>
@@ -42,7 +52,8 @@ export const SignInCentered = (props: SignInCenteredProps) => {
             progress={lineOf(state)}
             wrong={isWrong(state)}
             offline={problem?.why === 'offline'}
-            focused={step === 'email' && email.focused}
+            focused={field.focused}
+            leaving={field.stays ? email : null}
             slots={slots}
           >
             {step === 'in' ? (
@@ -56,14 +67,7 @@ export const SignInCentered = (props: SignInCenteredProps) => {
             ) : step === 'code' ? (
               <CodeRow state={state} labels={labels} wide={wide} />
             ) : (
-              <EmailRow
-                state={state}
-                labels={labels}
-                wide={wide}
-                error={problem?.work === 'email' ? head.line : undefined}
-                onFocus={email.onFocus}
-                onBlur={email.onBlur}
-              />
+              email
             )}
           </TheBox>
           <View style={[styles.below, wide && styles.belowWide]}>

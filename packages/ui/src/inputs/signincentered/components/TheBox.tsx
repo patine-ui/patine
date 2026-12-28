@@ -23,6 +23,8 @@ interface TheBoxProps {
   /** Nobody is there: the edge is in dashes */
   offline: boolean;
   focused: boolean;
+  /** What was in it and still has the keyboard: there, and unseen */
+  leaving: ReactNode;
   slots: SignInCenteredProps['styles'];
   children: ReactNode;
 }
@@ -30,13 +32,21 @@ interface TheBoxProps {
 const RISE = { y: 8 };
 
 /** What a step puts in the box comes up in it. */
-const Holds = ({ children }: { children: ReactNode }) => {
+const Holds = ({ unseen = false, children }: { unseen?: boolean; children: ReactNode }) => {
   const at = useEaseTo(1, DURATION.base, 0, 0);
-  return <FeelView style={[styles.holds, useArriveStyle(at, RISE)]}>{children}</FeelView>;
+  return (
+    <FeelView
+      style={[styles.holds, useArriveStyle(at, RISE), unseen && styles.unseen]}
+      aria-hidden={unseen}
+      pointerEvents={unseen ? 'none' : 'auto'}
+    >
+      {children}
+    </FeelView>
+  );
 };
 
 /** The one box, which never leaves its place. A line runs round it as you get further, and closes round your face when you are in. */
-export const TheBox = ({ moment, size, progress, wrong, offline, focused, slots, children }: TheBoxProps) => {
+export const TheBox = ({ moment, size, progress, wrong, offline, focused, leaving, slots, children }: TheBoxProps) => {
   const theme = useTheme();
   const { heavy, bounce } = theme.motion.springs;
   const { outline, box } = useOutline({ ...size, progress, at: moment, spring: heavy });
@@ -45,6 +55,11 @@ export const TheBox = ({ moment, size, progress, wrong, offline, focused, slots,
   return (
     <FeelView style={shake}>
       <FeelView style={[styles.box, sheet.box, focused && sheet.focused, offline && sheet.offline, box, slots?.box]}>
+        {leaving ? (
+          <Holds key="email" unseen>
+            {leaving}
+          </Holds>
+        ) : null}
         <Holds key={moment === 'locked' ? 'code' : moment}>{children}</Holds>
       </FeelView>
       <FeelView pointerEvents="none" style={[styles.over, box]}>

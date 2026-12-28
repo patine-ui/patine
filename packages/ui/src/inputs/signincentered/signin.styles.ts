@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
   box: { overflow: 'hidden', borderWidth: 1 },
   over: { position: 'absolute', top: 0, start: 0 },
   holds: { flex: 1 },
+  unseen: { ...StyleSheet.absoluteFill, opacity: 0 },
   inline: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingStart: 24, paddingEnd: 17 },
   stacked: { flex: 1, padding: 12, gap: 10, justifyContent: 'space-between' },
   lead: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingStart: 6 },
