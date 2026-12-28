@@ -341,6 +341,8 @@ export interface AdjustableOptions {
   disabled?: boolean;
   /** 1 to step up, -1 to step down */
   onStep: (direction: 1 | -1) => void;
+  /** What stepping down does now, where that isn't just one less: 'Remove Coffee mug' */
+  downLabel?: string;
   /** Page Up and Page Down: 1 or -1 */
   onPage?: (direction: 1 | -1) => void;
   onMin?: () => void;

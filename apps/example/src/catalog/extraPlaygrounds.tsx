@@ -150,7 +150,22 @@ export const EXTRA_PLAYGROUNDS = {
     props: { 'aria-label': 'Guests', min: 0, max: 10 },
     value: 2,
     code: 'aria-label="Guests" min={0} max={10} value={guests} onValueChange={setGuests}',
-    controls: [{ prop: 'showValue', options: ['auto', true, false], unset: 'auto' }, { prop: 'step', options: [1, 2, 5] }, DISABLED],
+    controls: [
+      { prop: 'showValue', options: ['auto', true, false], unset: 'auto' },
+      { prop: 'step', options: [1, 2, 5] },
+      {
+        prop: 'lastStep',
+        options: ['none', 'trash'],
+        unset: 'none',
+        values: {
+          trash: {
+            live: { icon: <Icon name="trash" size="sm" />, label: 'Remove the guests' },
+            code: '{ icon: <Icon name="trash" size="sm" />, label: "Remove the guests" }',
+          },
+        },
+      },
+      DISABLED,
+    ],
   },
   searchField: {
     name: 'SearchField',

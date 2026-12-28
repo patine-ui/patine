@@ -590,6 +590,7 @@
     "NumberRange",
     "StepLabels",
     "Stepper",
+    "StepperLastStep",
     "StepperProps"
   ],
   "header": [

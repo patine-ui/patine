@@ -12,7 +12,7 @@ import { StepButton } from './components/StepButton';
 import { PAGE_STEPS, STEPPER_LOOK, STEPPER_ROLE } from './field.constants';
 import { styles, themed } from './field.styles';
 import type { StepperProps } from './field.types';
-import { canRoll, canStep, clampValue, stepValue } from './field.utils';
+import { canRoll, canStep, clampValue, isLastStep, stepValue } from './field.utils';
 
 /**
  * A − / + control that changes a number by steps: guests, quantity, font size. Tapping steps once, holding keeps going,
@@ -27,6 +27,7 @@ export const Stepper = ({
   step = 1,
   showValue = true,
   formatValue = String,
+  lastStep,
   'aria-label': accessibilityLabel,
   disabled = false,
   labels: labelsProp,
@@ -52,10 +53,13 @@ export const Stepper = ({
   const go = (steps: number) => settle(stepValue(current, steps, range));
   const jump = (to: number | undefined) => (to === undefined || to === current ? undefined : () => settle(to));
 
+  const last = lastStep && isLastStep(current, range) ? lastStep : undefined;
+
   const button = (direction: 1 | -1) => (
     <StepButton
       direction={direction}
       label={direction === 1 ? labels.increment : labels.decrement}
+      last={direction === 1 ? undefined : last}
       disabled={disabled || !canStep(current, direction, range)}
       onStep={() => go(direction)}
       // The control itself is the Tab stop: a spin button whose keys do what these do, and more.
@@ -78,6 +82,7 @@ export const Stepper = ({
           max,
           disabled,
           onStep: go,
+          downLabel: last?.label,
           onPage: (direction) => go(direction * PAGE_STEPS),
           onMin: jump(min),
           onMax: jump(max),

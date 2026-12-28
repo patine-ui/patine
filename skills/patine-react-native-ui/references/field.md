@@ -35,6 +35,7 @@ defaultValue?: number
 onValueChange?: (value: number) => void
 showValue?: boolean
 formatValue?: (value: number) => string
+lastStep?: StepperLastStep
 'aria-label'?: string
 disabled?: boolean
 labels?: Partial<StepLabels>
@@ -48,4 +49,5 @@ Import these types from `patine-ui`, not from this path: FieldError.
 Types
 ```ts
 type FieldError = string | boolean;
+interface StepperLastStep { icon?: ReactNode; label: string }
 ```

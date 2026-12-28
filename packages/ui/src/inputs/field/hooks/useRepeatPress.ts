@@ -4,9 +4,9 @@ import { REPEAT_DELAY, REPEAT_INTERVAL } from '@/inputs/field/field.constants';
 
 /**
  * Steps once on a tap (or Enter and Space), and again and again while held, as UIStepper does. Spread on a Pressable.
- * Holding starts after `delayLongPress`, so a tap never steps twice.
+ * Holding starts after `delayLongPress`, so a tap never steps twice. It ends when `last` turns on: that step takes a press of its own.
  */
-export const useRepeatPress = (onStep: () => void, disabled: boolean) => {
+export const useRepeatPress = (onStep: () => void, disabled: boolean, last = false) => {
   const latest = useRef(onStep);
   latest.current = onStep;
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -16,8 +16,8 @@ export const useRepeatPress = (onStep: () => void, disabled: boolean) => {
   }, []);
   useEffect(() => stop, [stop]);
   useEffect(() => {
-    if (disabled) stop();
-  }, [disabled, stop]);
+    if (disabled || last) stop();
+  }, [disabled, last, stop]);
   return {
     delayLongPress: REPEAT_DELAY,
     onPress: () => {
