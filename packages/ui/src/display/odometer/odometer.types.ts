@@ -29,5 +29,5 @@ export interface RollingDigitProps {
   digit: number;
   /** One line's height as drawn, in points */
   height: number;
-  text: Pick<TextProps, 'size' | 'weight' | 'color'> & { style: StyleProp<TextStyle> };
+  text: Pick<TextProps, 'size' | 'weight' | 'color' | 'allowFontScaling'> & { style: StyleProp<TextStyle> };
 }

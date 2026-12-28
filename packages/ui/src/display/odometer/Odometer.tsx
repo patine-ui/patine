@@ -23,6 +23,7 @@ export const Odometer = (props: OdometerProps) => {
       weight,
       color,
       style: type.line,
+      allowFontScaling: false,
     }),
     [type, weight, color]
   );

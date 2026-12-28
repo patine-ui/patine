@@ -35,13 +35,23 @@ describe('getOdometerText', () => {
   const { typography } = lightTheme;
 
   it('draws a step of the scale as it is', () => {
-    expect(getOdometerText(typography, 'md')).toEqual({ size: 'md', line: { lineHeight: 20 } });
+    const { size, line } = getOdometerText(typography, 'md');
+    expect(size).toBe('md');
+    expect(line).toMatchObject({ fontSize: typography.sizes.md, lineHeight: 20 });
   });
 
   it('draws a size in points past the scale, as tight as its largest step', () => {
     const { line } = getOdometerText({ ...typography, tracking: { hero: -1.8 } }, 120);
     expect(line).toMatchObject({ fontSize: 120, lineHeight: 150 });
     expect(line.letterSpacing).toBeCloseTo(-3.6);
+  });
+});
+
+describe('getOdometerText for a larger text size', () => {
+  it('grows the letters and their line together', () => {
+    const { line } = getOdometerText({ ...lightTheme.typography, tracking: { hero: -1.8 } }, 46, 1.6);
+    expect(line.fontSize).toBeCloseTo(73.6);
+    expect(line.lineHeight).toBe(lineOf(73.6));
   });
 });
 
