@@ -32,7 +32,7 @@ export const FieldMessage = ({ fieldId, error, helperText, centered = false, sty
   }, [error, giveFeedback]);
   if (!message) return null;
   return (
-    <FeelView style={arrive}>
+    <FeelView style={[styles.messageBox, arrive]}>
       <Text
         id={getMessageId(fieldId ?? id, error)}
         size="sm"
