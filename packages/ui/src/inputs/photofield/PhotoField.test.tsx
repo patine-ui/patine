@@ -72,4 +72,15 @@ describe('PhotoField', () => {
     expect(onValueChange).toHaveBeenCalledWith(null);
     expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
   });
+
+  it('lays itself out as a card where there is room, and turns away a heavy file', async () => {
+    const big = { ...source, fileSize: 2048 };
+    const heavy = async () => big;
+    await render(<PhotoField onPick={heavy} maxBytes={1024} testID="field" />);
+    await act(async () => void fireEvent(screen.getByTestId('field'), 'layout', { nativeEvent: { layout: { width: 900 } } }));
+    expect(screen.getByText('Profile photo')).toBeTruthy();
+    await press('Add a photo');
+    expect(screen.getByText('That picture is over 0 MB')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Use photo' })).toBeNull();
+  });
 });

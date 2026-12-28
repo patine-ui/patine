@@ -4,7 +4,7 @@ import { IS_WEB } from '@/core/core.constants';
 import type { HostRef } from '@/core/core.types';
 import type { PhotoSource } from '@/inputs/photofield/photofield.types';
 import type { WebEvent, WebNode } from '@/inputs/photofield/photofield.web.types';
-import { isPicture, toSource } from '@/inputs/photofield/photofield.web.utils';
+import { toSource } from '@/inputs/photofield/photofield.web.utils';
 
 /** A picture dragged onto the field from the desktop. Web only. */
 export const useDropPicture = (enabled: boolean, onDrop: (source: PhotoSource) => void) => {
@@ -28,7 +28,7 @@ export const useDropPicture = (enabled: boolean, onDrop: (source: PhotoSource) =
       event.preventDefault();
       setOver(false);
       const file = event.dataTransfer?.files[0];
-      if (isPicture(file)) latest.current(toSource(file));
+      if (file) latest.current(toSource(file));
     };
     node.addEventListener('dragover', hold);
     node.addEventListener('dragleave', leave);

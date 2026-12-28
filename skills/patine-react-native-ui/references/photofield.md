@@ -13,14 +13,16 @@ name?: string
 size?: number
 shape?: 'square' | 'circle'
 maxSize?: number
+maxBytes?: number
 disabled?: boolean
 labels?: Partial<PhotoFieldLabels>
 ```
 
 Types
 ```ts
-interface CroppedPhoto { source: Required<PhotoSource>; crop: PhotoCrop; file?: Blob }
-interface PhotoSource { uri: string; width?: number; height?: number }
+interface CroppedPhoto { source: SizedPhoto; crop: PhotoCrop; file?: Blob }
+type SizedPhoto = PhotoSource & { width: number; height: number };
+interface PhotoSource { uri: string; width?: number; height?: number; fileSize?: number; mimeType?: string }
 interface PhotoCrop { x: number; y: number; width: number; height: number }
 interface PhotoUploadControls { onProgress: (fraction: number) => void; signal: AbortSignal }
 ```

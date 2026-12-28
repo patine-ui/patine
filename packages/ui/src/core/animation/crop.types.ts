@@ -19,10 +19,10 @@ export interface CropSize {
 export interface CropOptions {
   /** The picture's own size, in its pixels */
   image: CropSize;
-  /** The side of the crop window, in points */
-  side: number;
+  /** The crop window, in points */
+  window: CropSize;
   /** The window's middle, from the corner of the view that takes the gesture */
-  middle: number;
+  middle: { x: number; y: number };
   spring: SpringShape;
   /** Where it comes to rest, after a finger lets go or a key moves it */
   onRest: (view: CropView) => void;
@@ -30,6 +30,7 @@ export interface CropOptions {
 
 export interface Crop {
   gesture: ReturnType<typeof Gesture.Simultaneous>;
+  /** For the picture, or each copy of it, inside a box the size of the window */
   style: ViewStyle & ImageStyle;
   zoomTo: (zoom: number) => void;
   nudge: (dx: number, dy: number) => void;

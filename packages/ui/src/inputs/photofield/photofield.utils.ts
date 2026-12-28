@@ -1,5 +1,5 @@
-import { CROP_ZOOM, clampZoom, shownSize } from '@/core/animation/crop.utils';
-import type { CroppedPhoto, PhotoCrop, PhotoSource } from './photofield.types';
+import { CROP_ZOOM, clampZoom } from '@/core/animation/crop.utils';
+import type { CroppedPhoto, PhotoCrop, PhotoProblem, PhotoSource, SizedPhoto } from './photofield.types';
 
 /** A fraction from an upload as a whole percent, never past the ends. */
 export const toPercent = (fraction: number | undefined) =>
@@ -11,12 +11,10 @@ export const fromZoom = (zoom: number) => Math.round(((clampZoom(zoom) - CROP_ZO
 
 /** Where the whole source picture sits so that its `crop` square fills a box `side` wide. */
 export const placeCrop = ({ source, crop }: CroppedPhoto, side: number) => {
-  const zoom = Math.min(source.width, source.height) / crop.width;
-  const { width, height } = shownSize(source, side, zoom);
   const scale = side / crop.width;
   return {
-    width,
-    height,
+    width: source.width * scale,
+    height: source.height * scale,
     left: -crop.x * scale,
     top: -crop.y * scale,
   };
@@ -25,4 +23,10 @@ export const placeCrop = ({ source, crop }: CroppedPhoto, side: number) => {
 /** The side of the file cut from a crop: its own pixels, held to `max`. */
 export const cutSide = (crop: PhotoCrop, max: number) => Math.max(1, Math.min(max, crop.width));
 
-export const hasSize = (source: PhotoSource): source is Required<PhotoSource> => !!source.width && !!source.height;
+export const hasSize = (source: PhotoSource): source is SizedPhoto => !!source.width && !!source.height;
+
+/** Why a chosen file can't be used, from what its picker said of it. */
+export const turnedAway = ({ mimeType, fileSize }: PhotoSource, maxBytes: number): PhotoProblem | undefined => {
+  if (mimeType && !mimeType.startsWith('image/')) return 'notPicture';
+  if (fileSize && fileSize > maxBytes) return 'tooBig';
+};

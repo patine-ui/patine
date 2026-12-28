@@ -10,7 +10,7 @@ import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 
 /** A picture moved and zoomed under a crop window by drag and pinch, on the UI thread, with weight at the edges. */
-export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): Crop => {
+export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions): Crop => {
   const zoom = useSharedValue(1);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -18,25 +18,28 @@ export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): C
   const asked = useSharedValue<CropView>({ zoom: 1, x: 0, y: 0 });
   const holding = useSharedValue(0);
   const { width, height } = image;
+  const { width: across, height: down } = window;
+  const { x: midX, y: midY } = middle;
   const still = useReducedMotion();
   const calls = useCalls({ onRest });
 
   const style = useAnimatedStyle(
     () => {
-      const shown = shownSize({ width, height }, side, zoom.get());
+      const shown = shownSize({ width, height }, { width: across, height: down }, zoom.get());
       return {
         width: shown.width,
         height: shown.height,
-        left: (side - shown.width) / 2,
-        top: (side - shown.height) / 2,
+        left: (across - shown.width) / 2,
+        top: (down - shown.height) / 2,
         transform: [{ translateX: x.get() }, { translateY: y.get() }],
       };
     },
-    webDeps([width, height, side, zoom, x, y])
+    webDeps([width, height, across, down, zoom, x, y])
   ) as unknown as Crop['style'];
 
   const hands = useMemo(() => {
     const size = { width, height };
+    const frame = { width: across, height: down };
     const show = (view: CropView) => {
       'worklet';
       zoom.set(view.zoom);
@@ -45,7 +48,7 @@ export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): C
     };
     const move = (view: CropView) => {
       'worklet';
-      const to = clampView(size, side, view);
+      const to = clampView(size, frame, view);
       settle(zoom, to.zoom, spring, { still });
       settle(x, to.x, spring, { still });
       settle(y, to.y, spring, { still });
@@ -61,7 +64,7 @@ export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): C
     const drag = (view: CropView) => {
       'worklet';
       asked.set(view);
-      show(stretchView(size, side, view));
+      show(stretchView(size, frame, view));
     };
     const letGo = () => {
       'worklet';
@@ -82,13 +85,13 @@ export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): C
       .onChange((e) => {
         'worklet';
         const now = asked.get();
-        drag(zoomAt(now, now.zoom * e.scaleChange, e.focalX - middle, e.focalY - middle));
+        drag(zoomAt(now, now.zoom * e.scaleChange, e.focalX - midX, e.focalY - midY));
       })
       .onEnd(letGo);
     return {
       gesture: Gesture.Simultaneous(pan, pinch),
       zoomTo: (next: number) => {
-        const view = clampView(size, side, zoomAt(asked.get(), next, 0, 0));
+        const view = clampView(size, frame, zoomAt(asked.get(), next, 0, 0));
         asked.set(view);
         show(view);
       },
@@ -97,7 +100,7 @@ export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): C
         calls.onRest(move({ zoom: now.zoom, x: now.x + dx, y: now.y + dy }));
       },
     };
-  }, [width, height, side, middle, spring, still, calls, zoom, x, y, asked, holding]);
+  }, [width, height, across, down, midX, midY, spring, still, calls, zoom, x, y, asked, holding]);
 
   return {
     ...hands,

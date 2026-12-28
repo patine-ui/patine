@@ -6,9 +6,11 @@ import type { WebPage } from './photofield.web.types';
 
 const page = globalThis as unknown as WebPage;
 
-export const isPicture = (file: Blob | undefined | null): file is Blob => !!file?.type.startsWith('image/');
-
-export const toSource = (file: Blob): PhotoSource => ({ uri: URL.createObjectURL(file) });
+export const toSource = (file: Blob): PhotoSource => ({
+  uri: URL.createObjectURL(file),
+  fileSize: file.size,
+  mimeType: file.type || 'application/octet-stream',
+});
 
 /** The browser's own file dialog. `null` when it is closed without a picture. */
 export const pickFile = () =>
@@ -18,7 +20,7 @@ export const pickFile = () =>
     input.accept = 'image/*';
     input.onchange = () => {
       const file = input.files?.[0];
-      resolve(isPicture(file) ? toSource(file) : null);
+      resolve(file ? toSource(file) : null);
     };
     input.oncancel = () => resolve(null);
     input.click();

@@ -5,9 +5,9 @@ export const CROP_ZOOM = { min: 1, max: 4 } as const;
 const GIVE = 0.3;
 
 /** The picture's size in points at a zoom: at 1 it just covers the window. */
-export const shownSize = (image: CropSize, side: number, zoom: number): CropSize => {
+export const shownSize = (image: CropSize, window: CropSize, zoom: number): CropSize => {
   'worklet';
-  const scale = (side / Math.min(image.width, image.height)) * zoom;
+  const scale = Math.max(window.width / image.width, window.height / image.height) * zoom;
   return {
     width: image.width * scale,
     height: image.height * scale,
@@ -20,26 +20,26 @@ export const clampZoom = (zoom: number) => {
 };
 
 /** Kept where the window stays full. */
-export const clampView = (image: CropSize, side: number, view: CropView): CropView => {
+export const clampView = (image: CropSize, window: CropSize, view: CropView): CropView => {
   'worklet';
   const zoom = clampZoom(view.zoom);
-  const { width, height } = shownSize(image, side, zoom);
-  const hold = (at: number, length: number) => {
+  const { width, height } = shownSize(image, window, zoom);
+  const hold = (at: number, length: number, frame: number) => {
     'worklet';
-    const reach = Math.max(0, (length - side) / 2);
+    const reach = Math.max(0, (length - frame) / 2);
     return Math.min(reach, Math.max(-reach, at));
   };
   return {
     zoom,
-    x: hold(view.x, width),
-    y: hold(view.y, height),
+    x: hold(view.x, width, window.width),
+    y: hold(view.y, height, window.height),
   };
 };
 
 /** What is drawn while a finger holds it: past an end it follows, but heavily. */
-export const stretchView = (image: CropSize, side: number, view: CropView): CropView => {
+export const stretchView = (image: CropSize, window: CropSize, view: CropView): CropView => {
   'worklet';
-  const held = clampView(image, side, view);
+  const held = clampView(image, window, view);
   const give = (at: number, end: number) => {
     'worklet';
     return end + (at - end) * GIVE;
@@ -62,16 +62,17 @@ export const zoomAt = (view: CropView, zoom: number, fx: number, fy: number): Cr
   };
 };
 
-/** The window as a square of the picture's own pixels. */
-export const cropRect = (image: CropSize, side: number, view: CropView) => {
-  const scale = shownSize(image, side, view.zoom).width / image.width;
-  const size = Math.min(image.width, image.height, Math.round(side / scale));
-  const place = (middle: number, offset: number, length: number) =>
-    Math.min(length - size, Math.max(0, Math.round(middle - offset / scale - size / 2)));
+/** The window as a box of the picture's own pixels. */
+export const cropRect = (image: CropSize, window: CropSize, view: CropView) => {
+  const scale = shownSize(image, window, view.zoom).width / image.width;
+  const width = Math.min(image.width, Math.round(window.width / scale));
+  const height = Math.min(image.height, Math.round(window.height / scale));
+  const place = (offset: number, length: number, size: number) =>
+    Math.min(length - size, Math.max(0, Math.round(length / 2 - offset / scale - size / 2)));
   return {
-    x: place(image.width / 2, view.x, image.width),
-    y: place(image.height / 2, view.y, image.height),
-    width: size,
-    height: size,
+    x: place(view.x, image.width, width),
+    y: place(view.y, image.height, height),
+    width,
+    height,
   };
 };

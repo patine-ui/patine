@@ -1,29 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AccessibilityActionEvent, KeyDownEvent, LayoutChangeEvent } from 'react-native';
+import type { AccessibilityActionEvent, KeyDownEvent } from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
-import type { CropView } from '@/core/animation/crop.types';
+import type { CropSize, CropView } from '@/core/animation/crop.types';
 import { cropRect } from '@/core/animation/crop.utils';
 import { useCrop } from '@/core/animation/hooks/useCrop';
 import { IS_WEB } from '@/core/core.constants';
 import type { HostRef } from '@/core/core.types';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { PHOTO_LOOK } from '@/inputs/photofield/photofield.constants';
-import type { PhotoCrop, PhotoFieldLabels, PhotoSource } from '@/inputs/photofield/photofield.types';
+import type { PhotoCrop, PhotoFieldLabels } from '@/inputs/photofield/photofield.types';
 import { fromZoom, toZoom } from '@/inputs/photofield/photofield.utils';
 import type { WebEvent, WebNode } from '@/inputs/photofield/photofield.web.types';
 
-export const usePhotoCropper = (source: Required<PhotoSource>, labels: PhotoFieldLabels, onUse: (crop: PhotoCrop) => void) => {
+export const useCropper = (image: CropSize, stage: number, ratio: number, labels: PhotoFieldLabels) => {
   const theme = useTheme();
-  const [stage, setStage] = useState<number>(PHOTO_LOOK.stage);
   const [at, setAt] = useState(0);
   const view = useRef<CropView>({ zoom: 1, x: 0, y: 0 });
-  const side = stage - PHOTO_LOOK.rim * 2;
+  const room = stage - PHOTO_LOOK.rim * 2;
+  const window = {
+    width: Math.min(room, room * ratio),
+    height: Math.min(room, room / ratio),
+  };
   const onRest = useCallback((next: CropView) => {
     view.current = next;
     setAt(fromZoom(next.zoom));
   }, []);
-  const crop = useCrop({ image: source, side, middle: stage / 2, spring: theme.motion.springs.snap, onRest });
+  const middle = {
+    x: stage / 2,
+    y: stage / 2,
+  };
+  const crop = useCrop({ image, window, middle, spring: theme.motion.springs.snap, onRest });
 
   const zoomBy = (by: number) => {
     crop.zoomTo(view.current.zoom + by);
@@ -56,14 +63,9 @@ export const usePhotoCropper = (source: Required<PhotoSource>, labels: PhotoFiel
 
   return {
     root,
-    stage,
-    side,
+    window,
     at,
     crop,
-    onLayout: (event: LayoutChangeEvent) => {
-      const { width } = event.nativeEvent.layout;
-      if (width > 0) setStage(Math.min(PHOTO_LOOK.stage, width));
-    },
     onKeyDown: (event: KeyDownEvent) => {
       const move = moves.find((m) => m.key === event.nativeEvent.key);
       if (!move) return;
@@ -80,6 +82,6 @@ export const usePhotoCropper = (source: Required<PhotoSource>, labels: PhotoFiel
       crop.zoomTo(toZoom(next));
       crop.nudge(0, 0);
     },
-    use: () => onUse(cropRect(source, side, view.current)),
+    rect: (): PhotoCrop => cropRect(image, window, view.current),
   };
 };

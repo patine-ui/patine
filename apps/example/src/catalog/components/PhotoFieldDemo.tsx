@@ -33,7 +33,7 @@ const pickSample =
 export const PhotoFieldDemo = ({ upload = 'works', ...props }: DemoProps) => (
   <PhotoField
     {...props}
-    name="Sofia Rossi"
+    name="Mei Lin"
     onPick={pickSample}
     onUpload={upload === 'none' ? undefined : (_, controls) => pretend(upload === 'stops', controls)}
   />

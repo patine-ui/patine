@@ -10,7 +10,13 @@ export interface PhotoSource {
   uri: string;
   width?: number;
   height?: number;
+  /** Its weight in bytes and its media type, when the picker says: checked against `maxBytes` and for being a picture */
+  fileSize?: number;
+  mimeType?: string;
 }
+
+/** Why a chosen file was turned away. */
+export type PhotoProblem = 'notPicture' | 'tooBig' | 'unreadable';
 
 /** A square of the source picture, in its own pixels. */
 export interface PhotoCrop {
@@ -20,9 +26,12 @@ export interface PhotoCrop {
   height: number;
 }
 
+/** A source whose size in pixels is known. */
+export type SizedPhoto = PhotoSource & { width: number; height: number };
+
 /** What was chosen: the source picture and the square of it, and on the web the square cut out as a JPEG. */
 export interface CroppedPhoto {
-  source: Required<PhotoSource>;
+  source: SizedPhoto;
   crop: PhotoCrop;
   /**
    * Web only, and only when the browser may read the picture's pixels (one from another origin needs CORS). Elsewhere cut
@@ -40,7 +49,7 @@ export interface PhotoUploadControls {
 
 export type PhotoShape = 'circle' | 'square';
 
-export type PhotoFieldSlot = 'photo' | 'status' | 'actions' | 'stage' | 'hint';
+export type PhotoFieldSlot = 'card' | 'photo' | 'status' | 'actions' | 'stage' | 'hint';
 
 export interface PhotoFieldProps extends ThemableProps {
   /** The finished photo's address, when you control it; `null` for none */
@@ -66,6 +75,8 @@ export interface PhotoFieldProps extends ThemableProps {
   shape?: PhotoShape;
   /** The web's cut file is at most this many pixels a side. Default: 512 */
   maxSize?: number;
+  /** A file heavier than this is turned away, where its weight is known. Default: 10 MB */
+  maxBytes?: number;
   disabled?: boolean;
   labels?: Partial<PhotoFieldLabels>;
   style?: StyleProp<ViewStyle>;
@@ -76,6 +87,6 @@ export interface PhotoFieldProps extends ThemableProps {
 /** Where the field is between no photo and a finished one. */
 export type PhotoStep =
   | { at: 'rest' }
-  | { at: 'crop'; source: Required<PhotoSource> }
+  | { at: 'crop'; source: SizedPhoto }
   | { at: 'uploading'; photo: CroppedPhoto; progress?: number }
   | { at: 'stopped'; photo: CroppedPhoto };

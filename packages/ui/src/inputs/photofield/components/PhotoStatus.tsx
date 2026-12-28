@@ -1,15 +1,21 @@
 import { Button } from '@/actions/button/Button';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
+import { PHOTO_LOOK } from '@/inputs/photofield/photofield.constants';
 import { styles } from '@/inputs/photofield/photofield.styles';
-import type { PhotoFieldLabels, PhotoFieldProps, PhotoStep } from '@/inputs/photofield/photofield.types';
+import type { PhotoFieldLabels, PhotoFieldProps, PhotoProblem, PhotoStep } from '@/inputs/photofield/photofield.types';
 import { toPercent } from '@/inputs/photofield/photofield.utils';
 import { PhotoMark } from './PhotoMarks';
 
 export interface PhotoStatusProps {
   step: Exclude<PhotoStep, { at: 'crop' }>;
   hasPhoto: boolean;
-  unreadable: boolean;
+  problem?: PhotoProblem;
+  maxBytes?: number;
+  name?: string;
+  wide: boolean;
+  /** A file is held over the field */
+  over: boolean;
   canPick: boolean;
   canDrop: boolean;
   disabled: boolean;
@@ -21,11 +27,15 @@ export interface PhotoStatusProps {
   onRetry: () => void;
 }
 
-/** Under the avatar: what is going on, and what can be done about it. */
+/** By the avatar: what is going on, and what can be done about it. */
 export const PhotoStatus = ({
   step,
   hasPhoto,
-  unreadable,
+  problem,
+  maxBytes = PHOTO_LOOK.maxBytes,
+  name,
+  wide,
+  over,
   canPick,
   canDrop,
   disabled,
@@ -36,25 +46,37 @@ export const PhotoStatus = ({
   onCancel,
   onRetry,
 }: PhotoStatusProps) => {
+  const box = [wide ? styles.sideStatus : styles.status, slots?.status];
+  const row = [wide ? styles.actionsStart : styles.actions, slots?.actions];
   const cancel = (
-    <Button variant="secondary" size="sm" startIcon={<PhotoMark name="close" />} onPress={onCancel}>
+    <Button
+      variant="secondary"
+      size={wide || step.at === 'stopped' ? 'default' : 'sm'}
+      startIcon={<PhotoMark name="close" />}
+      onPress={onCancel}
+    >
       {labels.cancel}
     </Button>
   );
+  const heading = (text: string) => (
+    <Text size={wide ? 'xl' : 'md'} weight="semibold" font="numeric">
+      {text}
+    </Text>
+  );
   if (step.at === 'uploading')
     return (
-      <View style={[styles.status, slots?.status]}>
-        <Text font="numeric" weight="semibold">
-          {labels.uploading(toPercent(step.progress))}
-        </Text>
+      <View style={box}>
+        {heading(labels.uploading(toPercent(step.progress)))}
         {cancel}
       </View>
     );
   if (step.at === 'stopped')
     return (
-      <View style={[styles.status, slots?.status]}>
-        <Text color="danger">{labels.stopped}</Text>
-        <View style={[styles.actions, slots?.actions]}>
+      <View style={box}>
+        <Text color="danger" weight="semibold">
+          {labels.stopped}
+        </Text>
+        <View style={row}>
           <Button startIcon={<PhotoMark name="retry" />} onPress={onRetry}>
             {labels.retry}
           </Button>
@@ -63,13 +85,17 @@ export const PhotoStatus = ({
       </View>
     );
   return (
-    <View style={[styles.status, slots?.status]}>
-      {unreadable ? <Text color="danger">{labels.unreadable}</Text> : null}
-      <View style={[styles.actions, slots?.actions]}>
+    <View style={box}>
+      {wide ? heading(over ? labels.dropNow : hasPhoto && name ? name : labels.field) : null}
+      {wide && canDrop && !hasPhoto && !problem ? <Text color="textSecondary">{labels.dropCard}</Text> : null}
+      {problem && !over ? (
+        <Text color="danger">{problem === 'tooBig' ? labels.tooBig(Math.round(maxBytes / 1024 / 1024)) : labels[problem]}</Text>
+      ) : null}
+      <View style={row}>
         {canPick ? (
           <Button
             variant={hasPhoto ? 'secondary' : 'default'}
-            size={hasPhoto ? 'default' : 'lg'}
+            size={hasPhoto || wide ? 'default' : 'lg'}
             startIcon={<PhotoMark name="camera" />}
             disabled={disabled}
             onPress={onPick}
@@ -83,9 +109,9 @@ export const PhotoStatus = ({
           </Button>
         ) : null}
       </View>
-      {canDrop && !hasPhoto ? (
+      {!wide && canDrop && !hasPhoto ? (
         <Text size="sm" color="textSecondary">
-          {labels.drop}
+          {over ? labels.dropNow : labels.drop}
         </Text>
       ) : null}
     </View>

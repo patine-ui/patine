@@ -80,6 +80,13 @@ export interface PhotoFieldLabels {
   done: string;
   removed: string;
   unreadable: string;
+  notPicture: string;
+  tooBig: (megabytes: number) => string;
+  /** The wide layout's words */
+  dropCard: string;
+  dropNow: string;
+  hintMouse: string;
+  preview: string;
 }
 
 export interface SignatureLabels {
