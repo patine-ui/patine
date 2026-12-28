@@ -60,7 +60,6 @@ export const InputOTP = (props: InputOTPProps) => {
           onChangeText={otp.changeText}
           onFocus={otp.onFocus}
           onBlur={otp.onBlur}
-          maxLength={otp.length}
           keyboardType={inputMode === OTP_INPUT_MODE.numeric ? 'number-pad' : 'default'}
           autoCapitalize="none"
           autoCorrect={false}

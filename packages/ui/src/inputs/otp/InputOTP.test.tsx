@@ -60,7 +60,9 @@ describe('InputOTP', () => {
 
   it('offers the code from a text message on a number pad', async () => {
     await render(<InputOTP />);
-    expect(input().props).toMatchObject({ textContentType: 'oneTimeCode', keyboardType: 'number-pad', maxLength: 6 });
+    expect(input().props).toMatchObject({ textContentType: 'oneTimeCode', keyboardType: 'number-pad' });
+    // A limit would cut "Your code is 482-913" before the code is taken out of it.
+    expect(input().props.maxLength).toBeUndefined();
   });
 
   it('focuses and clears through its ref, without reporting the clear', async () => {
