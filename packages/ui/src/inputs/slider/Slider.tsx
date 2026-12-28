@@ -1,4 +1,6 @@
+import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { DragArea, DragRoot } from '@/core/animation/drag';
+import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';
@@ -15,6 +17,10 @@ export const Slider = (props: SliderProps) => {
   const { disabled, minimumIcon, maximumIcon, style, styles: slots, theme: themeProp, testID } = props;
   const theme = useTheme(themeProp);
   const slider = useSlider(props);
+  const { focusVisible, onFocus, onBlur } = useFocusVisible();
+  // A single thumb is reached by its whole track, as the phones' own sliders are.
+  const [first] = slider.thumbs;
+  const alone = slider.thumbs.length === 1;
 
   return (
     <ThemeScope theme={themeProp}>
@@ -35,10 +41,13 @@ export const Slider = (props: SliderProps) => {
           <DragArea gesture={slider.touch.gesture} touchAction="pan-y">
             <View
               ref={slider.touch.node}
-              style={[styles.track, disabled && styles.noCursor]}
+              style={[styles.track, disabled && styles.noCursor, cs.noOutline]}
               onLayout={slider.onLayout}
               {...slider.touch.hoverHandlers}
               {...(disabled ? null : GRAB_HAND)}
+              {...(alone && first ? first.adjustable : null)}
+              onFocus={alone ? onFocus : undefined}
+              onBlur={alone ? onBlur : undefined}
               testID={testID ? `${testID}-track` : undefined}
             >
               <SliderTrack {...slider.fill} marks={slider.marks} geometry={slider.geometry} theme={theme} slots={slots} />
@@ -46,6 +55,8 @@ export const Slider = (props: SliderProps) => {
                 <SliderThumb
                   key={thumb.key}
                   thumb={thumb}
+                  alone={alone}
+                  ringed={alone && focusVisible}
                   hover={slider.touch.hover}
                   geometry={slider.geometry}
                   theme={theme}

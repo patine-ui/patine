@@ -2,6 +2,7 @@ import { memo, useMemo, useSyncExternalStore } from 'react';
 import { PixelRatio } from 'react-native';
 
 import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
@@ -59,6 +60,7 @@ const WheelRowImpl = <T,>({
   const sheet = themed(theme);
   const label = item.disabled ? sheet.labelOff : selected ? sheet.labelOn : sheet.label;
   const pressable = !!onSelect && !item.disabled;
+  const fit = getTextFit(PixelRatio.getFontScale());
   const touch = useTouchFeedback(theme, !pressable, false);
 
   // ponytail: stays a Pressable, not a Touchable: its hover tint lives inside the animated row so it turns and fades with it;
@@ -72,7 +74,9 @@ const WheelRowImpl = <T,>({
       style={[pressable && cs.grab, ease, up && styles.up]}
     >
       {/* Hover only, no dim: the hover tint lives inside the animated row, so it rotates and fades with it */}
-      <AnimatedView style={[styles.row, getItemHeight(itemHeight), themed(theme).row, animatedStyle, slots?.item]}>
+      <AnimatedView
+        style={[styles.row, !IS_WEB && fit && styles.fitted, getItemHeight(itemHeight), themed(theme).row, animatedStyle, slots?.item]}
+      >
         <TouchFeedback {...touch.feedback} shape={[{ borderRadius: theme.radius.md }, slots?.item]} />
         {renderItem ? (
           renderItem({ item, index: logicalIndex, selected, theme })
@@ -83,7 +87,7 @@ const WheelRowImpl = <T,>({
             font="numeric"
             weight={selected ? 'semibold' : 'regular'}
             numberOfLines={1}
-            {...getTextFit(PixelRatio.getFontScale())}
+            {...fit}
             style={[
               getTextAlign(textAlign),
               label,

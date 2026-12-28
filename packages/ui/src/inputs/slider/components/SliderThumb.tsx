@@ -8,8 +8,17 @@ import { styles, themed } from '@/inputs/slider/slider.styles';
 import type { SliderThumbProps } from '@/inputs/slider/slider.types';
 import { getThumbBox } from '@/inputs/slider/slider.utils';
 
-/** A solid dot centered on its value, larger while held. It takes keys and screen-reader steps; touches go to the track under it. */
-export const SliderThumb = ({ thumb, geometry: { look, span, inset, rtl }, hover, theme, slots, testID }: SliderThumbProps) => {
+/** A solid dot centered on its value, larger while held. One of two takes keys and screen-reader steps; for a single one the whole track does. Touches go to the track under it. */
+export const SliderThumb = ({
+  thumb,
+  alone,
+  ringed,
+  geometry: { look, span, inset, rtl },
+  hover,
+  theme,
+  slots,
+  testID,
+}: SliderThumbProps) => {
   const { focusVisible, onFocus, onBlur } = useFocusVisible();
   const ride = useRideStyle(thumb.at, {
     span,
@@ -28,11 +37,11 @@ export const SliderThumb = ({ thumb, geometry: { look, span, inset, rtl }, hover
         themed(theme).fill,
         getThumbBox(inset, look.thumbWidth, look.thumbHeight),
         cs.noOutline,
-        focusVisible && focusRing(theme.colors.primary),
+        (focusVisible || ringed) && focusRing(theme.colors.primary),
         slots?.thumb,
         ride,
       ]}
-      {...thumb.adjustable}
+      {...(alone ? null : thumb.adjustable)}
       testID={testID}
     />
   );

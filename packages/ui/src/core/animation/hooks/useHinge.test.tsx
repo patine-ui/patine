@@ -64,7 +64,17 @@ const setup = async (props: CaseProps = {}) => {
   };
   const send = async (name: string, translationY: number) => {
     const handlers = hinge.gesture.handlers as unknown as Handlers;
-    await act(() => handlers[name]?.({ x: 0, y: 80, translationX: 0, translationY, pointerType: PointerType.TOUCH }));
+    await act(() =>
+      handlers[name]?.({
+        x: 0,
+        y: 80,
+        absoluteX: 0,
+        absoluteY: translationY,
+        translationX: 0,
+        translationY,
+        pointerType: PointerType.TOUCH,
+      })
+    );
     await seen();
   };
   const grab = async (to: number) => {

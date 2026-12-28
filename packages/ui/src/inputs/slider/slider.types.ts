@@ -172,6 +172,10 @@ interface SliderPartProps {
 
 export interface SliderThumbProps extends SliderPartProps {
   thumb: SliderThumbState;
+  /** The only one: the track answers the keys and the screen reader for it */
+  alone: boolean;
+  /** The keyboard is on the track */
+  ringed: boolean;
   hover: SharedValue<number>;
   testID?: string;
 }
