@@ -49,4 +49,33 @@ describe('useZoom', () => {
     // And the viewer around it hears once, not on every move.
     expect(onZoomChange.mock.calls).toEqual([[true]]);
   });
+
+  it('takes the click Safari sends after a pinch for no tap', async () => {
+    const create = jest.spyOn(PanResponder, 'create');
+    create.mockClear();
+    const { result } = await renderHook(() =>
+      useZoom({
+        active: true,
+        command: null,
+        swipeToClose: true,
+        pulled: makeMutable(0),
+        spring: {
+          damping: 20,
+          stiffness: 200,
+          mass: 1,
+        },
+        onZoomChange: jest.fn(),
+        onDismiss: jest.fn(),
+      })
+    );
+    result.current.onLayout({ nativeEvent: { layout: { width: 400, height: 800 } } } as never);
+    const responder = create.mock.calls[0]?.[0] as PanResponderCallbacks;
+    await act(() => {
+      responder.onPanResponderGrant?.(event(touch(150, 150), touch(250, 250)), still);
+      responder.onPanResponderMove?.(event(touch(100, 150), touch(300, 250)), still);
+      responder.onPanResponderRelease?.(event(), still);
+      result.current.onPress({ nativeEvent: { pointerType: 'mouse' } } as unknown as GestureResponderEvent);
+    });
+    expect(result.current.scale.get()).toBe(2);
+  });
 });
