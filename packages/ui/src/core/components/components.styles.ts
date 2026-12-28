@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { cs } from '@/core/core.styles';
@@ -27,6 +27,7 @@ export const styles = StyleSheet.create({
   inkHalf: { position: 'absolute', top: 0, bottom: 0, overflow: 'hidden' },
   inkArc: { position: 'absolute', top: 0, borderLeftColor: 'transparent', borderBottomColor: 'transparent' },
   inkCap: { position: 'absolute' },
+  outlinePart: { position: 'absolute' },
   gridMarker: { position: 'absolute' },
   hidden: { opacity: 0 },
   checkMark: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
@@ -59,6 +60,15 @@ export const styles = StyleSheet.create({
     marginTop: -DISCLOSURE_CHEVRON.size / 2,
     transform: [{ rotate: '45deg' }],
   },
+});
+
+export const outlineSideInk = (color: string): ViewStyle => ({ backgroundColor: color });
+
+/** A ring with one side coloured is a quarter of one. The colour comes after the clear ones, so it wins on the web. */
+export const outlineArcInk = (stroke: number, color: string): ViewStyle => ({
+  borderWidth: stroke,
+  borderColor: 'transparent',
+  borderTopColor: color,
 });
 
 export const themed = createStyles((t) => {

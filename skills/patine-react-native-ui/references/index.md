@@ -60,6 +60,7 @@ By kind: the import path, then what it exports. The props are in `<path>.md` bes
 - segmented: ChipGroup, SegmentedControl
 - select: Select, SelectList
 - signature: SignaturePad
+- signincentered: SignInCentered
 - slider: Slider
 - switch: Switch
 - tags: TagInput

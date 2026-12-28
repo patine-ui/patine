@@ -11,6 +11,7 @@ onValueChange?: (code: string) => void
 onComplete?: (code: string) => void
 inputMode?: 'text' | 'numeric'
 secureTextEntry?: boolean
+variant?: 'boxes' | 'bare'
 autoFocus?: boolean
 disabled?: boolean
 'aria-label'?: string

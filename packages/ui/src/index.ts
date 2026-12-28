@@ -44,6 +44,7 @@ export * from './inputs/rating';
 export * from './inputs/segmented';
 export * from './inputs/select';
 export * from './inputs/signature';
+export * from './inputs/signincentered';
 export * from './inputs/slider';
 export * from './inputs/switch';
 export * from './inputs/tags';

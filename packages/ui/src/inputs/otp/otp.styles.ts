@@ -23,6 +23,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  bare: { maxWidth: '100%' },
   caret: { width: CARET_WIDTH },
   // Over the cells, so a tap anywhere focuses it and a long press offers to paste; the cells draw what it holds.
   input: { ...StyleSheet.absoluteFill, fontSize: NO_ZOOM_FONT_SIZE },
@@ -38,6 +39,7 @@ export const themed = createStyles((t) => ({
     borderColor: t.colors.outline,
     borderRadius: t.radius.md,
   },
+  divider: { borderLeftWidth: 1, borderLeftColor: t.colors.border },
   invalid: { borderColor: t.colors.danger },
   caret: { height: t.typography.sizes['2xl'] * CARET_HEIGHT_RATIO, backgroundColor: t.colors.primary },
 }));

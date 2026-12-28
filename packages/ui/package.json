@@ -235,6 +235,10 @@
       "types": "./lib/inputs/signature/index.d.ts",
       "default": "./lib/inputs/signature/index.js"
     },
+    "./signincentered": {
+      "types": "./lib/inputs/signincentered/index.d.ts",
+      "default": "./lib/inputs/signincentered/index.js"
+    },
     "./skeleton": {
       "types": "./lib/feedback/skeleton/index.d.ts",
       "default": "./lib/feedback/skeleton/index.js"

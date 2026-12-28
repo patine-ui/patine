@@ -43,6 +43,16 @@ describe('InputOTP', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it('leaves the frame to you when bare: no box of its own, a hairline between the characters', async () => {
+    const styleOf = (index: number) => StyleSheet.flatten(cellText(index).props.style);
+    const { rerender } = await render(<InputOTP length={4} defaultValue="1234" testID="otp" />);
+    expect(styleOf(1).borderWidth).toBeGreaterThan(0);
+    await rerender(<InputOTP length={4} defaultValue="1234" variant="bare" testID="otp" />);
+    expect(styleOf(1)).toMatchObject({ borderLeftWidth: 1 });
+    expect(styleOf(1).borderWidth ?? 0).toBe(0);
+    expect(styleOf(0).borderLeftWidth ?? 0).toBe(0);
+  });
+
   it('shows dots when secure', async () => {
     await render(<InputOTP length={4} defaultValue="12" secureTextEntry testID="otp" />);
     expect(cellText(0)).toHaveTextContent('•');

@@ -857,6 +857,30 @@
     "signatureToPath",
     "signatureToSvg"
   ],
+  "signincentered": [
+    "SignInAnswer",
+    "SignInAnswered",
+    "SignInCentered",
+    "SignInCenteredProps",
+    "SignInCodeOptions",
+    "SignInCodeState",
+    "SignInLabels",
+    "SignInOptions",
+    "SignInPerson",
+    "SignInProblem",
+    "SignInProvider",
+    "SignInRefusal",
+    "SignInSlot",
+    "SignInState",
+    "SignInStep",
+    "SignInWork",
+    "clockText",
+    "isEmail",
+    "useEmailField",
+    "useSecondsLeft",
+    "useSignIn",
+    "useSignInCode"
+  ],
   "skeleton": [
     "Skeleton",
     "SkeletonProps"
