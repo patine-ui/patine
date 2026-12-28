@@ -20,7 +20,7 @@ const {
 } = require('./project');
 const { BIN, OWN_TERMINAL, REGISTRY, SCOPE, createRegistry, howToGetKey, parseItemName, parseRegistry } = require('./registry');
 
-const HELP = `Adds Patine Pro pieces and apps to your project, as plain source.
+const HELP = `Adds Patine Pro pieces and apps to your project.
 
   ${BIN} login            Check your license key and save it for this computer
   ${BIN} logout           Remove the saved license key from this computer
@@ -28,7 +28,8 @@ const HELP = `Adds Patine Pro pieces and apps to your project, as plain source.
   ${BIN} list             The items there are
 
   --yes                 Ask nothing: the usual folder, and files you changed stay yours
-  --overwrite           Replace files that differ from the registry's
+  --overwrite           Put our version in place of files you changed. Your changes in them are lost:
+                        commit first, and git diff shows what changed
   --dry-run             Show what add would write and install, and do nothing
   --cwd <folder>        Run in another folder
   --key <key>           The license key (or PATINE_KEY)
@@ -71,7 +72,7 @@ const readProject = ({ cwd = '.' }, io) => {
 const login = async ({ flags, address, project, io }) => {
   const given = flags.key ?? (io.env.PATINE_KEY || io.env.PATINE_LICENSE);
   if (!given && !io.interactive) throw new UsageError(`No license key. ${OWN_TERMINAL}`);
-  const key = parseKey(given ?? (await io.ask('License key (it stays hidden): ', { hidden: true })));
+  const key = parseKey(given ?? (await io.ask('Paste your license key (it shows as dots), then press Enter: ', { hidden: true })));
   const { names, ended } = await createRegistry({ address, key, io }).index();
   const { manager } = project;
   const saved = saveKey({ key, registry: address, projectRoot: manager?.workspaceRoot, io });
@@ -125,12 +126,57 @@ const chooseFolder = async (root, { flags, io }) => {
 /** Whether to replace the files that differ. */
 const mayOverwrite = async (differing, { flags, io }) => {
   if (!differing.length || flags.overwrite) return true;
-  io.out(['These files differ from the registry:', ...differing.map((file) => `  ${file}`)].join('\n'));
+  io.out(
+    [
+      "These files aren't the same as ours: you changed them, or there is a newer version.",
+      ...differing.map((file) => `  ${file}`),
+      'Replacing puts our version in place of the whole file, so your changes in it are lost. Commit first: git diff then shows what changed.',
+    ].join('\n')
+  );
   if (flags.yes) return false;
   if (!io.interactive)
     throw new UsageError('Nothing was written. Pass --overwrite to replace them, or --yes to keep them and add the rest.');
   return /^y(es)?$/i.test(await io.ask('Replace them? (y/N) '));
 };
+
+/** `3 files, 1,204 lines.` An app is a lot of code to be handed without a word. */
+const sizeOf = (files) => {
+  const lines = files.reduce((sum, { content }) => sum + content.trimEnd().split('\n').length, 0);
+  const count = (number, word) => `${number.toLocaleString('en-US')} ${word}${number === 1 ? '' : 's'}`;
+  return `${count(files.length, 'file')}, ${count(lines, 'line')}.`;
+};
+
+/** Where an app's root usually is, Expo Router's first. */
+const ROOTS = ['src/app/_layout.tsx', 'app/_layout.tsx', 'App.tsx', 'src/App.tsx'];
+const isWrap = (step) => step.startsWith('Wrap') && step.includes('GestureHandlerRootView');
+const rootFile = (root) => ROOTS.find((file) => fs.existsSync(path.join(root, file)));
+const isWrapped = (root) => {
+  const file = rootFile(root);
+  return Boolean(file) && /<GestureHandlerRootView[\s\S]*<PatineProvider/.test(fs.readFileSync(path.join(root, file), 'utf8'));
+};
+
+/** The two wrappers of https://patine.dev/docs/pro/installation, to paste. */
+const wrapFor = (root) => `Once per app, around everything ${rootFile(root) ? `in ${rootFile(root)}` : "in your app's root"}:
+
+import { PatineProvider } from 'patine-ui';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+<GestureHandlerRootView style={{ flex: 1 }}>
+  <PatineProvider>
+    {/* what is there now */}
+  </PatineProvider>
+</GestureHandlerRootView>`;
+
+/** What an import from the components folder starts with: "@/components", or what the project's own "@/" makes of the folder. */
+const importsFrom = (root, components) => {
+  const base = resolveAlias(root, '@/');
+  const inside = base && toPosix(path.relative(base, components));
+  if (inside === undefined) return '@/components';
+  return inside.startsWith('..') ? `./${toPosix(path.relative(root, components))}` : `@/${inside}`;
+};
+
+/** An item's smallest example, from the registry, with its imports from where the files landed. */
+const useOf = ({ code, page }, from) => `Then use it:\n\n${code.replaceAll("'@/components/", `'${from}/`)}\n\nMore on its page: ${page}`;
 
 const add = async (context) => {
   const { flags, names, address, project, io } = context;
@@ -151,10 +197,10 @@ const add = async (context) => {
     root,
     home: io.home,
   });
-  const place = (components) =>
+  const place = (folder) =>
     items.flatMap((item) =>
       item.files.map(({ target, content }) => ({
-        file: resolveTarget(target, { root, components }),
+        file: resolveTarget(target, { root, components: folder }),
         content,
       }))
     );
@@ -172,7 +218,8 @@ const add = async (context) => {
       `${manager.name} doesn't know where ${SCOPE} packages come from. ${manager.berry ? `Add the lines \`${BIN} login\` prints to .yarnrc.yml` : `Run \`${BIN} login\` here once`}, then add again.`
     );
 
-  const plan = planFiles(place(await chooseFolder(root, context)));
+  const components = await chooseFolder(root, context);
+  const plan = planFiles(place(components));
   const differing = plan.filter(({ state }) => state === 'differs');
 
   if (flags['dry-run']) {
@@ -183,6 +230,8 @@ const add = async (context) => {
     return;
   }
 
+  const sure = plan.filter(({ state }) => state === 'new' || (state === 'differs' && flags.overwrite));
+  if (sure.length) io.out(`To write: ${sizeOf(sure)}`);
   const overwrite = await mayOverwrite(
     differing.map(({ file }) => show(file)),
     context
@@ -192,15 +241,19 @@ const add = async (context) => {
   const same = plan.length - writing.length - (overwrite ? 0 : differing.length);
   const counts = [`${writing.length} written`, same && `${same} already there`, !overwrite && `${differing.length} kept as yours`];
   io.out(`${items.map(({ name }) => name).join(', ')}: ${counts.filter(Boolean).join(', ')}.`);
+  if (overwrite && differing.length) io.out(`What changed in them: git diff ${differing.map(({ file }) => show(file)).join(' ')}`);
   for (const command of commands) runInstall(command, root, io);
   const isExpo = usesExpo(readJson(path.join(root, 'package.json')));
   const asked = items.flatMap(({ docs, meta }) => meta?.next ?? docs ?? []);
-  const steps = new Set(asked.filter((step) => !(isExpo && step.startsWith('Without Expo'))));
+  const wraps = asked.some(isWrap);
+  const steps = new Set(asked.filter((step) => !isWrap(step) && !(isExpo && step.startsWith('Without Expo'))));
   if (!resolveAlias(root, '@/components'))
     steps.add(
       'tsconfig.json has no path for "@/", which our examples import from: add "@/*" to its "paths", or import the files by their own path.'
     );
   if (steps.size) io.out(["\nWhat is left to do, if you haven't yet:", ...[...steps].map((step) => `  - ${step}`)].join('\n'));
+  if (wraps && !isWrapped(root)) io.out(`\n${wrapFor(root)}`);
+  for (const { name, meta } of items) if (meta?.use && wanted.includes(name)) io.out(`\n${useOf(meta.use, importsFrom(root, components))}`);
 };
 
 const COMMANDS = {

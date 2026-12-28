@@ -6,24 +6,37 @@ const { Writable } = require('node:stream');
 
 const { Failure } = require('./errors');
 
-/** Asks one question on stderr, so stdout stays clean. `hidden` shows nothing of what's typed. */
-const ask = (question, { hidden = false } = {}) =>
+/** Stands for a hidden answer: always this long, so it says that a paste arrived and nothing about it. */
+const DOTS = '••••••••';
+
+/** Asks one question on stderr, so stdout stays clean. `hidden` shows dots in place of what's typed. */
+const ask = (question, { hidden = false, from = process.stdin, to = process.stderr } = {}) =>
   new Promise((resolve, reject) => {
     const silent = new Writable({ write: (_chunk, _encoding, done) => done() });
     const input = readline.createInterface({
-      input: process.stdin,
-      output: hidden ? silent : process.stderr,
+      input: from,
+      output: hidden ? silent : to,
       terminal: true,
     });
     // After the terminal stops echoing, so nothing typed early shows.
-    process.stderr.write(question);
+    to.write(question);
+    let shown = false;
+    const showDots = () => {
+      const typed = input.line.length > 0;
+      if (typed !== shown) to.write(typed ? DOTS : '\b \b'.repeat(DOTS.length));
+      shown = typed;
+    };
+    // After readline's own listener, so its line has the key already. Enter empties the line, and the dots stay.
+    const onKey = (_text, key) => key?.name === 'return' || key?.name === 'enter' || showDots();
+    if (hidden) from.on('keypress', onKey);
     input.once('line', (answer) => {
       resolve(answer.trim());
       input.close();
     });
     // Ctrl+C and Ctrl+D close it without a line.
     input.once('close', () => {
-      if (hidden) process.stderr.write('\n');
+      from.off('keypress', onKey);
+      if (hidden) to.write('\n');
       reject(new Failure('Cancelled.'));
     });
   });
@@ -46,4 +59,4 @@ const createIo = () => ({
   error: (line) => process.stderr.write(`${line}\n`),
 });
 
-module.exports = { createIo, isInteractive };
+module.exports = { ask, createIo, isInteractive };

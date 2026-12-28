@@ -31,6 +31,13 @@ const ITEMS = {
     files: [{ target: '@components/patine/ticker.tsx', content: '' }],
   },
   dial: { meta: { next: ['Wrap the root.'] }, files: [{ target: '@components/patine/dial.tsx', content: '' }] },
+  pay: {
+    meta: {
+      next: ["Wrap your app's root in GestureHandlerRootView, from react-native-gesture-handler.", 'Rebuild.'],
+      use: { code: "import { Pay } from '@/components/patine/pay';\n\n<Pay />", page: 'https://patine.dev/signature/pay' },
+    },
+    files: [{ target: '@components/patine/pay.tsx', content: 'one\ntwo\n' }],
+  },
   escape: { files: [{ target: '@components/../../a.ts', content: '' }] },
 };
 
@@ -143,6 +150,44 @@ describe('add', () => {
     expect(output()).not.toContain('tsconfig.json');
   });
 
+  describe('ends with code to paste', () => {
+    it('the two wrappers once, then the item as its page uses it', async () => {
+      write(path.join(app, 'src/app/_layout.tsx'), '<Stack />');
+      await cli('add pay --yes');
+      expect(output()).toContain('Once per app, around everything in src/app/_layout.tsx:');
+      expect(output()).toContain('<GestureHandlerRootView style={{ flex: 1 }}>\n  <PatineProvider>');
+      expect(output()).toContain('  - Rebuild.');
+      expect(output()).not.toContain('- Wrap your app');
+      expect(
+        output().endsWith("import { Pay } from '@/components/patine/pay';\n\n<Pay />\n\nMore on its page: https://patine.dev/signature/pay")
+      ).toBe(true);
+
+      write(path.join(app, 'src/app/_layout.tsx'), '<GestureHandlerRootView>\n<PatineProvider><Stack /></PatineProvider>');
+      said = [];
+      await cli('add pay --yes');
+      expect(output()).not.toContain('Once per app');
+      expect(output()).toContain('<Pay />');
+    });
+
+    it.each([
+      ['the folder it chose', './*', 'lib/ui', '@/lib/ui/patine/pay'],
+      ['a folder "@/" does not reach', './src/*', 'lib/ui', './lib/ui/patine/pay'],
+    ])('imported from %s', async (_, target, folder, from) => {
+      write(path.join(app, 'tsconfig.json'), JSON.stringify({ compilerOptions: { paths: { '@/*': [target] } } }));
+      write(path.join(app, 'patine.json'), JSON.stringify({ components: folder }));
+      await cli('add pay');
+      expect(output()).toContain(`import { Pay } from '${from}';`);
+    });
+
+    it('says how much it writes before it does, and nothing when all of it is there', async () => {
+      await cli('add pay --yes');
+      expect(said[0]).toBe('To write: 1 file, 2 lines.');
+      said = [];
+      await cli('add pay');
+      expect(output()).not.toContain('To write');
+    });
+  });
+
   describe('over a file that was changed', () => {
     const file = () => path.join(app, 'components/patine/receipt.tsx');
     beforeEach(() => {
@@ -161,6 +206,12 @@ describe('add', () => {
       expect(fs.readFileSync(file(), 'utf8')).toBe(content);
       expect(fs.existsSync(path.join(app, 'components/patine/kit/index.ts'))).toBe(others);
       if (!line.includes('overwrite')) expect(output()).toContain('  components/patine/receipt.tsx');
+    });
+
+    it('says that replacing loses the changes, and how to see them', async () => {
+      await cli('add receipt', { answers: ['y'] });
+      expect(output()).toContain('your changes in it are lost');
+      expect(output()).toContain('git diff components/patine/receipt.tsx');
     });
 
     it('takes only its line endings as no change', async () => {
@@ -328,7 +379,7 @@ describe('logout', () => {
 });
 
 it.each([
-  ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nticker\ndial\nescape'],
+  ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nticker\ndial\npay\nescape'],
   ['--version', 0, require('../package.json').version],
   ['--help', 0, 'npx @patine-ui/cli add <item...>'],
   ['', 2, 'npx @patine-ui/cli add <item...>'],
