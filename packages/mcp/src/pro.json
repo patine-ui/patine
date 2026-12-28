@@ -605,6 +605,32 @@
       "url": "https://patine.dev/blocks/timeline"
     },
     {
+      "name": "Sign In",
+      "item": "sign-in",
+      "category": "block",
+      "tags": "Sign In",
+      "description": "Signing in beside a window in the rain that clears as the code goes in.",
+      "exports": ["SignIn"],
+      "needs": [
+        "@shopify/react-native-skia",
+        "react-native-gesture-handler",
+        "react-native-reanimated",
+        "react-native-svg",
+        "react-native-worklets"
+      ],
+      "url": "https://patine.dev/blocks/sign-in"
+    },
+    {
+      "name": "Code Check",
+      "item": "code-check",
+      "category": "block",
+      "tags": "Code Check",
+      "description": "Six tiles that hold the code, then the clock, and close into one when it is you.",
+      "exports": ["CodeCheck"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/code-check"
+    },
+    {
       "name": "Notification Center",
       "item": "notification-center",
       "category": "block",
