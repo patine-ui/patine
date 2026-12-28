@@ -114,6 +114,14 @@ export const useSwipeable = ({
     },
   });
   self.close = () => row.go(0);
+  // Turned off under a mouse, it would keep leaning to its side: nothing tells it any more that the mouse has left.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when it is turned off
+  useEffect(() => {
+    if (!disabled) return;
+    row.onPoint(null);
+    setTab(0);
+    if (open) row.go(0);
+  }, [disabled]);
   useEffect(
     () => () => {
       if (openRow === self) openRow = null;
