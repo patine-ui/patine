@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.1.0](https://github.com/patine-ui/patine/compare/v1.0.0...v1.1.0) (2026-12-28)
+
+
+### ✨ Features
+
+* **feedback:** set sounds and haptics for one component or a part of the app ([#45](https://github.com/patine-ui/patine/issues/45)) ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **feedback:** sounds start quieter (0.3, was 0.5), are even with each other, and several at once don't add up to a jump ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **sheet:** `scrollable`: content with no room scrolls between the title and the footer. Pass `scrollable={false}` for a list inside ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+
+
+### 🐛 Bug Fixes
+
+* **button:** a filled button tints under the pointer again ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **button:** a press that plays its own sound is still felt ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **core:** on a phone, `useOnScreen` knows of a piece that was scrolled away ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **sheet:** a drag taken back up keeps the sheet open, and pages, toasts and the lightbox do the same ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **sheet:** a focused field and its error stay in view above the keyboard ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **swipeable:** a row that is disabled while open or leaning shuts ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+
+
+### ⚡ Performance
+
+* **core:** a press no longer draws the control again ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **odometer:** a digit that stays isn't drawn again ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+* **tabs:** the tab answers before its panel is drawn ([4e1b778](https://github.com/patine-ui/patine/commit/4e1b7785644209aa3abd2963cfb8929c128a478b))
+
 ## [1.0.0](https://github.com/patine-ui/patine/compare/v0.4.5...v1.0.0) (2026-12-27)
 
 
