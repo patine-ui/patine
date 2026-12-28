@@ -75,7 +75,7 @@ export const useDragGesture = ({
         'worklet';
         if (keyed.get()) return;
         moved.set(true);
-        // Not the translation: Android counts it from here, not from where the finger came down.
+        // Not the translation: Gesture Handler counts it from here, not from where the finger came down.
         const gone = (across ? e.absoluteY : e.absoluteX) - down.get();
         // Less the slop, so nothing jumps by it, and no more than that: a flick is well past it by its first event. What was held first goes from where it was picked up.
         const off = start === 'slop' || start === 'mouse' ? clamp(gone, -slop, slop) : gone;

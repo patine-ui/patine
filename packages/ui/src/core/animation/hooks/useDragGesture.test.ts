@@ -55,7 +55,7 @@ describe('useDragGesture', () => {
     expect(onRelease.mock.calls[0]?.[0]).toBe(-40);
   });
 
-  it('goes the whole way where the translation is counted from the start of the drag, as on Android', async () => {
+  it('goes the whole way though the translation is counted from the start of the drag', async () => {
     const { onMove, onRelease, send } = await setup();
     await send('onBegin', 0, 0, PointerType.TOUCH, 100);
     await send('onStart', 0, 10, PointerType.TOUCH, 145);
