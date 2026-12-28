@@ -176,10 +176,8 @@ export interface TouchFeedbackProps {
   /** The press dim's opacity, 0 → 1 */
   press: SharedValue<number>;
   theme: Theme;
-  /** Match the element's corners, so the tint stays inside its shape. */
-  borderRadius?: number;
-  /** The element's own style, instead of `borderRadius`: the tint takes each of its corners and reaches out under its border */
-  shape?: ViewStyle;
+  /** The element's own style: the tint takes each of its corners and reaches out under its border */
+  shape?: StyleProp<ViewStyle>;
   /** Draw the hover and press layers in this color, faded, instead of the theme's neutral ones. */
   feedbackColor?: string;
 }
@@ -193,7 +191,7 @@ export interface TouchFeedbackState {
     onHoverIn: () => void;
     onHoverOut: () => void;
   };
-  feedback: Omit<TouchFeedbackProps, 'borderRadius' | 'shape'>;
+  feedback: Omit<TouchFeedbackProps, 'shape'>;
 }
 
 /** Pressable's state, plus whether keyboard focus is on it (the ring is showing). */

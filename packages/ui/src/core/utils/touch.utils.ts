@@ -22,6 +22,10 @@ const CORNERS = [
   'borderTopEndRadius',
   'borderBottomStartRadius',
   'borderBottomEndRadius',
+  'borderStartStartRadius',
+  'borderStartEndRadius',
+  'borderEndStartRadius',
+  'borderEndEndRadius',
 ] as const;
 
 /**
@@ -31,8 +35,9 @@ const CORNERS = [
 export const shapeOf = (style: ViewStyle | undefined): ViewStyle => {
   const shape: ViewStyle = Object.fromEntries(
     CORNERS.flatMap((corner) => {
-      const radius = numeric(style?.[corner]);
-      return radius === undefined ? [] : [[corner, radius]];
+      const radius = style?.[corner];
+      // A string too: '50%', and on the web 'var(--radius)'. Left out, the layer is square and shows past the corners.
+      return typeof radius === 'number' || typeof radius === 'string' ? [[corner, radius]] : [];
     })
   );
   const border = numeric(style?.borderWidth) ?? 0;

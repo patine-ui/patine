@@ -48,6 +48,14 @@ describe('shapeOf', () => {
     });
   });
 
+  it('keeps a corner that is not a number: a percentage, or a CSS variable on the web', () => {
+    expect(shapeOf({ borderRadius: 'var(--radius)', borderTopEndRadius: '50%', borderEndEndRadius: 4 })).toEqual({
+      borderRadius: 'var(--radius)',
+      borderTopEndRadius: '50%',
+      borderEndEndRadius: 4,
+    });
+  });
+
   it('fills the box when there is no border', () => {
     expect(shapeOf({ borderRadius: 8 })).toEqual({ borderRadius: 8 });
     expect(shapeOf(undefined)).toEqual({});
