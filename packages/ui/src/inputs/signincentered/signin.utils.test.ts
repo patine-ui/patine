@@ -1,4 +1,4 @@
-import { clockOf, isEmail, readAnswer, secondsUntil } from './signin.utils';
+import { clockText, isEmail, readAnswer, secondsUntil } from './signin.utils';
 
 describe('sign in', () => {
   it('takes an address that could be one', () => {
@@ -9,8 +9,8 @@ describe('sign in', () => {
   it('counts whole seconds down, and never below nothing', () => {
     expect(secondsUntil(5_001, 0)).toBe(6);
     expect(secondsUntil(0, 5_000)).toBe(0);
-    expect(clockOf(24)).toBe('0:24');
-    expect(clockOf(872)).toBe('14:32');
+    expect(clockText(24)).toBe('0:24');
+    expect(clockText(872)).toBe('14:32');
   });
 
   it('reads an answer', () => {

@@ -848,9 +848,9 @@
     "SignInState",
     "SignInStep",
     "SignInWork",
-    "clockOf",
+    "clockText",
     "isEmail",
-    "useCountdown",
+    "useSecondsLeft",
     "useSignIn",
     "useSignInCode"
   ],

@@ -1,4 +1,4 @@
-export { useCountdown } from './hooks/useCountdown';
+export { useSecondsLeft } from './hooks/useSecondsLeft';
 export { useSignIn } from './hooks/useSignIn';
 export { useSignInCode } from './hooks/useSignInCode';
 export type {
@@ -15,4 +15,4 @@ export type {
   SignInStep,
   SignInWork,
 } from './signin.types';
-export { clockOf, isEmail } from './signin.utils';
+export { clockText, isEmail } from './signin.utils';
