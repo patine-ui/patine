@@ -49,6 +49,26 @@
       "url": "https://patine.dev/signature/house"
     },
     {
+      "name": "Light Tile",
+      "item": "light-tile",
+      "category": "signature piece",
+      "tags": "react native smart home light control",
+      "description": "A lamp on a tile that it lights itself: slide it brighter or warmer and see it.",
+      "exports": ["LightTile"],
+      "needs": ["react-native-reanimated", "react-native-svg"],
+      "url": "https://patine.dev/signature/light-tile"
+    },
+    {
+      "name": "Day Time Picker",
+      "item": "day-time-picker",
+      "category": "signature piece",
+      "tags": "react native time picker sunrise sunset",
+      "description": "A time picked from the day itself: drag the sun, and the sky and the clock go with it.",
+      "exports": ["DayTimePicker", "DayHouse"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/signature/day-time-picker"
+    },
+    {
       "name": "Black Hole",
       "item": "black-hole",
       "category": "signature piece",
@@ -418,7 +438,7 @@
       "category": "signature piece",
       "tags": "react native notification stack",
       "description": "Alerts piled by source: pull a stack open, slide one away.",
-      "exports": ["NotificationStack", "ChipButton", "NotificationCard"],
+      "exports": ["NotificationStack", "NotificationCard"],
       "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/notification-stack"
     },
@@ -541,7 +561,7 @@
       "tags": "react native ai sources",
       "description": "An answer whose corner you peel back to see its sources.",
       "exports": ["Peel", "SourceRow"],
-      "needs": ["@shopify/react-native-skia", "react-native-reanimated", "react-native-svg"],
+      "needs": ["@shopify/react-native-skia", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/signature/peel"
     },
     {
@@ -583,6 +603,56 @@
       "exports": ["Timeline"],
       "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/timeline"
+    },
+    {
+      "name": "Notification Center",
+      "item": "notification-center",
+      "category": "block",
+      "tags": "Notification Center",
+      "description": "A bell that opens to say who and what, then folds back into its count.",
+      "exports": ["NotificationCenter"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/notification-center"
+    },
+    {
+      "name": "Activity Feed",
+      "item": "activity-feed",
+      "category": "block",
+      "tags": "Activity Feed",
+      "description": "Who did what and when, approved, declined or answered without leaving the list.",
+      "exports": ["ActivityFeed"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/activity-feed"
+    },
+    {
+      "name": "Approval Request",
+      "item": "approval-request",
+      "category": "block",
+      "tags": "Approval Request",
+      "description": "One request, everybody it goes through, and your answer at your own place among them.",
+      "exports": ["ApprovalRequest"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/approval-request"
+    },
+    {
+      "name": "Shopping Cart",
+      "item": "shopping-cart",
+      "category": "block",
+      "tags": "Shopping Cart",
+      "description": "Two lamps in the cart are two lamps on the shelf, and what is taken out can go back.",
+      "exports": ["ShoppingCart"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/shopping-cart"
+    },
+    {
+      "name": "Order Summary",
+      "item": "order-summary",
+      "category": "block",
+      "tags": "Order Summary",
+      "description": "The sums of an order, and a promo code that is a ticket: a good one tears.",
+      "exports": ["OrderSummary"],
+      "needs": ["react-native-gesture-handler", "react-native-reanimated", "react-native-svg", "react-native-worklets"],
+      "url": "https://patine.dev/blocks/order-summary"
     },
     {
       "name": "Order Tracker",
@@ -631,7 +701,7 @@
       "tags": "AI Answer",
       "description": "Thinking, tools, tables and code, written at the pace you read.",
       "exports": ["AiAnswer"],
-      "needs": ["react-native-reanimated", "react-native-svg"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/ai-answer"
     },
     {
@@ -641,7 +711,7 @@
       "tags": "Agent Ask",
       "description": "What an agent may do, and what it can’t know.",
       "exports": ["AgentApproval", "AgentQuestions"],
-      "needs": ["react-native-reanimated", "react-native-svg"],
+      "needs": ["react-native-reanimated", "react-native-svg", "react-native-worklets"],
       "url": "https://patine.dev/blocks/agent-ask"
     },
     {
