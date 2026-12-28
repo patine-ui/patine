@@ -17,7 +17,7 @@ export const rememberPress = (view: unknown) => {
 export const justPressed = () => (last && Date.now() - last.at < PRESS_OPENS_MS ? (last.view.deref() ?? null) : null);
 
 /**
- * Moves Android's screen reader to `view`, a frame from now: React Native sends this at once but draws only when the task is over, so
+ * Moves a phone's screen reader to `view`, a frame from now: React Native sends this at once but draws only when the task is over, so
  * what has just stopped being hidden would still count as hidden, and be passed over. Returns what calls it off.
  */
 export const focusReader = (view: object) => {

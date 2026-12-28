@@ -32,6 +32,7 @@ type SheetPanelOptions = Pick<
   | 'presentation'
   | 'onOpened'
   | 'onClosed'
+  | 'returnFocusRef'
 >;
 
 /** A sheet's room, its height in it, and how it opens, snaps, is dragged and closes. */
@@ -52,6 +53,7 @@ export const useSheetPanel = (
     presentation = SHEET_PRESENTATION.auto,
     onOpened,
     onClosed,
+    returnFocusRef,
   }: SheetPanelOptions,
   theme: Theme
 ) => {
@@ -114,7 +116,7 @@ export const useSheetPanel = (
     onClose,
   });
   const fade = useGlowStyle(progress);
-  useReturnFocus(mounted);
+  useReturnFocus(mounted, returnFocusRef);
   useFieldInView(mounted);
   return {
     mounted,

@@ -7,7 +7,7 @@ import type { DialogContextValue, DialogProps } from '@/overlays/dialog/dialog.t
 
 /** A dialog's shared state: open or not (controlled or its own), the ids that label it, and its theme. */
 export const useDialog = (
-  { open: openProp, defaultOpen = false, onOpenChange, dismissible = true, theme: themeProp }: DialogProps,
+  { open: openProp, defaultOpen = false, onOpenChange, dismissible = true, returnFocusRef, theme: themeProp }: DialogProps,
   alert: boolean
 ): DialogContextValue => {
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
@@ -23,9 +23,10 @@ export const useDialog = (
       titleId: `${id}-title`,
       descriptionId: `${id}-description`,
       initialFocus,
+      returnFocusRef,
       theme,
       themeOverride: themeProp,
     }),
-    [open, setOpen, dismissible, alert, id, theme, themeProp]
+    [open, setOpen, dismissible, alert, id, returnFocusRef, theme, themeProp]
   );
 };

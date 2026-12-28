@@ -38,7 +38,6 @@ import {
   List,
   ListItem,
   MessageBubble,
-  Modal,
   MonthPicker,
   MonthPickerField,
   MultiWheelPicker,
@@ -82,6 +81,7 @@ import type { PlaygroundConfig, PlaygroundKey, PlaygroundSelection } from './cat
 import { CollapsibleDemo } from './components/CollapsibleDemo';
 import { DropdownMenuTrigger } from './components/DropdownMenuTrigger';
 import { ImageViewerDemo } from './components/ImageViewerDemo';
+import { ModalDemo } from './components/ModalDemo';
 import { PopoverDemo } from './components/PopoverDemo';
 import { SortableDemo } from './components/SortableDemo';
 import { SwipeableDemo } from './components/SwipeableDemo';
@@ -1318,7 +1318,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   },
   modal: {
     name: 'Modal',
-    component: Modal,
+    component: ModalDemo,
     opener: 'Edit profile',
     props: {
       title: 'Edit profile',
@@ -1336,6 +1336,12 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         options: ['none', 'note'],
         unset: 'none',
         values: { note: { live: <UIText color="textSecondary">Saved 2 min ago</UIText>, code: '<Text>Saved 2 min ago</Text>' } },
+      },
+      {
+        prop: 'returnFocusRef',
+        options: ['none', 'menuButton'],
+        unset: 'none',
+        values: { menuButton: { live: 'menuButton', code: 'menuButton' } },
       },
     ],
     children: (

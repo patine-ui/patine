@@ -1,4 +1,5 @@
-import { AccessibilityInfo } from 'react-native';
+import { createRef } from 'react';
+import { AccessibilityInfo, type HostInstance } from 'react-native';
 
 import { act, renderHook } from '@testing-library/react-native';
 
@@ -80,5 +81,33 @@ describe('useReturnFocus on Android', () => {
     await unmount();
     await frame();
     expect(send).not.toHaveBeenCalled();
+  });
+
+  it('goes where it is told to, over what was pressed, and only once it was open', async () => {
+    const menu = { name: 'menu' } as unknown as HostInstance;
+    const returnTo = createRef<HostInstance>();
+    returnTo.current = menu;
+    const { rerender } = await renderHook(({ open }: { open: boolean }) => useReturnFocus(open, returnTo), {
+      initialProps: { open: false },
+    });
+    await frame();
+    expect(send).not.toHaveBeenCalled();
+    rememberPress(trigger);
+    await rerender({ open: true });
+    await rerender({ open: false });
+    await frame();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(menu, 'focus');
+  });
+
+  it('goes back to what was pressed when the place it is told of is gone', async () => {
+    const { rerender } = await renderHook(({ open }: { open: boolean }) => useReturnFocus(open, createRef()), {
+      initialProps: { open: false },
+    });
+    rememberPress(trigger);
+    await rerender({ open: true });
+    await rerender({ open: false });
+    await frame();
+    expect(send).toHaveBeenCalledWith(trigger, 'focus');
   });
 });

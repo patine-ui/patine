@@ -15,7 +15,7 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DragGesture, PressFeel, SpringShape } from '@/core/animation/animation.types';
-import type { DistributiveOmit, OpenStateProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { DistributiveOmit, OpenStateProps, ReturnFocusProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type { FIELD_PRESENTATION, SHEET_PRESENTATION, SHEET_SNAP, SNAP_CONTENT } from './sheet.constants';
 
 /** `auto`: a centered modal on web windows wider than the sheet, a bottom sheet everywhere else. */
@@ -35,7 +35,7 @@ export type SnapPoint = number | typeof SNAP_CONTENT;
 
 export type BottomSheetSlot = 'backdrop' | 'sheet' | 'handle' | 'header' | 'title' | 'content' | 'footer';
 
-export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
+export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps, ReturnFocusProps {
   children: React.ReactNode;
   /** One pressable element, such as a Button, that opens it. Its own `onPress` still runs. Without it, control `open` */
   trigger?: React.ReactElement<{ onPress?: (...args: never[]) => void }>;

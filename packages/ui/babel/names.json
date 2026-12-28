@@ -319,6 +319,7 @@
     "Pressable",
     "QueryStateLabels",
     "RELIEF",
+    "ReturnFocusProps",
     "RovingAxis",
     "RovingEntry",
     "RovingGroup",

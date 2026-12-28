@@ -16,6 +16,7 @@ dismissible?: boolean
 trigger?: DialogPressSlotProps['children']
 title?: React.ReactNode
 description?: React.ReactNode
+returnFocusRef?: RefObject<HostInstance | null>
 ```
 
 **AlertDialogAction**
@@ -107,6 +108,7 @@ dismissible?: boolean
 trigger?: DialogPressSlotProps['children']
 title?: React.ReactNode
 description?: React.ReactNode
+returnFocusRef?: RefObject<HostInstance | null>
 ```
 
 **DialogClose**

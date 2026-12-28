@@ -32,6 +32,7 @@ onClosed?: () => void
 open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
+returnFocusRef?: RefObject<HostInstance | null>
 ```
 
 **BottomSheetScrollView**

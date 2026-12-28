@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { RefObject } from 'react';
 import type {
   Animated,
   BlurEvent,
@@ -145,6 +146,15 @@ export interface TriggeredOpenProps {
   defaultOpen?: boolean;
   /** Called when the user opens or closes it. Never called when `open` changes from your code */
   onOpenChange?: (open: boolean) => void;
+}
+
+/** Where focus goes when an overlay closes. */
+export interface ReturnFocusProps {
+  /**
+   * What gets focus, and a phone's screen reader, when it closes. Default: what opened it. Give it when that is a pressable of your own on
+   * Android, or is gone by then, like a menu's item: point it at the menu's button
+   */
+  returnFocusRef?: RefObject<HostInstance | null>;
 }
 
 export interface ThemableProps {

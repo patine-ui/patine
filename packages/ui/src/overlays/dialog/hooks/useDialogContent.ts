@@ -15,10 +15,13 @@ import type { DialogContextValue } from '@/overlays/dialog/dialog.types';
  * or the iOS screen-reader escape gesture, unless it isn't dismissible. Focus goes back to the opener when it closes, and
  * the web page behind doesn't scroll while it's open.
  */
-export const useDialogContent = ({ open, setOpen, dismissible, alert, initialFocus, theme }: DialogContextValue, from: ArriveOptions) => {
+export const useDialogContent = (
+  { open, setOpen, dismissible, alert, initialFocus, returnFocusRef, theme }: DialogContextValue,
+  from: ArriveOptions
+) => {
   const { giveFeedback } = useFeedback();
   const { mounted, progress } = useSpringPresence({ visible: open, spring: theme.motion.springs.heavy });
-  useReturnFocus(mounted);
+  useReturnFocus(mounted, returnFocusRef);
   useScrollLock(mounted);
   useFieldInView(mounted);
   const fade = useGlowStyle(progress);

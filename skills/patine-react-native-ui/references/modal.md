@@ -15,6 +15,7 @@ dismissible?: boolean
 trigger?: DialogPressSlotProps['children']
 title?: React.ReactNode
 description?: React.ReactNode
+returnFocusRef?: RefObject<HostInstance | null>
 footer?: React.ReactNode
 ```
 
@@ -85,6 +86,7 @@ dismissible?: boolean
 trigger?: DialogPressSlotProps['children']
 title?: React.ReactNode
 description?: React.ReactNode
+returnFocusRef?: RefObject<HostInstance | null>
 footer?: React.ReactNode
 ```
 
