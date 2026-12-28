@@ -142,6 +142,17 @@ jobs:
             echo "::error title=Not on npm::$id was refused: set its Trusted Publisher on npm, then run this workflow with the release's tag"
           done
 
+  # Lists the version in the official MCP Registry, which other catalogs copy from.
+  mcp-registry:
+    needs: [release-please, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/mcp-registry.yml
+    with:
+      version: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+
   # Puts the published tarballs on the GitHub release with a signed statement of where they were built
   # (OpenSSF Scorecard: Signed-Releases). Like `publish`, it runs no project code.
   provenance:
