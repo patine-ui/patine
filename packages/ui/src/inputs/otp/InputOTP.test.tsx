@@ -65,6 +65,14 @@ describe('InputOTP', () => {
     expect(input().props.maxLength).toBeUndefined();
   });
 
+  it('hides what is typed without fading the field out: iOS gives a view under 0.01 no touches, and no screen reader finds it', async () => {
+    await render(<InputOTP />);
+    const { opacity, color } = StyleSheet.flatten(input().props.style);
+    expect(opacity).toBeGreaterThanOrEqual(0.01);
+    expect(color).toBe('transparent');
+    expect(input().props.caretHidden).toBe(true);
+  });
+
   it('focuses and clears through its ref, without reporting the clear', async () => {
     const ref = createRef<InputOTPHandle>();
     const onValueChange = jest.fn();

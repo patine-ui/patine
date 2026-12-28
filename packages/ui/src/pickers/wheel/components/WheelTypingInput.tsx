@@ -1,3 +1,4 @@
+import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { useTypingFocus } from '@/pickers/wheel/hooks/useTypingFocus';
 import { NUMERIC_KEYBOARD_TYPE } from '@/pickers/wheel/wheel.constants';
@@ -34,7 +35,7 @@ export const WheelTypingInput = ({
         autoCorrect={false}
         autoCapitalize="none"
         caretHidden
-        style={styles.hiddenInput}
+        style={[styles.hiddenInput, cs.unseenField]}
         aria-label={accessibilityLabel}
       />
     </>

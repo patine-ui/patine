@@ -33,6 +33,11 @@ export const cs = StyleSheet.create({
   noOutline: Platform.select({ web: { outlineStyle: 'solid', outlineWidth: 0 }, default: {} }),
   /** What a mouse can pick up and drag. */
   grab: Platform.select({ web: { cursor: 'grab' } as object, default: {} }),
+  /**
+   * A field that is typed into while something else draws what it holds. Never opacity 0: iOS sends such a view no touches, and
+   * both phones leave it out of the screen reader. The words are transparent, and what is left hides the color of a filled-in code.
+   */
+  unseenField: { color: 'transparent', opacity: 0.02 },
   disabled: { opacity: DISABLED_OPACITY },
   /** The focus ring drawn inside the control, for controls in a container that clips. */
   insetRing: { outlineOffset: -FOCUS_RING.width },

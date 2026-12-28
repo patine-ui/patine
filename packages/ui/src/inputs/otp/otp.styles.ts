@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
   },
   caret: { width: CARET_WIDTH },
   // Over the cells, so a tap anywhere focuses it and a long press offers to paste; the cells draw what it holds.
-  input: { ...StyleSheet.absoluteFill, opacity: 0, fontSize: NO_ZOOM_FONT_SIZE },
+  input: { ...StyleSheet.absoluteFill, fontSize: NO_ZOOM_FONT_SIZE },
 });
 
 /** A cell drawn like a text field, resting and invalid; `FieldEdge` draws its hover, focus and halo over it. */

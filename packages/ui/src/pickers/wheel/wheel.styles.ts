@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
   /** Beside the band, under a mouse */
   up: { transform: [{ scale: 1.1 }] },
   bandRing: { borderWidth: 2 },
-  hiddenInput: { position: 'absolute', width: 1, height: 1, opacity: 0 },
+  hiddenInput: { position: 'absolute', width: 1, height: 1 },
   columns: { flexDirection: 'row', flex: 1 },
   separator: { justifyContent: 'center', paddingHorizontal: 2 },
 });

@@ -69,7 +69,8 @@ export const InputOTP = (props: InputOTPProps) => {
           autoFocus={autoFocus}
           editable={!disabled}
           {...getFieldAccessibility({ name: accessibilityLabel, error }, words)}
-          style={[styles.input, cs.noOutline]}
+          caretHidden
+          style={[styles.input, cs.unseenField, cs.noOutline]}
           testID={testID}
         />
       </View>
