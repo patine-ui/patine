@@ -76,7 +76,12 @@ export interface BottomSheetProps extends ThemableProps, TriggeredOpenProps {
   maxHeightRatio?: number;
   /** Fixed sheet height (px or fraction of the window when <= 1) */
   height?: number;
-  /** Extra bottom padding for home indicators. Default: 24 on iOS, 12 elsewhere */
+  /**
+   * Scrolls the content between the header and the footer when the sheet has no room for all of it, as with the keyboard up. Turn it
+   * off for content that scrolls itself, such as a list. Default: true, false with a `height` or `snapPoints`
+   */
+  scrollable?: boolean;
+  /** Extra bottom padding for home indicators. Default: 24 on iOS, 12 elsewhere. At most 12 above the keyboard */
   bottomInset?: number;
   /** 'bottomSheet', 'modal' (a centered card), or 'auto': a card on wide web windows, a sheet elsewhere. Default: 'auto' */
   presentation?: SheetPresentation;
@@ -129,6 +134,13 @@ export interface SheetContentProps {
   children: React.ReactNode;
   /** Narrower side padding, for content with its own inner spacing (e.g. a calendar). */
   compact?: boolean;
+}
+
+export interface ScrollBodyProps {
+  children: React.ReactNode;
+  /** As tall as the room it is given, instead of its content */
+  fills?: boolean;
+  contentStyle?: StyleProp<ViewStyle>;
 }
 
 export interface BodyEdgeProps {

@@ -49,7 +49,7 @@ describe('useTouchFeedback', () => {
 
   it('dims while held, and not when switched off', async () => {
     const ease = jest.spyOn(feel, 'easeTo');
-    const { result } = await renderHook(() => useTouchFeedback(lightTheme));
+    const { result } = await renderHook(() => useTouchFeedback(lightTheme, false, true, true, true));
     const dim = result.current.feedback.press;
     await act(() => result.current.handlers.onPressIn());
     expect(result.current.pressed).toBe(true);
@@ -62,7 +62,9 @@ describe('useTouchFeedback', () => {
 
     const off = await renderHook(() => useTouchFeedback(lightTheme, false, false));
     await act(() => off.result.current.handlers.onPressIn());
-    expect(off.result.current.pressed).toBe(true);
+    // Nothing is drawn for a press nobody asked to hear of.
+    expect(off.result.current.pressed).toBe(false);
+    expect(off.result.current.feedback.touched).toBe(false);
     expect(lastTarget(ease, off.result.current.feedback.press)).toBeUndefined();
   });
 

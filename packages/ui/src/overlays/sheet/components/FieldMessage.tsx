@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 
 import { FeelView } from '@/core/animation/feel';
 import { useArriveOn } from '@/core/animation/hooks/useArriveOn';
+import { showFocusedField } from '@/core/animation/hooks/useFieldInView';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { Text } from '@/core/primitives/Text';
 import { useTheme } from '@/core/theme/ThemeProvider';
@@ -21,8 +22,13 @@ export const FieldMessage = ({ fieldId, error, helperText, centered = false, sty
   const arrive = useArriveOn(message, useTheme().motion.springs.snap, MESSAGE_ARRIVE);
   const wrong = useRef(!!error);
   useEffect(() => {
-    if (error && !wrong.current) giveFeedback('error', { volume: 0.7 });
+    const fresh = !!error && !wrong.current;
+    if (fresh) giveFeedback('error', { volume: 0.7 });
     wrong.current = !!error;
+    if (!fresh) return;
+    // With the keyboard up already, nothing else would bring the new line out from under a footer.
+    const frame = requestAnimationFrame(showFocusedField);
+    return () => cancelAnimationFrame(frame);
   }, [error, giveFeedback]);
   if (!message) return null;
   return (

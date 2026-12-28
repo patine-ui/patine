@@ -8,7 +8,7 @@ import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
 import { barUnder } from '@/core/utils/window.utils';
-import { DEFAULT_MAX_HEIGHT_RATIO, DIALOG_RISE, SHEET_PRESENTATION } from '@/overlays/sheet/sheet.constants';
+import { DEFAULT_BOTTOM_INSET, DEFAULT_MAX_HEIGHT_RATIO, DIALOG_RISE, SHEET_PRESENTATION } from '@/overlays/sheet/sheet.constants';
 import type { BottomSheetProps } from '@/overlays/sheet/sheet.types';
 import { getSheetDefaults, resolvePresentation, resolveSheetHeight } from '@/overlays/sheet/sheet.utils';
 import { useSheetAnimation } from './useSheetAnimation';
@@ -71,7 +71,7 @@ export const useSheetPanel = (
   const defaults = getSheetDefaults(platform);
   const draggable = draggableProp ?? defaults.draggable;
   const bar = barUnder(windowHeight);
-  const bottomInset = Math.max(bottomInsetProp ?? defaults.bottomInset, bar && bar + defaults.bottomInset);
+  const restInset = Math.max(bottomInsetProp ?? defaults.bottomInset, bar && bar + defaults.bottomInset);
   const dialog = resolvePresentation(presentation, platform, windowWidth) === SHEET_PRESENTATION.modal;
   const { mounted, progress } = useSheetAnimation({
     visible,
@@ -81,6 +81,8 @@ export const useSheetPanel = (
   });
   const expandedPx = resolveSheetHeight(expandedHeight, areaHeight) ?? areaHeight - defaults.expandedTopInset;
   const keyboard = areaHeight - (free ?? areaHeight);
+  // The keyboard covers the home indicator, and the room kept for it would be an empty band.
+  const bottomInset = keyboard > 0 ? Math.min(restInset, DEFAULT_BOTTOM_INSET) : restInset;
   // Above the keyboard it keeps clear of the top, instead of sliding off it.
   const maxHeight = Math.min(areaHeight * maxHeightRatio, keyboard > 0 ? areaHeight - keyboard - defaults.expandedTopInset : areaHeight);
   const snap = useSheetSnap({

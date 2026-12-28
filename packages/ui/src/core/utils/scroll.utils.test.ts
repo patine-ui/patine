@@ -25,12 +25,12 @@ describe('scrollToField', () => {
 
   it('brings a field under the edge up, with room for its hint', () => {
     scrollToField(field(400, 450), true);
-    expect(scrollTo).toHaveBeenCalledWith({ y: 100 + 100 + 32, animated: true });
+    expect(scrollTo).toHaveBeenCalledWith({ y: 100 + 100 + 56, animated: true });
   });
 
-  it('counts the frame around the input', () => {
+  it('makes room for the line under a field that is itself in view', () => {
     scrollToField(field(310, 340), true);
-    expect(scrollTo).toHaveBeenCalledWith({ y: 100 - 10 + 32, animated: true });
+    expect(scrollTo).toHaveBeenCalledWith({ y: 100 - 10 + 56, animated: true });
   });
 
   it('brings a field above the top down, with room for its label', () => {
