@@ -18,7 +18,7 @@ const LEAN_STEP = 0.02;
 
 /** One row of a `useCarry` list: it gives where it's pressed, comes off the list, makes way for the one in the air and squeezes under it. */
 export const useCarriedRow = (carry: Carry, { id, index, count, free, whole, grabbed }: CarriedRowOptions): CarriedRowMotion => {
-  const { phase, carried, from, to, offset, tilt, stretch, back, layouts, over, kept, still, springs, register, onHold } = carry;
+  const { phase, carried, from, to, offset, tilt, stretch, back, layouts, over, kept, still, springs, register } = carry;
   const { snap, bounce, heavy } = springs;
   const ref = useAnimatedRef<HostInstance>();
   const size = useSharedValue({ width: 0, height: 0 });
@@ -67,7 +67,7 @@ export const useCarriedRow = (carry: Carry, { id, index, count, free, whole, gra
       if (hand.get() !== by) return false;
       hand.set(null);
       settle(held, 0, bounce, { still });
-      onJS(onHold)(false);
+      onJS(carry.onHold)(false);
       return true;
     };
     const grab = (by: 'row' | 'grip', event: GrabEvent) => {
@@ -77,7 +77,7 @@ export const useCarriedRow = (carry: Carry, { id, index, count, free, whole, gra
       carried.set(id);
       touch(event);
       settle(held, 1, snap, { still });
-      onJS(onHold)(true);
+      onJS(carry.onHold)(true);
     };
     const move = (distance: number) => {
       'worklet';
@@ -118,7 +118,7 @@ export const useCarriedRow = (carry: Carry, { id, index, count, free, whole, gra
         },
       },
     };
-  }, [carry, id, index, at, up, held, hand, phase, carried, touch, snap, bounce, still, onHold]);
+  }, [carry, id, index, at, up, held, hand, phase, carried, touch, snap, bounce, still]);
 
   const base = { axis: 'y', slop: SOFT.slop, scaleOf } as const;
   const mouse = useDragGesture({ ...base, enabled: free && whole, start: 'mouse', ...grip.row });

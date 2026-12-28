@@ -18,6 +18,7 @@ import { FAN, fanAngle, fanHit, fanLands, fanShare, fanStep, fanUnder, isPull } 
 import { holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
 import { isReducedMotion } from '@/core/animation/motion.utils';
 import { REST_MS } from '@/core/core.constants';
+import { useCalls } from './useCalls';
 import { useReducedMotion } from './useReducedMotion';
 import { useSpringTo } from './useSpringTo';
 
@@ -116,35 +117,32 @@ export const useFan = (options: FanOptions): Fan => {
     aim(open, goal, { to: fanned ? 1 : 0, stagger: fanned ? FAN.stagger : 0 }, isReducedMotion());
   }, [fanned, round]);
 
-  const tell = useMemo(
-    () => ({
-      hold: () => latest.current.onHold?.(true),
-      release: () => {
-        click.current?.release();
-        latest.current.onHold?.(false);
-      },
-      drag: () => click.current?.hold(),
-      land: (to: boolean) => {
-        sent.current = to;
-        // The items are on their way already, so what the app draws for it can wait for them.
-        startTransition(() => {
-          if (to !== latest.current.open) latest.current.onOpenChange?.(to);
-          again();
-        });
-      },
-      slip: (index: number) => latest.current.onSlip?.(index),
-      back: (index: number) => latest.current.onReturn?.(index),
-      pull: (index: number) => {
-        startTransition(() => {
-          left.current = true;
-          latest.current.onPull?.(index);
-          again();
-        });
-      },
-      tap: (index: number) => latest.current.onTap?.(index),
-    }),
-    []
-  );
+  const calls = useCalls({
+    hold: () => latest.current.onHold?.(true),
+    release: () => {
+      click.current?.release();
+      latest.current.onHold?.(false);
+    },
+    drag: () => click.current?.hold(),
+    land: (to: boolean) => {
+      sent.current = to;
+      // The items are on their way already, so what the app draws for it can wait for them.
+      startTransition(() => {
+        if (to !== latest.current.open) latest.current.onOpenChange?.(to);
+        again();
+      });
+    },
+    slip: (index: number) => latest.current.onSlip?.(index),
+    back: (index: number) => latest.current.onReturn?.(index),
+    pull: (index: number) => {
+      startTransition(() => {
+        left.current = true;
+        latest.current.onPull?.(index);
+        again();
+      });
+    },
+    tap: (index: number) => latest.current.onTap?.(index),
+  });
 
   const mode = useSharedValue<'none' | 'fan' | 'pull'>('none');
   const keyed = useSharedValue(false);
@@ -165,7 +163,6 @@ export const useFan = (options: FanOptions): Fan => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the shared values are the same for the hook's life
   const gesture = useMemo(() => {
-    const { hold, release, drag, land, slip, back, pull, tap } = tell;
     const pan = Gesture.Pan()
       .maxPointers(1)
       .onBegin((e) => {
@@ -178,7 +175,7 @@ export const useFan = (options: FanOptions): Fan => {
         downX.set(e.absoluteX);
         downY.set(e.absoluteY);
         index.set(fanHit(e.x - now.pivot.x, e.y - now.pivot.y, now));
-        onJS(hold)();
+        onJS(calls.hold)();
       })
       .onStart((e) => {
         'worklet';
@@ -209,7 +206,7 @@ export const useFan = (options: FanOptions): Fan => {
           base.set(holdAt(open));
           held.set(true);
         }
-        onJS(drag)();
+        onJS(calls.drag)();
       })
       .onUpdate((e) => {
         'worklet';
@@ -260,7 +257,7 @@ export const useFan = (options: FanOptions): Fan => {
         // Where nothing moves the fade stays as the sign that it is free.
         if (now.still) strain.set(1);
         else settle(strain, 0, bounce);
-        onJS(slip)(index.get());
+        onJS(calls.slip)(index.get());
       })
       .onFinalize((e, success) => {
         'worklet';
@@ -270,30 +267,30 @@ export const useFan = (options: FanOptions): Fan => {
         const rested = Date.now() - movedAt.get() > REST_MS;
         const vx = rested ? 0 : speedX.get();
         const vy = rested ? 0 : speedY.get();
-        onJS(release)();
+        onJS(calls.release)();
         if (mode.get() === 'none') {
           const far = Math.max(Math.abs(e.absoluteX - downX.get()), Math.abs(e.absoluteY - downY.get()));
-          if (far <= FAN.slop) onJS(tap)(item);
+          if (far <= FAN.slop) onJS(calls.tap)(item);
         } else if (mode.get() === 'fan') {
           const to = fanLands(open.get(), vx * now.sign);
           held.set(false);
           aim(open, goal, { to: to ? 1 : 0, velocity: (vx * now.sign) / FAN.way, stagger: 0 }, now.still);
-          onJS(land)(to);
+          onJS(calls.land)(to);
         } else if (slipped.get() && success) {
           if (!now.still) {
             pullX.set(withDecay({ velocity: vx * 1000 }));
             pullY.set(withDecay({ velocity: vy * 1000 }));
           }
-          leave(gone, pull, item);
+          leave(gone, calls.pull, item);
         } else {
           for (const value of [pullX, pullY, slack, strain]) settle(value, 0, snap, { still: now.still });
-          onJS(back)(item);
+          onJS(calls.back)(item);
         }
         mode.set('none');
       });
     // Fanned, a drag any way does something. Shut, only one across does, and the rest is the page's.
     return fanned ? pan.minDistance(FAN.slop) : pan.activeOffsetX([-FAN.slop, FAN.slop]).failOffsetY([-FAN.slop * 2, FAN.slop * 2]);
-  }, [fanned, tell]);
+  }, [fanned, calls]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the shared values are the same for the hook's life
   return useMemo(
@@ -316,7 +313,7 @@ export const useFan = (options: FanOptions): Fan => {
         for (const value of [pullX, pullY, slack, strain]) value.set(0);
         settle(pullX, Math.sin(angle) * FAN.pullAt, snap, { still: layout.still });
         settle(pullY, -Math.cos(angle) * FAN.pullAt, snap, { still: layout.still });
-        leave(gone, tell.pull, index);
+        leave(gone, calls.pull, index);
       },
       layout,
       goal,
@@ -327,7 +324,7 @@ export const useFan = (options: FanOptions): Fan => {
       gone,
       click,
     }),
-    [gesture, layout, tell]
+    [gesture, layout, calls]
   );
 };
 
