@@ -24,7 +24,7 @@ export const Ways = ({ providers, state, labels, wide }: WaysProps) => {
   const waits = isProvider(busy);
   const common = (provider: SignInProvider) => ({
     loading: busy === provider,
-    disabled: Boolean(busy) && busy !== provider,
+    disabled: busy === 'email',
     onPress: () => state.enter(provider),
     children: busy === provider ? labels.waiting[provider] : labels.providers[provider],
   });
@@ -60,7 +60,7 @@ export const Ways = ({ providers, state, labels, wide }: WaysProps) => {
         ) : null}
         {waits ? (
           // words alone: a quiet way out
-          <Button variant="link" onPress={state.stop}>
+          <Button variant="ghost" onPress={state.stop}>
             {labels.cancel}
           </Button>
         ) : null}
