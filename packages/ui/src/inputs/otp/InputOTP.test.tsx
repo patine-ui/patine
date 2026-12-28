@@ -72,7 +72,9 @@ describe('InputOTP', () => {
     expect(opacity).toBeGreaterThanOrEqual(0.01);
     // Not a wholly clear color either: Android would draw the words in its own.
     expect(color).toBe(UNSEEN_INK);
-    expect(input().props.caretHidden).toBe(true);
+    // The caret goes by its color: hidden, it takes iOS's Paste with it.
+    expect(input().props.selectionColor).toBe(UNSEEN_INK);
+    expect(input().props.caretHidden).toBeFalsy();
   });
 
   it('focuses and clears through its ref, without reporting the clear', async () => {

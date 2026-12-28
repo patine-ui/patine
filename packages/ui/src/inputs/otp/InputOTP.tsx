@@ -5,6 +5,7 @@ import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { UNSEEN_INK } from '@/core/theme/theme.constants';
 import { FieldFrame } from '@/overlays/sheet/components/FieldFrame';
 import { getFieldAccessibility } from '@/overlays/sheet/sheet.utils';
 import { OtpCell } from './components/OtpCell';
@@ -69,7 +70,9 @@ export const InputOTP = (props: InputOTPProps) => {
           autoFocus={autoFocus}
           editable={!disabled}
           {...getFieldAccessibility({ name: accessibilityLabel, error }, words)}
-          caretHidden
+          // Not `caretHidden`: without a caret iOS has no place for its Paste.
+          cursorColor={UNSEEN_INK}
+          selectionColor={UNSEEN_INK}
           style={[styles.input, cs.unseenField, cs.noOutline]}
           testID={testID}
         />
