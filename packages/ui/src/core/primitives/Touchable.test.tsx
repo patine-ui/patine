@@ -47,6 +47,14 @@ describe('Touchable', () => {
     ease.mockRestore();
   });
 
+  it.each([12, '50%', 'var(--radius)'])('keeps its tint inside its own corners: %s', async (borderRadius) => {
+    await render(<Touchable role="button" aria-label="Save" onPress={() => {}} style={{ borderRadius }} />);
+    const button = screen.getByRole('button');
+    await fireEvent(button, 'hoverIn');
+    const [tint] = button.children as (typeof button)[];
+    expect(StyleSheet.flatten(tint?.props.style)).toMatchObject({ borderRadius, overflow: 'hidden' });
+  });
+
   it('renders state-driven children and ignores presses when disabled', async () => {
     const onPress = jest.fn();
     await render(

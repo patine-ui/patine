@@ -72,7 +72,7 @@ const WheelRowImpl = <T,>({
     >
       {/* Hover only, no dim: the hover tint lives inside the animated row, so it rotates and fades with it */}
       <AnimatedView style={[styles.row, getItemHeight(itemHeight), themed(theme).row, animatedStyle, slots?.item]}>
-        <TouchFeedback {...touch.feedback} borderRadius={theme.radius.md} />
+        <TouchFeedback {...touch.feedback} shape={[{ borderRadius: theme.radius.md }, slots?.item]} />
         {renderItem ? (
           renderItem({ item, index: logicalIndex, selected, theme })
         ) : (

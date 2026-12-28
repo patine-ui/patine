@@ -76,7 +76,7 @@ export const DayCell = memo(
       >
         {() => (
           <>
-            {renderDay ? <TouchFeedback {...touch.feedback} /> : null}
+            {renderDay ? <TouchFeedback {...touch.feedback} shape={slots?.day} /> : null}
             {renderDay ? (
               renderDay(state, theme)
             ) : (
@@ -92,7 +92,10 @@ export const DayCell = memo(
                   lifted,
                 ]}
               >
-                <TouchFeedback {...touch.feedback} borderRadius={radius} />
+                <TouchFeedback
+                  {...touch.feedback}
+                  shape={[{ borderRadius: radius }, slots?.dayInner, today && slots?.todayDay, selected && !marked && slots?.selectedDay]}
+                />
                 <Text
                   theme={theme}
                   weight={selected || today ? 'semibold' : 'regular'}
