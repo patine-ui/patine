@@ -9,6 +9,7 @@ trailingActions?: readonly SwipeAction[]
 fullSwipe?: boolean
 backgroundColor?: string
 disabled?: boolean
+quiet?: boolean
 onOpenChange?: (side: SwipeSide | null) => void
 ```
 

@@ -154,4 +154,18 @@ describe('SwipeableRow', () => {
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
     expect(mockGestures.get('row')?.config.enabled).toBe(false);
   });
+
+  it('has no bars when quiet, and swipes as it did', async () => {
+    const onOpenChange = jest.fn();
+    const bars = () => screen.getByTestId('row-content', { includeHiddenElements: true }).children.length;
+    const actions = [{ label: 'Delete', onPress: jest.fn() }];
+    await render(<Row trailingActions={actions} />);
+    const before = bars();
+    await screen.rerender(<Row quiet trailingActions={actions} onOpenChange={onOpenChange} />);
+    // Neither the ground a hand brings up nor the bar.
+    expect(bars()).toBe(before - 2);
+    await size();
+    await swipe('row', -60);
+    expect(onOpenChange).toHaveBeenLastCalledWith('trailing');
+  });
 });

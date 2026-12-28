@@ -1419,6 +1419,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     code: "trailingActions={[{ label: 'Delete', variant: 'destructive', onPress: remove }]}",
     controls: [
       { prop: 'fullSwipe', options: [false, true] },
+      { prop: 'quiet', options: [false, true] },
       { prop: 'disabled', options: [false, true] },
     ],
   },

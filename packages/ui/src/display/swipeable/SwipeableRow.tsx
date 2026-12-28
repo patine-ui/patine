@@ -32,13 +32,14 @@ export const SwipeableRow = ({
   fullSwipe,
   backgroundColor,
   disabled,
+  quiet = false,
   onOpenChange,
   theme: themeProp,
   style,
   testID,
 }: SwipeableRowProps) => {
   const theme = useTheme(themeProp);
-  const swipe = useSwipeable({ leadingActions, trailingActions, fullSwipe, disabled, onOpenChange, theme });
+  const swipe = useSwipeable({ leadingActions, trailingActions, fullSwipe, disabled, quiet, onOpenChange, theme });
   const { row, open, tab, rtl } = swipe;
   const focus = useFocusVisible();
   const line = useRowLine(row.loose, theme.motion.springs.snap, row.still);
@@ -89,12 +90,10 @@ export const SwipeableRow = ({
               onBlur={focus.onBlur}
               testID={testID ? `${testID}-content` : undefined}
             >
-              {sides.length ? <RowGround theme={theme} corner={corner} hover={row.hover} held={row.held} /> : null}
+              {sides.length && !quiet ? <RowGround theme={theme} corner={corner} hover={row.hover} held={row.held} /> : null}
               <FeelView pointerEvents="none" style={[cs.fill, soft.face, corner, backgroundColor ? sheet.edge : null, row.faceStyle]} />
               <ListRowContext.Provider value={sides.length ? GROUNDED : ALONE}>{children}</ListRowContext.Provider>
-              {sides.map(({ way }) => (
-                <SwipeBar key={way} row={row} way={way} start={way > 0 !== rtl} theme={theme} />
-              ))}
+              {quiet ? null : sides.map(({ way }) => <SwipeBar key={way} row={row} way={way} start={way > 0 !== rtl} theme={theme} />)}
               {focus.focusVisible ? <RowRing theme={theme} corner={corner} /> : null}
               {open ? (
                 <Pressable
