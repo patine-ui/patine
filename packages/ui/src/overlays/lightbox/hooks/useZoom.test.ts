@@ -22,6 +22,7 @@ const still = {
 describe('useZoom', () => {
   it('measures a pinch on the screen, not in the picture it is scaling', async () => {
     const create = jest.spyOn(PanResponder, 'create');
+    const onZoomChange = jest.fn();
     const { result } = await renderHook(() =>
       useZoom({
         active: true,
@@ -33,7 +34,7 @@ describe('useZoom', () => {
           stiffness: 200,
           mass: 1,
         },
-        onZoomChange: jest.fn(),
+        onZoomChange,
         onDismiss: jest.fn(),
       })
     );
@@ -45,5 +46,7 @@ describe('useZoom', () => {
       responder.onPanResponderMove?.(event(touch(100, 175), touch(300, 225)), still);
     });
     expect(result.current.scale.get()).toBe(2);
+    // And the viewer around it hears once, not on every move.
+    expect(onZoomChange.mock.calls).toEqual([[true]]);
   });
 });

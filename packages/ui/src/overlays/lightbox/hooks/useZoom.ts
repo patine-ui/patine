@@ -64,6 +64,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     dy: 0,
     caught: 0,
     mode: null as 'zoom' | 'dismiss' | null,
+    zoomed: false,
     tap: 0,
     /** Where the page starts on the screen */
     left: 0,
@@ -83,10 +84,11 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
       else value.set(to);
     }
     const isZoomed = next.scale > 1;
-    setZoomed((was) => {
-      if (was !== isZoomed) latest.current.onZoomChange(isZoomed);
-      return isZoomed;
-    });
+    // Told only when it changes: asked on every move of a pinch, the viewer around it is drawn again and again.
+    if (isZoomed === g.zoomed) return;
+    g.zoomed = isZoomed;
+    setZoomed(isZoomed);
+    latest.current.onZoomChange(isZoomed);
   };
 
   // Leaving an image resets it; a key's zoom applies to the image in view.
