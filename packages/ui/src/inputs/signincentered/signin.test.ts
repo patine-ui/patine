@@ -142,6 +142,18 @@ describe('useSignIn', () => {
   });
 });
 
+it('sends the whole address when the return key comes before the last letter is drawn', async () => {
+  const onEmail = jest.fn(() => Promise.resolve(undefined));
+  const { result } = await renderHook(() => useSignIn({ onEmail, onCode: onEmail }));
+  await act(async () => {
+    result.current.changeEmail('ana@example.co');
+    result.current.changeEmail('ana@example.com');
+    result.current.sendEmail();
+  });
+  expect(onEmail).toHaveBeenCalledWith('ana@example.com', expect.anything());
+  expect(result.current).toMatchObject({ step: 'code', email: 'ana@example.com' });
+});
+
 it('keeps the email drawn on Android until the first digit, as the keyboard closes with its field', async () => {
   const os = jest.replaceProperty(Platform, 'OS', 'android');
   const { result, rerender } = await renderHook((at: { step: SignInStep; code: string }) => useEmailField(at), {
