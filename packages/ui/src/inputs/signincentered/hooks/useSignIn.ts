@@ -36,6 +36,8 @@ export const useSignIn = (options: SignInOptions): SignInState => {
     onIn: arrive,
   });
   const { stop } = state;
+  // As with the code: the field stays one, and takes no other while this one is sent.
+  const sending = state.busy === 'email';
   return {
     ...state,
     step,
@@ -43,12 +45,14 @@ export const useSignIn = (options: SignInOptions): SignInState => {
     person,
     changeEmail: useCallback(
       (to: string) => {
+        if (sending) return;
         setEmail(to);
         forgive();
       },
-      [forgive]
+      [sending, forgive]
     ),
     sendEmail: useCallback(() => {
+      if (sending) return;
       const to = email.trim();
       if (!isEmail(to)) {
         fail({ why: 'email', work: 'email' });
@@ -64,7 +68,7 @@ export const useSignIn = (options: SignInOptions): SignInState => {
           app.current.onSent?.(false);
         }
       );
-    }, [email, ask, fail, begin]),
+    }, [email, sending, ask, fail, begin]),
     enter: useCallback(
       (provider: SignInProvider) =>
         ask(
