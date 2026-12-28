@@ -17,6 +17,9 @@ describe('PhotoField', () => {
     await press('Remove');
     expect(onValueChange).toHaveBeenLastCalledWith(null);
     expect(screen.getByRole('button', { name: 'Add a photo' })).toBeTruthy();
+    await press('Undo');
+    expect(onValueChange).toHaveBeenLastCalledWith(source.uri, { source, crop: { x: 100, y: 0, width: 800, height: 800 } });
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
   });
 
   it('shows the percent, stops, and tries again', async () => {

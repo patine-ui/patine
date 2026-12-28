@@ -101,7 +101,7 @@ export const Cropper = ({
             </Text>
           </View>
         ) : null}
-        <View style={[styles.zoom, cs.ltr]}>
+        <View style={styles.zoom}>
           <Slider
             aria-label={labels.zoom}
             value={cropper.at}

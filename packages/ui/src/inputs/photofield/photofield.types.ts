@@ -49,7 +49,7 @@ export interface PhotoUploadControls {
 
 export type PhotoShape = 'circle' | 'square';
 
-export type PhotoFieldSlot = 'card' | 'photo' | 'status' | 'actions' | 'stage' | 'hint';
+export type PhotoFieldSlot = 'card' | 'photo' | 'action' | 'status' | 'actions' | 'stage' | 'hint';
 
 export interface PhotoFieldProps extends ThemableProps {
   /** The finished photo's address, when you control it; `null` for none */

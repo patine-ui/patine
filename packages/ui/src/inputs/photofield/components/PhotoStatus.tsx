@@ -10,6 +10,8 @@ import { PhotoMark } from './PhotoMarks';
 export interface PhotoStatusProps {
   step: Exclude<PhotoStep, { at: 'crop' }>;
   hasPhoto: boolean;
+  /** Change and Remove stand on the photo, so none are drawn here */
+  onFace: boolean;
   problem?: PhotoProblem;
   maxBytes?: number;
   name?: string;
@@ -21,7 +23,10 @@ export interface PhotoStatusProps {
   disabled: boolean;
   labels: PhotoFieldLabels;
   styles?: PhotoFieldProps['styles'];
+  /** The last Remove can be taken back */
+  canUndo: boolean;
   onPick: () => void;
+  onUndo: () => void;
   onRemove: () => void;
   onCancel: () => void;
   onRetry: () => void;
@@ -31,6 +36,7 @@ export interface PhotoStatusProps {
 export const PhotoStatus = ({
   step,
   hasPhoto,
+  onFace,
   problem,
   maxBytes = PHOTO_LOOK.maxBytes,
   name,
@@ -41,7 +47,9 @@ export const PhotoStatus = ({
   disabled,
   labels,
   styles: slots,
+  canUndo,
   onPick,
+  onUndo,
   onRemove,
   onCancel,
   onRetry,
@@ -91,24 +99,48 @@ export const PhotoStatus = ({
       {problem && !over ? (
         <Text color="danger">{problem === 'tooBig' ? labels.tooBig(Math.round(maxBytes / 1024 / 1024)) : labels[problem]}</Text>
       ) : null}
-      <View style={row}>
-        {canPick ? (
-          <Button
-            variant={hasPhoto ? 'secondary' : 'default'}
-            size={hasPhoto || wide ? 'default' : 'lg'}
-            startIcon={<PhotoMark name="camera" />}
-            disabled={disabled}
-            onPress={onPick}
-          >
-            {hasPhoto ? labels.change : labels.add}
-          </Button>
-        ) : null}
-        {hasPhoto ? (
-          <Button variant="secondary" startIcon={<PhotoMark name="trash" />} disabled={disabled} onPress={onRemove}>
-            {labels.remove}
-          </Button>
-        ) : null}
-      </View>
+      {wide && hasPhoto && !over ? (
+        <>
+          {name ? <Text color="textSecondary">{labels.field}</Text> : null}
+          {onFace && canDrop ? (
+            <Text size="sm" color="textSecondary">
+              {labels.dropReplace}
+            </Text>
+          ) : null}
+        </>
+      ) : null}
+      {canUndo && !problem ? <Text color="textSecondary">{labels.removed}</Text> : null}
+      {onFace ? null : (
+        <View style={row}>
+          {canPick ? (
+            <Button
+              variant={hasPhoto ? 'secondary' : 'default'}
+              size={hasPhoto || wide ? 'default' : 'lg'}
+              startIcon={<PhotoMark name="camera" />}
+              disabled={disabled}
+              onPress={onPick}
+            >
+              {hasPhoto ? labels.change : labels.add}
+            </Button>
+          ) : null}
+          {canUndo ? (
+            <Button
+              variant="secondary"
+              size={wide ? 'default' : 'lg'}
+              startIcon={<PhotoMark name="retry" />}
+              disabled={disabled}
+              onPress={onUndo}
+            >
+              {labels.undo}
+            </Button>
+          ) : null}
+          {hasPhoto ? (
+            <Button variant="secondary" startIcon={<PhotoMark name="trash" />} disabled={disabled} onPress={onRemove}>
+              {labels.remove}
+            </Button>
+          ) : null}
+        </View>
+      )}
       {!wide && canDrop && !hasPhoto ? (
         <Text size="sm" color="textSecondary">
           {over ? labels.dropNow : labels.drop}

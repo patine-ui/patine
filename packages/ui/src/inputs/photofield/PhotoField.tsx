@@ -7,6 +7,7 @@ import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { Cropper } from './components/Cropper';
+import { PhotoActions } from './components/PhotoActions';
 import { PhotoFace } from './components/PhotoFace';
 import { PhotoStatus } from './components/PhotoStatus';
 import { useDropPicture } from './hooks/useDropPicture';
@@ -55,6 +56,7 @@ export const PhotoField = ({
   const progress = step.at === 'uploading' ? (step.progress ?? 0) : 0;
   const canPick = !!onPick || IS_WEB;
   const paint = themed(theme);
+  const onFace = step.at === 'rest' && !!field.value && !disabled;
   return (
     <ThemeScope theme={themeProp}>
       <View
@@ -91,6 +93,21 @@ export const PhotoField = ({
                     shape={shape}
                     arrived={field.arrived}
                     over={drop.over}
+                    actions={
+                      onFace ? (
+                        <PhotoActions
+                          size={size}
+                          shape={shape}
+                          arriving={field.arrived > 0}
+                          onCard={wide}
+                          style={slots?.action}
+                          canPick={canPick}
+                          labels={labels}
+                          onPick={field.pick}
+                          onRemove={field.remove}
+                        />
+                      ) : undefined
+                    }
                     onAdd={disabled || !canPick ? undefined : field.pick}
                     style={slots?.photo}
                     testID={testID ? `${testID}-photo` : undefined}
@@ -100,6 +117,7 @@ export const PhotoField = ({
               <PhotoStatus
                 step={step}
                 hasPhoto={!!field.value}
+                onFace={onFace}
                 problem={field.problem}
                 maxBytes={maxBytes}
                 name={name}
@@ -110,7 +128,9 @@ export const PhotoField = ({
                 disabled={disabled}
                 labels={labels}
                 styles={slots}
+                canUndo={field.canUndo}
                 onPick={field.pick}
+                onUndo={field.undo}
                 onRemove={field.remove}
                 onCancel={field.cancel}
                 onRetry={field.retry}

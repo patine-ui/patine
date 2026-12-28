@@ -26,12 +26,28 @@ export interface PhotoFaceProps {
   over?: boolean;
   /** A press on the empty circle */
   onAdd?: () => void;
+  /** Stands on the finished photo */
+  actions?: React.ReactNode;
   style?: PhotoFieldProps['style'];
   testID?: string;
 }
 
 /** The avatar through all of it: empty, gray as it goes up, and in full color. */
-export const PhotoFace = ({ src, photo, colored, edge, name, size, shape, arrived, over, onAdd, style, testID }: PhotoFaceProps) => {
+export const PhotoFace = ({
+  src,
+  photo,
+  colored,
+  edge,
+  name,
+  size,
+  shape,
+  arrived,
+  over,
+  onAdd,
+  actions,
+  style,
+  testID,
+}: PhotoFaceProps) => {
   const theme = useTheme();
   const paint = themed(theme);
   const landed = useLandFrom(1.06, arrived, theme.motion.springs.bounce);
@@ -71,6 +87,7 @@ export const PhotoFace = ({ src, photo, colored, edge, name, size, shape, arrive
       ) : (
         avatar
       )}
+      {actions}
     </FeelView>
   );
 };

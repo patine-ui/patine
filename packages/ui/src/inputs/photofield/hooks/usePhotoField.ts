@@ -30,6 +30,8 @@ export const usePhotoField = (props: Params) => {
   const [source, setSource] = useState<SizedPhoto>();
   const [made, setMade] = useState<{ value: string; photo: CroppedPhoto }>();
   const [problem, setProblem] = useState<PhotoProblem>();
+  /** What Remove took away, until another is chosen */
+  const [removed, setRemoved] = useState<{ value: string; made: typeof made }>();
   /** Counts photos that just arrived, for the landing. */
   const [arrived, setArrived] = useState(0);
   const latest = useRef(props);
@@ -55,7 +57,18 @@ export const usePhotoField = (props: Params) => {
     },
   });
 
-  const own = useOwnUrls([value, source?.uri, upload.state?.item.source.uri, made?.value, made?.photo.source.uri], [value, made?.value]);
+  const own = useOwnUrls(
+    [
+      value,
+      source?.uri,
+      upload.state?.item.source.uri,
+      made?.value,
+      made?.photo.source.uri,
+      removed?.value,
+      removed?.made?.photo.source.uri,
+    ],
+    [value, made?.value]
+  );
   const cropping = useRef(source);
   cropping.current = source;
 
@@ -79,6 +92,7 @@ export const usePhotoField = (props: Params) => {
       const sized = await withSize(chosen);
       if (ours) own(chosen.uri);
       setSource(sized);
+      setRemoved(undefined);
       giveFeedback('lift');
       announce(latest.current.labels.crop);
     } catch {
@@ -124,7 +138,19 @@ export const usePhotoField = (props: Params) => {
       setSource(undefined);
       upload.cancel();
     },
+    canUndo: !!removed && !value,
+    undo: () => {
+      if (!removed) return;
+      setMade(removed.made);
+      setValue(removed.value);
+      setRemoved(undefined);
+      setArrived((n) => n + 1);
+      giveFeedback('success');
+      announce(latest.current.labels.done);
+      latest.current.onValueChange?.(removed.value, removed.made?.photo);
+    },
     remove: () => {
+      if (value) setRemoved({ value, made: made?.value === value ? made : undefined });
       setValue(null);
       setArrived(0);
       setMade(undefined);

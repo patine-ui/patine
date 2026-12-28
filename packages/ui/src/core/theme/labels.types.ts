@@ -85,6 +85,10 @@ export interface PhotoFieldLabels {
   /** The wide layout's words */
   dropCard: string;
   dropNow: string;
+  dropReplace: string;
+  undo: string;
+  /** The one button on a small finished photo */
+  edit: string;
   hintMouse: string;
   preview: string;
 }

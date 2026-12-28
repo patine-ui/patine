@@ -43,6 +43,9 @@ export const themed = createStyles((t) => ({
   stage: { borderRadius: t.radius.lg, backgroundColor: t.colors.media },
   veil: { borderColor: t.colors.scrim },
   rim: { borderColor: t.colors.onMedia },
+  // A ring of whatever is behind keeps a button apart from the picture under it.
+  onPage: { borderWidth: 3, borderColor: t.colors.background },
+  onCard: { borderWidth: 3, borderColor: t.colors.surface },
 }));
 
 /** Where the edge line starts: just under the picture. */
@@ -86,5 +89,22 @@ export const previewStyles = (side: number, window: { width: number; height: num
       ...window,
       transform: [{ scale }],
     } as ViewStyle,
+  };
+};
+
+/** Buttons on the photo's edge, low on both sides, or one at the lower end. `corner`: the photo's own corner radius. */
+export const edgePlaces = (size: number, corner: number) => {
+  // How far from the middle, along each axis, the edge is on the diagonal: a circle's, or a soft square's corner.
+  const out = size / 2 - corner * (1 - Math.SQRT1_2);
+  const half = PHOTO_LOOK.button / 2;
+  const top = size / 2 + out - half;
+  const at = (start: number): ViewStyle => ({
+    position: 'absolute',
+    top,
+    start,
+  });
+  return {
+    pair: [at(size / 2 - out - half), at(size / 2 + out - half)],
+    corner: at(size / 2 + out - half),
   };
 };

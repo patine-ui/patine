@@ -22,11 +22,11 @@ export const Previews = ({ source, window, corner, picture, label }: PreviewsPro
     <Text size="sm" color="textSecondary">
       {label}
     </Text>
-    <View style={[styles.previews, cs.ltr]}>
+    <View style={styles.previews}>
       {PHOTO_LOOK.previews.map((side) => {
         const small = previewStyles(side, window, corner);
         return (
-          <View key={side} style={small.clip}>
+          <View key={side} style={[small.clip, cs.ltr]}>
             <View style={small.window}>
               <FeelImage source={{ uri: source.uri }} accessibilityIgnoresInvertColors style={[styles.picture, picture]} />
             </View>
