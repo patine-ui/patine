@@ -24,6 +24,8 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => ({
+  // A picture as light as the page still has an edge.
+  hairline: { borderWidth: 1, borderColor: t.colors.border },
   card: { backgroundColor: t.colors.surface, borderColor: t.colors.border, borderWidth: 1, borderRadius: t.radius.lg },
   held: { borderColor: t.colors.primaryText, borderStyle: 'dashed', backgroundColor: t.colors.primaryMuted },
   empty: { borderColor: t.colors.outline },

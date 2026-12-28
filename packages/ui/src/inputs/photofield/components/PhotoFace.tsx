@@ -5,6 +5,7 @@ import { cs } from '@/core/core.styles';
 import { Pressable, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { Avatar } from '@/display/avatar/Avatar';
+import { getAvatarBox } from '@/display/avatar/avatar.utils';
 import { CropMark } from '@/inputs/photocrop/components/CropMarks';
 import { below, squareOf, styles, themed } from '@/inputs/photofield/photofield.styles';
 import type { CroppedPhoto, PhotoFieldProps, PhotoShape } from '@/inputs/photofield/photofield.types';
@@ -86,6 +87,9 @@ export const PhotoFace = ({
         </Pressable>
       ) : (
         avatar
+      )}
+      {empty ? null : (
+        <View style={[styles.layer, paint.hairline, getAvatarBox(size, shape === 'circle', theme.radius.md)]} pointerEvents="none" />
       )}
       {actions}
     </FeelView>
