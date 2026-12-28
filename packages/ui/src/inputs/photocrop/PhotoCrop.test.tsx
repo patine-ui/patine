@@ -48,4 +48,14 @@ describe('PhotoCrop', () => {
     await press('Another');
     expect(onAnother).toHaveBeenCalled();
   });
+
+  it('zooms a step a press, and has nowhere to go back to at the start', async () => {
+    const onUse = jest.fn();
+    await render(<PhotoCrop testID="crop" source={source} shapes={['square']} onUse={onUse} />);
+    await layout(screen.getByTestId('crop'));
+    expect(screen.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+    await press('Zoom in');
+    await press('Use photo');
+    expect(onUse.mock.calls[0][0].crop.width).toBeLessThan(1000);
+  });
 });

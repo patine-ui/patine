@@ -5,7 +5,7 @@ import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import type { Crop, CropOptions, CropView } from '@/core/animation/crop.types';
 import { clampView, shownSize, stretchView, viewOn, zoomAt } from '@/core/animation/crop.utils';
-import { holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
+import { holdAt, onJS, onUI, settle, webDeps } from '@/core/animation/feel.utils';
 import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 
@@ -91,11 +91,13 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
       .onEnd(letGo);
     return {
       gesture: Gesture.Simultaneous(pan, pinch),
-      zoomTo: (next: number) => {
+      // Read and written where the values live: from JS, a phone still hands back what was there before the last write.
+      zoomTo: onUI((next: number) => {
+        'worklet';
         const view = clampView(size, frame, zoomAt(asked.get(), next, 0, 0), turn.get());
         asked.set(view);
         show(view);
-      },
+      }),
       turnTo: (degrees: number) => {
         turn.set(degrees);
         const view = clampView(size, frame, asked.get(), degrees);
@@ -109,10 +111,11 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
         show(view);
         return view;
       },
-      nudge: (dx: number, dy: number) => {
+      nudge: onUI((dx: number, dy: number) => {
+        'worklet';
         const now = asked.get();
-        calls.onRest(move({ zoom: now.zoom, x: now.x + dx, y: now.y + dy }));
-      },
+        onJS(calls.onRest)(move({ zoom: now.zoom, x: now.x + dx, y: now.y + dy }));
+      }),
     };
   }, [width, height, across, down, midX, midY, spring, still, calls, zoom, x, y, turn, asked, holding]);
 

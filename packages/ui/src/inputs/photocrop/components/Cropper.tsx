@@ -21,6 +21,7 @@ import { CropMark } from './CropMarks';
 import { CutView } from './CutView';
 import { Straighten } from './Straighten';
 import { TooSmall } from './TooSmall';
+import { ZoomStep } from './ZoomStep';
 
 export interface CropperProps {
   source: SizedPhoto;
@@ -119,16 +120,17 @@ export const Cropper = ({
       />
     ) : null;
   const zoom = (
-    <View style={styles.full}>
+    <View style={[styles.full, styles.zoom]}>
+      <ZoomStep mark="minus" label={labels.zoomOut} disabled={cropper.at <= 0} onStep={() => cropper.zoomStep(-1)} />
       <Slider
         aria-label={labels.zoom}
         value={cropper.at}
         onValueChanging={cropper.onSlide}
         onValueChange={cropper.onSlid}
         formatValue={(at) => `${toZoom(at).toFixed(1)}×`}
-        minimumIcon={<CropMark name="minus" />}
-        maximumIcon={<CropMark name="plus" />}
+        style={styles.spring}
       />
+      <ZoomStep mark="plus" label={labels.zoomIn} disabled={cropper.at >= 100} onStep={() => cropper.zoomStep(1)} />
     </View>
   );
   const ruler = straighten ? (

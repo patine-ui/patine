@@ -76,6 +76,7 @@ export const useCropper = (image: SizedPhoto, stage: CropSizePixels, window: Cro
     crop,
     turn,
     at: fromZoom(view.zoom),
+    zoomStep: (direction: 1 | -1) => zoomBy(direction * zoomStep),
     /** The cut as it rests now, for what is drawn about it. */
     resting: cropRect(image, window, view, turn),
     rect,

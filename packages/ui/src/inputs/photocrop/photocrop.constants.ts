@@ -20,6 +20,8 @@ export const CROP_LOOK = {
   /** How far an arrow key moves the picture, in points, and a zoom key zooms. */
   nudge: 16,
   zoomStep: 0.25,
+  /** While a zoom button is held, a step this often, in ms. */
+  repeat: 110,
   /** How much of the wheel's turn is zoom. */
   wheel: 0.002,
   maxSize: 1600,

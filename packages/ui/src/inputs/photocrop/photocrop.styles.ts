@@ -17,6 +17,8 @@ export const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
   // Past the edges, where a blur would fade into what is behind it.
   backdrop: { transform: [{ scale: 1.25 }] },
+  zoom: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  hairline: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   words: { gap: 6 },
   side: { flex: 1, minWidth: 0, alignSelf: 'stretch', gap: 18 },
   below: { alignSelf: 'stretch', alignItems: 'center', gap: 14, maxWidth: CROP_LOOK.narrow, paddingHorizontal: 16 },
@@ -63,6 +65,8 @@ export const themed = createStyles((t) => ({
   unlit: { backgroundColor: t.colors.outline },
   warning: { borderRadius: t.radius.md, overflow: 'hidden' },
   tint: { backgroundColor: t.colors.warning },
+  // A picture as light as the page still has an edge.
+  hairline: { borderWidth: 1, borderColor: t.colors.border },
 }));
 
 /** Where the window lies in the stage, the veil outside its round or soft corner, which is its border, and the ring along it. */
@@ -99,6 +103,10 @@ export const previewStyles = (width: number, window: CropSizePixels, radius: num
     } as ViewStyle,
   };
 };
+
+export const rounded = (borderRadius: number): ViewStyle => ({
+  borderRadius,
+});
 
 export const sized = ({ width, height }: CropSizePixels): ViewStyle => ({
   width,
