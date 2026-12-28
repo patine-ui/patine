@@ -3,11 +3,12 @@ import { useRef, useState } from 'react';
 import { announce } from '@/core/a11y/a11y.utils';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { withSize } from '@/inputs/photocrop/photocrop.size.utils';
+import type { CropRect } from '@/inputs/photocrop/photocrop.types';
+import { cutFile } from '@/inputs/photocrop/photocrop.web.utils';
 import { PHOTO_LOOK } from '@/inputs/photofield/photofield.constants';
-import { withSize } from '@/inputs/photofield/photofield.size.utils';
 import type {
   CroppedPhoto,
-  PhotoCrop,
   PhotoFieldLabels,
   PhotoFieldProps,
   PhotoProblem,
@@ -16,7 +17,7 @@ import type {
   SizedPhoto,
 } from '@/inputs/photofield/photofield.types';
 import { turnedAway } from '@/inputs/photofield/photofield.utils';
-import { cutFile, pickFile, releaseUrl } from '@/inputs/photofield/photofield.web.utils';
+import { pickFile, releaseUrl } from '@/inputs/photofield/photofield.web.utils';
 import { useOwnUrls } from './useOwnUrls';
 import { useUpload } from './useUpload';
 
@@ -122,10 +123,10 @@ export const usePhotoField = (props: Params) => {
       const chosen = await (onPick ?? pickFile)().catch(() => null);
       if (chosen) await take(chosen, !onPick);
     },
-    use: async (from: SizedPhoto, crop: PhotoCrop) => {
+    use: async (from: SizedPhoto, crop: CropRect) => {
       const photo: CroppedPhoto = { source: from, crop };
       giveFeedback('drop');
-      photo.file = await cutFile(photo, latest.current.maxSize ?? PHOTO_LOOK.maxSize);
+      photo.file = await cutFile(from.uri, crop, 0, latest.current.maxSize ?? PHOTO_LOOK.maxSize);
       // Cancelled, or used already, while the file was being cut.
       if (cropping.current !== from) return;
       cropping.current = undefined;

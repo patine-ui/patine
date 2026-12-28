@@ -22,23 +22,6 @@ interface WebPicker {
   click: () => void;
 }
 
-interface WebImage {
-  crossOrigin: string;
-  onload: () => void;
-  onerror: () => void;
-  src: string;
-}
-
-interface WebCanvas {
-  width: number;
-  height: number;
-  getContext: (kind: '2d') => { drawImage: (image: WebImage, ...box: number[]) => void } | null;
-  toBlob: (done: (blob: Blob | null) => void, type: string, quality: number) => void;
-}
-
 export interface WebPage {
-  Image: new () => WebImage;
-  document: {
-    createElement: ((tag: 'input') => WebPicker) & ((tag: 'canvas') => WebCanvas);
-  };
+  document: { createElement: (tag: 'input') => WebPicker };
 }

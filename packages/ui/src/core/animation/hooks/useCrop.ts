@@ -4,7 +4,7 @@ import { Gesture } from 'react-native-gesture-handler';
 import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import type { Crop, CropOptions, CropView } from '@/core/animation/crop.types';
-import { clampView, shownSize, stretchView, zoomAt } from '@/core/animation/crop.utils';
+import { clampView, shownSize, stretchView, viewOn, zoomAt } from '@/core/animation/crop.utils';
 import { holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
 import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
@@ -14,6 +14,7 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
   const zoom = useSharedValue(1);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
+  const turn = useSharedValue(0);
   /** Where the fingers have asked for, past the ends too. */
   const asked = useSharedValue<CropView>({ zoom: 1, x: 0, y: 0 });
   const holding = useSharedValue(0);
@@ -25,16 +26,16 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
 
   const style = useAnimatedStyle(
     () => {
-      const shown = shownSize({ width, height }, { width: across, height: down }, zoom.get());
+      const shown = shownSize({ width, height }, { width: across, height: down }, zoom.get(), turn.get());
       return {
         width: shown.width,
         height: shown.height,
         left: (across - shown.width) / 2,
         top: (down - shown.height) / 2,
-        transform: [{ translateX: x.get() }, { translateY: y.get() }],
+        transform: [{ translateX: x.get() }, { translateY: y.get() }, { rotate: `${turn.get()}deg` }],
       };
     },
-    webDeps([width, height, across, down, zoom, x, y])
+    webDeps([width, height, across, down, zoom, x, y, turn])
   ) as unknown as Crop['style'];
 
   const hands = useMemo(() => {
@@ -48,7 +49,7 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
     };
     const move = (view: CropView) => {
       'worklet';
-      const to = clampView(size, frame, view);
+      const to = clampView(size, frame, view, turn.get());
       settle(zoom, to.zoom, spring, { still });
       settle(x, to.x, spring, { still });
       settle(y, to.y, spring, { still });
@@ -64,7 +65,7 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
     const drag = (view: CropView) => {
       'worklet';
       asked.set(view);
-      show(stretchView(size, frame, view));
+      show(stretchView(size, frame, view, turn.get()));
     };
     const letGo = () => {
       'worklet';
@@ -91,16 +92,29 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
     return {
       gesture: Gesture.Simultaneous(pan, pinch),
       zoomTo: (next: number) => {
-        const view = clampView(size, frame, zoomAt(asked.get(), next, 0, 0));
+        const view = clampView(size, frame, zoomAt(asked.get(), next, 0, 0), turn.get());
         asked.set(view);
         show(view);
+      },
+      turnTo: (degrees: number) => {
+        turn.set(degrees);
+        const view = clampView(size, frame, asked.get(), degrees);
+        asked.set(view);
+        show(view);
+        return view;
+      },
+      lookAt: (focus: { x: number; y: number }) => {
+        const view = viewOn(size, frame, asked.get().zoom, focus, turn.get());
+        asked.set(view);
+        show(view);
+        return view;
       },
       nudge: (dx: number, dy: number) => {
         const now = asked.get();
         calls.onRest(move({ zoom: now.zoom, x: now.x + dx, y: now.y + dy }));
       },
     };
-  }, [width, height, across, down, midX, midY, spring, still, calls, zoom, x, y, asked, holding]);
+  }, [width, height, across, down, midX, midY, spring, still, calls, zoom, x, y, turn, asked, holding]);
 
   return {
     ...hands,

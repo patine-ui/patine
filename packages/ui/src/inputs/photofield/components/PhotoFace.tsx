@@ -5,10 +5,10 @@ import { cs } from '@/core/core.styles';
 import { Pressable, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { Avatar } from '@/display/avatar/Avatar';
+import { CropMark } from '@/inputs/photocrop/components/CropMarks';
 import { below, squareOf, styles, themed } from '@/inputs/photofield/photofield.styles';
 import type { CroppedPhoto, PhotoFieldProps, PhotoShape } from '@/inputs/photofield/photofield.types';
 import { placeCrop } from '@/inputs/photofield/photofield.utils';
-import { PhotoMark } from './PhotoMarks';
 
 export interface PhotoFaceProps {
   /** The stored photo, when there is no local one to draw */
@@ -65,7 +65,7 @@ export const PhotoFace = ({
       )}
     </View>
   ) : (
-    <PhotoMark name="camera" large />
+    <CropMark name="camera" large />
   );
   const avatar = (
     <Avatar

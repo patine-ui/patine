@@ -57,17 +57,15 @@ export interface TagInputLabels {
   suggestions: string;
 }
 
-export interface PhotoFieldLabels {
-  field: string;
-  add: string;
-  change: string;
-  remove: string;
+export interface PhotoCropLabels {
   cancel: string;
   use: string;
-  retry: string;
-  drop: string;
+  /** In place of `use` and `cancel` when the cut is too small */
+  useAnyway: string;
+  another: string;
   crop: string;
   hint: string;
+  hintMouse: string;
   zoom: string;
   zoomIn: string;
   zoomOut: string;
@@ -75,11 +73,30 @@ export interface PhotoFieldLabels {
   moveDown: string;
   moveLeft: string;
   moveRight: string;
+  preview: string;
+  unreadable: string;
+  /** The switch between shapes, and its choices */
+  shape: string;
+  circle: string;
+  square: string;
+  wide: string;
+  straighten: string;
+  degrees: (degrees: number) => string;
+  tooSmall: string;
+  tooSmallText: (width: number, height: number, needWidth: number, needHeight: number) => string;
+}
+
+export interface PhotoFieldLabels extends PhotoCropLabels {
+  field: string;
+  add: string;
+  change: string;
+  remove: string;
+  retry: string;
+  drop: string;
   uploading: (percent: number | undefined) => string;
   stopped: string;
   done: string;
   removed: string;
-  unreadable: string;
   notPicture: string;
   tooBig: (megabytes: number) => string;
   /** The wide layout's words */
@@ -89,8 +106,6 @@ export interface PhotoFieldLabels {
   undo: string;
   /** The one button on a small finished photo */
   edit: string;
-  hintMouse: string;
-  preview: string;
 }
 
 export interface SignatureLabels {
@@ -504,6 +519,7 @@ export interface Labels {
   buttonStatus: ButtonStatusLabels;
   tagInput: TagInputLabels;
   signature: SignatureLabels;
+  photoCrop: PhotoCropLabels;
   photoField: PhotoFieldLabels;
   composer: ChatComposerLabels;
   toolCall: ToolCallLabels;

@@ -37,6 +37,7 @@ export * from './inputs/checkbox';
 export * from './inputs/combobox';
 export * from './inputs/field';
 export * from './inputs/otp';
+export * from './inputs/photocrop';
 export * from './inputs/photofield';
 export * from './inputs/radio';
 export * from './inputs/rating';

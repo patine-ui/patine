@@ -6,7 +6,7 @@ import { useGrow } from '@/core/animation/hooks/useGrow';
 import { IS_WEB } from '@/core/core.constants';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
-import { Cropper } from './components/Cropper';
+import { Cropper } from '@/inputs/photocrop/components/Cropper';
 import { PhotoActions } from './components/PhotoActions';
 import { PhotoFace } from './components/PhotoFace';
 import { PhotoStatus } from './components/PhotoStatus';
@@ -69,13 +69,24 @@ export const PhotoField = ({
             <Cropper
               key={step.source.uri}
               source={step.source}
-              shape={shape}
-              stage={stage}
+              shapes={[shape]}
+              stage={{ width: stage, height: stage }}
+              renderPreview={
+                wide
+                  ? ({ cut }) => (
+                      <View style={styles.previews}>
+                        {PHOTO_LOOK.previews.map((side) => (
+                          <View key={side}>{cut(side)}</View>
+                        ))}
+                      </View>
+                    )
+                  : undefined
+              }
               wide={wide}
               labels={labels}
               grow={grow}
               styles={slots}
-              onUse={(crop) => field.use(step.source, crop)}
+              onUse={({ crop }) => field.use(step.source, crop)}
               onCancel={field.cancel}
               testID={testID}
             />

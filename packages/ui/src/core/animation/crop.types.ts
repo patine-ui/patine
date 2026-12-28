@@ -33,5 +33,9 @@ export interface Crop {
   /** For the picture, or each copy of it, inside a box the size of the window */
   style: ViewStyle & ImageStyle;
   zoomTo: (zoom: number) => void;
+  /** Turns the picture, in degrees, keeping the window full. Returns where that leaves it */
+  turnTo: (degrees: number) => CropView;
+  /** Puts a point of the picture in the window's middle, at the zoom it is at. Returns where that leaves it */
+  lookAt: (focus: { x: number; y: number }) => CropView;
   nudge: (dx: number, dy: number) => void;
 }

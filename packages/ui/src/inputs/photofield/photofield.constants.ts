@@ -15,12 +15,6 @@ export const PHOTO_LOOK = {
   after: 260,
   apart: 110,
   edge: 3,
-  /** How far an arrow key moves the picture, in points, and a zoom key zooms. */
-  nudge: 16,
-  zoomStep: 0.25,
-  /** How much of the wheel's turn is zoom. */
-  wheel: 0.002,
   maxSize: 512,
-  quality: 0.9,
   disabled: 0.5,
 } as const;

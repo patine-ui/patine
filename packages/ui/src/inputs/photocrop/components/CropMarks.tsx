@@ -4,12 +4,13 @@ import { View } from '@/core/primitives/View';
 import { useContentColor } from '@/core/theme/ContentColor';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { fillOf, strokeOf } from '@/core/utils/style.utils';
-import { marks } from './PhotoMarks.styles';
+import { marks } from './CropMarks.styles';
 
-export type PhotoMarkName = 'camera' | 'trash' | 'retry' | 'check' | 'close' | 'minus' | 'plus';
+export type CropMarkName =
+  'camera' | 'trash' | 'retry' | 'check' | 'close' | 'minus' | 'plus' | 'circle' | 'square' | 'wide' | 'alert' | 'image';
 
-/** The field's own small drawings, in the color of what they sit on: no icon package needed. */
-export const PhotoMark = ({ name, large = false }: { name: PhotoMarkName; large?: boolean }) => {
+/** The cropper's and the photo field's own small drawings, in the color of what they sit on: no icon package needed. */
+export const CropMark = ({ name, large = false }: { name: CropMarkName; large?: boolean }) => {
   const theme = useTheme();
   const color = useContentColor() ?? theme.colors.primaryText;
   if (name === 'close') return <CloseMark size="sm" color={color} />;
@@ -39,6 +40,23 @@ export const PhotoMark = ({ name, large = false }: { name: PhotoMarkName; large?
         </>
       ) : null}
       {name === 'minus' || name === 'plus' ? <View style={[marks.bar, solid]} /> : null}
+      {name === 'circle' ? <View style={[marks.ring, line]} /> : null}
+      {name === 'square' ? <View style={[marks.square, line]} /> : null}
+      {name === 'wide' ? <View style={[marks.wide, line]} /> : null}
+      {name === 'image' ? (
+        <>
+          <View style={[marks.square, line]} />
+          <View style={[marks.sun, solid]} />
+          <View style={[marks.hill, solid]} />
+        </>
+      ) : null}
+      {name === 'alert' ? (
+        <>
+          <View style={[marks.ring, line]} />
+          <View style={[marks.stem, solid]} />
+          <View style={[marks.dot, solid]} />
+        </>
+      ) : null}
       {name === 'plus' ? <View style={[marks.bar, marks.upright, solid]} /> : null}
     </View>
   );

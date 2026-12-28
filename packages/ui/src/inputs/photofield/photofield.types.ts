@@ -2,37 +2,17 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps } from '@/core/core.types';
 import type { PhotoFieldLabels } from '@/core/theme/labels.types';
+import type { CropRect, PhotoSource, SizedPhoto } from '@/inputs/photocrop/photocrop.types';
 
-export type { PhotoFieldLabels };
-
-/** A picture the app's picker gives. `width` and `height` are read from the picture when left out. */
-export interface PhotoSource {
-  uri: string;
-  width?: number;
-  height?: number;
-  /** Its weight in bytes and its media type, when the picker says: checked against `maxBytes` and for being a picture */
-  fileSize?: number;
-  mimeType?: string;
-}
+export type { PhotoFieldLabels, PhotoSource, SizedPhoto };
 
 /** Why a chosen file was turned away. */
 export type PhotoProblem = 'notPicture' | 'tooBig' | 'unreadable';
 
-/** A square of the source picture, in its own pixels. */
-export interface PhotoCrop {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-/** A source whose size in pixels is known. */
-export type SizedPhoto = PhotoSource & { width: number; height: number };
-
 /** What was chosen: the source picture and the square of it, and on the web the square cut out as a JPEG. */
 export interface CroppedPhoto {
   source: SizedPhoto;
-  crop: PhotoCrop;
+  crop: CropRect;
   /**
    * Web only, and only when the browser may read the picture's pixels (one from another origin needs CORS). Elsewhere cut
    * it from `source.uri` by `crop`, on the device or on your server.

@@ -1,4 +1,4 @@
-import { clampView, cropRect, stretchView, zoomAt } from './crop.utils';
+import { clampView, cropRect, focusOf, stretchView, viewOn, zoomAt } from './crop.utils';
 
 const wide = { width: 2000, height: 1000 };
 const square = { width: 300, height: 300 };
@@ -29,5 +29,18 @@ describe('crop', () => {
 
   it('zooms about the finger', () => {
     expect(zoomAt({ zoom: 1, x: 0, y: 0 }, 2, 100, -50)).toEqual({ zoom: 2, x: -100, y: 50 });
+  });
+
+  it('starts on a point of the picture, and no further than its edges', () => {
+    const window = { width: 300, height: 100 };
+    const tall = { width: 1000, height: 1000 };
+    expect(focusOf(tall, window, viewOn(tall, window, 1, { x: 0.5, y: 0.3 })).y).toBeCloseTo(0.3, 2);
+    expect(cropRect(tall, window, viewOn(tall, window, 1, { x: 0.5, y: 0 })).y).toBe(0);
+  });
+
+  it('finds the same point again in a turned picture', () => {
+    const view = viewOn(wide, square, 2, { x: 0.4, y: 0.6 }, 10);
+    const found = focusOf(wide, square, view, 10);
+    expect([found.x, found.y]).toEqual([expect.closeTo(0.4, 2), expect.closeTo(0.6, 2)]);
   });
 });

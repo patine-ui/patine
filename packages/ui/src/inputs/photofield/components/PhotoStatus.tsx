@@ -1,11 +1,11 @@
 import { Button } from '@/actions/button/Button';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
+import { CropMark } from '@/inputs/photocrop/components/CropMarks';
 import { PHOTO_LOOK } from '@/inputs/photofield/photofield.constants';
 import { styles } from '@/inputs/photofield/photofield.styles';
 import type { PhotoFieldLabels, PhotoFieldProps, PhotoProblem, PhotoStep } from '@/inputs/photofield/photofield.types';
 import { toPercent } from '@/inputs/photofield/photofield.utils';
-import { PhotoMark } from './PhotoMarks';
 
 export interface PhotoStatusProps {
   step: Exclude<PhotoStep, { at: 'crop' }>;
@@ -60,7 +60,7 @@ export const PhotoStatus = ({
     <Button
       variant="secondary"
       size={wide || step.at === 'stopped' ? 'default' : 'sm'}
-      startIcon={<PhotoMark name="close" />}
+      startIcon={<CropMark name="close" />}
       onPress={onCancel}
     >
       {labels.cancel}
@@ -85,7 +85,7 @@ export const PhotoStatus = ({
           {labels.stopped}
         </Text>
         <View style={row}>
-          <Button startIcon={<PhotoMark name="retry" />} onPress={onRetry}>
+          <Button startIcon={<CropMark name="retry" />} onPress={onRetry}>
             {labels.retry}
           </Button>
           {cancel}
@@ -116,7 +116,7 @@ export const PhotoStatus = ({
             <Button
               variant={hasPhoto ? 'secondary' : 'default'}
               size={hasPhoto || wide ? 'default' : 'lg'}
-              startIcon={<PhotoMark name="camera" />}
+              startIcon={<CropMark name="camera" />}
               disabled={disabled}
               onPress={onPick}
             >
@@ -127,7 +127,7 @@ export const PhotoStatus = ({
             <Button
               variant="secondary"
               size={wide ? 'default' : 'lg'}
-              startIcon={<PhotoMark name="retry" />}
+              startIcon={<CropMark name="retry" />}
               disabled={disabled}
               onPress={onUndo}
             >
@@ -135,7 +135,7 @@ export const PhotoStatus = ({
             </Button>
           ) : null}
           {hasPhoto ? (
-            <Button variant="secondary" startIcon={<PhotoMark name="trash" />} disabled={disabled} onPress={onRemove}>
+            <Button variant="secondary" startIcon={<CropMark name="trash" />} disabled={disabled} onPress={onRemove}>
               {labels.remove}
             </Button>
           ) : null}

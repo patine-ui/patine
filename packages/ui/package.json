@@ -183,6 +183,10 @@
       "types": "./lib/navigation/pagination/index.d.ts",
       "default": "./lib/navigation/pagination/index.js"
     },
+    "./photocrop": {
+      "types": "./lib/inputs/photocrop/index.d.ts",
+      "default": "./lib/inputs/photocrop/index.js"
+    },
     "./photofield": {
       "types": "./lib/inputs/photofield/index.d.ts",
       "default": "./lib/inputs/photofield/index.js"
@@ -341,6 +345,7 @@
   ],
   "sideEffects": false,
   "keywords": [
+    "react native image crop",
     "react-native",
     "expo",
     "react-native-web",

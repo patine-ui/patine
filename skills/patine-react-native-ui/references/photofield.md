@@ -18,11 +18,13 @@ disabled?: boolean
 labels?: Partial<PhotoFieldLabels>
 ```
 
+Import these types from `patine-ui`, not from this path: CropRect.
+
 Types
 ```ts
-interface CroppedPhoto { source: SizedPhoto; crop: PhotoCrop; file?: Blob }
+interface CroppedPhoto { source: SizedPhoto; crop: CropRect; file?: Blob }
 type SizedPhoto = PhotoSource & { width: number; height: number };
 interface PhotoSource { uri: string; width?: number; height?: number; fileSize?: number; mimeType?: string }
-interface PhotoCrop { x: number; y: number; width: number; height: number }
+interface CropRect { x: number; y: number; width: number; height: number }
 interface PhotoUploadControls { onProgress: (fraction: number) => void; signal: AbortSignal }
 ```

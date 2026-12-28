@@ -1,7 +1,6 @@
 export { PhotoField } from './PhotoField';
 export type {
   CroppedPhoto,
-  PhotoCrop,
   PhotoFieldLabels,
   PhotoFieldProps,
   PhotoFieldSlot,

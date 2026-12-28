@@ -718,15 +718,24 @@
     "PaginationSlot",
     "getPageItems"
   ],
+  "photocrop": [
+    "CropPreviewInfo",
+    "CropRect",
+    "CropShape",
+    "PhotoCrop",
+    "PhotoCropLabels",
+    "PhotoCropProps",
+    "PhotoCropSlot",
+    "PhotoCut",
+    "PhotoSource"
+  ],
   "photofield": [
     "CroppedPhoto",
-    "PhotoCrop",
     "PhotoField",
     "PhotoFieldLabels",
     "PhotoFieldProps",
     "PhotoFieldSlot",
     "PhotoShape",
-    "PhotoSource",
     "PhotoUploadControls"
   ],
   "pill": [

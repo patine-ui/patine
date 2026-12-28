@@ -3,12 +3,12 @@ import { FeelView } from '@/core/animation/feel';
 import { useEnter } from '@/core/animation/hooks/useEnter';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
+import { CropMark } from '@/inputs/photocrop/components/CropMarks';
 import { PHOTO_LOOK } from '@/inputs/photofield/photofield.constants';
 import { edgePlaces, styles, themed } from '@/inputs/photofield/photofield.styles';
 import type { PhotoFieldLabels, PhotoFieldProps, PhotoShape } from '@/inputs/photofield/photofield.types';
 import { DropdownMenu } from '@/overlays/action/DropdownMenu';
 import { Tooltip } from '@/overlays/tooltip/Tooltip';
-import { PhotoMark } from './PhotoMarks';
 
 export interface PhotoActionsProps {
   /** The picture's side */
@@ -63,12 +63,12 @@ export const PhotoActions = ({ size, shape, arriving, onCard, canPick, labels, s
             aria-label={labels.edit}
             actions={actions.map(({ label, mark, onPress }) => ({
               label,
-              icon: <PhotoMark name={mark} />,
+              icon: <CropMark name={mark} />,
               onPress,
             }))}
           >
             <IconButton aria-label={labels.edit} size="sm" variant="secondary" shape="circle" style={ring}>
-              <PhotoMark name="camera" />
+              <CropMark name="camera" />
             </IconButton>
           </DropdownMenu>
         </Arrival>
@@ -77,7 +77,7 @@ export const PhotoActions = ({ size, shape, arriving, onCard, canPick, labels, s
           <Arrival key={mark} place={places.pair[turn] as object} turn={turn} arriving={arriving}>
             <Tooltip content={label}>
               <IconButton aria-label={label} size="sm" variant="secondary" shape="circle" style={ring} onPress={onPress}>
-                <PhotoMark name={mark} />
+                <CropMark name={mark} />
               </IconButton>
             </Tooltip>
           </Arrival>

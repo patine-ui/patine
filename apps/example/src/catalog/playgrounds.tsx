@@ -82,6 +82,7 @@ import { CollapsibleDemo } from './components/CollapsibleDemo';
 import { DropdownMenuTrigger } from './components/DropdownMenuTrigger';
 import { ImageViewerDemo } from './components/ImageViewerDemo';
 import { ModalDemo } from './components/ModalDemo';
+import { PhotoCropDemo } from './components/PhotoCropDemo';
 import { PhotoFieldDemo } from './components/PhotoFieldDemo';
 import { PopoverDemo } from './components/PopoverDemo';
 import { SortableDemo } from './components/SortableDemo';
@@ -1426,6 +1427,16 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     component: ImageViewerDemo,
     code: 'images={photos} open={open} onOpenChange={setOpen}',
     controls: [{ prop: 'swipeToClose', options: [true, false] }],
+  },
+  photoCrop: {
+    name: 'PhotoCrop',
+    component: PhotoCropDemo,
+    code: 'source={{ uri }} minSize={{ wide: { width: 1200, height: 400 } }} onUse={save}',
+    controls: [
+      { prop: 'shapes', options: ['all', 'circle', 'wide'] },
+      { prop: 'straighten', options: [true, false] },
+      { prop: 'warn', options: [true, false] },
+    ],
   },
   photoField: {
     name: 'PhotoField',
