@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.1](https://github.com/patine-ui/patine/compare/v1.1.0...v1.1.1) (2026-12-28)
+
+
+### 🐛 Bug Fixes
+
+* **animation:** a closed screen is let go of by the gestures that called it ([#52](https://github.com/patine-ui/patine/issues/52)) ([83a5034](https://github.com/patine-ui/patine/commit/83a5034bd83bbbac6fd73a45ac9eb2cc80f16e99))
+* **calendar:** the hover tint takes the corners an app gives a day ([83a5034](https://github.com/patine-ui/patine/commit/83a5034bd83bbbac6fd73a45ac9eb2cc80f16e99))
+* **combobox:** on Android the open list comes into view with its field ([83a5034](https://github.com/patine-ui/patine/commit/83a5034bd83bbbac6fd73a45ac9eb2cc80f16e99))
+* **keyboard:** a view that opens as the keyboard moves hears where it ends ([83a5034](https://github.com/patine-ui/patine/commit/83a5034bd83bbbac6fd73a45ac9eb2cc80f16e99))
+* **touchable:** the hover tint keeps corners that are not numbers ([#50](https://github.com/patine-ui/patine/issues/50)) ([f0a2bd3](https://github.com/patine-ui/patine/commit/f0a2bd3023dfebb9d2c99fa840f34accb425696a))
+
 ## [1.1.0](https://github.com/patine-ui/patine/compare/v1.0.0...v1.1.0) (2026-12-28)
 
 
