@@ -307,6 +307,26 @@ describe('login', () => {
   });
 });
 
+describe('logout', () => {
+  it('takes out the key and leaves every other line, and the next command has no key', async () => {
+    const other = '//registry.npmjs.org/:_authToken=npm_other\r\n# mine\r\n';
+    write(path.join(home, '.npmrc'), other);
+    await cli('login', { answers: [KEY], env: {} });
+    expect(await cli('logout', { env: {} })).toBe(0);
+    expect(read(home, '.npmrc')).toBe(other);
+    expect(output()).toContain(`Your license key is no longer in ${path.join(home, '.npmrc')}.`);
+    expect(output()).not.toContain(KEY);
+    expect(await cli('list', { env: {} })).toBe(1);
+  });
+
+  it('has nothing to do without a saved key, and says when the shell still has one', async () => {
+    expect(await cli('logout')).toBe(0);
+    expect(output()).toContain('There is no license key in');
+    expect(output()).toContain('still set in your shell');
+    expect(fs.existsSync(path.join(home, '.npmrc'))).toBe(false);
+  });
+});
+
 it.each([
   ['list', 0, 'receipt\nkit\ncore\nticket\nhalf-free\nticker\ndial\nescape'],
   ['--version', 0, require('../package.json').version],

@@ -6,7 +6,7 @@ const { version } = require('../package.json');
 const { Failure, UsageError } = require('./errors');
 const { planFiles, writeFiles } = require('./files');
 const { installCommands, runInstall, usesExpo } = require('./install');
-const { findKey, knowsScope, npmAddress, parseKey, saveKey } = require('./npmrc');
+const { findKey, knowsScope, npmAddress, parseKey, removeKey, saveKey } = require('./npmrc');
 const {
   findComponents,
   findPackageManager,
@@ -23,6 +23,7 @@ const { BIN, OWN_TERMINAL, REGISTRY, SCOPE, createRegistry, howToGetKey, parseIt
 const HELP = `Adds Patine Pro pieces and apps to your project, as plain source.
 
   ${BIN} login            Check your license key and save it for this computer
+  ${BIN} logout           Remove the saved license key from this computer
   ${BIN} add <item...>    Write the items' files and install the packages they need
   ${BIN} list             The items there are
 
@@ -92,6 +93,12 @@ const login = async ({ flags, address, project, io }) => {
         '    npmAuthToken: "${PATINE_KEY:-}"',
       ].join('\n')
     );
+};
+
+const logout = async ({ address, io }) => {
+  const { user, removed } = removeKey({ registry: address, io });
+  io.out(removed ? `Your license key is no longer in ${user}.` : `There is no license key in ${user}.`);
+  if (io.env.PATINE_KEY || io.env.PATINE_LICENSE) io.out('PATINE_KEY or PATINE_LICENSE is still set in your shell, so it is still used.');
 };
 
 const keyOf = ({ flags, address, project, io }) => findKey({ flag: flags.key, registry: address, roots: project.roots, io });
@@ -196,7 +203,12 @@ const add = async (context) => {
   if (steps.size) io.out(["\nWhat is left to do, if you haven't yet:", ...[...steps].map((step) => `  - ${step}`)].join('\n'));
 };
 
-const COMMANDS = { login, add, list };
+const COMMANDS = {
+  login,
+  logout,
+  add,
+  list,
+};
 
 /** Runs one command and returns the exit code: 0 done, 1 failed, 2 used wrongly. */
 const run = async (argv, io) => {

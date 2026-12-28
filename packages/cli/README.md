@@ -18,6 +18,7 @@ The registry gives the free pieces without a key; everything else needs `npx @pa
 | Command | Does |
 |---|---|
 | `npx @patine-ui/cli login` | Checks your license key and saves it for this computer |
+| `npx @patine-ui/cli logout` | Takes the saved key off this computer. The license stays yours |
 | `npx @patine-ui/cli add <item...>` | Writes the items and what they need, then installs their packages |
 | `npx @patine-ui/cli list` | Lists the items |
 

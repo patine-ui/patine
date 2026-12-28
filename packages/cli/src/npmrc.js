@@ -76,6 +76,19 @@ const saveKey = ({ key, registry, projectRoot, io }) => {
   };
 };
 
+/** Takes the key out of the user's own .npmrc and leaves every other line. Says which file, and whether there was a key in it. */
+const removeKey = ({ registry, io }) => {
+  const user = userNpmrc(io);
+  const lines = read(user).split('\n');
+  const kept = lines.filter((line) => nameOf(line) !== tokenLine(registry));
+  const removed = kept.length < lines.length;
+  if (removed) fs.writeFileSync(user, kept.join('\n'));
+  return {
+    user,
+    removed,
+  };
+};
+
 /** The key: the flag, then the environment (PATINE_LICENSE is the shadcn setup's), then what `login` saved. */
 const findKey = ({ flag, registry, roots, io }) => {
   const saved = [...roots.map((root) => path.join(root, '.npmrc')), userNpmrc(io)]
@@ -91,4 +104,4 @@ const knowsScope = ({ roots, berry, io }) =>
     ? roots.some((root) => read(path.join(root, '.yarnrc.yml')).includes(SCOPE.slice(1)))
     : [...roots.map((root) => path.join(root, '.npmrc')), userNpmrc(io)].some((file) => valueIn(read(file), SCOPE_LINE, io.env));
 
-module.exports = { findKey, knowsScope, npmAddress, parseKey, saveKey, setLine, tokenLine, valueIn };
+module.exports = { findKey, knowsScope, npmAddress, parseKey, removeKey, saveKey, setLine, tokenLine, valueIn };
