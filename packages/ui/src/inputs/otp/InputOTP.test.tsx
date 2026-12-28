@@ -76,6 +76,14 @@ describe('InputOTP', () => {
     expect(input().props.maxLength).toBeUndefined();
   });
 
+  it('gives a whole pasted code the place of the digits already there', async () => {
+    const onComplete = jest.fn();
+    await render(<InputOTP defaultValue="125" onComplete={onComplete} />);
+    await fireEvent.changeText(input(), '125Your code is 481 902');
+    expect(onComplete).toHaveBeenCalledWith('481902');
+    expect(input().props.value).toBe('481902');
+  });
+
   it('hides what is typed without fading the field out: iOS gives a view under 0.01 no touches, and no screen reader finds it', async () => {
     await render(<InputOTP />);
     const { opacity, color } = StyleSheet.flatten(input().props.style);
