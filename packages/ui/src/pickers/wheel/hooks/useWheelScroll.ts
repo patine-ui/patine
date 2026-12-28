@@ -56,7 +56,7 @@ export const useWheelScroll = <T>({
   onTick,
   scrollEnabled,
 }: UseWheelScrollParams<T>) => {
-  const { giveFeedback, giveTick } = useFeedback();
+  const { giveTick } = useFeedback();
   const count = items.length;
   const layout = getLoopLayout(count, loop);
 
@@ -142,14 +142,14 @@ export const useWheelScroll = <T>({
     }
     st.heading = null;
     st.byCode = false;
+    // The row's tick has already sounded as it passed: a second sound here would arrive late.
     if (result.changed) {
-      giveFeedback('detent', { volume: 0.7 });
       st.committed = result.logicalIndex;
       const item = items[result.logicalIndex];
       if (item) callbacks.current.onValueChange?.(item.value, result.logicalIndex);
     }
     if (result.recenterTo !== null) scrollToData(result.recenterTo, false);
-  }, [count, drag, h, items, layout, loop, scrollToData, st, giveFeedback]);
+  }, [count, drag, h, items, layout, loop, scrollToData, st]);
 
   const scheduleSettle = useCallback(
     (delay: number) => {
