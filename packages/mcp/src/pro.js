@@ -10,7 +10,7 @@ const FOLDER = '@/components/patine';
 const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** How to get a Pro item, under every Pro result. */
-const PRO_NOTE = `Pro items are source files behind a license (${PRICING}). The user runs \`npx @patine-ui/cli login\` once with their key; then \`npx @patine-ui/cli add <item>\` writes components/patine/<item>.tsx and installs its packages. Import from '${FOLDER}/<item>'. There is no @patine-ui/pro package. The ones tagged Free take the same command, with no license and no login.`;
+const PRO_NOTE = `A Pro item is a file to change, with its motion in a compiled package beside it (@patine-pro/core), behind a license (${PRICING}). The user runs \`npx @patine-ui/cli login\` once with their key; then \`npx @patine-ui/cli add <item>\` writes components/patine/<item>.tsx and installs its packages. Import from '${FOLDER}/<item>'. There is no @patine-ui/pro package. The ones tagged Free take the same command, with no license and no login.`;
 
 /** The command that adds an item, and the import once it's there. */
 const addCommand = ({ item }) => `npx @patine-ui/cli add ${item}`;

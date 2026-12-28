@@ -29,7 +29,7 @@ const INSTRUCTIONS = `Patine UI (patine-ui): React Native components for iOS, An
 - Everything is a named export of 'patine-ui'. In a native app, plugins: ['patine-ui/babel'] in babel.config.js bundles only what is used. Icons are in '@patine-ui/icons': search_icons gives the names.
 - Every control does its thing. Never fake a result, and leave out what isn't built.
 - Right code can still look generated: get_design_guide "look" before the first screen of an app.
-- Results tagged Pro (signature pieces, blocks, apps, more icons) are not in patine-ui. The user needs a license and runs \`npx @patine-ui/cli login\` in their own terminal: never ask for the key in the chat. Then \`npx @patine-ui/cli add <item>\` writes the source into the project. Without a license, offer the closest free component. The pieces tagged Free take the same command and need no license.`;
+- Results tagged Pro (signature pieces, blocks, apps, more icons) are not in patine-ui. The user needs a license and runs \`npx @patine-ui/cli login\` in their own terminal: never ask for the key in the chat. Then \`npx @patine-ui/cli add <item>\` writes the item's file, yours to change, and installs the package that moves it. Without a license, offer the closest free component. The pieces tagged Free take the same command and need no license.`;
 
 const READ_ONLY = {
   readOnlyHint: true,

@@ -1,7 +1,8 @@
 # @patine-ui/cli
 
-Adds [Patine Pro](https://patine.dev/pricing) pieces and apps to a React Native or Expo project, as plain source you own.
-It writes the files and installs the packages they need with your project's own package manager. Zero dependencies; needs
+Adds [Patine Pro](https://patine.dev/pricing) pieces and apps to a React Native or Expo project, as files you can change.
+How a Pro item moves comes as a compiled package beside it, `@patine-pro/core`, which installs with your key; the free
+pieces need no key and are whole source. The CLI writes the files and installs the packages they need with your project's own package manager. Zero dependencies; needs
 Node 20 or newer.
 
 Looking for the component library? That is [`patine-ui`](https://www.npmjs.com/package/patine-ui).
