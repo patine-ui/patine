@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import type { HostInstance } from 'react-native';
 
 import { Button } from '@/actions/button/Button';
+import { IconButton } from '@/actions/iconbutton/IconButton';
 import { FeelView } from '@/core/animation/feel';
 import { CloseMark } from '@/core/components/CloseMark';
 import { IS_WEB } from '@/core/core.constants';
@@ -13,7 +14,7 @@ import { useToastFocus } from '@/feedback/toast/hooks/useToastFocus';
 import { useToastItem } from '@/feedback/toast/hooks/useToastItem';
 import { styles, themed } from '@/feedback/toast/toast.styles';
 import type { ToastData, ToastPosition } from '@/feedback/toast/toast.types';
-import { isAssertive, isPersistent } from '@/feedback/toast/toast.utils';
+import { isAssertive } from '@/feedback/toast/toast.utils';
 import { ToastIcon } from './ToastIcon';
 
 interface ToastItemProps {
@@ -22,8 +23,7 @@ interface ToastItemProps {
   duration: number;
   /** What had focus before the Toaster's toasts did */
   focusBefore: RefObject<WebElement | null>;
-  /** The Toaster's `closeButton`, already defaulted for the platform */
-  closeButton: boolean | undefined;
+  closeButton: boolean;
   closeLabel: string;
 }
 
@@ -68,10 +68,10 @@ export const ToastItem = ({ toast: t, position, duration, focusBefore, closeButt
             {t.action.label}
           </Button>
         ) : null}
-        {(closeButton ?? (item.hovered || isPersistent(t, duration))) ? (
-          <Button size="sm" variant="ghost" aria-label={closeLabel} onPress={item.dismiss}>
+        {closeButton ? (
+          <IconButton size="sm" variant="ghost" aria-label={closeLabel} onPress={item.dismiss}>
             <CloseMark color={String(sheet.secondary.color)} />
-          </Button>
+          </IconButton>
         ) : null}
       </FeelView>
     </FeelView>

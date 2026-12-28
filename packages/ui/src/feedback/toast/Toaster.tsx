@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
-import { IS_WEB, PLATFORM } from '@/core/core.constants';
+import { IS_WEB } from '@/core/core.constants';
 import type { WebElement } from '@/core/core.types';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useLabels, usePlatform, useTheme } from '@/core/theme/ThemeProvider';
@@ -24,7 +24,7 @@ export const Toaster = ({
   max = TOAST_MAX,
   duration = TOAST_DURATION,
   insets = {},
-  closeButton,
+  closeButton = true,
   closeLabel: closeLabelProp,
   id,
   theme: themeProp,
@@ -70,7 +70,7 @@ export const Toaster = ({
             position={side}
             focusBefore={before}
             duration={duration}
-            closeButton={closeButton ?? (platform === PLATFORM.web || undefined)}
+            closeButton={closeButton}
             closeLabel={closeLabel}
           />
         ))}

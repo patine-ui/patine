@@ -137,6 +137,24 @@ describe('Toaster', () => {
     expect(screen.queryByText('Hello')).toBeNull();
   });
 
+  it('has a close button on a phone too, unless closeButton is false', async () => {
+    const view = await render(
+      <PatineProvider platform="ios">
+        <Toaster />
+      </PatineProvider>
+    );
+    await act(async () => {
+      toast('Hello');
+    });
+    expect(screen.getByRole('button', { name: 'Close notification' })).toBeTruthy();
+    await view.rerender(
+      <PatineProvider platform="ios">
+        <Toaster closeButton={false} />
+      </PatineProvider>
+    );
+    expect(screen.queryByRole('button', { name: 'Close notification' })).toBeNull();
+  });
+
   it('stacks from the top on iOS, past the insets', async () => {
     await render(<Toaster insets={{ top: 47 }} offset={10} />);
     await act(async () => {
