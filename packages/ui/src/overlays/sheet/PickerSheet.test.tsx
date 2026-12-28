@@ -226,3 +226,12 @@ describe('PickerSheet in a field', () => {
     expect(screen.getByRole('heading', { name: 'Nested' })).toBeTruthy();
   });
 });
+
+it('names a picker sheet with no title, as its dropdown does', async () => {
+  await render(
+    <PickerSheet open onOpenChange={jest.fn()}>
+      <Text>Body</Text>
+    </PickerSheet>
+  );
+  expect(screen.getByLabelText('Select…').props.role).toBe('dialog');
+});

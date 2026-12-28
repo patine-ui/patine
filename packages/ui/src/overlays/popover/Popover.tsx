@@ -7,8 +7,9 @@ import { useAnchor } from '@/overlays/sheet/hooks/useAnchor';
 import { PopoverPanel } from './components/PopoverPanel';
 import { PopoverContext, usePopoverContext } from './hooks/usePopoverContext';
 import { POPOVER_PRESENTATION } from './popover.constants';
+import { styles } from './popover.styles';
 import type { PopoverCloseProps, PopoverContentProps, PopoverProps, PopoverTriggerProps, TriggerChildProps } from './popover.types';
-import { chain } from './popover.utils';
+import { chain, splitForSheet } from './popover.utils';
 
 /**
  * Holds a popover's open state for its trigger, content and close buttons. Controlled with `open`, or on its own. Give it a
@@ -64,8 +65,17 @@ export const PopoverClose = ({ children }: PopoverCloseProps) => {
 export const PopoverContent = ({ presentation = POPOVER_PRESENTATION.popover, ...props }: PopoverContentProps) => {
   const { open, setOpen } = usePopoverContext();
   if (presentation === POPOVER_PRESENTATION.sheet) {
+    const { surface, content } = splitForSheet(props.style);
     return (
-      <BottomSheet open={open} onOpenChange={setOpen} showCloseButton={props.showCloseButton} theme={props.theme} testID={props.testID}>
+      <BottomSheet
+        open={open}
+        onOpenChange={setOpen}
+        showCloseButton={props.showCloseButton}
+        aria-label={props['aria-label']}
+        styles={{ sheet: surface, content: [styles.sheetContent, content] }}
+        theme={props.theme}
+        testID={props.testID}
+      >
         {props.children}
       </BottomSheet>
     );

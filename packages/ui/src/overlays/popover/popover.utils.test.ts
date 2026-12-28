@@ -1,4 +1,4 @@
-import { getArrowClip, getArrowFrame, getArrowSquare, getPanelOrigin, getPlacement, liftToTopLayer } from './popover.utils';
+import { getArrowClip, getArrowFrame, getArrowSquare, getPanelOrigin, getPlacement, liftToTopLayer, splitForSheet } from './popover.utils';
 
 const area = { width: 400, height: 800 };
 const size = { width: 200, height: 100 };
@@ -101,4 +101,17 @@ describe('liftToTopLayer', () => {
     expect(node.setAttribute).not.toHaveBeenCalled();
     expect(liftToTopLayer(null)).toBe(false);
   });
+});
+
+it("splits a panel's style between a sheet and its content, without the panel's width", () => {
+  expect(
+    splitForSheet([
+      { width: 240, maxWidth: '100%', padding: 8, gap: 4 },
+      { backgroundColor: 'red', borderWidth: 2 },
+    ])
+  ).toEqual({
+    surface: { backgroundColor: 'red', borderWidth: 2 },
+    content: { padding: 8, gap: 4 },
+  });
+  expect(splitForSheet(undefined)).toEqual({ surface: {}, content: {} });
 });
