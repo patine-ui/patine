@@ -27,6 +27,20 @@ describe('useSidePanel', () => {
     expect((await draw(false, 1)).result.current.panel).toEqual({ opacity: 0, transform: [{ translateX: 320 }] });
   });
 
+  it('says when it has come in, and not when it goes', async () => {
+    const onShown = jest.fn();
+    const { rerender } = await renderHook(
+      (props: { open: boolean }) =>
+        useSidePanel({ width: 320, from: 1, spring: SIGNATURE_SPRINGS.snap, draggable: true, onClose: () => {}, onShown, ...props }),
+      {
+        initialProps: { open: true },
+      }
+    );
+    expect(onShown).toHaveBeenCalledTimes(1);
+    await rerender({ open: false });
+    expect(onShown).toHaveBeenCalledTimes(1);
+  });
+
   it('stands in place over a dimmed screen while open', async () => {
     const { result } = await draw(true);
     expect(result.current.panel).toEqual({ opacity: 1, transform: [{ translateX: -0 }] });

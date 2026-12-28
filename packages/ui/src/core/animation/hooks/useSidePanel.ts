@@ -9,6 +9,7 @@ import { afterPaint } from '@/core/animation/animation.utils';
 import { FEEL_EASE, holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
 import { useCalls } from './useCalls';
 import { useDragGesture } from './useDragGesture';
+import { useReached } from './useReached';
 import { useReducedMotion } from './useReducedMotion';
 
 /** Let go this far shut, as a share of its width, or faster than this many widths a second, it closes. */
@@ -20,7 +21,7 @@ const DRAG_SLOP = 12;
  * A panel that comes in from a side over a dimmed screen and follows a finger back out. `from` is that side: -1 the left, 1 the
  * right. It mounts the first time it opens and stays. With reduce motion it fades where it stands.
  */
-export const useSidePanel = ({ open, width, from, spring, dim = 1, draggable, onClose }: SidePanelOptions) => {
+export const useSidePanel = ({ open, width, from, spring, dim = 1, draggable, onClose, onShown }: SidePanelOptions) => {
   const still = useReducedMotion();
   const [mounted, setMounted] = useState(open);
   const progress = useSharedValue(open ? 1 : 0);
@@ -41,6 +42,8 @@ export const useSidePanel = ({ open, width, from, spring, dim = 1, draggable, on
     else if (open) return afterPaint(() => goTo(1));
     else if (mounted) goTo(0);
   }, [goTo, mounted, open]);
+
+  useReached(progress, 1, open, () => onShown?.());
 
   const calls = useCalls({
     close: () => {

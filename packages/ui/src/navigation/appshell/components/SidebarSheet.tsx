@@ -1,5 +1,6 @@
 import { DragArea, DragRoot } from '@/core/animation/drag';
 import { FeelView } from '@/core/animation/feel';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { InertView } from '@/core/primitives/InertView';
 import { Pressable, View } from '@/core/primitives/View';
@@ -11,6 +12,9 @@ import { PanelContext, useAppShell, useShellInfo } from '@/navigation/appshell/h
 import { useSidebarSheet } from '@/navigation/appshell/hooks/useSidebarSheet';
 import { NavEntries } from './NavEntries';
 
+// Android's screen reader passes over a box that nothing says can take the focus.
+const TAKES_FOCUS = IS_WEB ? null : { focusable: true };
+
 /**
  * The whole sidebar over the content: a phone's drawer, a tablet's rail opened out. It follows a finger back out, and while it's
  * open nothing else can be reached. It mounts the first time and stays, so the second opening is instant.
@@ -21,7 +25,7 @@ export const SidebarSheet = ({ shellWidth }: { shellWidth: number }) => {
   const words = useLabels();
   const { side, label, controls, slots } = useShellInfo();
   const { open, insets } = useAppShell();
-  const { drawer, start, width, close, motion, panel, column } = useSidebarSheet(shellWidth);
+  const { drawer, start, width, close, motion, panel, column, dialog } = useSidebarSheet(shellWidth);
   if (!motion.mounted) return null;
 
   return (
@@ -33,6 +37,8 @@ export const SidebarSheet = ({ shellWidth }: { shellWidth: number }) => {
               <Pressable style={cs.fill} onPress={close} tabIndex={-1} aria-label={words.closeMenu} aria-hidden />
             </FeelView>
             <FeelView
+              ref={dialog}
+              {...TAKES_FOCUS}
               role="dialog"
               aria-modal
               aria-label={label}
