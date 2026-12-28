@@ -20,13 +20,23 @@ const renderSlider = async (ui: React.ReactElement) => {
   await render(ui);
   await fireEvent(screen.getByTestId('slider-track'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 222, height: 44 } } });
   let x = 0;
+  let dragged = 0;
   const send = (name: keyof Handlers, translationX = 0, translationY = 0) =>
     act(() => {
       const { handlers } = (spy.mock.results.slice(-1)[0] as { value: { handlers: Handlers } }).value;
-      handlers[name]({ x: x + translationX, y: 22, translationX, translationY, pointerType: PointerType.TOUCH });
+      handlers[name]({
+        x: x + translationX,
+        y: 22,
+        absoluteX: x + translationX,
+        absoluteY: 22 + translationY,
+        translationX,
+        translationY,
+        pointerType: PointerType.TOUCH,
+      });
     });
   const down = (at: number) => {
     x = at;
+    dragged = 0;
     return send('onBegin');
   };
   return {
@@ -35,8 +45,9 @@ const renderSlider = async (ui: React.ReactElement) => {
     drag: async (distance: number) => {
       await send('onStart', 0);
       await send('onUpdate', distance);
+      dragged = distance;
     },
-    up: (translationX = 0, translationY = 0) => send('onFinalize', translationX, translationY),
+    up: (translationX = dragged, translationY = 0) => send('onFinalize', translationX, translationY),
     tap: async (at: number) => {
       await down(at);
       await send('onFinalize');

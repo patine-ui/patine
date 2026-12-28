@@ -88,7 +88,15 @@ describe('Switch', () => {
       ] as const)
         await act(() => {
           const { handlers } = (pan.mock.results.slice(-1)[0] as { value: { handlers: Record<string, (e: object) => void> } }).value;
-          handlers[name]?.({ x: 5, y: 5, translationX, translationY: 0, pointerType: PointerType.TOUCH });
+          handlers[name]?.({
+            x: 5,
+            y: 5,
+            absoluteX: translationX,
+            absoluteY: 0,
+            translationX,
+            translationY: 0,
+            pointerType: PointerType.TOUCH,
+          });
         });
     };
     await drag(4);

@@ -76,7 +76,13 @@ const setup = async (props: Partial<BottomSheetProps> = {}) => {
   };
 };
 
-type PanHandlers = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize', (e: { translationY: number }) => void>;
+/** A finger that far down from where it was put */
+const fingerAt = (translationY: number) => ({
+  absoluteY: translationY,
+  translationY,
+});
+
+type PanHandlers = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize', (e: ReturnType<typeof fingerAt>) => void>;
 
 /** A finger on the handle: down, `dy` in one move at `vy` px/ms, and up, right away or after a `rest`. */
 const drag = (handle: () => PanHandlers, dy: number, vy = 0, rest = 0) =>
@@ -89,15 +95,15 @@ const drag = (handle: () => PanHandlers, dy: number, vy = 0, rest = 0) =>
       now.mockReturnValue(time);
     };
     at(0);
-    onBegin({ translationY: 0 });
+    onBegin(fingerAt(0));
     if (dy) {
-      onStart({ translationY: 0 });
+      onStart(fingerAt(0));
       // Half of a single move's speed counts.
       at(vy ? Math.abs(dy / vy) / 2 : 100_000);
-      onUpdate({ translationY: dy });
+      onUpdate(fingerAt(dy));
     }
     at(rest);
-    onFinalize({ translationY: dy });
+    onFinalize(fingerAt(dy));
     now.mockRestore();
   });
 

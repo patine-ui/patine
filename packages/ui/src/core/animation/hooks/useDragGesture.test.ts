@@ -6,7 +6,10 @@ import { useDragGesture } from './useDragGesture';
 
 type Handlers = Record<
   'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize',
-  (e: { x: number; y: number; translationX: number; translationY: number; pointerType: PointerType }, success?: boolean) => void
+  (
+    e: { x: number; y: number; absoluteX: number; absoluteY: number; translationX: number; translationY: number; pointerType: PointerType },
+    success?: boolean
+  ) => void
 >;
 
 const setup = async (scaleOf?: () => number) => {
@@ -15,10 +18,10 @@ const setup = async (scaleOf?: () => number) => {
   const handlers = result.current.handlers as unknown as Handlers;
   let time = 1000;
   jest.spyOn(Date, 'now').mockImplementation(() => time);
-  const send = (name: keyof Handlers, translationY: number, passed = 0, pointerType = PointerType.TOUCH) =>
+  const send = (name: keyof Handlers, translationY: number, passed = 0, pointerType = PointerType.TOUCH, absoluteY = translationY) =>
     act(() => {
       time += passed;
-      handlers[name]({ x: 0, y: 30, translationX: 0, translationY, pointerType }, true);
+      handlers[name]({ x: 0, y: 30, absoluteX: 0, absoluteY, translationX: 0, translationY, pointerType }, true);
     });
   return {
     ...calls,
@@ -50,6 +53,17 @@ describe('useDragGesture', () => {
     expect(onMove).toHaveBeenLastCalledWith(-40);
     await send('onFinalize', -44);
     expect(onRelease.mock.calls[0]?.[0]).toBe(-40);
+  });
+
+  it('goes the whole way where the translation is counted from the start of the drag, as on Android', async () => {
+    const { onMove, onRelease, send } = await setup();
+    await send('onBegin', 0, 0, PointerType.TOUCH, 100);
+    await send('onStart', 0, 10, PointerType.TOUCH, 145);
+    expect(onMove).toHaveBeenLastCalledWith(41);
+    await send('onUpdate', 20, 10, PointerType.TOUCH, 165);
+    expect(onMove).toHaveBeenLastCalledWith(61);
+    await send('onFinalize', 55, 5, PointerType.TOUCH, 200);
+    expect(onRelease.mock.calls[0]?.[0]).toBe(96);
   });
 
   it('has no speed after a rest', async () => {
