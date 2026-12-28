@@ -43,7 +43,8 @@ const DirectionBox = memo(({ dir }: { dir: LayoutDirection }) => (
   </View>
 ));
 
-const WebDirection = ({ dir, children }: { dir: LayoutDirection; children: ReactNode }) => (
+/** What's inside, in a direction, on the web. */
+export const WebDirection = ({ dir, children }: { dir: LayoutDirection; children: ReactNode }) => (
   <InsideContext.Provider value={children}>
     <DirectionBox dir={dir} />
   </InsideContext.Provider>

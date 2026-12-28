@@ -42,6 +42,19 @@ jest.mock('@/core/core.constants', () => ({
   IS_WEB: true,
 }));
 
+/** How often the view that hands down a direction drew: React Native Web gives everything under it a new value each time. */
+const mockDirected = jest.fn();
+jest.mock('./View', () => {
+  const actual = jest.requireActual<typeof import('./View')>('./View');
+  return {
+    ...actual,
+    View: (props: React.ComponentProps<typeof actual.View> & { dir?: string }) => {
+      if (props.dir) mockDirected(props.dir);
+      return <actual.View {...props} />;
+    },
+  };
+});
+
 const { Modal } = require('./Modal') as typeof import('./Modal');
 
 describe('Modal on the web', () => {
@@ -70,5 +83,18 @@ describe('Modal on the web', () => {
     );
     expect(mockPortal.containers).toHaveLength(1);
     expect(mockPortal.drawnInto?.attached).toBe(true);
+  });
+
+  it('hands the direction down once, however often what is inside is drawn again', async () => {
+    const at = (count: number) => (
+      <Modal visible>
+        <Text>{count}</Text>
+      </Modal>
+    );
+    const { rerender } = await render(at(1));
+    mockDirected.mockClear();
+    await rerender(at(2));
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(mockDirected).not.toHaveBeenCalled();
   });
 });
