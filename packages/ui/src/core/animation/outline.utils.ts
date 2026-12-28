@@ -32,21 +32,26 @@ export const outlineShare = (part: number, progress: number, { width, height, ra
   return own ? clamp((drawn - before) / own) : 0;
 };
 
+/** A side goes this far under the corner at each end: while the box changes size they meet between two pixels, and a gap would show. */
+const OVERLAP = 0.5;
+
 /** One side of the edge, as long as it is drawn so far. */
 export const outlineSide = (part: number, share: number, size: OutlineSize, stroke: number): ViewStyle => {
   'worklet';
   const { width, height, radius } = size;
-  const long = Math.max(0, (part % 4 ? height : width) - 2 * radius) * share;
+  const own = Math.max(0, (part % 4 ? height : width) - 2 * radius) * share;
+  const long = own ? own + 2 * OVERLAP : 0;
+  const from = radius - OVERLAP;
   if (part % 4)
     return {
-      top: part === 2 ? radius : height - radius - long,
+      top: part === 2 ? from : height - from - long,
       left: part === 2 ? width - stroke : 0,
       width: stroke,
       height: long,
     };
   return {
     top: part ? height - stroke : 0,
-    left: part ? width - radius - long : radius,
+    left: part ? width - from - long : from,
     width: long,
     height: stroke,
   };

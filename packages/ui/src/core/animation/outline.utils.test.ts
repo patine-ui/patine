@@ -18,11 +18,12 @@ it('has no sides on a circle, and still closes', () => {
   expect(outlineShare(7, 1, circle)).toBeCloseTo(1);
 });
 
-it('grows each side the way the line runs', () => {
-  expect(outlineSide(0, 0.5, SIZE, 2)).toEqual({ top: 0, left: 28, width: 272, height: 2 });
-  expect(outlineSide(2, 1, SIZE, 2)).toEqual({ top: 28, left: 598, width: 2, height: 32 });
-  expect(outlineSide(4, 0.5, SIZE, 2)).toEqual({ top: 86, left: 300, width: 272, height: 2 });
-  expect(outlineSide(6, 0.5, SIZE, 2)).toEqual({ top: 44, left: 0, width: 2, height: 16 });
+it('grows each side the way the line runs, a little under the corners at its ends', () => {
+  expect(outlineSide(0, 0, SIZE, 2).width).toBe(0);
+  expect(outlineSide(0, 0.5, SIZE, 2)).toEqual({ top: 0, left: 27.5, width: 273, height: 2 });
+  expect(outlineSide(2, 1, SIZE, 2)).toEqual({ top: 27.5, left: 598, width: 2, height: 33 });
+  expect(outlineSide(4, 0.5, SIZE, 2)).toEqual({ top: 86, left: 299.5, width: 273, height: 2 });
+  expect(outlineSide(6, 0.5, SIZE, 2)).toEqual({ top: 43.5, left: 0, width: 2, height: 17 });
 });
 
 it('turns a quarter into the window of each corner', () => {
