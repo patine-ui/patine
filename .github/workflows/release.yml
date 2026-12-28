@@ -2,8 +2,8 @@ name: Release
 
 # release-please reads the Conventional Commits on master and keeps a "chore(release)" PR open with the
 # version bump and CHANGELOG. Merging that PR tags the release, creates the GitHub release, publishes to
-# npm (patine-ui, @patine-ui/icons and @patine-ui/mcp) and redeploys the docs so the new version shows up in the
-# version dropdown.
+# npm (patine-ui, @patine-ui/icons, @patine-ui/mcp and @patine-ui/cli) and redeploys the docs so the new version shows
+# up in the version dropdown.
 on:
   push:
     branches: [master]
@@ -83,20 +83,21 @@ jobs:
       - run: cp -R skills packages/ui/skills
       - run: node packages/mcp/scripts/copy-skills.js
       - run: node packages/ui/scripts/check-pack.js
-      # @patine-ui/icons (built against the patine-ui just built) and @patine-ui/mcp ship with every release, at
-      # patine-ui's version: one version for the kit, so the MCP server's docs and the icons match the library.
+      # @patine-ui/icons (built against the patine-ui just built), @patine-ui/mcp and @patine-ui/cli ship with every
+      # release, at patine-ui's version: one version for the kit, so the MCP server's docs and the icons match the library.
       - run: pnpm --filter @patine-ui/icons build
       - run: node packages/ui/scripts/check-pack.js packages/icons
       - run: node packages/ui/scripts/check-pack.js packages/mcp
-      - name: Version icons and mcp as patine-ui
+      - run: node packages/ui/scripts/check-pack.js packages/cli
+      - name: Version icons, mcp and cli as patine-ui
         run: |
           version=$(node -p "require('./packages/ui/package.json').version")
-          for pkg in icons mcp; do (cd "packages/$pkg" && npm pkg set version="$version"); done
+          for pkg in icons mcp cli; do (cd "packages/$pkg" && npm pkg set version="$version"); done
       # npm pack doesn't create the destination folder.
       - name: Pack
         run: |
           mkdir -p "$RUNNER_TEMP/package"
-          for pkg in ui icons mcp; do
+          for pkg in ui icons mcp cli; do
             (cd "packages/$pkg" && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/package")
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

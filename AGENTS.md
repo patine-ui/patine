@@ -19,6 +19,7 @@ pnpm monorepo:
 - `packages/ui/`: the library, published as `patine-ui`
 - `packages/icons/`: the free starter icons, published as `@patine-ui/icons`. Its own package because it needs `react-native-svg` (a peer); the glyphs are copied from Pro by `pnpm --filter @patine-ui/icons icons`, never edited by hand
 - `packages/mcp/`: the MCP server, published as `@patine-ui/mcp`
+- `packages/cli/`: `login`, `add` and `list` for the Pro registry, published as `@patine-ui/cli`. Plain JavaScript with no dependency
 - `apps/example/`: Expo app for contributors that renders the library source. `apps/example/src/catalog/` lists every component page and its prop playgrounds.
 
 New packages go in `packages/`, new apps in `apps/`. Tooling (Biome, Jest, TypeScript, lefthook) lives at the root and covers every package.
