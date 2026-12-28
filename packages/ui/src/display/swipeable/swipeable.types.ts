@@ -31,7 +31,10 @@ export interface SwipeableRowProps extends ThemableProps {
   backgroundColor?: string;
   /** It stays shut: no bars, hover or keys. Default: false */
   disabled?: boolean;
-  /** No bars, and under a mouse it stays where it is. For a row that shows another way to do the same, such as a bin. Default: false */
+  /**
+   * No bars at its ends, and it stays still under a mouse: nothing tells that it can be swiped. Only for a row whose actions have another way
+   * in plain sight, such as a bin. Default: false
+   */
   quiet?: boolean;
   /** Opened or closed by a swipe, a key or an action */
   onOpenChange?: (side: SwipeSide | null) => void;
