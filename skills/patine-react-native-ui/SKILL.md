@@ -118,6 +118,6 @@ Signature pieces, blocks, whole apps and more icons are Pro: [references/pro.md]
 
 - If `components/patine/<item>.tsx` is in the project, import from `@/components/patine/<item>`.
 - If it isn't and the list marks it free, `npx @patine-ui/cli add <item> --yes` is all it takes.
-- If it isn't and it's any other, say it needs a license. The user runs `npx @patine-ui/cli login` once, in their own terminal: never ask for the key in the chat, and never write it to a file. Then `npx @patine-ui/cli add <item> --yes` writes the source and installs its packages.
+- If it isn't and it's any other, say it needs a license. The user runs `npx @patine-ui/cli login` once, in their own terminal: never ask for the key in the chat, and never write it to a file. Then `npx @patine-ui/cli add <item> --yes` writes the item's file, which you can change, and installs its packages. How it moves is in one of them, `@patine-pro/core`, which is compiled: don't try to edit it.
 - Without a license, build with the closest free component and say so.
 - A piece that needs `@shopify/react-native-skia` also needs `npx setup-skia-web public` once, on the web.

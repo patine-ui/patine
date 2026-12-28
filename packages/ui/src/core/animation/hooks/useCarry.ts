@@ -6,6 +6,7 @@ import { type SharedValue, scrollTo, useAnimatedRef, useAnimatedStyle, useShared
 import type { CarriedRow, Carry, CarryList, CarryOptions, CarryPhase, RowLayout } from '@/core/animation/carry.types';
 import { AUTO_SCROLL, autoScrollSpeed, CARRY, dropIndex, rowAt, settleOffset, stackRows, tiltOf } from '@/core/animation/carry.utils';
 import { kick, onJS, onUI, settle, webDeps } from '@/core/animation/feel.utils';
+import { useCalls } from './useCalls';
 import { useReducedMotion } from './useReducedMotion';
 
 /** The least change of a trailing end, in points, or of a stretch, worth a new spring. */
@@ -93,8 +94,8 @@ export const useCarry = ({
 
   const heights = useRef(new Map<string, number>()).current;
   const rows = useRef(new Map<string, CarriedRow>()).current;
-  const latest = useRef({ keys, locked, start, gap, onLift, onPass, onReturn, onLand, onHold });
-  latest.current = { keys, locked, start, gap, onLift, onPass, onReturn, onLand, onHold };
+  const latest = useRef({ keys, locked, start, gap });
+  latest.current = { keys, locked, start, gap };
   const pointer = useRef<number | null>(null);
   const travelling = useRef<{ from: number; to: number } | null>(null);
   const [landed, setLanded] = useState<string | null>(null);
@@ -122,23 +123,40 @@ export const useCarry = ({
   }, [over, seen, stacked]);
 
   // Calls to React, stable so that no gesture is built again.
-  const [calls] = useState(() => ({
+  const calls = useCalls({
     lift: (index: number) => {
       seen.carrying = true;
       seen.over = -1;
-      latest.current.onLift(index);
+      onLift(index);
     },
-    pass: (index: number) => latest.current.onPass(index),
-    comeBack: () => latest.current.onReturn(),
+    pass: (index: number) => onPass(index),
+    comeBack: () => onReturn(),
     land: () => {
       const key = carried.get();
       if (key === null || !seen.carrying) return;
       seen.carrying = false;
-      latest.current.onLand(from.get(), to.get(), back.get());
+      onLand(from.get(), to.get(), back.get());
       setLanded(key);
     },
-    hold: (on: boolean) => latest.current.onHold(on),
-  }));
+    hold: (on: boolean) => onHold(on),
+    register: (key: string, row: CarriedRow) => {
+      rows.set(key, row);
+      return () => {
+        if (rows.get(key) === row) rows.delete(key);
+      };
+    },
+    measured: (key: string, height: number) => {
+      if (heights.get(key) === height) return;
+      heights.set(key, height);
+      // The rows measure one by one, and the list stacks them once.
+      if (stale.current) return;
+      stale.current = true;
+      Promise.resolve().then(() => {
+        stale.current = false;
+        layouts.set(stacked());
+      });
+    },
+  });
 
   const follow = useCallback(() => {
     'worklet';
@@ -366,51 +384,13 @@ export const useCarry = ({
       still,
       springs: { snap, bounce, heavy },
       onHold: calls.hold,
-      register: (key, row) => {
-        rows.set(key, row);
-        return () => {
-          if (rows.get(key) === row) rows.delete(key);
-        };
-      },
-      measured: (key, height) => {
-        if (heights.get(key) === height) return;
-        heights.set(key, height);
-        // The rows measure one by one, and the list stacks them once.
-        if (stale.current) return;
-        stale.current = true;
-        Promise.resolve().then(() => {
-          stale.current = false;
-          layouts.set(stacked());
-        });
-      },
+      register: calls.register,
+      measured: calls.measured,
       lift,
       move,
       drop,
     }),
-    [
-      phase,
-      carried,
-      from,
-      to,
-      offset,
-      tilt,
-      stretch,
-      back,
-      layouts,
-      over,
-      kept,
-      still,
-      snap,
-      bounce,
-      heavy,
-      calls,
-      rows,
-      heights,
-      stacked,
-      lift,
-      move,
-      drop,
-    ]
+    [phase, carried, from, to, offset, tilt, stretch, back, layouts, over, kept, still, snap, bounce, heavy, calls, lift, move, drop]
   );
 
   return {

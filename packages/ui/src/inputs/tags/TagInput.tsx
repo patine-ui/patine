@@ -79,7 +79,7 @@ export const TagInput = (props: TagInputProps) => {
           }}
         />
         {suggestions ? (
-          <InlinePanel visible={open} theme={theme}>
+          <InlinePanel visible={open} typing theme={theme}>
             <SuggestionList id={listId} label={labels.suggestions} items={field.shown} active={active} onPick={field.pick} slots={slots} />
           </InlinePanel>
         ) : null}

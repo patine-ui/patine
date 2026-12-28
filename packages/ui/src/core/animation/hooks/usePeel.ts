@@ -21,6 +21,7 @@ import {
   peeledOf,
 } from '@/core/animation/peel.utils';
 import { REST_MS } from '@/core/core.constants';
+import { useCalls } from './useCalls';
 import { useDragClick } from './useDragClick';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -75,23 +76,21 @@ export const usePeel = (options: PeelOptions): Peel => {
 
   // An app that leaves `open` as it was gets the sheet back: the refusal and the news of it reach the effect in one render.
   const [asked, ask] = useReducer((count: number) => count + 1, 0);
-  const says = useMemo(
-    () => ({
-      // The sheet is moving already, so drawing the new state gives way to its frames. Both in one, or a refusal would seem to come first.
-      change: (next: boolean) =>
-        startTransition(() => {
-          latest.current.onOpenChange?.(next);
-          ask();
-        }),
-      cross: (willOpen: boolean) => latest.current.onCross?.(willOpen),
-      lift: () => {
-        click.hold();
-        latest.current.onLift?.();
-      },
-      land: (isOpen: boolean) => latest.current.onLand?.(isOpen),
-    }),
-    [click]
-  );
+  const calls = useCalls({
+    // The sheet is moving already, so drawing the new state gives way to its frames. Both in one, or a refusal would seem to come first.
+    change: (next: boolean) =>
+      startTransition(() => {
+        latest.current.onOpenChange?.(next);
+        ask();
+      }),
+    cross: (willOpen: boolean) => latest.current.onCross?.(willOpen),
+    lift: () => {
+      click.hold();
+      latest.current.onLift?.();
+    },
+    land: (isOpen: boolean) => latest.current.onLand?.(isOpen),
+    release: click.release,
+  });
 
   const goTo = useCallback(
     (toOpen: boolean, speedA?: number, speedB?: number) => {
@@ -99,7 +98,7 @@ export const usePeel = (options: PeelOptions): Peel => {
       goal.set(toOpen ? 1 : 0);
       if (still) {
         shown.set(withTiming(toOpen ? 1 : 0, { duration: FADE_MS, easing: FEEL_EASE, reduceMotion: ReduceMotion.Never }));
-        onJS(says.land)(toOpen);
+        onJS(calls.land)(toOpen);
         return;
       }
       shown.set(toOpen ? 1 : 0);
@@ -109,7 +108,7 @@ export const usePeel = (options: PeelOptions): Peel => {
       settle(b, to.b, spring, { velocity: speedB });
       landing.set(true);
     },
-    [a, b, flat, goal, landing, peeled, says, shown, still]
+    [a, b, flat, goal, landing, peeled, calls, shown, still]
   );
 
   // `open` changed, or a hand asked for a change it didn't get.
@@ -158,9 +157,9 @@ export const usePeel = (options: PeelOptions): Peel => {
     (away) => {
       if (away < 0 || away > LANDED) return;
       landing.set(false);
-      onJS(says.land)(goal.get() === 1);
+      onJS(calls.land)(goal.get() === 1);
     },
-    webDeps([a, b, goal, landing, flat, peeled, says])
+    webDeps([a, b, goal, landing, flat, peeled, calls])
   );
 
   const [gesture, flapGesture] = useMemo(() => {
@@ -191,7 +190,7 @@ export const usePeel = (options: PeelOptions): Peel => {
           from.set({ a: fromA - toward.x * e.translationX, b: fromB - toward.y * e.translationY });
           last.set({ a: fromA, b: fromB, at: Date.now() });
           speed.set({ a: 0, b: 0 });
-          onJS(says.lift)();
+          onJS(calls.lift)();
         })
         .onUpdate((e) => {
           'worklet';
@@ -217,7 +216,7 @@ export const usePeel = (options: PeelOptions): Peel => {
           const willOpen = peeledOf(at, flat, peeled) > OPEN_AT;
           if (willOpen === over.get()) return;
           over.set(willOpen);
-          onJS(says.cross)(willOpen);
+          onJS(calls.cross)(willOpen);
         })
         .onFinalize((e: GestureStateChangeEvent<{ pointerType: PointerType }>) => {
           'worklet';
@@ -229,19 +228,19 @@ export const usePeel = (options: PeelOptions): Peel => {
             if (!still) goTo(wasOpen);
             return;
           }
-          onJS(click.release)();
+          onJS(calls.release)();
           const { a: atA, b: atB, at: movedAt } = last.get();
           const rested = Date.now() - movedAt > REST_MS;
           const { a: speedA, b: speedB } = rested ? { a: 0, b: 0 } : speed.get();
           const next = opensFrom(peeledOf(holdCorner({ a: atA, b: atB }, size), flat, peeled), speedA, speedB, level);
           goTo(next, speedA, speedB);
-          if (next !== wasOpen) onJS(says.change)(next);
+          if (next !== wasOpen) onJS(calls.change)(next);
         });
     return [drag(), drag()] as const;
   }, [
     a,
     b,
-    click,
+    calls,
     corner,
     disabled,
     flat,
@@ -257,7 +256,6 @@ export const usePeel = (options: PeelOptions): Peel => {
     over,
     peeled,
     rtl,
-    says,
     speed,
     still,
     width,
@@ -329,8 +327,8 @@ export const usePeel = (options: PeelOptions): Peel => {
   ) as unknown as ViewStyle;
 
   const toggle = useCallback(() => {
-    if (!latest.current.disabled) says.change(!latest.current.open);
-  }, [says]);
+    if (!latest.current.disabled) calls.change(!latest.current.open);
+  }, [calls]);
   const lift = useCallback(
     (points?: number, spring: SpringShape = snap) =>
       onUI(() => {

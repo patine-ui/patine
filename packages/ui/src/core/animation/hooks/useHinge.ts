@@ -26,6 +26,7 @@ import {
   shadeAt,
 } from '@/core/animation/hinge.utils';
 import { usePlatform } from '@/core/theme/ThemeProvider';
+import { useCalls } from './useCalls';
 import { useDragClick } from './useDragClick';
 import { useDragGesture } from './useDragGesture';
 import { useReducedMotion } from './useReducedMotion';
@@ -142,35 +143,18 @@ export const useHinge = ({
     goTo(open);
   }, [goTo, open]);
 
-  const cross = useCallback((up: boolean) => {
-    setPast(up);
-    if (up) latest.current.onLatch?.();
-  }, []);
-  const land = useCallback(() => latest.current.onLand?.(), []);
-  useAnimatedReaction(
-    () => at.get(),
-    (now, before) => {
-      if (before === null) return;
-      const up = isLatched(now, latchAt);
-      if (up !== isLatched(before, latchAt)) onJS(cross)(up);
-      if (now > ALOFT) aloft.set(true);
-      else if (now <= 0 && aloft.get()) {
-        aloft.set(false);
-        onJS(land)();
-      }
+  const calls = useCalls({
+    cross: (up: boolean) => {
+      setPast(up);
+      if (up) latest.current.onLatch?.();
     },
-    webDeps([at, latchAt, aloft])
-  );
-  const drag = useMemo(() => {
-    const lid = { height, angle };
-    // Away from what is under: up from a hinge at the top.
-    const away = edge === 'top' ? -1 : 1;
-    // By name: a worklet takes a copy of every object it reads from.
-    const { hold } = clock;
-    const swallow = click.hold;
-    const letGo = (up: boolean) => {
+    land: () => latest.current.onLand?.(),
+    goTo,
+    hold: clock.hold,
+    swallow: click.hold,
+    letGo: (up: boolean) => {
       click.release();
-      hold(false);
+      clock.hold(false);
       if (up === latest.current.open) {
         if (!up) return;
         clock.wind();
@@ -180,21 +164,40 @@ export const useHinge = ({
       latest.current.onOpenChange?.(up, 'hand');
       // An app that keeps it as it was gets it back.
       setTimeout(() => latest.current.open !== up && goTo(latest.current.open));
-    };
-    const putBack = () => {
-      hold(false);
+    },
+    putBack: () => {
+      clock.hold(false);
       goTo(latest.current.open);
       clock.run();
-    };
+    },
+  });
+  useAnimatedReaction(
+    () => at.get(),
+    (now, before) => {
+      if (before === null) return;
+      const up = isLatched(now, latchAt);
+      if (up !== isLatched(before, latchAt)) onJS(calls.cross)(up);
+      if (now > ALOFT) aloft.set(true);
+      else if (now <= 0 && aloft.get()) {
+        aloft.set(false);
+        onJS(calls.land)();
+      }
+    },
+    webDeps([at, latchAt, aloft, calls])
+  );
+  const drag = useMemo(() => {
+    const lid = { height, angle };
+    // Away from what is under: up from a hinge at the top.
+    const away = edge === 'top' ? -1 : 1;
     return {
       onGrab: () => {
         'worklet';
         from.set(holdAt(at));
-        onJS(hold)(true);
+        onJS(calls.hold)(true);
       },
       onLift: () => {
         'worklet';
-        onJS(swallow)();
+        onJS(calls.swallow)();
       },
       onMove: (moved: number) => {
         'worklet';
@@ -203,16 +206,16 @@ export const useHinge = ({
       onRelease: (_moved: number, speed: number, dragged: boolean) => {
         'worklet';
         if (!dragged) {
-          onJS(putBack)();
+          onJS(calls.putBack)();
           return;
         }
         const up = isLatched(at.get(), latchAt);
-        if (still) onJS(goTo)(up);
+        if (still) onJS(calls.goTo)(up);
         else settle(at, up ? 1 : 0, heavy, { velocity: liftSpeed(at.get(), speed * away, lid) });
-        onJS(letGo)(up);
+        onJS(calls.letGo)(up);
       },
     };
-  }, [angle, at, click, clock, edge, from, goTo, height, latchAt, still]);
+  }, [angle, at, calls, edge, from, height, latchAt, still]);
   const gesture = useDragGesture({ axis: 'y', enabled: !disabled, slop: SLOP, ...drag });
 
   const sign = edge === 'top' ? 1 : -1;

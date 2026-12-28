@@ -1,7 +1,8 @@
 # @patine-ui/cli
 
-Adds [Patine Pro](https://patine.dev/pricing) pieces and apps to a React Native or Expo project, as plain source you own.
-It writes the files and installs the packages they need with your project's own package manager. Zero dependencies; needs
+Adds [Patine Pro](https://patine.dev/pricing) pieces and apps to a React Native or Expo project, as files you can change.
+How a Pro item moves comes as a compiled package beside it, `@patine-pro/core`, which installs with your key; the free
+pieces need no key and are whole source. The CLI writes the files and installs the packages they need with your project's own package manager. Zero dependencies; needs
 Node 20 or newer.
 
 Looking for the component library? That is [`patine-ui`](https://www.npmjs.com/package/patine-ui).
@@ -18,13 +19,14 @@ The registry gives the free pieces without a key; everything else needs `npx @pa
 | Command | Does |
 |---|---|
 | `npx @patine-ui/cli login` | Checks your license key and saves it for this computer |
-| `npx @patine-ui/cli add <item...>` | Writes the items and what they need, then installs their packages |
+| `npx @patine-ui/cli logout` | Takes the saved key off this computer. The license stays yours |
+| `npx @patine-ui/cli add <item...>` | Writes the items and what they need, installs their packages, and ends with code to paste |
 | `npx @patine-ui/cli list` | Lists the items |
 
 | Flag | Does |
 |---|---|
 | `--yes`, `-y` | Asks nothing: takes the usual folder and keeps files you changed |
-| `--overwrite` | Replaces files that differ from the registry's |
+| `--overwrite` | Puts our version in place of files you changed. Your changes in them are lost, so commit first: `git diff` then shows what changed |
 | `--dry-run` | Shows what `add` would write and install, and does nothing |
 | `--cwd <folder>` | Runs in another folder |
 | `--key <key>` | The license key. `PATINE_KEY` does the same and stays out of your shell's history |

@@ -45,6 +45,18 @@ describe('scrollToField', () => {
     expect(scrollTo).toHaveBeenCalledWith({ y: 100 + 150 - 32, animated: true });
   });
 
+  it('brings the list under a field in with it, and never scrolls the field away for a long one', () => {
+    scrollToField(field(300, 330), true, { getBoundingClientRect: rect(338, 438) });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 100 + 88 + 12, animated: true });
+    scrollToField(field(300, 330), true, { getBoundingClientRect: rect(338, 900) });
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 100 + 250 - 32, animated: true });
+  });
+
+  it('leaves a field and its list where they are when both are in view', () => {
+    scrollToField(field(100, 130), true, { getBoundingClientRect: rect(138, 330) });
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('does nothing for a field nothing scrolls', () => {
     scrollToField({ getBoundingClientRect: rect(400, 450), parentElement: null }, true);
     expect(scrollTo).not.toHaveBeenCalled();

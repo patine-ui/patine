@@ -25,17 +25,21 @@ const FIELD_ROOM = { above: 32, below: 56 } as const;
 /** The box a TextField draws around its input. */
 const FIELD_FRAME = 12;
 
-/** Scrolls whatever holds `field` until it's in view, its top first when it's taller than the view. Nothing when it's in view already. */
-export const scrollToField = (field: FieldNode, animated: boolean) => {
+/**
+ * Scrolls whatever holds `field` until it's in view, its top first when it's taller than the view. Nothing when it's in view
+ * already. With `panel`, a list open under the field, the two are brought in together.
+ */
+export const scrollToField = (field: FieldNode, animated: boolean, panel?: FieldNode | null) => {
   let scroller = field.parentElement;
   while (scroller && !scroller.scrollTo) scroller = scroller.parentElement;
   const box = scroller?.getBoundingClientRect?.();
   const at = field.getBoundingClientRect?.();
   if (!box || !at) return;
   const above = at.top - box.top;
-  const below = at.bottom - box.bottom;
-  if (above >= FIELD_FRAME && below <= -FIELD_ROOM.below) return;
-  const by = above < FIELD_FRAME ? above - FIELD_ROOM.above : Math.min(below + FIELD_ROOM.below, Math.max(0, above - FIELD_ROOM.above));
+  const end = panel?.getBoundingClientRect?.().bottom;
+  const under = end === undefined ? at.bottom - box.bottom + FIELD_ROOM.below : end - box.bottom + FIELD_FRAME;
+  if (above >= FIELD_FRAME && under <= 0) return;
+  const by = above < FIELD_FRAME ? above - FIELD_ROOM.above : Math.min(under, Math.max(0, above - FIELD_ROOM.above));
   if (!by) return;
   scroller?.scrollTo?.({ y: Math.max(0, (scroller.scrollTop ?? 0) + by), animated });
 };

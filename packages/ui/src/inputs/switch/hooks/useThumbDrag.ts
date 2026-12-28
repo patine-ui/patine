@@ -5,6 +5,7 @@ import { type SharedValue, useSharedValue } from 'react-native-reanimated';
 
 import type { SpringShape } from '@/core/animation/animation.types';
 import { holdAt, onJS, settle, springTo } from '@/core/animation/feel.utils';
+import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useDragClick } from '@/core/animation/hooks/useDragClick';
 import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import type { GlideDrag } from '@/core/animation/hooks/useGlideDrag';
@@ -32,19 +33,22 @@ export const useThumbDrag = ({ progress, checked, enabled, travel, spring, onChe
   const from = useSharedValue(0);
   const side = useSharedValue(0);
   const click = useDragClick(node, enabled);
-  const latest = useRef({ checked, onCheckedChange });
-  latest.current = { checked, onCheckedChange };
+  const latest = useRef(checked);
+  latest.current = checked;
+  const calls = useCalls({
+    hold: () => click.hold(),
+    crossed: (now: number) => giveTick(now),
+    landed: (on: boolean) => {
+      click.release();
+      if (on === checked) return;
+      giveFeedback(on ? 'on' : 'off');
+      onCheckedChange(on);
+      // An app that refuses the change gets its thumb back.
+      requestAnimationFrame(() => springTo(progress, latest.current ? 1 : 0, spring));
+    },
+  });
 
   const drag = useMemo(() => {
-    const crossed = (now: number) => giveTick(now);
-    const landed = (on: boolean) => {
-      click.release();
-      if (on === latest.current.checked) return;
-      giveFeedback(on ? 'on' : 'off');
-      latest.current.onCheckedChange(on);
-      // An app that refuses the change gets its thumb back.
-      requestAnimationFrame(() => springTo(progress, latest.current.checked ? 1 : 0, spring));
-    };
     return {
       onGrab: () => {
         'worklet';
@@ -53,7 +57,7 @@ export const useThumbDrag = ({ progress, checked, enabled, travel, spring, onChe
       onLift: () => {
         'worklet';
         from.set(holdAt(progress));
-        onJS(click.hold)();
+        onJS(calls.hold)();
       },
       onMove: (distance: number) => {
         'worklet';
@@ -61,17 +65,17 @@ export const useThumbDrag = ({ progress, checked, enabled, travel, spring, onChe
         const now = Math.round(progress.get());
         if (now === side.get()) return;
         side.set(now);
-        onJS(crossed)(now);
+        onJS(calls.crossed)(now);
       },
       onRelease: (_: number, speed: number, moved: boolean) => {
         'worklet';
         if (!moved) return;
         const on = landsOn(progress.get(), speed / travel, FLICK_MS);
         settle(progress, on ? 1 : 0, spring, { velocity: speed / travel, still });
-        onJS(landed)(on);
+        onJS(calls.landed)(on);
       },
     };
-  }, [progress, side, from, travel, spring, still, click, giveFeedback, giveTick]);
+  }, [progress, side, from, travel, spring, still, calls]);
 
   return {
     node,

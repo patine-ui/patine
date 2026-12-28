@@ -17,6 +17,7 @@ import type { Flip, FlipOptions, FlipPart } from '@/core/animation/flip.types';
 import { FLIP_SPEED, flickMs, halfOf, landedOn, lowerFace, RIFFLE, restingFace, riffleFrom, thumbedTo } from '@/core/animation/flip.utils';
 import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
+import { useCalls } from './useCalls';
 import { useDragGesture } from './useDragGesture';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -43,8 +44,6 @@ export const useFlip = ({ count, index, travel = 56, scrub = true, most = 6, onL
   const asked = useSharedValue(index);
   const byHand = useSharedValue(false);
   const faces = useSharedValue(count);
-  const latest = useRef({ onLand, onLetGo, onTap });
-  latest.current = { onLand, onLetGo, onTap };
 
   const fall = useCallback(
     (to: number) => {
@@ -89,21 +88,24 @@ export const useFlip = ({ count, index, travel = 56, scrub = true, most = 6, onL
   );
   useEffect(() => onUI(fit)(count, index), [fit, count, index]);
 
-  const landed = useCallback((face: number, hand: boolean) => latest.current.onLand?.(face, hand ? 'hand' : 'self'), []);
+  const calls = useCalls({
+    lower: setLower,
+    land: (face: number, hand: boolean) => onLand?.(face, hand ? 'hand' : 'self'),
+    letGo: (to: number) => onLetGo?.(to),
+    tap: () => onTap?.(),
+  });
   useAnimatedReaction(
     () => at.get(),
     (now, before) => {
       const low = lowerFace(now);
-      if (before === null || lowerFace(before) !== low) onJS(setLower)(low);
+      if (before === null || lowerFace(before) !== low) onJS(calls.lower)(low);
       const face = before === null ? null : landedOn(before, now);
-      if (face !== null && face >= 0 && face < faces.get()) onJS(landed)(face, byHand.get());
+      if (face !== null && face >= 0 && face < faces.get()) onJS(calls.land)(face, byHand.get());
     },
-    webDeps([at, faces, byHand, landed])
+    webDeps([at, faces, byHand, calls])
   );
 
   const drag = useMemo(() => {
-    const tapped = () => latest.current.onTap?.();
-    const letGo = (to: number) => latest.current.onLetGo?.(to);
     return {
       onGrab: () => {
         'worklet';
@@ -119,7 +121,7 @@ export const useFlip = ({ count, index, travel = 56, scrub = true, most = 6, onL
       },
       onTap: () => {
         'worklet';
-        onJS(tapped)();
+        onJS(calls.tap)();
       },
       onRelease: (_: number, speed: number, moved: boolean) => {
         'worklet';
@@ -131,14 +133,14 @@ export const useFlip = ({ count, index, travel = 56, scrub = true, most = 6, onL
         const now = at.get();
         const to = still ? now : restingFace({ at: now, speed, travel, last: Math.max(0, faces.get() - 1), most });
         heading.set(to);
-        onJS(letGo)(to);
+        onJS(calls.letGo)(to);
         if (now === to) return;
         if (Math.abs(speed) * 1000 > FLIP_SPEED.riffle)
           at.set(withTiming(to, { duration: flickMs(to - now, speed, travel), easing: Easing.out(Easing.quad) }));
         else settle(at, to, SIGNATURE_SPRINGS.snap, { velocity: speed / travel, clamp: true });
       },
     };
-  }, [at, held, from, heading, byHand, faces, fall, travel, most, still]);
+  }, [at, held, from, heading, byHand, faces, fall, travel, most, still, calls]);
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(node.current) : undefined), []);
   const gesture = useDragGesture({ axis: 'y', enabled: scrub, slop: SLOP, scaleOf, ...drag });
 

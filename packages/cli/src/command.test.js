@@ -6,7 +6,7 @@ const { name } = require('../package.json');
 
 const ROOT = path.join(__dirname, '../../..');
 /** A command from when the package was to be called `patine`, a name npm refuses. */
-const OLD = /npx (?:-y |--yes )?patine(?![\w@/.-])|(?<![\w/-])patine (?:login|add|list)\b/;
+const OLD = /npx (?:-y |--yes )?patine(?![\w@/.-])|(?<![\w/-])patine (?:login|logout|add|list)\b/;
 
 it('is called by the package npm has, everywhere the repo names it', () => {
   expect(name).toBe('@patine-ui/cli');

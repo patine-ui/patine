@@ -47,7 +47,7 @@ export const Combobox = <T,>(props: ComboboxProps<T>) => {
           submitBehavior="submit"
           styles={slots}
         />
-        <InlinePanel visible={open} theme={theme}>
+        <InlinePanel visible={open} typing theme={theme}>
           <ComboboxList
             id={listId}
             label={rest['aria-label'] ?? (typeof label === 'string' ? label : undefined)}

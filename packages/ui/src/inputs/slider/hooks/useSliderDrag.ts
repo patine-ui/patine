@@ -4,6 +4,7 @@ import type { HostInstance } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { holdAt, onJS, settle, springTo } from '@/core/animation/feel.utils';
+import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
@@ -36,8 +37,18 @@ export const useSliderDrag = ({ fractions, width, inset, rtl, disabled, theme, o
   const node = useRef<HostInstance>(null);
   const busy = useRef(false);
   const [released, release] = useReducer((n: number) => n + 1, 0);
-  const latest = useRef({ onGrab, onDrag, onEnd });
-  latest.current = { onGrab, onDrag, onEnd };
+  const calls = useCalls({
+    grabbed: (thumb: number) => {
+      busy.current = true;
+      onGrab(thumb);
+    },
+    dragged: (fraction: number) => onDrag(fraction),
+    ended: () => {
+      busy.current = false;
+      onEnd();
+      release();
+    },
+  });
 
   // Runs after each release as well, so an app that refuses a value gets its thumb back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `released` only says that a finger let go
@@ -48,22 +59,12 @@ export const useSliderDrag = ({ fractions, width, inset, rtl, disabled, theme, o
   }, [start, end, released, first, second, snap]);
 
   const drag = useMemo(() => {
-    const grabbed = (thumb: number) => {
-      busy.current = true;
-      latest.current.onGrab(thumb);
-    };
-    const dragged = (fraction: number) => latest.current.onDrag(fraction);
-    const ended = () => {
-      busy.current = false;
-      latest.current.onEnd();
-      release();
-    };
     const moveTo = (fraction: number) => {
       'worklet';
       const thumb = picked.get();
       const to = clamp(fraction, thumb === 1 ? first.get() : 0, thumb === 0 && ranged ? second.get() : 1);
       (thumb === 1 ? second : first).set(to);
-      onJS(dragged)(to);
+      onJS(calls.dragged)(to);
     };
     return {
       onGrab: (at: number) => {
@@ -77,7 +78,7 @@ export const useSliderDrag = ({ fractions, width, inset, rtl, disabled, theme, o
         pressed.set(onThumb ? place : finger);
         from.set(onThumb ? place : finger);
         settle(thumb === 1 ? secondHeld : firstHeld, 1, snap, { still });
-        onJS(grabbed)(thumb);
+        onJS(calls.grabbed)(thumb);
       },
       onMove: (distance: number) => {
         'worklet';
@@ -87,16 +88,16 @@ export const useSliderDrag = ({ fractions, width, inset, rtl, disabled, theme, o
       onTap: () => {
         'worklet';
         const place = (picked.get() === 1 ? second : first).get();
-        if (pressed.get() !== place) onJS(dragged)(pressed.get());
+        if (pressed.get() !== place) onJS(calls.dragged)(pressed.get());
       },
       onRelease: () => {
         'worklet';
         settle(firstHeld, 0, snap, { still });
         settle(secondHeld, 0, snap, { still });
-        onJS(ended)();
+        onJS(calls.ended)();
       },
     };
-  }, [first, firstHeld, from, inset, picked, pressed, ranged, rtl, second, secondHeld, snap, span, still, width]);
+  }, [calls, first, firstHeld, from, inset, picked, pressed, ranged, rtl, second, secondHeld, snap, span, still, width]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(node.current) : undefined), []);
   const gesture = useDragGesture({
