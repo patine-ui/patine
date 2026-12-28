@@ -75,7 +75,7 @@ module.exports = (api) => {
 ## What is inside
 
 - **Pickers**: calendar, date, time, duration, wheel, color, country, emoji
-- **Inputs**: fields, select, combobox, slider, switch, OTP, rating, signature
+- **Inputs**: fields, select, combobox, slider, switch, OTP, a whole sign in, rating, signature
 - **Overlays**: bottom sheet, dialog, menu, popover, tooltip
 - **Data and lists**: table, sortable and swipeable lists, carousel, stat, odometer
 - **Around them**: navigation, feedback, chat, layout and text

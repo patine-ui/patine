@@ -83,6 +83,7 @@ import { CollapsibleDemo } from './components/CollapsibleDemo';
 import { DropdownMenuTrigger } from './components/DropdownMenuTrigger';
 import { ImageViewerDemo } from './components/ImageViewerDemo';
 import { PopoverDemo } from './components/PopoverDemo';
+import { SignInCenteredDemo } from './components/SignInCenteredDemo';
 import { SortableDemo } from './components/SortableDemo';
 import { SwipeableDemo } from './components/SwipeableDemo';
 import { ToastDemo } from './components/ToastDemo';
@@ -1014,9 +1015,29 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'length', options: [6, 4, 8], default: 6 },
       { prop: 'inputMode', options: ['numeric', 'text'], default: 'numeric' },
+      { prop: 'variant', options: ['boxes', 'bare'], default: 'boxes' },
       { prop: 'secureTextEntry', options: [false, true] },
       { prop: 'error', options: ['none', 'That code didn’t match'], unset: 'none' },
       { prop: 'disabled', options: [false, true] },
+    ],
+  },
+  signInCentered: {
+    wide: true,
+    platforms: false,
+    name: 'SignInCentered',
+    component: SignInCenteredDemo,
+    code: 'title="Sign in to Kite" onEmail={sendCode} onCode={checkCode} onProvider={signInWith} onSignedIn={openApp}',
+    controls: [
+      { prop: 'codeLength', options: [6, 4, 8], default: 6 },
+      {
+        prop: 'providers',
+        options: ['all', 'apple', 'passkey'],
+        unset: 'all',
+        values: {
+          apple: { live: ['apple', 'google'], code: "['apple', 'google']" },
+          passkey: { live: ['passkey'], code: "['passkey']" },
+        },
+      },
     ],
   },
   colorPickerField: {

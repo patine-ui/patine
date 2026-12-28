@@ -1,3 +1,9 @@
+import type { ReactNode } from 'react';
+import type { StyleProp, ViewStyle } from 'react-native';
+
+import type { SlotStyles, ThemableProps } from '@/core/core.types';
+import type { SignInLabels } from '@/core/theme/labels.types';
+
 export type SignInProvider = 'apple' | 'google' | 'passkey';
 
 export interface SignInPerson {
@@ -104,4 +110,41 @@ export interface SignInState extends Omit<SignInCodeState, 'ask' | 'begin' | 'fa
   enter: (provider: SignInProvider) => void;
   /** Back to the email, which is kept */
   back: () => void;
+}
+
+/** What the box holds, and how the line round it goes */
+export type SignInMoment = 'email' | 'code' | 'locked' | 'in';
+
+/** What is said over the box. */
+export interface SignInHead {
+  title: string;
+  line: string;
+  /** The line says what went wrong, under a title that stays */
+  warns?: boolean;
+}
+
+export type SignInSlot = 'title' | 'line' | 'box';
+
+export interface SignInCenteredProps
+  extends ThemableProps,
+    Pick<SignInOptions, 'onEmail' | 'onCode' | 'onProvider' | 'defaultEmail' | 'codeLength' | 'resendAfter'> {
+  /** They are in, and the line has closed round their face: open your app */
+  onSignedIn?: (person?: SignInPerson) => void;
+  /** The ways in besides the email, in order, once there is an `onProvider`. Default: Apple, Google and a passkey */
+  providers?: readonly SignInProvider[];
+  /** Your logo, at the top */
+  brand?: ReactNode;
+  /** The words of the first step: 'Sign in to Kite'. Default: 'Sign in' */
+  title?: string;
+  /** Under the title of the first step. Default: 'Your email first, then a code.' */
+  description?: string;
+  /** At the foot of the first step: the way to a new account, your terms */
+  footer?: ReactNode;
+  /** Any of its words; the rest are the provider's `labels.signIn` */
+  labels?: Partial<SignInLabels>;
+  /** The page. It fills what it stands in */
+  style?: StyleProp<ViewStyle>;
+  /** Per-part style overrides */
+  styles?: SlotStyles<SignInSlot>;
+  testID?: string;
 }
