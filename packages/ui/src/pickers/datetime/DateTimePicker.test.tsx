@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { toDateKey } from '@/core';
@@ -26,6 +28,13 @@ describe('DateTimePicker', () => {
       await render(<DateTimePicker display="wheel" value={at(27, 9, 5)} {...range} locale="en-US" format="24h" loop={false} testID="dt" />);
       expect(screen.getByTestId('dt-day').props['aria-valuetext']).toBe('Tue, Oct 27');
       expect(screen.getByTestId('dt-hour').props['aria-valuetext']).toBe('09');
+    });
+
+    it('gives the day most of the room, so a long language reads whole on a narrow phone', async () => {
+      await render(<DateTimePicker display="wheel" value={at(27, 9, 5)} {...range} locale="pt-BR" testID="dt" />);
+      const flexOf = (column: string) => StyleSheet.flatten(screen.getByTestId(`dt-${column}`).props.style).flex;
+      expect(flexOf('day')).toBeGreaterThan(4 * flexOf('hour'));
+      expect(screen.getByTestId('dt-day').props['aria-valuetext']).toBe('ter., 27 de out.');
     });
 
     it('changes the day and keeps the time', async () => {

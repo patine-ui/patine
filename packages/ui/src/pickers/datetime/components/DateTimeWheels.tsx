@@ -2,11 +2,13 @@ import { useCallback, useMemo } from 'react';
 
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { startOfDay } from '@/core/utils/date.utils';
-import { DAY_COLUMN_FLEX } from '@/pickers/datetime/datetime.constants';
+import { DAY_COLUMN_FLEX, PERIOD_COLUMN_FLEX } from '@/pickers/datetime/datetime.constants';
 import type { DateTimeViewProps } from '@/pickers/datetime/datetime.types';
 import { formatDayLabel, getDayItems, getDayTimeBounds, getDayWheelBounds, withDay } from '@/pickers/datetime/datetime.utils';
 import { useTimeColumns } from '@/pickers/time/hooks/useTimeColumns';
+import { TIME_COLUMN } from '@/pickers/time/time.constants';
 import { MultiWheelPicker } from '@/pickers/wheel';
+import { styles as wheelStyles } from '@/pickers/wheel/wheel.styles';
 
 /** One day wheel next to the time wheels, under a single selection band. */
 export const DateTimeWheels = ({
@@ -24,7 +26,7 @@ export const DateTimeWheels = ({
   visibleItems,
   variant,
   style,
-  styles,
+  styles: slots,
   theme,
   testID,
   ...timeOptions
@@ -56,11 +58,33 @@ export const DateTimeWheels = ({
     };
   }, [date, dayName, days, maxDate, minDate, onValueChange, onValueChanging, testID]);
 
+  const columns = useMemo(
+    () => [
+      dayColumn,
+      ...time.columns.map((column) =>
+        column.key === TIME_COLUMN.period
+          ? {
+              ...column,
+              flex: PERIOD_COLUMN_FLEX,
+            }
+          : { ...column, style: wheelStyles.digits }
+      ),
+    ],
+    [dayColumn, time.columns]
+  );
   const separator = useCallback((leftIndex: number) => (leftIndex === 0 ? null : time.separator(leftIndex - 1)), [time.separator]);
+
+  const styles = useMemo(
+    () => ({
+      ...slots,
+      item: [wheelStyles.tight, slots?.item],
+    }),
+    [slots]
+  );
 
   return (
     <MultiWheelPicker
-      columns={[dayColumn, ...time.columns]}
+      columns={columns}
       separator={separator}
       itemHeight={itemHeight}
       visibleItems={visibleItems}
