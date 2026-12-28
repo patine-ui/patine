@@ -1,13 +1,17 @@
 <h1>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://patine.dev/img/wordmark-lime-dark.svg">
-    <img src="https://patine.dev/img/wordmark-lime.svg" alt="Patine" height="44">
-  </picture>
+  <a href="https://patine.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://patine.dev/img/wordmark-lime-dark.svg">
+      <img src="https://patine.dev/img/wordmark-lime.svg" alt="Patine" height="44">
+    </picture>
+  </a>
 </h1>
 
-[![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](LICENSE) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/patine-ui/patine/badge)](https://scorecard.dev/viewer/?uri=github.com/patine-ui/patine)
+[![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](https://github.com/patine-ui/patine/blob/master/LICENSE) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/patine-ui/patine/badge)](https://scorecard.dev/viewer/?uri=github.com/patine-ui/patine)
 
 React Native components that move under your finger, on iOS, Android and the web from one codebase. 73 of them, MIT, with no native code of their own.
+
+[patine.dev](https://patine.dev) · [Components](https://patine.dev/components) · [Signature](https://patine.dev/signature) · [Apps](https://patine.dev/apps) · [Docs](https://patine.dev/docs/intro) · [Early access](https://patine.dev/waitlist)
 
 <p align="center">
   <a href="https://patine.dev/components/calendar"><img src="https://raw.githubusercontent.com/patine-ui/patine/master/.github/readme/calendar.webp" width="24%" alt="Calendar: a range of days is picked and the month slides"></a>
@@ -76,7 +80,7 @@ module.exports = (api) => {
 - **Data and lists**: table, sortable and swipeable lists, carousel, stat, odometer
 - **Around them**: navigation, feedback, chat, layout and text
 
-The [full list](COMPONENTS.md), and each one live on [patine.dev/components](https://patine.dev/components). Also free: [`@patine-ui/icons`](packages/icons) (227 icons), [`@patine-ui/mcp`](packages/mcp) for coding agents, and four signature pieces on the site (Passcode, Ticket, Liquid Tabs, Pull to Refresh).
+The [full list](https://github.com/patine-ui/patine/blob/master/COMPONENTS.md), and each one live on [patine.dev/components](https://patine.dev/components). Also free: [`@patine-ui/icons`](https://github.com/patine-ui/patine/tree/master/packages/icons) (227 icons), [`@patine-ui/mcp`](https://github.com/patine-ui/patine/tree/master/packages/mcp) for coding agents, and four signature pieces on the site (Passcode, Ticket, Liquid Tabs, Pull to Refresh).
 
 ## For coding agents
 
@@ -88,9 +92,9 @@ npx -y @patine-ui/mcp check src                  # finds props and imports that 
 
 ## Links
 
-[Documentation](https://patine.dev/docs/intro) · [Quick start](https://patine.dev/docs/getting-started/quick-start) · [Components](https://patine.dev/components) · [API reference](https://patine.dev/docs/api/reference) · [Changelog](https://patine.dev/changelog) · [llms.txt](https://patine.dev/llms.txt)
+[Quick start](https://patine.dev/docs/getting-started/quick-start) · [API reference](https://patine.dev/docs/api/reference) · [Changelog](https://patine.dev/changelog) · [llms.txt](https://patine.dev/llms.txt)
 
-[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Roadmap](ROADMAP.md) · support@patine.dev
+[Contributing](https://github.com/patine-ui/patine/blob/master/CONTRIBUTING.md) · [Security](https://github.com/patine-ui/patine/blob/master/SECURITY.md) · [Roadmap](https://github.com/patine-ui/patine/blob/master/ROADMAP.md) · support@patine.dev
 
 [Patine Pro](https://patine.dev/pricing), paid, adds signature pieces, blocks and whole apps.
 
