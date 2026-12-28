@@ -1,0 +1,106 @@
+import { useMemo } from 'react';
+
+import { Gesture } from 'react-native-gesture-handler';
+import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+
+import type { Crop, CropOptions, CropView } from '@/core/animation/crop.types';
+import { clampView, shownSize, stretchView, zoomAt } from '@/core/animation/crop.utils';
+import { holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
+import { useCalls } from '@/core/animation/hooks/useCalls';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
+
+/** A picture moved and zoomed under a crop window by drag and pinch, on the UI thread, with weight at the edges. */
+export const useCrop = ({ image, side, middle, spring, onRest }: CropOptions): Crop => {
+  const zoom = useSharedValue(1);
+  const x = useSharedValue(0);
+  const y = useSharedValue(0);
+  /** Where the fingers have asked for, past the ends too. */
+  const asked = useSharedValue<CropView>({ zoom: 1, x: 0, y: 0 });
+  const holding = useSharedValue(0);
+  const { width, height } = image;
+  const still = useReducedMotion();
+  const calls = useCalls({ onRest });
+
+  const style = useAnimatedStyle(
+    () => {
+      const shown = shownSize({ width, height }, side, zoom.get());
+      return {
+        width: shown.width,
+        height: shown.height,
+        left: (side - shown.width) / 2,
+        top: (side - shown.height) / 2,
+        transform: [{ translateX: x.get() }, { translateY: y.get() }],
+      };
+    },
+    webDeps([width, height, side, zoom, x, y])
+  ) as unknown as Crop['style'];
+
+  const hands = useMemo(() => {
+    const size = { width, height };
+    const show = (view: CropView) => {
+      'worklet';
+      zoom.set(view.zoom);
+      x.set(view.x);
+      y.set(view.y);
+    };
+    const move = (view: CropView) => {
+      'worklet';
+      const to = clampView(size, side, view);
+      settle(zoom, to.zoom, spring, { still });
+      settle(x, to.x, spring, { still });
+      settle(y, to.y, spring, { still });
+      asked.set(to);
+      return to;
+    };
+    const grab = () => {
+      'worklet';
+      // Where it is drawn, not where it's going: caught on its way, it stays under the finger.
+      if (holding.get() === 0) asked.set({ zoom: holdAt(zoom), x: holdAt(x), y: holdAt(y) });
+      holding.set(holding.get() + 1);
+    };
+    const drag = (view: CropView) => {
+      'worklet';
+      asked.set(view);
+      show(stretchView(size, side, view));
+    };
+    const letGo = () => {
+      'worklet';
+      holding.set(holding.get() - 1);
+      if (holding.get() === 0) onJS(calls.onRest)(move(asked.get()));
+    };
+    const pan = Gesture.Pan()
+      .averageTouches(true)
+      .onStart(grab)
+      .onChange((e) => {
+        'worklet';
+        const now = asked.get();
+        drag({ zoom: now.zoom, x: now.x + e.changeX, y: now.y + e.changeY });
+      })
+      .onEnd(letGo);
+    const pinch = Gesture.Pinch()
+      .onStart(grab)
+      .onChange((e) => {
+        'worklet';
+        const now = asked.get();
+        drag(zoomAt(now, now.zoom * e.scaleChange, e.focalX - middle, e.focalY - middle));
+      })
+      .onEnd(letGo);
+    return {
+      gesture: Gesture.Simultaneous(pan, pinch),
+      zoomTo: (next: number) => {
+        const view = clampView(size, side, zoomAt(asked.get(), next, 0, 0));
+        asked.set(view);
+        show(view);
+      },
+      nudge: (dx: number, dy: number) => {
+        const now = asked.get();
+        calls.onRest(move({ zoom: now.zoom, x: now.x + dx, y: now.y + dy }));
+      },
+    };
+  }, [width, height, side, middle, spring, still, calls, zoom, x, y, asked, holding]);
+
+  return {
+    ...hands,
+    style,
+  };
+};

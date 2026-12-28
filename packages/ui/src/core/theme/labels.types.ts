@@ -57,6 +57,31 @@ export interface TagInputLabels {
   suggestions: string;
 }
 
+export interface PhotoFieldLabels {
+  field: string;
+  add: string;
+  change: string;
+  remove: string;
+  cancel: string;
+  use: string;
+  retry: string;
+  drop: string;
+  crop: string;
+  hint: string;
+  zoom: string;
+  zoomIn: string;
+  zoomOut: string;
+  moveUp: string;
+  moveDown: string;
+  moveLeft: string;
+  moveRight: string;
+  uploading: (percent: number | undefined) => string;
+  stopped: string;
+  done: string;
+  removed: string;
+  unreadable: string;
+}
+
 export interface SignatureLabels {
   /** Shown on the empty pad. Default: 'Sign here' */
   placeholder: string;
@@ -468,6 +493,7 @@ export interface Labels {
   buttonStatus: ButtonStatusLabels;
   tagInput: TagInputLabels;
   signature: SignatureLabels;
+  photoField: PhotoFieldLabels;
   composer: ChatComposerLabels;
   toolCall: ToolCallLabels;
   /** What a screen reader calls an ActionSheet with no title or message. Default: 'Actions' */

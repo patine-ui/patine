@@ -183,6 +183,10 @@
       "types": "./lib/navigation/pagination/index.d.ts",
       "default": "./lib/navigation/pagination/index.js"
     },
+    "./photofield": {
+      "types": "./lib/inputs/photofield/index.d.ts",
+      "default": "./lib/inputs/photofield/index.js"
+    },
     "./pill": {
       "types": "./lib/display/pill/index.d.ts",
       "default": "./lib/display/pill/index.js"

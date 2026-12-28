@@ -718,6 +718,17 @@
     "PaginationSlot",
     "getPageItems"
   ],
+  "photofield": [
+    "CroppedPhoto",
+    "PhotoCrop",
+    "PhotoField",
+    "PhotoFieldLabels",
+    "PhotoFieldProps",
+    "PhotoFieldSlot",
+    "PhotoShape",
+    "PhotoSource",
+    "PhotoUploadControls"
+  ],
   "pill": [
     "PILL_VARIANT",
     "Pill",
