@@ -4,6 +4,7 @@ import { StyleSheet, TextInput } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PatineProvider } from '@/core/theme/ThemeProvider';
+import { UNSEEN_INK } from '@/core/theme/theme.constants';
 import { InputOTP } from './InputOTP';
 import type { InputOTPHandle } from './otp.types';
 
@@ -69,7 +70,8 @@ describe('InputOTP', () => {
     await render(<InputOTP />);
     const { opacity, color } = StyleSheet.flatten(input().props.style);
     expect(opacity).toBeGreaterThanOrEqual(0.01);
-    expect(color).toBe('transparent');
+    // Not a wholly clear color either: Android would draw the words in its own.
+    expect(color).toBe(UNSEEN_INK);
     expect(input().props.caretHidden).toBe(true);
   });
 

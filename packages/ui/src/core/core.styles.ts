@@ -2,6 +2,7 @@ import { Platform, StyleSheet, type ViewStyle } from 'react-native';
 
 import { DISABLED_OPACITY, FOCUS_RING } from '@/core/a11y/a11y.constants';
 import { IS_WEB } from '@/core/core.constants';
+import { UNSEEN_INK } from '@/core/theme/theme.constants';
 import { createStyles } from '@/core/theme/theme.utils';
 
 /** What a button needs above and below it to rise and to draw its focus ring. */
@@ -35,9 +36,9 @@ export const cs = StyleSheet.create({
   grab: Platform.select({ web: { cursor: 'grab' } as object, default: {} }),
   /**
    * A field that is typed into while something else draws what it holds. Never opacity 0: iOS sends such a view no touches, and
-   * both phones leave it out of the screen reader. The words are transparent, and what is left hides the color of a filled-in code.
+   * both phones leave it out of the screen reader. Its words are clear, and what is left hides the color of a filled-in code.
    */
-  unseenField: { color: 'transparent', opacity: 0.02 },
+  unseenField: { color: UNSEEN_INK, opacity: 0.02 },
   disabled: { opacity: DISABLED_OPACITY },
   /** The focus ring drawn inside the control, for controls in a container that clips. */
   insetRing: { outlineOffset: -FOCUS_RING.width },

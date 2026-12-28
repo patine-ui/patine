@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { render, screen } from '@testing-library/react-native';
 
-import { lightTheme } from '@/core/theme/theme.constants';
+import { lightTheme, UNSEEN_INK } from '@/core/theme/theme.constants';
 import { WheelTypingInput } from './components/WheelTypingInput';
 
 describe('WheelTypingInput', () => {
@@ -22,6 +22,7 @@ describe('WheelTypingInput', () => {
     );
     const { opacity, color } = StyleSheet.flatten(screen.getByLabelText('Hour').props.style);
     expect(opacity).toBeGreaterThanOrEqual(0.01);
-    expect(color).toBe('transparent');
+    // Not a wholly clear color either: Android would draw the words in its own.
+    expect(color).toBe(UNSEEN_INK);
   });
 });
