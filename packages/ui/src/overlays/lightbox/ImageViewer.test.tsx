@@ -10,6 +10,8 @@ const IMAGES = [
   { src: { uri: 'https://example.com/2.jpg' }, alt: 'Forest' },
 ];
 const touch = (x: number, y: number) => ({
+  pageX: x,
+  pageY: y,
   locationX: x,
   locationY: y,
 });

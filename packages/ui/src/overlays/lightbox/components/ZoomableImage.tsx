@@ -20,7 +20,7 @@ export const ZoomableImage = ({ image, ...props }: ZoomableImageProps) => {
         tabIndex={-1}
         onPress={zoom.onPress}
         {...(zoom.zoomed ? GRAB_HAND : null)}
-        style={[styles.page, zoom.zoomed ? cs.grab : styles.zoomable]}
+        style={[styles.page, zoom.zoomed ? [cs.grab, styles.zoomed] : styles.zoomable]}
       >
         <FeelView style={[styles.image, held]}>
           <AnimatedImage
