@@ -49,6 +49,21 @@ describe('useSignInCode', () => {
     expect(result.current.code).toBe('');
   });
 
+  it('takes no other code while one is checked, though the field stays open for the keyboard', async () => {
+    const onCode = jest.fn(() => new Promise<undefined>(() => undefined));
+    const { result } = await use({ onCode });
+    await act(async () => {
+      result.current.changeCode('111111');
+      result.current.check('111111');
+    });
+    await act(async () => {
+      result.current.changeCode('222222');
+      result.current.check('222222');
+    });
+    expect(result.current.code).toBe('111111');
+    expect(onCode).toHaveBeenCalledTimes(1);
+  });
+
   it('stays locked until its time, whatever else is asked for, and then opens empty', async () => {
     const { result } = await use({ onCode: no({ refused: 'locked' }) });
     await act(async () => {

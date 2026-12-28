@@ -21,7 +21,9 @@ export const useSignInCode = (options: SignInCodeOptions): SignInCodeState => {
     if (problem.why === 'locked') setLockedUntil(until);
     app.current.onProblem?.(problem.why === 'locked' ? { ...problem, until } : problem);
   });
-  const { ask, forgive, problem } = asker;
+  const { ask, forgive, problem, busy } = asker;
+  // The field stays one while its code is checked, so that a phone's keyboard does: it only takes no other.
+  const checking = busy === 'code';
 
   useEffect(() => {
     // Offline the code is kept: it may well be the right one.
@@ -48,18 +50,20 @@ export const useSignInCode = (options: SignInCodeOptions): SignInCodeState => {
     ...asker,
     code,
     codeLength,
-    progress: asker.busy === 'code' ? 1 : code.length / codeLength,
+    progress: checking ? 1 : code.length / codeLength,
     resendAt,
     lockedUntil,
     changeCode: useCallback(
       (typed: string) => {
+        if (checking) return;
         setCode(typed);
         if (typed) forgive();
       },
-      [forgive]
+      [checking, forgive]
     ),
     check: useCallback(
-      (typed: string) =>
+      (typed: string) => {
+        if (checking) return;
         ask(
           'code',
           (signal) => app.current.onCode(typed, signal),
@@ -67,8 +71,9 @@ export const useSignInCode = (options: SignInCodeOptions): SignInCodeState => {
             setCode('');
             app.current.onIn?.(person);
           }
-        ),
-      [ask]
+        );
+      },
+      [ask, checking]
     ),
     resend: useCallback(() => {
       setCode('');
