@@ -346,6 +346,8 @@ export interface AnchorRect {
 
 export interface InlinePanelProps {
   visible: boolean;
+  /** It's a list under a field being typed in, so the two stay in view together over the keyboard. */
+  typing?: boolean;
   children: React.ReactNode;
   theme: Theme;
 }

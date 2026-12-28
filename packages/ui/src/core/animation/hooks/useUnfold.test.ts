@@ -37,6 +37,22 @@ describe('useUnfold', () => {
     expect(result.current.mounted).toBe(false);
   });
 
+  it('says when it has opened all the way, and nothing as it shuts', async () => {
+    const onOpened = jest.fn();
+    const { result, rerender } = await renderHook((props: { open: boolean }) => useUnfold(props.open, SIGNATURE_SPRINGS.heavy, onOpened), {
+      initialProps: { open: false },
+    });
+    await rerender({ open: true });
+    await settle();
+    expect(onOpened).not.toHaveBeenCalled();
+    await act(() => result.current.onContentLayout(layout(80)));
+    await settle();
+    expect(onOpened).toHaveBeenCalledTimes(1);
+    await rerender({ open: false });
+    await settle();
+    expect(onOpened).toHaveBeenCalledTimes(1);
+  });
+
   it('stays when it’s opened again on its way shut', async () => {
     const { result, rerender } = await setup(true);
     await act(() => result.current.onContentLayout(layout(80)));

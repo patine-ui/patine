@@ -1,14 +1,16 @@
-import { useEffect } from 'react';
-import { Keyboard, TextInput } from 'react-native';
+import { type RefObject, useCallback, useEffect } from 'react';
+import { type HostInstance, Keyboard, TextInput } from 'react-native';
 
 import { isReducedMotion } from '@/core/animation/motion.utils';
-import { IS_WEB } from '@/core/core.constants';
+import { IS_WEB, PLATFORM, SYSTEM } from '@/core/core.constants';
 import { type FieldNode, scrollToField } from '@/core/utils/scroll.utils';
 
 /** Scrolls the focused field into view, with the line under it. Browsers do it themselves. */
-export const showFocusedField = () => {
+export const showFocusedField = () => showField();
+
+const showField = (panel?: FieldNode | null) => {
   const field = IS_WEB ? null : (TextInput.State.currentlyFocusedInput() as unknown as FieldNode | null);
-  if (field) scrollToField(field, !isReducedMotion());
+  if (field) scrollToField(field, !isReducedMotion(), panel);
 };
 
 /**
@@ -22,4 +24,22 @@ export const useFieldInView = (active: boolean) => {
     const sub = Keyboard.addListener('keyboardDidShow', showFocusedField);
     return () => sub.remove();
   }, [active]);
+};
+
+/**
+ * While `active`, brings `panel`, a list open under the focused field, into view with it: Android stops at the field, which leaves
+ * the list under the keyboard. Call what it returns once the panel is at its full height too, since until then the page may
+ * be too short to scroll that far. It subscribes as the panel opens, so it has the last word after a `useFieldInView` around it.
+ */
+export const usePanelInView = (active: boolean, panel: RefObject<HostInstance | null>) => {
+  const wanted = active && SYSTEM.os === PLATFORM.android;
+  const show = useCallback(() => {
+    if (wanted) showField(panel.current as unknown as FieldNode | null);
+  }, [wanted, panel]);
+  useEffect(() => {
+    if (!wanted) return;
+    const sub = Keyboard.addListener('keyboardDidShow', show);
+    return () => sub.remove();
+  }, [wanted, show]);
+  return show;
 };

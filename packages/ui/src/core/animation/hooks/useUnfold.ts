@@ -15,14 +15,17 @@ const CLIP = IS_WEB ? 'hidden' : 'scroll';
  * `useCollapse` on a spring: a section's height opens and shuts, and pressed again half way it turns around from where it is, at
  * the speed it has. What's inside mounts to open and unmounts once shut. Open and at rest it's as tall as what's in it, from the
  * first draw on, so content that grows isn't cut. Put `style` last on the clipping view and `onContentLayout` on the one in it.
+ * `onOpened` runs once it has opened all the way.
  */
-export const useUnfold = (open: boolean, spring: SpringShape) => {
+export const useUnfold = (open: boolean, spring: SpringShape, onOpened?: () => void) => {
   const at = useSharedValue(open ? 1 : 0);
   const tall = useSharedValue(0);
   const [mounted, setMounted] = useState(open);
   const [measured, setMeasured] = useState(false);
   const wanted = useRef(open);
   wanted.current = open;
+  const opened = useRef(onOpened);
+  opened.current = onOpened;
 
   useEffect(() => {
     if (open && !mounted) {
@@ -31,7 +34,7 @@ export const useUnfold = (open: boolean, spring: SpringShape) => {
     }
     if (!mounted) return;
     // It opens once there's a height to grow to, and either way after a paint, so a slow frame doesn't eat the start.
-    if (open) return measured ? afterPaint(() => springTo(at, 1, spring)) : undefined;
+    if (open) return measured ? afterPaint(() => springTo(at, 1, spring, { onEnd: () => opened.current?.() })) : undefined;
     return afterPaint(() =>
       springTo(at, 0, spring, {
         clamp: true,
