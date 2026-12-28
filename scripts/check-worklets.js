@@ -2,6 +2,8 @@
 // it closes the app. Fails too on a style that reads a shared value only inside a function of its component: Reanimated listens to what
 // the style itself names, so it would never move. And on a worklet's default (`grow = WORDS`) that names something from outside it: the
 // Worklets versions Expo SDK 58 and 59 install read the default before they unpack the closure, and the app closes. Write it in the body.
+// And on a component's own function handed to `scheduleOnRN`, `runOnJS` or `onJS` as it is: the UI thread never lets go of it, nor of all
+// the component drew. `useCalls` makes ones that let go. One made in an effect goes with its animation.
 // `node scripts/check-worklets.js <tsconfig>`
 const path = require('node:path');
 const ts = require('typescript');
@@ -15,6 +17,10 @@ const INLINE = /^(map|forEach|filter|reduce|some|every|find|findIndex|flatMap|so
 
 /** Hooks that run again when a shared value they name changes. */
 const LISTENS = /^(useAnimatedStyle|useDerivedValue|useAnimatedReaction|useAnimatedProps)$/;
+
+/** Hand a function to the UI thread, to be called back on the JS thread. */
+const HANDS_BACK = /^(scheduleOnRN|runOnJS|onJS)$/;
+const KEEPS_ITS_CALLS = /^(use[A-Z]|[A-Z])/;
 
 const isFunction = (node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node);
 
@@ -142,8 +148,35 @@ const check = (config) => {
     worklet.parameters.forEach(defaultOf);
   };
 
+  /** The function a name was made in, or takes it from its caller by. */
+  const homeOf = (made) => {
+    let at = made.parent;
+    while (at && !isFunction(at)) at = at.parent;
+    return at;
+  };
+
+  const handBack = (node) => {
+    const [given] = node.arguments;
+    if (!HANDS_BACK.test(node.expression.getText()) || !given) return;
+    const owner = ts.isPropertyAccessExpression(given) ? given.expression : given;
+    const made = ts.isIdentifier(owner) ? checker.getSymbolAtLocation(owner)?.valueDeclaration : undefined;
+    let named = made && homeOf(made)?.parent;
+    // `memo` and `forwardRef` stand between a component and its name.
+    while (named && ts.isCallExpression(named)) named = named.parent;
+    if (!named || !ts.isVariableDeclaration(named) || !KEEPS_ITS_CALLS.test(named.name.getText())) return;
+    let source = made;
+    while (ts.isBindingElement(source) || ts.isObjectBindingPattern(source)) source = source.parent;
+    const from = source.initializer?.getText() ?? '';
+    // One of an object's: only where the object is seen to be made, as a prop's may well come from `useCalls`.
+    if (from.startsWith('useCalls(') || (owner !== given && !/^(useMemo\(|\{)/.test(from))) return;
+    mark(node, `${given.getText()} is handed over as it is, without useCalls`);
+  };
+
   const visit = (node, worklet) => {
-    if (ts.isCallExpression(node)) listen(node);
+    if (ts.isCallExpression(node)) {
+      listen(node);
+      handBack(node);
+    }
     if (isFunction(node) && isWorklet(node)) defaults(node);
     const inside = !isFunction(node) || (worklet && isInline(node)) ? worklet : isWorklet(node) ? node : undefined;
     if (inside && ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
@@ -162,7 +195,7 @@ if (require.main === module) {
   const found = process.argv.slice(2).flatMap((config) => check(path.resolve(config)));
   if (found.length) {
     console.error(
-      `Called on the UI thread without a 'worklet' directive of its own, a style that never hears of a value it reads, or a default from outside its worklet:\n  ${found.join('\n  ')}`
+      `Called on the UI thread without a 'worklet' directive of its own, a style that never hears of a value it reads, a default from outside its worklet, or a function the UI thread would never let go of:\n  ${found.join('\n  ')}`
     );
     process.exit(1);
   }
