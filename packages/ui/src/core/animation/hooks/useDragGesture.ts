@@ -6,6 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { SOFT } from '@/core/animation/animation.constants';
 import type { DragGesture, DragGestureOptions } from '@/core/animation/animation.types';
 import { IS_WEB, REST_MS } from '@/core/core.constants';
+import { clamp } from '@/core/utils/track.utils';
 
 /** How much of each move's speed counts, so one jumpy event doesn't throw what's held. */
 const SPEED_BLEND = 0.5;
@@ -56,10 +57,15 @@ export const useDragGesture = ({
         'worklet';
         if (keyed.get()) return;
         moved.set(true);
-        // From where it was picked up, so nothing jumps by the slop.
-        from.set(across ? e.translationY : e.translationX);
+        const gone = across ? e.translationY : e.translationX;
+        // Less the slop, so nothing jumps by it, and no more than that: a flick is well past it by its first event. What was held first goes from where it was picked up.
+        const off = start === 'slop' || start === 'mouse' ? clamp(gone, -slop, slop) : gone;
+        from.set(off);
         movedAt.set(Date.now());
         onLift?.();
+        if (gone === off) return;
+        last.set((gone - off) * scale.get());
+        onMove(last.get());
       })
       .onUpdate((e) => {
         'worklet';

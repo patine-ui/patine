@@ -94,7 +94,7 @@ describe('useSheetResize', () => {
       onStart({ translationY: -10 });
       onUpdate({ translationY: -200 });
     });
-    expect(await hook.translate()).toBe(-190);
+    expect(await hook.translate()).toBe(-194);
     await act(() => onUpdate({ translationY: -900 }));
     expect(await hook.translate()).toBe(-360);
   });

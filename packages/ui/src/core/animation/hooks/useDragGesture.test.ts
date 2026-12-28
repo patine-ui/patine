@@ -37,10 +37,19 @@ describe('useDragGesture', () => {
     await send('onStart', 5);
     expect(onLift).toHaveBeenCalledTimes(1);
     await send('onUpdate', 25, 10);
-    expect(onMove).toHaveBeenLastCalledWith(20);
+    expect(onMove).toHaveBeenLastCalledWith(21);
     await send('onFinalize', 25);
     // Half of a single move's 2 px/ms.
-    expect(onRelease).toHaveBeenCalledWith(20, 1, true, false);
+    expect(onRelease).toHaveBeenCalledWith(21, 1, true, false);
+  });
+
+  it('goes the whole way of a flick that is far past the slop when it starts', async () => {
+    const { onMove, onRelease, send } = await setup();
+    await send('onBegin', 0);
+    await send('onStart', -44);
+    expect(onMove).toHaveBeenLastCalledWith(-40);
+    await send('onFinalize', -44);
+    expect(onRelease.mock.calls[0]?.[0]).toBe(-40);
   });
 
   it('has no speed after a rest', async () => {
