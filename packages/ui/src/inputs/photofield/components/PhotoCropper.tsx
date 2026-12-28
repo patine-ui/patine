@@ -1,5 +1,5 @@
 import { Button } from '@/actions/button/Button';
-import { DragArea } from '@/core/animation/drag';
+import { DragArea, DragRoot } from '@/core/animation/drag';
 import { FeelImage, FeelView } from '@/core/animation/feel';
 import { cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
@@ -35,29 +35,31 @@ export const PhotoCropper = ({ source, shape, labels, styles: slots, onUse, onCa
         {labels.crop}
       </Text>
       <View style={styles.stageBox} onLayout={cropper.onLayout}>
-        <DragArea gesture={cropper.crop.gesture}>
-          <FeelView
-            ref={cropper.root}
-            collapsable={false}
-            accessible
-            focusable
-            tabIndex={0}
-            role="img"
-            aria-label={`${labels.crop}. ${labels.hint}`}
-            accessibilityActions={cropper.actions}
-            onAccessibilityAction={cropper.onAction}
-            onKeyDown={cropper.onKeyDown}
-            {...GRAB_SURFACE}
-            style={[styles.stage, paint.stage, squareOf(cropper.stage), GRAB_SURFACE.style, slots?.stage]}
-            testID={testID ? `${testID}-stage` : undefined}
-          >
-            <View style={frame.window} pointerEvents="none">
-              <FeelImage source={{ uri: source.uri }} accessibilityIgnoresInvertColors style={[styles.picture, cropper.crop.style]} />
-            </View>
-            <View style={[frame.around, paint.veil]} pointerEvents="none" />
-            <View style={[frame.window, frame.ring, paint.rim]} pointerEvents="none" />
-          </FeelView>
-        </DragArea>
+        <DragRoot style={squareOf(cropper.stage)}>
+          <DragArea gesture={cropper.crop.gesture}>
+            <FeelView
+              ref={cropper.root}
+              collapsable={false}
+              accessible
+              focusable
+              tabIndex={0}
+              role="img"
+              aria-label={`${labels.crop}. ${labels.hint}`}
+              accessibilityActions={cropper.actions}
+              onAccessibilityAction={cropper.onAction}
+              onKeyDown={cropper.onKeyDown}
+              {...GRAB_SURFACE}
+              style={[styles.stage, paint.stage, squareOf(cropper.stage), GRAB_SURFACE.style, slots?.stage]}
+              testID={testID ? `${testID}-stage` : undefined}
+            >
+              <View style={frame.window} pointerEvents="none">
+                <FeelImage source={{ uri: source.uri }} accessibilityIgnoresInvertColors style={[styles.picture, cropper.crop.style]} />
+              </View>
+              <View style={[frame.around, paint.veil]} pointerEvents="none" />
+              <View style={[frame.window, frame.ring, paint.rim]} pointerEvents="none" />
+            </FeelView>
+          </DragArea>
+        </DragRoot>
       </View>
       <View style={[styles.stageBox, cs.ltr]}>
         <Slider

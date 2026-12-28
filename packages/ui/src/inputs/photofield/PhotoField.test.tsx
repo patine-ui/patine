@@ -1,0 +1,75 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { PhotoField } from './PhotoField';
+import type { PhotoUploadControls } from './photofield.types';
+
+const source = { uri: 'file://me.jpg', width: 1000, height: 800 };
+const pick = async () => source;
+const press = (name: string) => act(async () => void fireEvent.press(screen.getByRole('button', { name })));
+
+describe('PhotoField', () => {
+  it('goes from choosing to done, and hands over the crop', async () => {
+    const onValueChange = jest.fn();
+    await render(<PhotoField onPick={pick} onValueChange={onValueChange} />);
+    await press('Add a photo');
+    await press('Use photo');
+    expect(onValueChange).toHaveBeenCalledWith(source.uri, { source, crop: { x: 100, y: 0, width: 800, height: 800 } });
+    await press('Remove');
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeTruthy();
+  });
+
+  it('shows the percent, stops, and tries again', async () => {
+    let controls: PhotoUploadControls | undefined;
+    let fail = () => {};
+    let succeed = (_address: string) => {};
+    const onUpload = jest.fn(
+      (_: unknown, next: PhotoUploadControls) =>
+        new Promise<string>((resolve, reject) => {
+          controls = next;
+          fail = () => reject(new Error('offline'));
+          succeed = resolve;
+        })
+    );
+    const onValueChange = jest.fn();
+    await render(<PhotoField onPick={pick} onUpload={onUpload} onValueChange={onValueChange} />);
+    await press('Add a photo');
+    await press('Use photo');
+    await act(async () => controls?.onProgress(0.78));
+    expect(screen.getByText('Uploading 78%')).toBeTruthy();
+    await act(async () => fail());
+    expect(screen.getByText('The upload stopped')).toBeTruthy();
+    await press('Try again');
+    await act(async () => succeed('https://cdn.example/me.jpg'));
+    expect(onValueChange).toHaveBeenCalledWith('https://cdn.example/me.jpg', expect.objectContaining({ source }));
+  });
+
+  it('aborts an upload that is cancelled and keeps what was there', async () => {
+    let signal: AbortSignal | undefined;
+    const onValueChange = jest.fn();
+    await render(
+      <PhotoField
+        onPick={pick}
+        onValueChange={onValueChange}
+        onUpload={(_, controls) => {
+          signal = controls.signal;
+          return new Promise<undefined>(() => {});
+        }}
+      />
+    );
+    await press('Add a photo');
+    await press('Use photo');
+    await press('Cancel');
+    expect(signal?.aborted).toBe(true);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Add a photo' })).toBeTruthy();
+  });
+
+  it('keeps a controlled value until the app changes it', async () => {
+    const onValueChange = jest.fn();
+    await render(<PhotoField value="https://cdn.example/a.jpg" onPick={pick} onValueChange={onValueChange} />);
+    await press('Remove');
+    expect(onValueChange).toHaveBeenCalledWith(null);
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+  });
+});
