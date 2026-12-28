@@ -6,6 +6,10 @@ export const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   centerOverlay: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
   row: { justifyContent: 'center' },
+  /** Rows of wheels that share a narrow phone */
+  tight: { paddingHorizontal: 4 },
+  /** Two digits and their padding, however many wheels there are */
+  digits: { minWidth: 32 },
   /** Beside the band, under a mouse */
   up: { transform: [{ scale: 1.1 }] },
   bandRing: { borderWidth: 2 },

@@ -1,4 +1,5 @@
 import { memo, useMemo, useSyncExternalStore } from 'react';
+import { PixelRatio } from 'react-native';
 
 import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
 import { cs } from '@/core/core.styles';
@@ -9,7 +10,7 @@ import { AnimatedView, Pressable } from '@/core/primitives/View';
 import { PERSPECTIVE } from '@/pickers/wheel/wheel.constants';
 import { styles, themed } from '@/pickers/wheel/wheel.styles';
 import type { WheelRowProps } from '@/pickers/wheel/wheel.types';
-import { getItemHeight, getRowFrames, getTextAlign } from '@/pickers/wheel/wheel.utils';
+import { getItemHeight, getRowFrames, getTextAlign, getTextFit } from '@/pickers/wheel/wheel.utils';
 
 const WheelRowImpl = <T,>({
   dataIndex,
@@ -82,6 +83,7 @@ const WheelRowImpl = <T,>({
             font="numeric"
             weight={selected ? 'semibold' : 'regular'}
             numberOfLines={1}
+            {...getTextFit(PixelRatio.getFontScale())}
             style={[
               getTextAlign(textAlign),
               label,

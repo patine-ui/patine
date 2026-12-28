@@ -7,6 +7,7 @@ import {
   getLtrRun,
   getRowFrames,
   getSettleResult,
+  getTextFit,
   isNumericWheel,
   nearestEnabled,
   normalizeItem,
@@ -220,5 +221,17 @@ describe('getItemLabel', () => {
     expect(getItemLabel([1, 2], undefined)).toBe('');
     expect(getItemLabel([{ label: 'Kyiv', value: { id: 1 } }], undefined, (a, b) => a.id === b.id)).toBe('');
     expect(getItemLabel([1, 2], 9)).toBe('');
+  });
+});
+
+describe('getTextFit', () => {
+  it('leaves text at the normal size alone', () => {
+    expect(getTextFit(1)).toBeUndefined();
+    expect(getTextFit(0.85)).toBeUndefined();
+  });
+  it('lets larger text shrink to the normal size, and no further', () => {
+    expect(getTextFit(1.25)).toEqual({ adjustsFontSizeToFit: true, minimumFontScale: 0.8 });
+    // Text itself stops growing at 1.6.
+    expect(getTextFit(3)).toEqual({ adjustsFontSizeToFit: true, minimumFontScale: 1 / 1.6 });
   });
 });

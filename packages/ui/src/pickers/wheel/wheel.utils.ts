@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { TextStyle } from 'react-native';
 
+import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
 import { clamp } from '@/core/utils/track.utils';
 import {
   ALIGN_TOLERANCE_PX,
@@ -199,3 +200,12 @@ export const getListPadding = (padding: number) => ({ paddingVertical: padding }
 
 /** A label's alignment in its column. */
 export const getTextAlign = (textAlign: TextStyle['textAlign']) => ({ textAlign });
+
+/** Larger text grows as far as its column has room, and never gets smaller than the label at the normal size: a cut one says less. */
+export const getTextFit = (fontScale: number) =>
+  fontScale > 1
+    ? {
+        adjustsFontSizeToFit: true,
+        minimumFontScale: 1 / Math.min(fontScale, MAX_FONT_SCALE),
+      }
+    : undefined;

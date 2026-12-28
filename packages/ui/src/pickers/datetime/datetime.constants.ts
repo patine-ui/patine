@@ -5,7 +5,9 @@ import { DEFAULT_DAY_HEIGHT } from '@/pickers/calendar/calendar.constants';
 /** Days listed either side of today in the day wheel when no min/max date is given. */
 export const DEFAULT_DAY_SPAN = 365;
 
-export const DAY_COLUMN_FLEX = 2.4;
+/** Shares of the wheels beside an hour's 1: a 320pt phone has room for a whole "dom., 28 de mar.", or "mié 30 de dic" and "p.m.". */
+export const DAY_COLUMN_FLEX = 4.5;
+export const PERIOD_COLUMN_FLEX = 1.5;
 
 export const CALENDAR_TIME_VISIBLE_ITEMS = 3;
 /** Rows of the time beside a calendar: about the calendar's height. */
