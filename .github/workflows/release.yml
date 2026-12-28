@@ -135,7 +135,11 @@ jobs:
           for tgz in package/*.tgz; do
             id=$(tar -xOzf "$tgz" package/package.json | node -p "const p = JSON.parse(require('fs').readFileSync(0)); p.name + '@' + p.version")
             if npm view "$id" version > /dev/null 2>&1; then echo "$id is already on npm"; continue; fi
-            npm publish "./$tgz" --ignore-scripts --access public
+            if npm publish "./$tgz" --ignore-scripts --access public; then continue; fi
+            # npm refuses the CLI until its Trusted Publisher is set. The kit goes out whole without it: set it, then run this
+            # workflow with the release's tag.
+            [[ "$id" == @patine-ui/cli@* ]] || exit 1
+            echo "::error title=Not on npm::$id was refused: set its Trusted Publisher on npm, then run this workflow with the release's tag"
           done
 
   # Puts the published tarballs on the GitHub release with a signed statement of where they were built
