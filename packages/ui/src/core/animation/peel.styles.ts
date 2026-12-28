@@ -7,9 +7,12 @@ import { marginOf } from './peel.utils';
 /** How far an open sheet's corner moves back toward flat under a mouse. */
 export const FLAP_GIVE = 10;
 
+/** A browser scrolls a field into view as it is typed in, inside a box with `hidden` too, and the sheet went with it. */
+const CUT: ViewStyle = { overflow: IS_WEB ? ('clip' as ViewStyle['overflow']) : 'hidden' };
+
 export const styles = StyleSheet.create({
   /** The front, folded or not, keeps its own corners. */
-  cut: { overflow: 'hidden' },
+  cut: CUT,
   fill: { position: 'absolute', top: 0, bottom: 0, start: 0, end: 0 },
   above: { zIndex: 1 },
   /** While a mouse is on it: the flap gives way under the mouse, which must not count as leaving it. */
@@ -23,7 +26,7 @@ export const cornersOf = (borderRadius: number): ViewStyle => ({ borderRadius })
 const around = (out: number): ViewStyle => ({
   margin: -out,
   padding: out,
-  overflow: 'hidden',
+  ...CUT,
 });
 
 /** Every runtime size of the layers, from the sheet's own. */
@@ -39,7 +42,7 @@ export const layersOf = ({ width, height, corner, reveal, grab, still }: Peel['s
      */
     window: IS_WEB
       ? ({
-          overflow: 'hidden',
+          ...CUT,
           marginStart: -width,
           paddingStart: width,
           ...(top ? { marginBottom: -height / 2, paddingBottom: height / 2 } : { marginTop: -height, paddingTop: height }),
