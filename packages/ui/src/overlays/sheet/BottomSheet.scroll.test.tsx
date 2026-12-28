@@ -41,6 +41,16 @@ describe('a sheet too short for its content', () => {
     expect(scrollersOf('Details')).toBe(1);
   });
 
+  it('keeps the room a caller asks for over the content', async () => {
+    await render(sheet({ styles: { content: { padding: 20 } } }));
+    let room = 0;
+    for (let node = screen.getByText('Details').parent; node; node = node.parent) {
+      const { padding, paddingTop = padding } = StyleSheet.flatten(node.props.style) ?? {};
+      room = Math.max(room, Number(paddingTop ?? 0));
+    }
+    expect(room).toBe(20);
+  });
+
   it('keeps no room for the home indicator above the keyboard', async () => {
     await render(sheet());
     const foot = () => StyleSheet.flatten(screen.getByLabelText('Sheet').props.style).paddingBottom;

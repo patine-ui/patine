@@ -175,8 +175,8 @@ const SheetPanel = ({
                       </DragArea>
                     ) : null}
                     {scrollable ? (
-                      <ScrollBody fills={fills} contentStyle={slots?.content}>
-                        {children}
+                      <ScrollBody fills={fills}>
+                        <View style={[fills && styles.fillingContent, slots?.content]}>{children}</View>
                       </ScrollBody>
                     ) : (
                       <View style={[fills ? styles.flex : styles.shrink, slots?.content]}>{children}</View>
