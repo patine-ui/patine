@@ -99,4 +99,5 @@ private repo after Pro's pieces, apps or icons change. Don't edit it by hand.
 The skill's references (`skills/patine-react-native-ui/references/`) are generated too, from the library's types: run
 `pnpm --filter @patine-ui/mcp skill` after a component or a prop changes. A test fails until you do. `pro` runs it as well.
 
-`node packages/mcp/scripts/server-json.js <version>` prints the `server.json` for the MCP Registry.
+Each release lists its version in the [MCP Registry](https://registry.modelcontextprotocol.io) (`.github/workflows/mcp-registry.yml`), with the
+`server.json` that `node packages/mcp/scripts/server-json.js <version>` prints.

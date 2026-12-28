@@ -1,0 +1,57 @@
+# Lists the version of @patine-ui/mcp that is on npm in the official MCP Registry (registry.modelcontextprotocol.io). A release
+# calls it after npm. To list a version by hand, run it from master with that version. No stored token: the registry knows
+# the organization from GitHub's OIDC, and reads `mcpName` from the package on npm.
+name: MCP Registry
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version on npm to list (1.1.0)
+        required: true
+
+permissions: {}
+
+jobs:
+  list:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.version }}
+      PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.28/mcp-publisher_linux_amd64.tar.gz
+      PUBLISHER_SHA256: 8ba42ca239ce11eea875c006dd258e7992ee0bbac2ebc8adcb3a5aeeb9493943
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A release names its tag, v1.1.0. The script refuses what isn't a version.
+      - run: node packages/mcp/scripts/server-json.js "${VERSION#v}" > server.json
+      # npm can take a few minutes to show a version it has just taken.
+      - name: Wait for npm
+        run: |
+          for _ in {1..20}; do
+            if npm view "@patine-ui/mcp@${VERSION#v}" version | grep -q .; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::@patine-ui/mcp ${VERSION#v} is not on npm"
+          exit 1
+      - name: Get mcp-publisher
+        run: |
+          curl --fail --location --silent --show-error --output publisher.tar.gz "$PUBLISHER"
+          echo "$PUBLISHER_SHA256  publisher.tar.gz" | sha256sum --check
+          tar -xzf publisher.tar.gz mcp-publisher
+      # A version can be listed once, so running this again for the same one is not a failure.
+      - name: List it
+        run: |
+          listed="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.patine-ui%2Fpatine/versions/${VERSION#v}"
+          if curl --fail --silent --output /dev/null "$listed"; then echo "${VERSION#v} is already listed"; exit 0; fi
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
