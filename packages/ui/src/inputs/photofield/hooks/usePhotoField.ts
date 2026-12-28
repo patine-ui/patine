@@ -16,7 +16,8 @@ import type {
   SizedPhoto,
 } from '@/inputs/photofield/photofield.types';
 import { turnedAway } from '@/inputs/photofield/photofield.utils';
-import { cutFile, pickFile } from '@/inputs/photofield/photofield.web.utils';
+import { cutFile, pickFile, releaseUrl } from '@/inputs/photofield/photofield.web.utils';
+import { useOwnUrls } from './useOwnUrls';
 import { useUpload } from './useUpload';
 
 type Params = Pick<PhotoFieldProps, 'value' | 'defaultValue' | 'onValueChange' | 'onPick' | 'onUpload' | 'maxSize' | 'maxBytes'> & {
@@ -54,6 +55,10 @@ export const usePhotoField = (props: Params) => {
     },
   });
 
+  const own = useOwnUrls([value, source?.uri, upload.state?.item.source.uri, made?.value, made?.photo.source.uri], [value, made?.value]);
+  const cropping = useRef(source);
+  cropping.current = source;
+
   const turnAway = (why: PhotoProblem) => {
     setProblem(why);
     giveFeedback('error');
@@ -61,16 +66,23 @@ export const usePhotoField = (props: Params) => {
     announce(why === 'tooBig' ? labels.tooBig(Math.round(maxBytes / 1024 / 1024)) : labels[why], { assertive: true });
   };
 
-  const take = async (chosen: PhotoSource) => {
+  /** `ours`: the field made the address itself, so it is the field's to release. */
+  const take = async (chosen: PhotoSource, ours: boolean) => {
     setProblem(undefined);
+    const refuse = (why: PhotoProblem) => {
+      if (ours) releaseUrl(chosen.uri);
+      turnAway(why);
+    };
     const why = turnedAway(chosen, latest.current.maxBytes ?? PHOTO_LOOK.maxBytes);
-    if (why) return turnAway(why);
+    if (why) return refuse(why);
     try {
-      setSource(await withSize(chosen));
+      const sized = await withSize(chosen);
+      if (ours) own(chosen.uri);
+      setSource(sized);
       giveFeedback('lift');
       announce(latest.current.labels.crop);
     } catch {
-      turnAway('unreadable');
+      refuse('unreadable');
     }
   };
 
@@ -89,16 +101,20 @@ export const usePhotoField = (props: Params) => {
     problem,
     /** The source and crop behind the value shown, when it was made here. */
     placed: made && made.value === value ? made.photo : undefined,
-    take,
+    drop: (chosen: PhotoSource) => take(chosen, true),
     pick: async () => {
+      const { onPick } = latest.current;
       // A picker that rejects is a user who backed out, as `null` is.
-      const chosen = await (latest.current.onPick ?? pickFile)().catch(() => null);
-      if (chosen) await take(chosen);
+      const chosen = await (onPick ?? pickFile)().catch(() => null);
+      if (chosen) await take(chosen, !onPick);
     },
     use: async (from: SizedPhoto, crop: PhotoCrop) => {
       const photo: CroppedPhoto = { source: from, crop };
       giveFeedback('drop');
       photo.file = await cutFile(photo, latest.current.maxSize ?? PHOTO_LOOK.maxSize);
+      // Cancelled, or used already, while the file was being cut.
+      if (cropping.current !== from) return;
+      cropping.current = undefined;
       setSource(undefined);
       if (latest.current.onUpload) await upload.send(photo);
       else finish(photo, photo.source.uri);
@@ -111,6 +127,7 @@ export const usePhotoField = (props: Params) => {
     remove: () => {
       setValue(null);
       setArrived(0);
+      setMade(undefined);
       setProblem(undefined);
       giveFeedback('delete');
       announce(latest.current.labels.removed);

@@ -17,18 +17,18 @@ export const useCropper = (image: CropSize, stage: number, ratio: number, labels
   const theme = useTheme();
   const [at, setAt] = useState(0);
   const view = useRef<CropView>({ zoom: 1, x: 0, y: 0 });
-  const room = stage - PHOTO_LOOK.rim * 2;
+  // The stage is the window itself: at the smallest zoom the picture fills it, so it never stands on black.
   const window = {
-    width: Math.min(room, room * ratio),
-    height: Math.min(room, room / ratio),
+    width: Math.min(stage, stage * ratio),
+    height: Math.min(stage, stage / ratio),
   };
   const onRest = useCallback((next: CropView) => {
     view.current = next;
     setAt(fromZoom(next.zoom));
   }, []);
   const middle = {
-    x: stage / 2,
-    y: stage / 2,
+    x: window.width / 2,
+    y: window.height / 2,
   };
   const crop = useCrop({ image, window, middle, spring: theme.motion.springs.snap, onRest });
 

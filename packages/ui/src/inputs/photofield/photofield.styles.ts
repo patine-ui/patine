@@ -56,20 +56,19 @@ export const squareOf = (side: number): ViewStyle => ({
   height: side,
 });
 
-/** The window in the middle of the stage, and the veil round it, which is its border. */
-export const stageStyles = (stage: number, window: { width: number; height: number }, corner: number) => {
-  const left = (stage - window.width) / 2;
-  const top = (stage - window.height) / 2;
+/** The veil outside a round or soft corner, which is its border, and the white ring along it. */
+export const stageStyles = (window: { width: number; height: number }, corner: number) => {
+  const reach = Math.max(window.width, window.height);
   return {
-    window: { position: 'absolute', top, left, ...window } as ViewStyle,
+    window: { position: 'absolute', top: 0, left: 0, ...window } as ViewStyle,
     around: {
       position: 'absolute',
-      top: top - stage,
-      left: left - stage,
-      width: window.width + stage * 2,
-      height: window.height + stage * 2,
-      borderWidth: stage,
-      borderRadius: corner + stage,
+      top: -reach,
+      left: -reach,
+      width: window.width + reach * 2,
+      height: window.height + reach * 2,
+      borderWidth: reach,
+      borderRadius: corner + reach,
     } as ViewStyle,
     ring: { borderWidth: PHOTO_LOOK.ring, borderRadius: corner } as ViewStyle,
   };

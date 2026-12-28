@@ -6,6 +6,8 @@ import type { WebPage } from './photofield.web.types';
 
 const page = globalThis as unknown as WebPage;
 
+export const releaseUrl = (url: string) => URL.revokeObjectURL(url);
+
 export const toSource = (file: Blob): PhotoSource => ({
   uri: URL.createObjectURL(file),
   fileSize: file.size,

@@ -53,7 +53,7 @@ export const Cropper = ({
   const paint = themed(theme);
   const cropper = useCropper(source, stage, ratio, labels);
   const corner = shape === 'circle' ? Math.min(cropper.window.width, cropper.window.height) / 2 : theme.radius.md;
-  const frame = stageStyles(stage, cropper.window, corner);
+  const frame = stageStyles(cropper.window, corner);
   const hint = wide ? labels.hintMouse : labels.hint;
   const title = (
     <Text size="lg" weight="semibold" role="heading">
@@ -65,7 +65,7 @@ export const Cropper = ({
       {wide ? null : title}
       <FeelView style={[styles.box, squareOf(stage), grow?.box]}>
         <FeelView style={[squareOf(stage), grow?.large]}>
-          <DragRoot style={squareOf(stage)}>
+          <DragRoot style={cropper.window}>
             <DragArea gesture={cropper.crop.gesture}>
               <FeelView
                 ref={cropper.root}
@@ -79,7 +79,7 @@ export const Cropper = ({
                 onAccessibilityAction={cropper.onAction}
                 onKeyDown={cropper.onKeyDown}
                 {...GRAB_SURFACE}
-                style={[styles.stage, cs.ltr, paint.stage, squareOf(stage), GRAB_SURFACE.style, slots?.stage]}
+                style={[styles.stage, cs.ltr, paint.stage, cropper.window, GRAB_SURFACE.style, slots?.stage]}
                 testID={testID ? `${testID}-stage` : undefined}
               >
                 <View style={frame.window} pointerEvents="none">

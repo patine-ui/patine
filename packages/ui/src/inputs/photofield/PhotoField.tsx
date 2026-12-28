@@ -43,13 +43,13 @@ export const PhotoField = ({
   const labels = { ...words.photoField, ...labelsProp };
   const field = usePhotoField({ value, defaultValue, onValueChange, onPick, onUpload, maxSize, maxBytes, labels });
   const { step, placed } = field;
-  const drop = useDropPicture(!disabled && step.at === 'rest', field.take);
+  const drop = useDropPicture(!disabled && step.at === 'rest', field.drop);
   const [width, setWidth] = useState(0);
 
   const wide = width >= PHOTO_LOOK.wide;
   const cropping = step.at === 'crop';
   const stage = wide || !width ? PHOTO_LOOK.stage : Math.min(PHOTO_LOOK.stage, width);
-  const grow = useGrow(cropping, { rest: size, open: stage, window: stage - PHOTO_LOOK.rim * 2 }, theme.motion.springs.heavy);
+  const grow = useGrow(cropping, { rest: size, open: stage, window: stage }, theme.motion.springs.heavy);
 
   const busy = step.at === 'uploading' || step.at === 'stopped';
   const progress = step.at === 'uploading' ? (step.progress ?? 0) : 0;
