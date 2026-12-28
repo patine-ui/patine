@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.2](https://github.com/patine-ui/patine/compare/v1.1.1...v1.1.2) (2026-12-28)
+
+
+### 🐛 Bug Fixes
+
+* **datetime:** the day wheel shows the whole day on a narrow phone ([c5cf511](https://github.com/patine-ui/patine/commit/c5cf511b6a89ab508b0c66ca692e5de9f95836c4))
+* **otp:** a long press still offers to paste on iOS, and the code is taken out of a whole pasted message ([c5cf511](https://github.com/patine-ui/patine/commit/c5cf511b6a89ab508b0c66ca692e5de9f95836c4))
+* **otp:** a tap on the boxes brings the keyboard back, and a screen reader finds the field ([#54](https://github.com/patine-ui/patine/issues/54)) ([c5cf511](https://github.com/patine-ui/patine/commit/c5cf511b6a89ab508b0c66ca692e5de9f95836c4))
+* **otp:** no trace of the code under the boxes on Android ([c5cf511](https://github.com/patine-ui/patine/commit/c5cf511b6a89ab508b0c66ca692e5de9f95836c4))
+* **wheel:** a value set while the wheel glides is where it stops ([c5cf511](https://github.com/patine-ui/patine/commit/c5cf511b6a89ab508b0c66ca692e5de9f95836c4))
+
 ## [1.1.1](https://github.com/patine-ui/patine/compare/v1.1.0...v1.1.1) (2026-12-28)
 
 
