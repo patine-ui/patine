@@ -20,6 +20,7 @@ import {
   FIELD_PROP_KEYS,
   FIELD_VALUE_KEYS,
   IOS_BOTTOM_INSET,
+  RETURN_DISTANCE,
   RETURN_VELOCITY,
   SCROLLABLE_OVERFLOW,
   SHEET_MAX_WIDTH,
@@ -50,10 +51,12 @@ export const resolveSheetHeight = (height: number | undefined, windowHeight: num
 
 export const isVerticalDrag = (dx: number, dy: number) => Math.abs(dy) > DRAG_START_DISTANCE && Math.abs(dy) > Math.abs(dx);
 
-export const shouldDismiss = (dy: number, vy: number, sheetHeight: number) => {
+/** `back` is how far the finger has brought the sheet up again from its lowest point. */
+export const shouldDismiss = (dy: number, vy: number, sheetHeight: number, back = 0) => {
   'worklet';
-  if (vy < -RETURN_VELOCITY) return false;
-  return dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO) || vy > DISMISS_VELOCITY;
+  if (vy > DISMISS_VELOCITY) return true;
+  if (vy < -RETURN_VELOCITY || back > RETURN_DISTANCE) return false;
+  return dy > Math.min(DISMISS_DISTANCE, sheetHeight * DISMISS_HEIGHT_RATIO);
 };
 
 /** Above `base` the sheet grows (up to `max`); below it, it's pulled down toward closing. */
@@ -66,9 +69,9 @@ export const getDragFrame = (startHeight: number, dy: number, base: number, max:
   };
 };
 
-export const getReleaseTarget = (frame: SheetDragFrame, vy: number, base: number, max: number, canClose: boolean): SheetSnap => {
+export const getReleaseTarget = (frame: SheetDragFrame, vy: number, base: number, max: number, canClose: boolean, back = 0): SheetSnap => {
   'worklet';
-  if (frame.offset > 0) return canClose && shouldDismiss(frame.offset, vy, base) ? SHEET_SNAP.close : SHEET_SNAP.base;
+  if (frame.offset > 0) return canClose && shouldDismiss(frame.offset, vy, base, back) ? SHEET_SNAP.close : SHEET_SNAP.base;
   if (max <= base) return SHEET_SNAP.base;
   if (vy < -EXPAND_FLICK_VELOCITY) return SHEET_SNAP.expanded;
   if (vy > EXPAND_FLICK_VELOCITY) return SHEET_SNAP.base;
