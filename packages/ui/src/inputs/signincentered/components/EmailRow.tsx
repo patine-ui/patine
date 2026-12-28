@@ -59,7 +59,6 @@ export const EmailRow = ({ state, labels, wide, error, onFocus, onBlur }: EmailR
       <Button
         size="lg"
         loading={busy === 'email'}
-        disabled={Boolean(busy) && busy !== 'email'}
         onPress={offline ? state.retry : state.sendEmail}
         startIcon={offline ? <SignInMark name="again" color={colors.onPrimary} /> : undefined}
         endIcon={offline ? undefined : <SignInMark name="arrowRight" color={colors.onPrimary} />}

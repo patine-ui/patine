@@ -30,7 +30,7 @@ export const SignInCentered = (props: SignInCenteredProps) => {
   const { state, labels, head, moment } = useSaidSignIn(props);
   const { step, problem, person } = state;
   const size = boxOf(moment, page);
-  const field = useEmailField(step);
+  const field = useEmailField(state);
   const email = (
     <EmailRow
       state={state}

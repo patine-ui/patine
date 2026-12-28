@@ -43,7 +43,7 @@ describe('SignInCentered', () => {
     expect(onSignedIn).toHaveBeenCalledWith({ name: 'Ana' });
   });
 
-  it('keeps the email field on Android, unseen, until the code has the focus: the keyboard would close with it', async () => {
+  it('keeps the email field on Android, unseen, until the first digit: the keyboard would close with it', async () => {
     const os = jest.replaceProperty(Platform, 'OS', 'android');
     const there = () => screen.queryByLabelText('Email', { includeHiddenElements: true });
     await show();
@@ -51,7 +51,7 @@ describe('SignInCentered', () => {
     await toCode();
     expect(there()).toBeTruthy();
     expect(screen.queryByLabelText('Email')).toBeNull();
-    await fireEvent(there() as NonNullable<ReturnType<typeof there>>, 'blur');
+    await type('Verification code', '4');
     expect(there()).toBeNull();
     os.restore();
   });
@@ -102,16 +102,18 @@ describe('SignInCentered', () => {
     expect(screen.getByRole('heading', { name: 'Check your email' })).toBeTruthy();
   });
 
-  it('asks a provider, lets the person call it off, and says when it refused', async () => {
+  it('asks a provider, lets the person call it off or take another, and says when it refused', async () => {
     const answers: ((answer: SignInAnswer) => void)[] = [];
     const onProvider = jest.fn(() => new Promise<SignInAnswer>((resolve) => answers.push(resolve)));
     await show({ onProvider });
     await press('Continue with Apple');
-    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeDisabled();
     await press('Cancel');
-    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    await press('Continue with Google');
     await press('Continue with Apple');
-    await act(async () => answers[1]?.({ refused: 'other' }));
+    // Google was called off by Apple, so its answer is not heard.
+    await act(async () => answers[1]?.({ name: 'Ana' }));
+    await act(async () => answers[2]?.({ refused: 'other' }));
     expect(screen.getByText('Apple didn’t let you in. Try again, or use your email.')).toBeTruthy();
   });
 

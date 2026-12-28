@@ -854,6 +854,7 @@
     "SignInWork",
     "clockText",
     "isEmail",
+    "useEmailField",
     "useSecondsLeft",
     "useSignIn",
     "useSignInCode"

@@ -142,16 +142,18 @@ describe('useSignIn', () => {
   });
 });
 
-it('keeps the email drawn on Android until the code has the focus, as the keyboard closes with its field', async () => {
+it('keeps the email drawn on Android until the first digit, as the keyboard closes with its field', async () => {
   const os = jest.replaceProperty(Platform, 'OS', 'android');
-  const { result, rerender } = await renderHook(({ step }: { step: SignInStep }) => useEmailField(step), {
-    initialProps: { step: 'email' as SignInStep },
+  const { result, rerender } = await renderHook((at: { step: SignInStep; code: string }) => useEmailField(at), {
+    initialProps: { step: 'email', code: '' } as { step: SignInStep; code: string },
   });
   await act(async () => result.current.onFocus());
   expect(result.current).toMatchObject({ focused: true, stays: false });
-  await rerender({ step: 'code' });
+  await rerender({ step: 'code', code: '' });
   expect(result.current).toMatchObject({ focused: false, stays: true });
-  await act(async () => result.current.onBlur());
+  await rerender({ step: 'code', code: '1' });
+  expect(result.current.stays).toBe(false);
+  await rerender({ step: 'code', code: '' });
   expect(result.current.stays).toBe(false);
   os.restore();
 });
