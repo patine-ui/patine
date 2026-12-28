@@ -65,6 +65,9 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     caught: 0,
     mode: null as 'zoom' | 'dismiss' | null,
     zoomed: false,
+    /** Two fingers are on it, and when they last left: Safari follows a pinch with a click, which is not a tap */
+    pinching: false,
+    pinchedAt: 0,
     tap: 0,
     /** Where the page starts on the screen */
     left: 0,
@@ -107,10 +110,16 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     g.start = { scale: holdAt(scale), x: holdAt(x), y: holdAt(y) };
     state.current = g.start;
     g.touches = touches.length;
+    if (touches.length === 2) g.pinching = true;
     g.dx = dx;
     g.dy = dy;
     const [a, b] = touches;
     if (a && b) g.distance = touchDistance(onScreen(a), onScreen(b));
+  };
+
+  const endPinch = () => {
+    if (g.pinching) g.pinchedAt = Date.now();
+    g.pinching = false;
   };
 
   const root = useRef<HostRef>(null);
@@ -151,6 +160,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
         } else show(clampPan(panned, size.current), false);
       },
       onPanResponderRelease: (_, gesture) => {
+        endPinch();
         if (g.mode === 'dismiss') {
           const at = Math.max(0, g.caught + gesture.dy);
           if (shouldDismiss(at, gesture.vy)) {
@@ -163,6 +173,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
         click.release();
       },
       onPanResponderTerminate: () => {
+        endPinch();
         click.release();
         g.mode = null;
         springTo(pulled, 0, latest.current.spring);
@@ -183,6 +194,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     /** A mouse's click, or a second tap soon after the first, zooms in there, or back out. */
     onPress: (e: GestureResponderEvent) => {
       const now = Date.now();
+      if (g.pinching || now - g.pinchedAt < DOUBLE_TAP_MS) return;
       const second = now - g.tap < DOUBLE_TAP_MS;
       g.tap = now;
       if ((e.nativeEvent as { pointerType?: string }).pointerType === 'mouse') {
