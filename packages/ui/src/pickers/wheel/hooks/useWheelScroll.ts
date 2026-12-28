@@ -194,7 +194,13 @@ export const useWheelScroll = <T>({
   useEffect(() => {
     if (value === undefined || count === 0) return;
     const logicalIndex = indexOfValue(value);
-    if (logicalIndex < 0 || logicalIndex === wrapIndex(st.tick, count) || st.dragging || st.momentum) {
+    const gliding = st.heading !== null;
+    // Only the list is a new one: a wheel on its way to a pressed row goes on.
+    if (gliding && logicalIndex === st.committed) return;
+    // By where it is going, not the row passing by: left to glide on, it would land on the old value and report it as chosen.
+    const there = logicalIndex === wrapIndex(st.heading ?? st.tick, count);
+    // A fling is a hand's; a glide of our own, which some platforms call momentum too, gives way.
+    if (logicalIndex < 0 || there || st.dragging || (st.momentum && !gliding)) {
       if (logicalIndex >= 0) st.committed = logicalIndex;
       return;
     }
