@@ -69,7 +69,7 @@ export const ToastItem = ({ toast: t, position, duration, focusBefore, closeButt
           </Button>
         ) : null}
         {closeButton ? (
-          <IconButton size="sm" variant="ghost" aria-label={closeLabel} onPress={item.dismiss}>
+          <IconButton variant="ghost" aria-label={closeLabel} onPress={item.dismiss}>
             <CloseMark color={String(sheet.secondary.color)} />
           </IconButton>
         ) : null}
