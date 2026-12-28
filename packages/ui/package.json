@@ -345,6 +345,8 @@
     "expo",
     "react-native-web",
     "ui-kit",
+    "avatar-upload",
+    "image-crop",
     "component-library",
     "design-system",
     "shadcn",

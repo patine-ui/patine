@@ -80,6 +80,7 @@ export const PLAYGROUND = {
   swipeableRow: 'swipeableRow',
   imageViewer: 'imageViewer',
   signaturePad: 'signaturePad',
+  photoField: 'photoField',
   steps: 'steps',
   box: 'box',
   grid: 'grid',
@@ -160,6 +161,7 @@ export const CATALOG: readonly CatalogEntry[] = [
       { doc: 'components/slider', label: 'Slider', playgrounds: [PLAYGROUND.slider] },
       { doc: 'components/rating', label: 'Rating', playgrounds: [PLAYGROUND.rating] },
       { doc: 'components/signature-pad', label: 'SignaturePad', playgrounds: [PLAYGROUND.signaturePad] },
+      { doc: 'components/photo-field', label: 'PhotoField', playgrounds: [PLAYGROUND.photoField] },
     ],
   },
   {

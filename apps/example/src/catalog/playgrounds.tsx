@@ -82,6 +82,7 @@ import { CollapsibleDemo } from './components/CollapsibleDemo';
 import { DropdownMenuTrigger } from './components/DropdownMenuTrigger';
 import { ImageViewerDemo } from './components/ImageViewerDemo';
 import { ModalDemo } from './components/ModalDemo';
+import { PhotoFieldDemo } from './components/PhotoFieldDemo';
 import { PopoverDemo } from './components/PopoverDemo';
 import { SortableDemo } from './components/SortableDemo';
 import { SwipeableDemo } from './components/SwipeableDemo';
@@ -1425,6 +1426,17 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     component: ImageViewerDemo,
     code: 'images={photos} open={open} onOpenChange={setOpen}',
     controls: [{ prop: 'swipeToClose', options: [true, false] }],
+  },
+  photoField: {
+    name: 'PhotoField',
+    component: PhotoFieldDemo,
+    code: 'name={user.name} value={user.photo} onValueChange={save} onUpload={upload}',
+    controls: [
+      { prop: 'upload', options: ['works', 'stops', 'none'] },
+      { prop: 'shape', options: ['circle', 'square'] },
+      { prop: 'size', options: [208, 128, 256], default: null },
+      DISABLED,
+    ],
   },
   signaturePad: {
     name: 'SignaturePad',
