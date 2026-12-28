@@ -2,7 +2,7 @@ import { focusRing, hitSlopFor } from '@/core/a11y/a11y.utils';
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { cs } from '@/core/core.styles';
-import { giveStep } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
@@ -34,6 +34,7 @@ export const Stepper = ({
   style,
   testID,
 }: StepperProps) => {
+  const { giveStep } = useFeedback();
   const theme = useTheme(themeProp);
   const range = { min, max, step };
   const [current, setCurrent] = useControllableState(value, () => clampValue(defaultValue ?? min ?? 0, range), onValueChange);

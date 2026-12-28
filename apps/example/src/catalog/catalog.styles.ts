@@ -11,6 +11,9 @@ export const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   pill: { borderRadius: 999 },
+  toastStage: { height: 280 },
+  centered: { alignSelf: 'center' },
+  atStart: { alignSelf: 'flex-start' },
   shell: { height: 560, width: '100%' },
   shellView: { padding: 24 },
 });

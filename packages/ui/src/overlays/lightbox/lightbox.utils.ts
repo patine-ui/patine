@@ -63,7 +63,7 @@ export const touchCenter = (a: Point, b: Point): Point => ({
 });
 
 /** Whether a released downward drag closes the viewer. */
-export const shouldDismiss = (dy: number, vy: number) => dy > DISMISS.distance || (dy > 0 && vy > DISMISS.velocity);
+export const shouldDismiss = (dy: number, vy: number) => vy > -DISMISS.back && (dy > DISMISS.distance || (dy > 0 && vy > DISMISS.velocity));
 
 /** The top bar clears the status bar. */
 export const getBarInset = (top: number) => ({ paddingTop: top });

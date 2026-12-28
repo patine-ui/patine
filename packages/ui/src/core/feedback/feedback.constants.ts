@@ -22,8 +22,8 @@ export const EVENTS: Record<FeedbackEvent, { sound: SoundName; volume: number; h
 /** Samples a second in the library's sounds. Here, not beside them: the browser's player is read by every import, the sounds aren't. */
 export const SAMPLE_RATE = 22050;
 
-/** How loud an app's sounds are until it says: half, so nobody is startled by a button. */
-export const DEFAULT_VOLUME = 0.5;
+/** How loud an app's sounds are until it says: quiet, so nobody is startled by a button. */
+export const DEFAULT_VOLUME = 0.3;
 
 /** How strong an app's haptics are until it says: each as it was made. */
 export const DEFAULT_STRENGTH = 0.5;

@@ -1,6 +1,6 @@
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { FeelView } from '@/core/animation/feel';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { Modal } from '@/core/primitives/Modal';
 import { Pressable, View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -28,6 +28,7 @@ export const Dropdown = ({
   theme: themeProp,
   testID,
 }: DropdownProps) => {
+  const { giveFeedback } = useFeedback();
   const words = useLabels();
   const rtl = useDirection() === 'rtl';
   const theme = useTheme(themeProp);

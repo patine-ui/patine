@@ -1,3 +1,5 @@
+import { useDeferredValue } from 'react';
+
 import { FeelView } from '@/core/animation/feel';
 import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
@@ -10,7 +12,9 @@ import { tabIds } from './tabs.utils';
 /** The panel shown while its tab is active. Only the active one is mounted, unless `forceMount` keeps it, hidden. */
 export const TabsContent = ({ value, forceMount = false, style, children, ...rest }: TabsContentProps) => {
   const { value: active, baseId, vertical, theme } = useTabs();
-  const selected = active === value;
+  // The tab answers the press first; its panel, however much there is in it, is drawn right after. A panel whose own `value` follows
+  // the tab is the active one all along, so it's this answer that waits, not the tab.
+  const selected = useDeferredValue(active === value);
   // At rest from the first draw; a panel switched to fades in and settles, over a few points.
   const shown = useSpringTo(selected ? 1 : 0, theme.motion.springs.snap);
   const arrive = useArriveStyle(shown, { y: PANEL_RISE, tight: true });

@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import type { HostInstance } from 'react-native';
 
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { Theme } from '@/core/theme/theme.types';
 import type { CollapsibleContextValue, CollapsibleProps } from '@/display/collapsible/collapsible.types';
@@ -11,6 +11,7 @@ export const useCollapsible = (
   { open: openProp, defaultOpen = false, onOpenChange, disabled = false }: CollapsibleProps,
   theme: Theme
 ): CollapsibleContextValue => {
+  const { giveFeedback } = useFeedback();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const id = useId();
   const triggerRef = useRef<HostInstance>(null);

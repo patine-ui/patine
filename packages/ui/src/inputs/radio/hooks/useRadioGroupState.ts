@@ -1,5 +1,5 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { RadioGroupContextValue } from '@/inputs/radio/radio.types';
 
@@ -11,6 +11,7 @@ interface Params extends Pick<RadioGroupContextValue, 'theme' | 'disabled' | 'in
 
 /** The selected value, and arrow-key movement between them. */
 export const useRadioGroupState = ({ value: valueProp, defaultValue, onValueChange, ...look }: Params): RadioGroupContextValue => {
+  const { giveFeedback } = useFeedback();
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });

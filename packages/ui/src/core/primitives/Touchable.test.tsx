@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Profiler, useState } from 'react';
 import { Linking, StyleSheet, Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -228,5 +228,20 @@ describe('Touchable at its first press', () => {
     await rerender(make());
     await rerender(make());
     expect(transformOf()).toContain('"scale":1}');
+  });
+
+  it('is not drawn again for a press that only moves it', async () => {
+    const draws = jest.fn();
+    await render(
+      <Profiler id="touch" onRender={draws}>
+        <Touchable role="button" pressFeel ripple={false} onPress={jest.fn()} />
+      </Profiler>
+    );
+    draws.mockClear();
+    const button = screen.getByRole('button');
+    await fireEvent(button, 'pressIn', { nativeEvent: { pageX: 0, pageY: 0 } });
+    await fireEvent.press(button);
+    await fireEvent(button, 'pressOut');
+    expect(draws).not.toHaveBeenCalled();
   });
 });

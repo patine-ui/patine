@@ -7,7 +7,7 @@ import { nearestSlot } from '@/core/animation/glide.utils';
 import { useGlide } from '@/core/animation/hooks/useGlide';
 import { useGlideDrag } from '@/core/animation/hooks/useGlideDrag';
 import type { Marker, MarkerLayout } from '@/core/core.types';
-import { giveFeedback, giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
 import { leftKey } from '@/core/utils/style.utils';
@@ -32,6 +32,7 @@ export const useMarker = (
   theme: Theme,
   { onPick, isDisabled }: MarkerOptions = {}
 ): Marker => {
+  const { giveFeedback, giveTick } = useFeedback();
   const rtl = useDirection() === 'rtl';
   const left = leftKey(rtl);
   const { snap, heavy } = theme.motion.springs;

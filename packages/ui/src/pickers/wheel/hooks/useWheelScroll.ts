@@ -8,7 +8,7 @@ import { useAnimatedValue } from '@/core/animation/hooks/useAnimatedValue';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useScrollDrag } from '@/core/animation/hooks/useScrollDrag';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback, giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { clamp } from '@/core/utils/track.utils';
 import { createActiveRow } from '@/pickers/wheel/activeRow';
 import { FLING_MS, SETTLE_DELAY, SETTLE_KIND } from '@/pickers/wheel/wheel.constants';
@@ -56,6 +56,7 @@ export const useWheelScroll = <T>({
   onTick,
   scrollEnabled,
 }: UseWheelScrollParams<T>) => {
+  const { giveFeedback, giveTick } = useFeedback();
   const count = items.length;
   const layout = getLoopLayout(count, loop);
 
@@ -148,7 +149,7 @@ export const useWheelScroll = <T>({
       if (item) callbacks.current.onValueChange?.(item.value, result.logicalIndex);
     }
     if (result.recenterTo !== null) scrollToData(result.recenterTo, false);
-  }, [count, drag, h, items, layout, loop, scrollToData, st]);
+  }, [count, drag, h, items, layout, loop, scrollToData, st, giveFeedback]);
 
   const scheduleSettle = useCallback(
     (delay: number) => {
@@ -186,7 +187,7 @@ export const useWheelScroll = <T>({
           scheduleSettle(USE_NATIVE_DRIVER ? SETTLE_DELAY.scrollNative : SETTLE_DELAY.scrollWeb);
         },
       }),
-    [count, drag, h, items, layout.total, loop, scheduleSettle, scrollY, setActive, st]
+    [count, drag, h, items, layout.total, loop, scheduleSettle, scrollY, setActive, st, giveTick]
   );
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new value or new items should move the wheel, not a re-render mid-drag.

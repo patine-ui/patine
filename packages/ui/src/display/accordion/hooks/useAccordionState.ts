@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { Theme } from '@/core/theme/theme.types';
 import { ACCORDION_TYPE } from '@/display/accordion/accordion.constants';
@@ -10,6 +10,7 @@ import { fromOpenList, toggleOpen, toOpenList } from '@/display/accordion/accord
 
 /** The open items and arrow-key focus between them. */
 export const useAccordionState = (props: AccordionProps, theme: Theme): AccordionContextValue => {
+  const { giveFeedback } = useFeedback();
   const { type = ACCORDION_TYPE.single, disabled = false } = props;
   const collapsible = props.type !== ACCORDION_TYPE.multiple && !!props.collapsible;
   // Both types share one handler shape here; `fromOpenList` hands each its own.

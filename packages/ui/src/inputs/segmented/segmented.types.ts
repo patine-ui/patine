@@ -25,15 +25,7 @@ export type ChoiceVariant = ValueOf<typeof CHOICE_VARIANT>;
 export type ChoiceIconPosition = ValueOf<typeof CHOICE_ICON_POSITION>;
 
 export type ChoiceSlot =
-  | 'container'
-  | 'content'
-  | 'item'
-  | 'selectedItem'
-  | 'itemLabel'
-  | 'selectedItemLabel'
-  | 'thumb'
-  | 'arrow'
-  | 'arrowText';
+  'container' | 'content' | 'item' | 'selectedItem' | 'itemLabel' | 'selectedItemLabel' | 'thumb' | 'arrow' | 'arrowText';
 
 export type ChoiceArrowSide = ValueOf<typeof SCROLL_ARROW_SIDE>;
 

@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { Modal } from '@/core/primitives/Modal';
 import { Pressable, View } from '@/core/primitives/View';
 import { useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -11,6 +11,7 @@ import { backdropRole } from '@/overlays/sheet/sheet.utils';
 
 /** A see-through modal over the window: a tap outside, Escape or Android's Back closes it. It measures itself, as `Dropdown` does. */
 export const FloatingModal = ({ visible, onClose, onShow, children }: FloatingModalProps) => {
+  const { giveFeedback } = useFeedback();
   const words = useLabels();
   const theme = useTheme();
   // In an app the modal covers the window. A page that pins modals over a smaller area, like a phone preview, moves it.

@@ -147,6 +147,18 @@ describe('shouldDismiss', () => {
   it('closes on a fast flick', () => {
     expect(shouldDismiss(10, 1, 1000)).toBe(true);
   });
+
+  it('stays open when the finger is on its way back up as it lets go, however low the sheet is', () => {
+    expect(shouldDismiss(500, -0.3, 1000)).toBe(false);
+    expect(getReleaseTarget({ height: 400, offset: 250 }, -0.3, 400, 760, true)).toBe('base');
+  });
+
+  it('stays open when the finger brought it back up and rested before letting go', () => {
+    expect(shouldDismiss(500, 0, 1000, 60)).toBe(false);
+    expect(shouldDismiss(500, 0, 1000, 10)).toBe(true);
+    expect(shouldDismiss(500, 1, 1000, 60)).toBe(true);
+    expect(getReleaseTarget({ height: 400, offset: 250 }, 0, 400, 760, true, 60)).toBe('base');
+  });
 });
 
 describe('resolvePresentation', () => {

@@ -51,6 +51,10 @@ export const DISMISS_DISTANCE = 140;
 export const DISMISS_HEIGHT_RATIO = 0.3;
 /** A flick faster than this (px/ms) closes the sheet regardless of distance. */
 export const DISMISS_VELOCITY = 0.9;
+/** On its way back up faster than this (px/ms), it stays open however low it is: the finger changed its mind. */
+export const RETURN_VELOCITY = 0.1;
+/** Brought back up this many px from its lowest point, it stays open too, even if the finger rests before it lets go. */
+export const RETURN_DISTANCE = 40;
 
 /** Room kept above an expanded sheet for the status bar. */
 export const EXPANDED_TOP_INSET: Partial<Record<PlatformOSType, number>> = {

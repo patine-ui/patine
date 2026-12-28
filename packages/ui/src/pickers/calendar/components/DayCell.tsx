@@ -10,7 +10,7 @@ import { withFeel } from '@/core/animation/feel.utils';
 import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
@@ -33,6 +33,7 @@ const ACCESSIBLE_DATE: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'num
 
 export const DayCell = memo(
   ({ grid, state, hidden, marked, multiple, height, locale, renderDay, onSelect, theme, slots }: DayCellProps) => {
+    const { giveFeedback } = useFeedback();
     const touch = useTouchFeedback(theme, state.disabled);
     const feel = usePressFeel(theme, state.disabled);
     const lifted = useLiftStyle(feel, DAY_FEEL);

@@ -10,7 +10,7 @@ import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSpringPresence } from '@/core/animation/hooks/useSpringPresence';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useDrag } from '@/core/hooks/useDrag';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { getSwipeDelta } from '@/core/utils/swipe.utils';
@@ -38,6 +38,7 @@ interface Options {
  * hovered, swipes away sideways, and on iOS and Android has the screen reader say it.
  */
 export const useToastItem = (t: ToastData, { duration, spring, position }: Options) => {
+  const { giveFeedback } = useFeedback();
   const [hovered, setHovered] = useState(false);
   const [pressed, setPressed] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -64,7 +65,7 @@ export const useToastItem = (t: ToastData, { duration, spring, position }: Optio
   useEffect(() => {
     const event = TOAST_FEEDBACK[t.type];
     if (t.open && event) giveFeedback(event);
-  }, [t.open, t.type]);
+  }, [t.open, t.type, giveFeedback]);
   // Reopened while it was being thrown off (a promise settled): bring it back.
   useEffect(() => {
     if (t.open && caughtAt.current !== null) springTo(drag, 0, spring);

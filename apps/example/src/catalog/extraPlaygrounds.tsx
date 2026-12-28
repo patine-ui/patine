@@ -4,8 +4,6 @@ import {
   BottomTabBar,
   Box,
   Breadcrumbs,
-  Button,
-  ButtonGroup,
   ChatStatus,
   CheckboxGroup,
   CopyButton,
@@ -33,6 +31,7 @@ import type { IconName } from '@patine-ui/icons';
 import { Icon } from '@patine-ui/icons';
 import type { PlaygroundConfig, PlaygroundControl, PlaygroundKey } from './catalog.types';
 import { AppShellDemo } from './components/AppShellDemo';
+import { ButtonGroupDemo } from './components/ButtonGroupDemo';
 
 /** An icon drawn in the color its owner hands it: a tab's label color, a FAB's on-fill color. */
 const tabIcon =
@@ -122,18 +121,9 @@ export const EXTRA_PLAYGROUNDS = {
   },
   buttonGroup: {
     name: 'ButtonGroup',
-    component: ButtonGroup,
+    component: ButtonGroupDemo,
     props: { 'aria-label': 'Pages' },
     code: 'aria-label="Pages"',
-    children: [
-      <Button key="prev" startIcon={<Icon name="chevronLeft" size="sm" />}>
-        Prev
-      </Button>,
-      <Button key="today">Today</Button>,
-      <Button key="next" endIcon={<Icon name="chevronRight" size="sm" />}>
-        Next
-      </Button>,
-    ],
     controls: [
       { prop: 'variant', options: ['outline', 'default', 'secondary', 'ghost'], default: null },
       { prop: 'size', options: ['default', 'sm', 'lg'], default: null },

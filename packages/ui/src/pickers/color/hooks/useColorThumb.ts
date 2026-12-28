@@ -5,7 +5,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { springTo } from '@/core/animation/feel.utils';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { useSpotStyle } from '@/core/animation/hooks/useSpotStyle';
-import { giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useTrackPan } from '@/core/hooks/useTrackPan';
 import type { Theme } from '@/core/theme/theme.types';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';
@@ -22,6 +22,7 @@ interface Params {
 
 /** A thumb on a slider or a pad: it stays under a finger exactly, and springs over when a tap, a key, a swatch or the app sends it. */
 export const useColorThumb = ({ x, y, onMove, insetX, theme }: Params) => {
+  const { giveTick } = useFeedback();
   const { snap } = theme.motion.springs;
   const feel = usePressFeel(theme);
   const across = useSharedValue(x);

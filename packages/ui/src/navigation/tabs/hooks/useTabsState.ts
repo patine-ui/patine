@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useMarker } from '@/core/hooks/useMarker';
 import type { Theme } from '@/core/theme/theme.types';
@@ -18,6 +18,7 @@ interface Params {
 
 /** The active tab, arrow-key movement between the tabs, and the sliding indicator. */
 export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, theme, variant, vertical }: Params): TabsContextValue => {
+  const { giveFeedback } = useFeedback();
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue);
   const baseId = useId();
   const select = (next: string) => {

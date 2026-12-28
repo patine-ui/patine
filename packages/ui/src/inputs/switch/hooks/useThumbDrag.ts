@@ -9,7 +9,7 @@ import { useDragClick } from '@/core/animation/hooks/useDragClick';
 import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import type { GlideDrag } from '@/core/animation/hooks/useGlideDrag';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
-import { giveFeedback, giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { DRAG_SLOP, FLICK_MS } from '@/inputs/switch/switch.constants';
 import { landsOn } from '@/inputs/switch/switch.utils';
 
@@ -26,6 +26,7 @@ interface ThumbDragOptions {
 
 /** Slides the thumb with a finger: it goes exactly where the finger does, ticks half way, and lands on the side it was heading for. */
 export const useThumbDrag = ({ progress, checked, enabled, travel, spring, onCheckedChange }: ThumbDragOptions): GlideDrag => {
+  const { giveFeedback, giveTick } = useFeedback();
   const node = useRef<HostInstance>(null);
   const still = useReducedMotion();
   const from = useSharedValue(0);
@@ -70,7 +71,7 @@ export const useThumbDrag = ({ progress, checked, enabled, travel, spring, onChe
         onJS(landed)(on);
       },
     };
-  }, [progress, side, from, travel, spring, still, click]);
+  }, [progress, side, from, travel, spring, still, click, giveFeedback, giveTick]);
 
   return {
     node,

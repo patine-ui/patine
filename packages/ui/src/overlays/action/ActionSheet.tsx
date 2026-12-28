@@ -39,6 +39,8 @@ export const ActionSheet = ({
     <ThemeScope theme={themeProp}>
       <BottomSheet
         expandable={false}
+        // Its rows scroll themselves, under a title that stays
+        scrollable={false}
         presentation={presentation}
         // Its own rows and Cancel close it; a ✕ would only add a header row
         showCloseButton={false}

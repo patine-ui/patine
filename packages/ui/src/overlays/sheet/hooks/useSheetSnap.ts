@@ -9,7 +9,7 @@ import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSheetMotion } from '@/core/animation/hooks/useSheetMotion';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { createPanResponder } from '@/core/utils/pan.utils';
 import { scaleGesture, toLayoutScale } from '@/core/utils/touch.utils';
@@ -46,6 +46,7 @@ export const useSheetSnap = ({
   onClose,
   label,
 }: SheetSnapOptions): SheetSnapState | null => {
+  const { giveFeedback } = useFeedback();
   const enabled = snapPoints.length > 0;
   const [active, setActive, resetActive] = useControllableState<SnapPoint | undefined>(
     activeSnapPoint,

@@ -34,6 +34,8 @@ describe('lightbox utils', () => {
 
   it('closes on a long or fast drag down', () => {
     expect(shouldDismiss(130, 0)).toBe(true);
+    // The finger changed its mind and is on its way back.
+    expect(shouldDismiss(300, -0.4)).toBe(false);
     expect(shouldDismiss(40, 1.5)).toBe(true);
     expect(shouldDismiss(40, 0.2)).toBe(false);
     expect(shouldDismiss(-200, 2)).toBe(false);

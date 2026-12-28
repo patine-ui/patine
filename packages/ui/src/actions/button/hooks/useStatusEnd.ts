@@ -5,7 +5,7 @@ import type { ButtonStatusProps } from '@/actions/button/button.types';
 import { isFinished } from '@/actions/button/button.utils';
 import { announce } from '@/core/a11y/a11y.utils';
 import { isReducedMotion } from '@/core/animation/motion.utils';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels } from '@/core/theme/ThemeProvider';
 
 interface StatusLanding {
@@ -25,6 +25,7 @@ export const useStatusEnd = ({
   words: ownWords,
   landing,
 }: Pick<ButtonStatusProps, 'status' | 'seen' | 'onSeen' | 'words'> & { landing?: StatusLanding }) => {
+  const { giveFeedback } = useFeedback();
   const words = { ...useLabels().buttonStatus, ...ownWords };
   const latest = useRef(words);
   latest.current = words;
@@ -41,11 +42,12 @@ export const useStatusEnd = ({
       landing?.onLand?.();
     };
     const wait = isReducedMotion() ? 0 : (landing?.after ?? 0);
-    const lands = wait > 0 ? setTimeout(land, wait) : land();
+    const lands = wait > 0 ? setTimeout(land, wait) : undefined;
+    if (lands === undefined) land();
     announce(latest.current[status], { assertive: status === BUTTON_STATUS.error });
     const timer = setTimeout(() => onSeen(status), STATUS_HOLD_MS);
     return () => {
-      if (lands) clearTimeout(lands);
+      clearTimeout(lands);
       clearTimeout(timer);
     };
   }, [status]);

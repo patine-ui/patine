@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
-import { giveFeedback, giveTick } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import {
@@ -36,6 +36,7 @@ import { useSliderDrag } from './useSliderDrag';
  * `onValueChanging` fires on each step of a drag; `onValueChange` once the finger lifts, or on a key or screen-reader step.
  */
 export const useSlider = (props: SliderProps) => {
+  const { giveFeedback, giveTick } = useFeedback();
   const rtl = useDirection() === 'rtl';
   const words = useLabels();
   const theme = useTheme(props.theme);

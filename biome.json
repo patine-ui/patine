@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "plugins": [
     "./lint/expand-returned-objects.grit",
     "./lint/arrow-functions-only.grit",
@@ -8,7 +8,8 @@
     "./lint/styles-in-stylesheets.grit",
     "./lint/primitives-only.grit",
     "./lint/aria-props.grit",
-    "./lint/colors-from-theme.grit"
+    "./lint/colors-from-theme.grit",
+    "./lint/feedback-in-scope.grit"
   ],
   "vcs": {
     "enabled": true,

@@ -110,9 +110,9 @@ describe('giveFeedback', () => {
     expect(again).toBe(first);
   });
 
-  it('plays at half until the app says how loud', () => {
+  it('starts quiet until the app says how loud', () => {
     playSound('tap', { volume: 0.8 });
-    expect(sound.mock.calls[0]?.[2]).toEqual({ volume: 0.4, rate: 1 });
+    expect(sound.mock.calls[0]?.[2]).toEqual({ volume: 0.24, rate: 1 });
   });
 
   it('is turned down by the app’s volume, and off one at a time', () => {

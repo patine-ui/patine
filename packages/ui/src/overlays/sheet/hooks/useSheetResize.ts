@@ -8,7 +8,7 @@ import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSheetMotion } from '@/core/animation/hooks/useSheetMotion';
 import { IS_WEB } from '@/core/core.constants';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { DRAG_START_DISTANCE, SHEET_SNAP } from '@/overlays/sheet/sheet.constants';
 import type { SheetResize, SheetResizeOptions, SheetSnap } from '@/overlays/sheet/sheet.types';
@@ -31,12 +31,15 @@ export const useSheetResize = ({
   expandedHeight,
   onClose,
 }: SheetResizeOptions): SheetResize => {
+  const { giveFeedback } = useFeedback();
   const [base, setBase] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [asked, askAgain] = useReducer((n: number) => n + 1, 0);
   const y = useSharedValue(0);
   /** The sheet's height under the finger when it was picked up. */
   const start = useSharedValue(0);
+  /** The furthest down the finger has been in this drag. */
+  const lowest = useSharedValue(0);
   const sheetRef = useRef<HostInstance>(null);
   const closing = useRef(false);
   const still = useReducedMotion();
@@ -57,15 +60,18 @@ export const useSheetResize = ({
 
   const landed = useCallback(() => setExpanded(false), []);
   /** The state behind a move that's under way. */
-  const commit = useCallback((target: SheetSnap) => {
-    // Grown first, so expanding reveals content; `landed` shrinks it after, so collapsing never leaves a gap.
-    if (target !== SHEET_SNAP.close && (target === SHEET_SNAP.expanded) !== latest.current.expanded) giveFeedback('detent');
-    if (target === SHEET_SNAP.expanded) setExpanded(true);
-    if (target !== SHEET_SNAP.close || closing.current) return;
-    closing.current = true;
-    latest.current.onClose();
-    askAgain();
-  }, []);
+  const commit = useCallback(
+    (target: SheetSnap) => {
+      // Grown first, so expanding reveals content; `landed` shrinks it after, so collapsing never leaves a gap.
+      if (target !== SHEET_SNAP.close && (target === SHEET_SNAP.expanded) !== latest.current.expanded) giveFeedback('detent');
+      if (target === SHEET_SNAP.expanded) setExpanded(true);
+      if (target !== SHEET_SNAP.close || closing.current) return;
+      closing.current = true;
+      latest.current.onClose();
+      askAgain();
+    },
+    [giveFeedback]
+  );
 
   // Thrown down, but whoever opened it kept it open: it comes back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` only says that a close was asked for
@@ -103,9 +109,11 @@ export const useSheetResize = ({
           y.set(at);
           progress.set(1);
           start.set(base - at);
+          lowest.set(0);
         },
         onMove: (moved: number) => {
           'worklet';
+          lowest.set(Math.max(lowest.get(), moved));
           y.set(shiftAt(start.get(), moved));
         },
         onRelease: (moved: number, speed: number) => {
@@ -113,11 +121,12 @@ export const useSheetResize = ({
           const from = start.get();
           const frame = getDragFrame(from, moved, base, max, swipeToClose);
           // How far the sheet itself would go in the next ms: nothing when it's held at a limit.
-          goTo(getReleaseTarget(frame, speed, base, max, swipeToClose), shiftAt(from, moved + speed) - shiftAt(from, moved));
+          const target = getReleaseTarget(frame, speed, base, max, swipeToClose, lowest.get() - moved);
+          goTo(target, shiftAt(from, moved + speed) - shiftAt(from, moved));
         },
       },
     };
-  }, [base, commit, distance, landed, max, progress, spring, start, still, swipeToClose, y]);
+  }, [base, commit, distance, landed, lowest, max, progress, spring, start, still, swipeToClose, y]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(sheetRef.current) : undefined), []);
   const gesture = useDragGesture({

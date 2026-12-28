@@ -138,6 +138,17 @@ describe('SwipeableRow', () => {
     expect(onPin).toHaveBeenCalledTimes(1);
   });
 
+  it('shuts when it is disabled while open', async () => {
+    const onOpenChange = jest.fn();
+    const actions = [{ label: 'Delete', onPress: jest.fn() }];
+    const view = await render(<Row trailingActions={actions} onOpenChange={onOpenChange} />);
+    await size();
+    await swipe('row', -60);
+    await view.rerender(<Row disabled trailingActions={actions} onOpenChange={onOpenChange} />);
+    await settled();
+    expect(onOpenChange).toHaveBeenLastCalledWith(null);
+  });
+
   it('is only its content when disabled', async () => {
     await render(<Row disabled trailingActions={[{ label: 'Delete', onPress: jest.fn() }]} />);
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();

@@ -39,7 +39,7 @@ describe('useFieldInView', () => {
   it('scrolls to the focused field when the keyboard is up, only while active', async () => {
     const { rerender } = await renderHook(({ active }: { active: boolean }) => useFieldInView(active), { initialProps: { active: true } });
     keyboardShows();
-    expect(scrollTo).toHaveBeenCalledWith({ y: 182, animated: true });
+    expect(scrollTo).toHaveBeenCalledWith({ y: 206, animated: true });
     await rerender({ active: false });
     expect(listeners.size).toBe(0);
   });
@@ -48,6 +48,6 @@ describe('useFieldInView', () => {
     jest.spyOn(motion, 'isReducedMotion').mockReturnValue(true);
     await renderHook(() => useFieldInView(true));
     keyboardShows();
-    expect(scrollTo).toHaveBeenCalledWith({ y: 182, animated: false });
+    expect(scrollTo).toHaveBeenCalledWith({ y: 206, animated: false });
   });
 });

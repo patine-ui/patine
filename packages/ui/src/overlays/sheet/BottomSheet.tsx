@@ -13,6 +13,7 @@ import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';
 import { CloseStop } from './components/CloseStop';
 import { HandleBar } from './components/HandleBar';
+import { ScrollBody } from './components/ScrollBody';
 import { SheetCloseButton } from './components/SheetCloseButton';
 import { SheetHeader } from './components/SheetHeader';
 import { SnapSheet } from './components/SnapSheet';
@@ -49,6 +50,7 @@ const SheetPanel = ({
   showHandle = true,
   closeOnBackdropPress = true,
   height,
+  scrollable = height === undefined,
   closeLabel: closeLabelProp,
   showCloseButton = true,
   styles: slots,
@@ -67,6 +69,7 @@ const SheetPanel = ({
   if (!mounted) return null;
 
   const resolvedHeight = resolveSheetHeight(height, areaHeight);
+  const fills = resolvedHeight !== undefined || resize.expanded;
   const closeButton =
     dialog && showCloseButton && !headerRight ? <SheetCloseButton label={closeLabel} onPress={onClose} theme={theme} /> : null;
   const right = headerRight ?? closeButton;
@@ -171,7 +174,13 @@ const SheetPanel = ({
                         </View>
                       </DragArea>
                     ) : null}
-                    <View style={[resolvedHeight || resize.expanded ? styles.flex : styles.shrink, slots?.content]}>{children}</View>
+                    {scrollable ? (
+                      <ScrollBody fills={fills}>
+                        <View style={[fills && styles.fillingContent, slots?.content]}>{children}</View>
+                      </ScrollBody>
+                    ) : (
+                      <View style={[fills ? styles.flex : styles.shrink, slots?.content]}>{children}</View>
+                    )}
                     {footer ? <View style={[surface.footer, slots?.footer]}>{footer}</View> : null}
                   </View>
                   {dialog ? null : <View style={[styles.filler, surface.surface, getHeight(expandedPx)]} />}

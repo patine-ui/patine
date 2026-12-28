@@ -9,7 +9,9 @@ import { pressWithKeys } from '@/core/a11y/press.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
-import { feedbackCount, giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
+import { feedbackCount, hapticCount } from '@/core/feedback/feedback';
+import { EVENTS } from '@/core/feedback/feedback.constants';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
@@ -19,6 +21,8 @@ import { styles as primStyles } from './primitives.styles';
 import { ScalePressable } from './ScalePressable';
 import { useSpokenHint } from './SpokenHint';
 import { TouchFeedback } from './TouchFeedback';
+
+const AT_REST: PressableStateCallbackType = { pressed: false };
 
 /** The one of several that is picked already. Pressing it changes nothing, and says so. */
 const isPicked = (role: TouchableProps['role'], props: Pick<TouchableProps, 'aria-checked' | 'aria-selected'>) =>
@@ -58,11 +62,13 @@ export const Touchable = ({
   onKeyDown,
   ...rest
 }: TouchableProps) => {
+  const { giveFeedback, playHaptic, playSound } = useFeedback();
   const theme = useTheme(themeProp);
   // Without this, what no press does anything to would still tint, and the browser's Pressable would show a pointer over it.
   const pressable = !!(onPress || href || onPressIn || rest.onLongPress) && !rest['aria-disabled'];
   const feedback = feedbackProp ?? (isPicked(role, rest) ? 'stay' : 'press');
-  const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable);
+  const moves = pressFeel || !!pressScale;
+  const touch = useTouchFeedback(theme, !!disabled, ripple, hover && pressable, moves && typeof style === 'function');
   const focus = useFocusVisible();
   const web = usePlatform() === 'web';
   const areaRef = useTouchArea(IS_WEB && minTarget && pressable && !disabled, ref);
@@ -82,11 +88,18 @@ export const Touchable = ({
     focusRing === 'inset' && focus.focusVisible && cs.insetRing,
     callerStyle(state),
   ];
-  const slop =
-    hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle({ pressed: false })) ?? undefined)) : undefined);
+  const slop = hitSlop ?? (minTarget && !web ? hitSlopFor(...touchSize(StyleSheet.flatten(callerStyle(AT_REST)) ?? undefined)) : undefined);
   // Both kinds of motion add to the caller's transform, so they take the style resolved.
   const Host = pressFeel ? FeelPressable : pressScale ? ScalePressable : Pressable;
-  const scaled = pressFeel || pressScale ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
+  const scaled = moves ? StyleSheet.flatten(styleFor({ pressed: touch.pressed })) : null;
+  // Given a function, React Native draws the control again as it goes down and as it comes up. Only what reads the state asks for that.
+  const contentFor = (state: PressableStateCallbackType) => (
+    <>
+      <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
+      {hint?.node}
+      {typeof children === 'function' ? children(withFocus(state)) : children}
+    </>
+  );
 
   return (
     <Host
@@ -114,11 +127,18 @@ export const Touchable = ({
       onPress={
         onPress || href
           ? (e) => {
-              const before = feedbackCount();
+              const given = feedbackCount();
+              const felt = hapticCount();
               onPress?.(e);
               openHref(e, href);
               // What it did may have an answer of its own (a switch turning on, a row picked): one press, one sound.
-              if (feedback && feedbackCount() === before) giveFeedback(feedback);
+              // Where that was a sound alone (`playSound`), the press is still felt, and after a haptic alone still heard.
+              const silent = feedbackCount() === given;
+              const unfelt = hapticCount() === felt;
+              if (!feedback) return;
+              if (silent && unfelt) giveFeedback(feedback);
+              else if (unfelt) playHaptic(EVENTS[feedback].haptic);
+              else if (silent) playSound(EVENTS[feedback].sound, { volume: EVENTS[feedback].volume });
             }
           : undefined
       }
@@ -147,17 +167,9 @@ export const Touchable = ({
         focus.onBlur();
         onBlur?.(e);
       }}
-      style={scaled ?? styleFor}
+      style={scaled ?? (typeof style === 'function' ? styleFor : styleFor(AT_REST))}
     >
-      {(state) => {
-        return (
-          <>
-            <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
-            {hint?.node}
-            {typeof children === 'function' ? children(withFocus(state)) : children}
-          </>
-        );
-      }}
+      {typeof style === 'function' || typeof children === 'function' ? contentFor : contentFor(AT_REST)}
     </Host>
   );
 };

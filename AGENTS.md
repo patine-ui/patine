@@ -112,6 +112,7 @@ Every component folder has the same layout:
 | Text entry | `Input` |
 | Scrolling / long lists | `Scroll` / `VirtualList` |
 | Motion | `core/animation` hooks, rendered with `AnimatedView` / `AnimatedText` |
+| Sounds and haptics | `giveFeedback` / `giveTick` / `giveStep` from `useFeedback()` in `@/core/feedback/FeedbackScope`, so a `FeedbackScope` counts |
 | Static styles | `StyleSheet.create` in `*.styles.ts` |
 | Theme styles | `createStyles` in `*.styles.ts` |
 | Row, center, fill, gap, hairline | `cs` / `commonStyles(theme)` from `@/core/core.styles` |

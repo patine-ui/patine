@@ -13,7 +13,7 @@ body:
     id: repro
     attributes:
       label: Minimal reproduction
-      description: The smallest code that shows the bug. A CodePen from any live example on the docs site, or an Expo Snack, is ideal.
+      description: The smallest code that shows the bug. An Expo Snack or a small repository is ideal.
       render: tsx
     validations:
       required: true
@@ -29,7 +29,7 @@ body:
     id: version
     attributes:
       label: Library version
-      placeholder: 0.14.0
+      placeholder: 1.0.0
     validations:
       required: true
   - type: input

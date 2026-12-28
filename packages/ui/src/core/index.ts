@@ -100,6 +100,7 @@ export type {
   TouchableState,
   TriggeredOpenProps,
 } from './core.types';
+export { FeedbackScope, type FeedbackScopeProps, useFeedback } from './feedback/FeedbackScope';
 export {
   canPlayHaptics,
   canPlaySounds,
@@ -123,6 +124,7 @@ export type {
   HapticOptions,
   HapticPlayer,
   PlayOptions,
+  ScopedFeedback,
   SoundName,
   SoundPlayer,
   SoundVoice,

@@ -108,7 +108,7 @@ export type FeedbackEvent =
 export interface FeedbackOptions {
   /** `true` turns sounds on in a browser. On iOS and Android they also need `playSound`. Default: off, and on once there is a `playSound` */
   sound?: boolean;
-  /** How loud, 0 to 1, on top of each sound's own quietness. Default 0.5 */
+  /** How loud, 0 to 1, on top of each sound's own quietness. Default 0.3 */
   volume?: number;
   /** Default true, where there is something to do it with */
   haptics?: boolean;
@@ -121,6 +121,18 @@ export interface FeedbackOptions {
   playSound?: SoundPlayer;
   /** Does the haptics in place of the library's own: `expo-haptics` where the app has it, else short pulses on Android and nothing on iOS; the browser's vibration on the web */
   playHaptic?: HapticPlayer;
+}
+
+/** What a part of the app may have of its own. */
+export interface ScopedFeedback {
+  /** False for no sounds here. True undoes a scope round it, and never the app's own */
+  sound?: boolean;
+  /** How loud, 0 to 1, in place of the app's `volume`. Default: the app's */
+  volume?: number;
+  /** False for no haptics here. True undoes a scope round it, and never the app's own */
+  haptics?: boolean;
+  /** How strong, 0 to 1, in place of the app's `strength`. Default: the app's */
+  strength?: number;
 }
 
 /** What a platform plays with, until an app hands over its own. */

@@ -132,6 +132,24 @@ describe('useSheetResize', () => {
     expect(hook.onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('stays open when it was pulled down, brought back up and held before letting go', async () => {
+    const hook = await setup();
+    const { onBegin, onStart, onUpdate, onFinalize } = handlersOf(hook);
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    await act(() => {
+      onBegin({ translationY: 0 });
+      onStart({ translationY: 0 });
+      now.mockReturnValue(1200);
+      onUpdate({ translationY: 300 });
+      now.mockReturnValue(1400);
+      onUpdate({ translationY: 220 });
+      now.mockReturnValue(2400);
+      onFinalize({ translationY: 220 });
+    });
+    expect(hook.onClose).not.toHaveBeenCalled();
+    expect(await hook.translate()).toBe(0);
+  });
+
   it('comes back when it’s kept open all the same', async () => {
     const hook = await setup();
     await dragTo(hook, 200);

@@ -20,8 +20,8 @@ export interface FieldNode {
   scrollTo?: (options: { y: number; animated: boolean }) => void;
 }
 
-/** Room around a field brought into view: its label above, its hint or error below. */
-const FIELD_ROOM = 32;
+/** Room around a field brought into view: its label above, and below it its frame and two lines of a hint or an error. */
+const FIELD_ROOM = { above: 32, below: 56 } as const;
 /** The box a TextField draws around its input. */
 const FIELD_FRAME = 12;
 
@@ -34,7 +34,8 @@ export const scrollToField = (field: FieldNode, animated: boolean) => {
   if (!box || !at) return;
   const above = at.top - box.top;
   const below = at.bottom - box.bottom;
-  if (above >= FIELD_FRAME && below <= -FIELD_FRAME) return;
-  const by = above < FIELD_FRAME ? above - FIELD_ROOM : Math.min(below + FIELD_ROOM, Math.max(0, above - FIELD_ROOM));
+  if (above >= FIELD_FRAME && below <= -FIELD_ROOM.below) return;
+  const by = above < FIELD_FRAME ? above - FIELD_ROOM.above : Math.min(below + FIELD_ROOM.below, Math.max(0, above - FIELD_ROOM.above));
+  if (!by) return;
   scroller?.scrollTo?.({ y: Math.max(0, (scroller.scrollTop ?? 0) + by), animated });
 };

@@ -3,7 +3,7 @@ import type { HostInstance, KeyDownEvent, TextInput, TextInputProps } from 'reac
 
 import { announce } from '@/core/a11y/a11y.utils';
 import { swallowKeyUp } from '@/core/a11y/keyboard.utils';
-import { giveFeedback } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
 import { DEFAULT_SEPARATORS, HELD_KEY_MS, SUGGESTION_LIMIT } from '@/inputs/tags/tags.constants';
@@ -45,6 +45,7 @@ export const useTagInput = ({
   onSubmitEditing,
   ref,
 }: TagInputProps) => {
+  const { giveFeedback } = useFeedback();
   const labels = { ...useLabels().tagInput, ...labelsProp };
   const rtl = useDirection() === 'rtl';
   const platform = usePlatform();

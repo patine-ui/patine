@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { giveStep } from '@/core/feedback/feedback';
+import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import type { NumberFieldProps, NumberRange } from '@/inputs/field/field.types';
 import { clampValue, parseNumber, stepValue } from '@/inputs/field/field.utils';
@@ -19,6 +19,7 @@ export const useNumberField = (
   }: Pick<NumberFieldProps, 'value' | 'defaultValue' | 'onValueChange' | 'onValueChanging' | 'formatValue'>,
   range: NumberRange
 ) => {
+  const { giveStep } = useFeedback();
   const [current, setCurrent] = useControllableState<number | null>(value, defaultValue, onValueChange);
   const [draft, setDraft] = useState<string | null>(null);
   const set = (next: number | null) => {
