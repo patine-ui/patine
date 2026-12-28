@@ -110,6 +110,18 @@ describe('useSignIn', () => {
     expect(result.current).toMatchObject({ step: 'in', person: { name: 'Ana' } });
   });
 
+  it('sends an email once, and keeps it as it was sent until the answer', async () => {
+    const onEmail = jest.fn(() => new Promise<undefined>(() => undefined));
+    const { result } = await use({ onEmail, defaultEmail: 'ana@example.com' });
+    await act(async () => result.current.sendEmail());
+    await act(async () => {
+      result.current.sendEmail();
+      result.current.changeEmail('someone@example.com');
+    });
+    expect(onEmail).toHaveBeenCalledTimes(1);
+    expect(result.current).toMatchObject({ busy: 'email', email: 'ana@example.com' });
+  });
+
   it('does not hear an answer to what was called off', async () => {
     let answer: (who: SignInAnswer) => void = () => undefined;
     let signal: AbortSignal | undefined;

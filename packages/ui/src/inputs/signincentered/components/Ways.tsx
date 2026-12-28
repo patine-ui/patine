@@ -46,7 +46,7 @@ export const Ways = ({ providers, state, labels, wide }: WaysProps) => {
                 {...common(provider)}
                 variant="outline"
                 size="lg"
-                style={[wide && styles.half, ringed(ground, line)]}
+                style={[styles.brand, wide && styles.half, ringed(ground, line)]}
                 styles={{ label: [styles.brandWord, inked(on)] }}
                 startIcon={<SignInMark name={provider} color={provider === 'apple' ? on : undefined} />}
               />

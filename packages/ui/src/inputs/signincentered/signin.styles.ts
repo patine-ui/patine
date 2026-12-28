@@ -51,6 +51,8 @@ export const styles = StyleSheet.create({
   sideBySide: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
   under: { gap: 10 },
   half: { flex: 1, maxWidth: (width - 12) / 2 },
+  // Close to the edge, so that the owner's words are never cut short on a narrow page.
+  brand: { paddingHorizontal: 8 },
   brandWord: { fontSize: 18, lineHeight: 26, fontWeight: '500' },
   last: { alignItems: 'center', marginTop: 12, gap: 4 },
   after: { alignItems: 'center', marginTop: 22, gap: 8 },

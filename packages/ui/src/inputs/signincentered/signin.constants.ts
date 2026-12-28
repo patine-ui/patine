@@ -9,7 +9,7 @@ export const SIGN_IN_PROVIDERS = ['apple', 'google', 'passkey'] as const;
 /** From in to your app: long enough for the line to close and the greeting to be read, in ms. */
 export const IN_MS = 1500;
 /** From this width on, the box is one row and the ways in stand side by side. */
-export const WIDE_FROM = 720;
+export const WIDE_FROM = 560;
 /** The one box: its size at each step, the line round it, and the page's margin on a phone. */
 export const SIGN_IN_LOOK = {
   width: 600,
@@ -23,7 +23,7 @@ export const SIGN_IN_LOOK = {
 } as const;
 /** What is over the box, in parts of the page's height and in points: it holds its place while the words over it change. */
 export const HEAD_ROOM = {
-  wide: { share: 0.335, least: 232, most: 360 },
+  wide: { share: 0.335, least: 208, most: 360 },
   phone: { share: 0.285, least: 204, most: 256 },
 } as const;
 
