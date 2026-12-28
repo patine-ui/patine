@@ -76,6 +76,69 @@ describe('WheelPicker', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  describe('a value that changes while the wheel glides', () => {
+    const onValueChange = jest.fn();
+    const wheel = (value: number) => <WheelPicker items={[1, 2, 3, 4, 5]} value={value} onValueChange={onValueChange} testID="wheel" />;
+    /** Once it has a size, a new value glides. */
+    const start = async () => {
+      const view = await render(wheel(1));
+      await fireEvent(screen.getByTestId('wheel'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 100, height: 5 * H } } });
+      await act(() => jest.advanceTimersByTime(50));
+      return view;
+    };
+    const passBy = (y: number) => fireEvent.scroll(screen.getByTestId('wheel-list'), { nativeEvent: { contentOffset: { y } } });
+    const pressEnd = () =>
+      fireEvent(screen.getByTestId('wheel'), 'keyDown', {
+        nativeEvent: { key: 'End' },
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      });
+    beforeEach(() => onValueChange.mockClear());
+
+    it('goes back to the row it has not left yet, and does not report where it was going', async () => {
+      const { rerender } = await start();
+      await rerender(wheel(5));
+      await rerender(wheel(1));
+      expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true });
+      await scrollTo(0);
+      expect(currentLabel()).toBe('1');
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('stops at the row passing by, and does not report where it was going', async () => {
+      const { rerender } = await start();
+      await rerender(wheel(5));
+      await passBy(2 * H);
+      await rerender(wheel(3));
+      expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 2 * H, animated: true });
+      await scrollTo(2 * H);
+      expect(currentLabel()).toBe('3');
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('does so where the platform calls an animated scroll momentum', async () => {
+      const { rerender } = await start();
+      await rerender(wheel(5));
+      await fireEvent(screen.getByTestId('wheel-list'), 'momentumScrollBegin', { nativeEvent: {} });
+      await passBy(2 * H);
+      await rerender(wheel(3));
+      expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 2 * H, animated: true });
+    });
+
+    it('goes on to a pressed row when only the list is a new one', async () => {
+      const { rerender } = await start();
+      await pressEnd();
+      const calls = scrollToOffset.mock.calls.length;
+      await rerender(wheel(1));
+      await passBy(2 * H);
+      await rerender(wheel(1));
+      expect(scrollToOffset).toHaveBeenCalledTimes(calls);
+      await scrollTo(4 * H);
+      expect(onValueChange).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledWith(5, 4);
+    });
+  });
+
   it('steps with the accessibility increment and decrement actions', async () => {
     await render(<WheelPicker items={[1, 2, 3]} defaultValue={2} testID="wheel" />);
     await fireEvent(screen.getByTestId('wheel'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });

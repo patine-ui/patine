@@ -4,6 +4,7 @@ import { StyleSheet, TextInput } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PatineProvider } from '@/core/theme/ThemeProvider';
+import { UNSEEN_INK } from '@/core/theme/theme.constants';
 import { InputOTP } from './InputOTP';
 import type { InputOTPHandle } from './otp.types';
 
@@ -60,7 +61,20 @@ describe('InputOTP', () => {
 
   it('offers the code from a text message on a number pad', async () => {
     await render(<InputOTP />);
-    expect(input().props).toMatchObject({ textContentType: 'oneTimeCode', keyboardType: 'number-pad', maxLength: 6 });
+    expect(input().props).toMatchObject({ textContentType: 'oneTimeCode', keyboardType: 'number-pad' });
+    // A limit would cut "Your code is 482-913" before the code is taken out of it.
+    expect(input().props.maxLength).toBeUndefined();
+  });
+
+  it('hides what is typed without fading the field out: iOS gives a view under 0.01 no touches, and no screen reader finds it', async () => {
+    await render(<InputOTP />);
+    const { opacity, color } = StyleSheet.flatten(input().props.style);
+    expect(opacity).toBeGreaterThanOrEqual(0.01);
+    // Not a wholly clear color either: Android would draw the words in its own.
+    expect(color).toBe(UNSEEN_INK);
+    // The caret goes by its color: hidden, it takes iOS's Paste with it.
+    expect(input().props.selectionColor).toBe(UNSEEN_INK);
+    expect(input().props.caretHidden).toBeFalsy();
   });
 
   it('focuses and clears through its ref, without reporting the clear', async () => {
