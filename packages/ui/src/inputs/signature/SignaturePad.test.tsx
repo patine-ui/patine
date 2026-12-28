@@ -1,35 +1,39 @@
-import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
-import { PanResponder, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { SignaturePad } from './SignaturePad';
 
-const at = (x: number, y: number) => ({ nativeEvent: { locationX: x, locationY: y } }) as unknown as GestureResponderEvent;
-const moved = (dx: number, dy: number) =>
-  ({
-    dx,
-    dy,
-  }) as PanResponderGestureState;
+// The pad reads the raw touches, which Gesture Handler's own test helper doesn't send.
+const draw = ([down, ...moves]: [number, number][]) => {
+  const { handlers } = getByGestureTestId('pen') as unknown as { handlers: Record<string, (...args: unknown[]) => void> };
+  const touch = ([x, y]: number[]) => ({
+    allTouches: [{ x, y }],
+    numberOfTouches: 1,
+  });
+  handlers.onTouchesDown?.(touch(down as number[]), { begin: jest.fn(), activate: jest.fn() });
+  for (const move of moves) handlers.onTouchesMove?.(touch(move));
+  handlers.onFinalize?.();
+};
 
 describe('SignaturePad', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('commits a stroke when the pen lifts, and clears from its button and the screen-reader action', async () => {
-    const create = jest.spyOn(PanResponder, 'create');
     const onValueChange = jest.fn();
     const onBegin = jest.fn();
     await render(<SignaturePad onValueChange={onValueChange} onBegin={onBegin} />);
     const pad = screen.getByLabelText('Signature');
     expect(pad.props['aria-valuetext']).toBe('Empty');
     expect(screen.getByText('Sign here')).toBeTruthy();
-    const responder = create.mock.calls[0]?.[0] as PanResponderCallbacks;
-    await act(() => {
-      responder.onPanResponderGrant?.(at(10, 20), moved(0, 0));
-      responder.onPanResponderMove?.(at(0, 0), moved(30, 0));
-      responder.onPanResponderMove?.(at(0, 0), moved(30.5, 0));
-      responder.onPanResponderRelease?.(at(0, 0), moved(30, 10));
-    });
+    await act(() =>
+      draw([
+        [10, 20],
+        [40, 20],
+        [40.5, 20],
+      ])
+    );
     expect(onBegin).toHaveBeenCalled();
     expect(onValueChange).toHaveBeenLastCalledWith([
       [
@@ -43,13 +47,11 @@ describe('SignaturePad', () => {
   });
 
   it('shows a controlled value without reporting it, and draws nothing when disabled', async () => {
-    const create = jest.spyOn(PanResponder, 'create');
     const onValueChange = jest.fn();
     await render(<SignaturePad disabled value={[[{ x: 1, y: 1 }]]} onValueChange={onValueChange} />);
     expect(screen.queryByText('Sign here')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
-    const responder = create.mock.calls[0]?.[0] as PanResponderCallbacks;
-    expect(responder.onStartShouldSetPanResponder?.(at(0, 0), moved(0, 0))).toBe(false);
+    expect(getByGestureTestId('pen').config.enabled).toBe(false);
     expect(onValueChange).not.toHaveBeenCalled();
   });
 

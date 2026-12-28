@@ -1,6 +1,7 @@
 import type { AccessibilityActionEvent } from 'react-native';
 
 import { Button } from '@/actions/button/Button';
+import { DragArea, DragRoot } from '@/core/animation/drag';
 import { CloseMark } from '@/core/components/CloseMark';
 import { commonStyles, cs } from '@/core/core.styles';
 import { Text } from '@/core/primitives/Text';
@@ -54,37 +55,42 @@ export const SignaturePad = ({
               <Text color="textSecondary">{labels.placeholder}</Text>
             </View>
           ) : null}
-          <View
-            accessible
-            aria-label={labels.label}
-            aria-valuetext={pad.empty ? labels.empty : labels.signed}
-            aria-disabled={disabled}
-            accessibilityActions={
-              pad.empty || disabled
-                ? undefined
-                : [
-                    { name: UNDO_ACTION, label: labels.undo },
-                    { name: CLEAR_ACTION, label: labels.clear },
-                  ]
-            }
-            onAccessibilityAction={(e: AccessibilityActionEvent) => {
-              if (e.nativeEvent.actionName === CLEAR_ACTION) pad.clear();
-              if (e.nativeEvent.actionName === UNDO_ACTION) pad.undo();
-            }}
-            role="img"
-            style={[styles.canvas, cs.ltr, !disabled && styles.drawable]}
-            {...pad.panHandlers}
-            testID={testID ? `${testID}-canvas` : undefined}
-          >
-            {pad.gone.strokes.length ? (
-              <FadingInk key={`gone-${pad.gone.id}`} strokes={pad.gone.strokes} color={color} width={strokeWidth} />
-            ) : null}
-            {pad.strokes.map((stroke, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: strokes only grow at the end, or clear all at once.
-              <Stroke key={i} stroke={stroke} color={color} width={strokeWidth} />
-            ))}
-            <Stroke stroke={pad.current} color={color} width={strokeWidth} />
-          </View>
+          <DragRoot style={styles.canvas}>
+            <DragArea gesture={pad.gesture} touchAction={disabled ? 'auto' : 'none'}>
+              <View
+                ref={pad.surface}
+                collapsable={false}
+                accessible
+                aria-label={labels.label}
+                aria-valuetext={pad.empty ? labels.empty : labels.signed}
+                aria-disabled={disabled}
+                accessibilityActions={
+                  pad.empty || disabled
+                    ? undefined
+                    : [
+                        { name: UNDO_ACTION, label: labels.undo },
+                        { name: CLEAR_ACTION, label: labels.clear },
+                      ]
+                }
+                onAccessibilityAction={(e: AccessibilityActionEvent) => {
+                  if (e.nativeEvent.actionName === CLEAR_ACTION) pad.clear();
+                  if (e.nativeEvent.actionName === UNDO_ACTION) pad.undo();
+                }}
+                role="img"
+                style={[styles.canvas, cs.ltr, !disabled && styles.drawable]}
+                testID={testID ? `${testID}-canvas` : undefined}
+              >
+                {pad.gone.strokes.length ? (
+                  <FadingInk key={`gone-${pad.gone.id}`} strokes={pad.gone.strokes} color={color} width={strokeWidth} />
+                ) : null}
+                {pad.strokes.map((stroke, i) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: strokes only grow at the end, or clear all at once.
+                  <Stroke key={i} stroke={stroke} color={color} width={strokeWidth} />
+                ))}
+                <Stroke stroke={pad.current} color={color} width={strokeWidth} />
+              </View>
+            </DragArea>
+          </DragRoot>
         </View>
         {(showClear || showUndo) && pad.signable ? (
           <View style={[styles.buttons, commonStyles(theme).hairlineTop]}>
