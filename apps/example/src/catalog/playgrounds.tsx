@@ -1262,7 +1262,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'position', options: ['auto', 'top', 'bottom'], unset: 'auto' },
       { prop: 'max', options: [3, 1, 5] },
       { prop: 'duration', options: [4000, 2000, 8000] },
-      { prop: 'closeButton', options: ['auto', true, false], unset: 'auto' },
+      { prop: 'closeButton', options: [true, false], default: true },
     ],
   },
   tabs: {
