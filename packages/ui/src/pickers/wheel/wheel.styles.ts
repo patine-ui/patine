@@ -6,6 +6,8 @@ export const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   centerOverlay: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
   row: { justifyContent: 'center' },
+  /** Its label is measured without the row's height: Android fits text to both, and one a little too tall shrinks to a dot */
+  fitted: { overflow: 'scroll' },
   /** Rows of wheels that share a narrow phone */
   tight: { paddingHorizontal: 4 },
   /** Two digits and their padding, however many wheels there are */
