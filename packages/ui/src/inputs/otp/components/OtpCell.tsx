@@ -34,7 +34,7 @@ export const OtpCell = ({ cell, hover, invalid, theme, slots, testID }: OtpCellP
         <Caret style={[styles.caret, sheet.caret, slots?.caret]} />
       ) : (
         <FeelView style={pop}>
-          <Text size="xl" weight="medium" style={slots?.cellText}>
+          <Text size="2xl" weight="medium" style={slots?.cellText}>
             {cell.char}
           </Text>
         </FeelView>

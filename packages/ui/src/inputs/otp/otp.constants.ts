@@ -22,9 +22,11 @@ export const SECURE_DOT = '•';
 /** The OS offers the code from a text message: iOS and the web by `one-time-code`, Android's autofill by `sms-otp`. */
 export const OTP_AUTO_COMPLETE: TextInputProps['autoComplete'] = Platform.select({ android: 'sms-otp', default: 'one-time-code' });
 
+/** A code box is a big field: taller than a text field, and no wider than it is tall. */
+export const OTP_CELL_HEIGHT = 56;
 export const OTP_CELL_MAX_WIDTH = 56;
 /** A cell's width when the row has none to share, as inside a centered column. A long code on a narrow phone takes less. */
-export const OTP_CELL_WIDTH = 40;
+export const OTP_CELL_WIDTH = 48;
 export const CARET_WIDTH = 2;
 /** The caret's height, as a multiple of the cell's font size. */
 export const CARET_HEIGHT_RATIO = 1.2;
