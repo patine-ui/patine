@@ -37,6 +37,9 @@ export const FONT_ROLE = {
   mono: 'mono',
 } as const;
 
+/** Text that can't be seen. Android draws a field in its own color when it is told a wholly clear one, so this is one step from it. */
+export const UNSEEN_INK = 'rgba(0, 0, 0, 0.01)';
+
 /** Digits of one width, so amounts line up in columns and a ticking timer doesn't jitter. */
 export const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
