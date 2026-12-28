@@ -107,6 +107,7 @@ describe('DropdownMenu', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'More' }));
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    expect(screen.getAllByLabelText('More').map((node) => node.props.role)).toContain('dialog');
   });
 
   it('merges into a Button child instead of wrapping it in a second button', async () => {

@@ -1,3 +1,5 @@
+import { type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+
 import {
   ARROW_INSET,
   ARROW_SHADOW_ROOM,
@@ -150,4 +152,16 @@ export const liftToTopLayer = (node: TopLayerNode | null | undefined) => {
   Object.assign(node.style, { right: 'auto', bottom: 'auto', margin: '0', overflow: 'visible', border: 'none' });
   node.showPopover();
   return true;
+};
+
+const SURFACE_KEY = /^(background|border|boxShadow|outline|opacity)/;
+const WIDTH_KEY = /^(width|minWidth|maxWidth)$/;
+
+/** A panel's style on a sheet: colors and borders go to the sheet, padding and layout to its content. A width made for a panel is left out. */
+export const splitForSheet = (style: StyleProp<ViewStyle>) => {
+  const entries = Object.entries(StyleSheet.flatten(style) ?? {});
+  return {
+    surface: Object.fromEntries(entries.filter(([key]) => SURFACE_KEY.test(key))) as ViewStyle,
+    content: Object.fromEntries(entries.filter(([key]) => !SURFACE_KEY.test(key) && !WIDTH_KEY.test(key))) as ViewStyle,
+  };
 };

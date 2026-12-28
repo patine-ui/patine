@@ -111,7 +111,7 @@ export interface PopoverContentProps extends PopoverPlacementProps, ThemableProp
   showCloseButton?: boolean;
   /** What screen readers call the dialog */
   'aria-label'?: string;
-  /** The panel: its width, padding, colors */
+  /** The panel: its width, padding, colors. As a sheet, its width is the sheet's own */
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
