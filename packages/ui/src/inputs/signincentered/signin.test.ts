@@ -1,9 +1,12 @@
+import { Platform } from 'react-native';
+
 import { act, renderHook } from '@testing-library/react-native';
 
+import { useEmailField } from './hooks/useEmailField';
 import { useSignIn } from './hooks/useSignIn';
 import { useSignInCode } from './hooks/useSignInCode';
 import { LOCKED_MS, WRONG_MS } from './signin.constants';
-import type { SignInAnswer, SignInCodeOptions, SignInOptions, SignInRefusal } from './signin.types';
+import type { SignInAnswer, SignInCodeOptions, SignInOptions, SignInRefusal, SignInStep } from './signin.types';
 
 const yes = () => Promise.resolve(undefined);
 const no = (refusal: SignInRefusal) => () => Promise.resolve<SignInAnswer>(refusal);
@@ -125,4 +128,18 @@ describe('useSignIn', () => {
     await act(async () => answer({ name: 'Ana' }));
     expect(result.current).toMatchObject({ step: 'email', busy: null });
   });
+});
+
+it('keeps the email drawn on Android until the code has the focus, as the keyboard closes with its field', async () => {
+  const os = jest.replaceProperty(Platform, 'OS', 'android');
+  const { result, rerender } = await renderHook(({ step }: { step: SignInStep }) => useEmailField(step), {
+    initialProps: { step: 'email' as SignInStep },
+  });
+  await act(async () => result.current.onFocus());
+  expect(result.current).toMatchObject({ focused: true, stays: false });
+  await rerender({ step: 'code' });
+  expect(result.current).toMatchObject({ focused: false, stays: true });
+  await act(async () => result.current.onBlur());
+  expect(result.current.stays).toBe(false);
+  os.restore();
 });
