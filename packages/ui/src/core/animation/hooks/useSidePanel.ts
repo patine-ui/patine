@@ -7,6 +7,7 @@ import { DURATION } from '@/core/animation/animation.constants';
 import type { SidePanelOptions } from '@/core/animation/animation.types';
 import { afterPaint } from '@/core/animation/animation.utils';
 import { FEEL_EASE, holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
+import { useCalls } from './useCalls';
 import { useDragGesture } from './useDragGesture';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -24,8 +25,8 @@ export const useSidePanel = ({ open, width, from, spring, dim = 1, draggable, on
   const [mounted, setMounted] = useState(open);
   const progress = useSharedValue(open ? 1 : 0);
   const held = useSharedValue(0);
-  const latest = useRef({ open, onClose });
-  latest.current = { open, onClose };
+  const latest = useRef(open);
+  latest.current = open;
 
   const goTo = useCallback(
     (to: number) => {
@@ -41,12 +42,15 @@ export const useSidePanel = ({ open, width, from, spring, dim = 1, draggable, on
     else if (mounted) goTo(0);
   }, [goTo, mounted, open]);
 
-  const drag = useMemo(() => {
-    const close = () => {
-      latest.current.onClose();
+  const calls = useCalls({
+    close: () => {
+      onClose();
       // An app that keeps it open gets it back.
-      setTimeout(() => latest.current.open && goTo(1));
-    };
+      setTimeout(() => latest.current && goTo(1));
+    },
+  });
+
+  const drag = useMemo(() => {
     return {
       onGrab: () => {
         'worklet';
@@ -62,10 +66,10 @@ export const useSidePanel = ({ open, width, from, spring, dim = 1, draggable, on
         const pace = -(speed * from) / width;
         const shut = 1 - progress.get() > CLOSE_PAST || pace * 1000 < -CLOSE_SPEED;
         settle(progress, shut ? 0 : 1, spring, { velocity: pace, clamp: shut, still });
-        if (shut) onJS(close)();
+        if (shut) onJS(calls.close)();
       },
     };
-  }, [from, goTo, held, progress, spring, still, width]);
+  }, [from, calls, held, progress, spring, still, width]);
   const gesture = useDragGesture({ axis: 'x', enabled: open && draggable, slop: DRAG_SLOP, ...drag });
 
   const panel = useAnimatedStyle(

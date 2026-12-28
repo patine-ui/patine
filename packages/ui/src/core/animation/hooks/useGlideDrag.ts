@@ -8,6 +8,7 @@ import { holdAt, onJS, settle } from '@/core/animation/feel.utils';
 import { nearestSlot, spanAt } from '@/core/animation/glide.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
+import { useCalls } from './useCalls';
 import { useDragClick } from './useDragClick';
 import { useDragGesture } from './useDragGesture';
 import type { useGlide } from './useGlide';
@@ -46,21 +47,20 @@ export const useGlideDrag = ({ glide, slots, enabled, spring, onGrab, onPass, on
   const picked = useSharedValue(false);
   const from = useSharedValue(0);
   const over = useSharedValue(-1);
-  const latest = useRef({ onGrab, onPass, onLetGo });
-  latest.current = { onGrab, onPass, onLetGo };
-
   const click = useDragClick(node, enabled);
+  const calls = useCalls({
+    grabbed: () => {
+      click.hold();
+      onGrab();
+    },
+    passed: (index: number) => onPass(index),
+    letGo: (centre: number, speed: number) => {
+      click.release();
+      onLetGo(centre, speed);
+    },
+  });
 
   const drag = useMemo(() => {
-    const grabbed = () => {
-      click.hold();
-      latest.current.onGrab();
-    };
-    const passed = (index: number) => latest.current.onPass(index);
-    const letGo = (centre: number, speed: number) => {
-      click.release();
-      latest.current.onLetGo(centre, speed);
-    };
     return {
       onGrab: (at: number) => {
         'worklet';
@@ -72,7 +72,7 @@ export const useGlideDrag = ({ glide, slots, enabled, spring, onGrab, onPass, on
         from.set((holdAt(start) + holdAt(end)) / 2);
         over.set(nearestSlot(slots.get(), from.get()));
         settle(held, 1, spring, { still });
-        onJS(grabbed)();
+        onJS(calls.grabbed)();
       },
       onMove: (distance: number) => {
         'worklet';
@@ -83,16 +83,16 @@ export const useGlideDrag = ({ glide, slots, enabled, spring, onGrab, onPass, on
         const now = nearestSlot(slots.get(), at + length / 2);
         if (now === over.get()) return;
         over.set(now);
-        onJS(passed)(now);
+        onJS(calls.passed)(now);
       },
       onRelease: (_: number, speed: number, moved: boolean) => {
         'worklet';
         if (!picked.get()) return;
         picked.set(false);
-        if (moved) onJS(letGo)((start.get() + end.get()) / 2 + speed * FLICK_MS, speed);
+        if (moved) onJS(calls.letGo)((start.get() + end.get()) / 2 + speed * FLICK_MS, speed);
       },
     };
-  }, [start, end, held, slots, picked, from, over, spring, still, click]);
+  }, [start, end, held, slots, picked, from, over, spring, still, calls]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(node.current) : undefined), []);
   return {

@@ -5,6 +5,7 @@ import { useSharedValue } from 'react-native-reanimated';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
 import { holdAt, onJS, settle, springTo } from '@/core/animation/feel.utils';
+import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSheetMotion } from '@/core/animation/hooks/useSheetMotion';
@@ -90,13 +91,28 @@ export const useSheetSnap = ({
   const answered = useRef(false);
   const scroll = useRef({ count: 0, y: 0, from: 0 }).current;
 
-  const rest = useCallback(() => setMoving(false), []);
+  const calls = useCalls({
+    rest: () => setMoving(false),
+    commit: (target: number | null) => commit(target),
+    lifted: () => {
+      answered.current = true;
+      setMoving(true);
+    },
+    stopped: () => {
+      answered.current = true;
+    },
+    // The click comes right after the finger; a press from the keyboard later on is a press.
+    left: () =>
+      setTimeout(() => {
+        answered.current = false;
+      }, ANSWERED_MS),
+  });
 
   const glideTo = (to: number) => {
     goal.current = to;
     setMoving(true);
     // Clamped, so it arrives without a bounce.
-    springTo(y, box - to, spring, { clamp: true, onEnd: rest });
+    springTo(y, box - to, spring, { clamp: true, onEnd: calls.rest });
   };
 
   /** The state behind a move that's under way to the stop at `target`, or off the window. */
@@ -148,36 +164,21 @@ export const useSheetSnap = ({
   };
 
   const press = () => (atTop ? snapTo(heights.indexOf(Math.min(...heights))) : step(1));
-  const latest = useRef({ commit, press });
-  latest.current = { commit, press };
 
   // The handle's gesture runs these on the UI thread; the content's responder, further down, on the JS one.
   const heightsKey = heights.join();
   // biome-ignore lint/correctness/useExhaustiveDependencies: `heights` is a new array each render; `heightsKey` says when it differs
   const drag = useMemo(() => {
-    const onCommit = (target: number | null) => latest.current.commit(target);
-    const onLifted = () => {
-      answered.current = true;
-      setMoving(true);
-    };
-    const onStopped = () => {
-      answered.current = true;
-    };
-    // The click comes right after the finger; a press from the keyboard later on is a press.
-    const onLeft = () =>
-      setTimeout(() => {
-        answered.current = false;
-      }, ANSWERED_MS);
     return {
       onGrab: () => {
         'worklet';
         const at = holdAt(y);
         caught.set(fromPosition(box - at, limits));
-        if (Math.abs(box - at - height) >= 1) onJS(onStopped)();
+        if (Math.abs(box - at - height) >= 1) onJS(calls.stopped)();
       },
       onLift: () => {
         'worklet';
-        onJS(onLifted)();
+        onJS(calls.lifted)();
       },
       onMove: (dy: number) => {
         'worklet';
@@ -185,21 +186,21 @@ export const useSheetSnap = ({
       },
       onRelease: (dy: number, vy: number) => {
         'worklet';
-        onJS(onLeft)();
+        onJS(calls.left)();
         const raw = caught.get() - dy;
         const shown = toPosition(raw, limits);
         if (Math.abs(shown - height) < 1 && !vy) {
-          onJS(rest)();
+          onJS(calls.rest)();
           return;
         }
         const target = getSnapTarget(shown, vy, heights, canClose, index);
         // How far the sheet itself would go in the next ms, which is less than the finger past an end.
         const velocity = shown - toPosition(raw - vy, limits);
-        settle(y, box - (target === null ? 0 : (heights[target] ?? 0)), spring, { velocity, clamp: true, still, onEnd: rest });
-        onJS(onCommit)(target);
+        settle(y, box - (target === null ? 0 : (heights[target] ?? 0)), spring, { velocity, clamp: true, still, onEnd: calls.rest });
+        onJS(calls.commit)(target);
       },
     };
-  }, [box, canClose, caught, height, heightsKey, highest, index, lowest, rest, spring, still, y]);
+  }, [box, canClose, caught, height, heightsKey, highest, index, lowest, calls, spring, still, y]);
 
   const claimed = useSheetTouch(sheetRef, enabled && visible && mounted, (dy, contentAtStart) => dragsSheet(dy, atTop, contentAtStart));
   useSheetWheel(sheetRef, enabled && visible && mounted, (deltaY) => {

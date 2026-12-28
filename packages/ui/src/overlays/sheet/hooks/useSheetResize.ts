@@ -4,6 +4,7 @@ import type { HostInstance, LayoutChangeEvent } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
 
 import { holdAt, onJS, settle, springTo } from '@/core/animation/feel.utils';
+import { useCalls } from '@/core/animation/hooks/useCalls';
 import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useSheetMotion } from '@/core/animation/hooks/useSheetMotion';
@@ -73,13 +74,15 @@ export const useSheetResize = ({
     [giveFeedback]
   );
 
+  const calls = useCalls({ landed, commit });
+
   // Thrown down, but whoever opened it kept it open: it comes back.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` only says that a close was asked for
   useEffect(() => {
     if (!closing.current || !latest.current.active) return;
     closing.current = false;
     springTo(progress, 1, spring);
-    springTo(y, 0, spring, { onEnd: landed });
+    springTo(y, 0, spring, { onEnd: calls.landed });
   }, [asked]);
 
   const { drag, moveTo } = useMemo(() => {
@@ -91,9 +94,9 @@ export const useSheetResize = ({
         // It leaves the way it came, at the finger's speed, and carries what's left of the drag along.
         settle(progress, 0, spring, { velocity: velocity === undefined ? undefined : -velocity / distance, clamp: true, still });
       } else {
-        settle(y, stops[target], spring, { velocity, clamp: true, still, onEnd: target === SHEET_SNAP.base ? landed : undefined });
+        settle(y, stops[target], spring, { velocity, clamp: true, still, onEnd: target === SHEET_SNAP.base ? calls.landed : undefined });
       }
-      onJS(commit)(target);
+      onJS(calls.commit)(target);
     };
     const shiftAt = (from: number, moved: number) => {
       'worklet';
@@ -126,7 +129,7 @@ export const useSheetResize = ({
         },
       },
     };
-  }, [base, commit, distance, landed, lowest, max, progress, spring, start, still, swipeToClose, y]);
+  }, [base, calls, distance, lowest, max, progress, spring, start, still, swipeToClose, y]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(sheetRef.current) : undefined), []);
   const gesture = useDragGesture({

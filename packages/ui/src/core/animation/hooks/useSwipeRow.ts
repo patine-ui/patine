@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useWindowDimensions, type ViewStyle } from 'react-native';
 
 import { useAnimatedReaction, useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated';
@@ -8,6 +8,7 @@ import { about, dentOf } from '@/core/animation/carry.utils';
 import { holdAt, onJS, onUI, settle, webDeps } from '@/core/animation/feel.utils';
 import type { SwipeRow, SwipeRowOptions, SwipeWay } from '@/core/animation/swipe.types';
 import { drawSwipe, isArmed, isGoingBack, restOf, SWIPE } from '@/core/animation/swipe.utils';
+import { useCalls } from './useCalls';
 import { useDragGesture } from './useDragGesture';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -37,32 +38,30 @@ export const useSwipeRow = (options: SwipeRowOptions): SwipeRow => {
   const inHand = useSharedValue(false);
   const over = useSharedValue(false);
 
-  const latest = useRef(options);
-  latest.current = options;
   const pointed = useRef<{ way: SwipeWay | 0; reach: number }>({ way: 0, reach: 0 });
   const busy = useRef(false);
   const mouse = useRef<Parameters<SwipeRow['onPoint']>[0]>(null);
-  const [calls] = useState(() => ({
+  const calls = useCalls({
     hold: (on: boolean) => {
       busy.current = on;
-      latest.current.onHold(on);
+      options.onHold(on);
       // The mouse may have left the row it was holding.
       if (!on) point.current(mouse.current);
     },
-    lift: () => latest.current.onLift(),
+    lift: () => options.onLift(),
     rest: (way: SwipeWay | 0) => {
       pointed.current = { way: 0, reach: 0 };
-      latest.current.onRest(way);
+      options.onRest(way);
     },
-    arm: (on: boolean) => latest.current.onArm(on),
-    leave: (way: SwipeWay) => latest.current.onLeave(way),
+    arm: (on: boolean) => options.onArm(on),
+    leave: (way: SwipeWay) => options.onLeave(way),
     gone: () => {
       const way = leaving.get();
       if (!way) return;
       leaving.set(0);
-      latest.current.onGone(way);
+      options.onGone(way);
     },
-  }));
+  });
 
   const rest = useCallback(
     (way: SwipeWay | 0, velocity?: number) => {

@@ -1,10 +1,10 @@
-import { useCallback, useRef } from 'react';
 import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewProps } from 'react-native';
 
 import { type SharedValue, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 
 import { onJS, webDeps } from '@/core/animation/feel.utils';
 import { IS_WEB } from '@/core/core.constants';
+import { useCalls } from './useCalls';
 
 /**
  * A scroll view's offset along one axis, followed on the UI thread where it can be, so what goes with the scroll (a pager's
@@ -19,9 +19,7 @@ export const useScrollPosition = (
   listener?: (offset: number) => void
 ): { position: SharedValue<number>; onScroll: ScrollViewProps['onScroll'] } => {
   const position = useSharedValue(offset);
-  const latest = useRef(listener);
-  latest.current = listener;
-  const report = useCallback((at: number) => latest.current?.(at), []);
+  const { report } = useCalls({ report: (at: number) => listener?.(at) });
   const follow = useAnimatedScrollHandler(
     (event) => {
       const at = horizontal ? event.contentOffset.x : event.contentOffset.y;
