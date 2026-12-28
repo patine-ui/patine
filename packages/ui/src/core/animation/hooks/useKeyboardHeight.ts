@@ -10,6 +10,10 @@ import { IS_WEB, PLATFORM } from '@/core/core.constants';
 import { aboveWindow } from '@/core/utils/window.utils';
 import { useAnimatedValue } from './useAnimatedValue';
 
+// The later pair is iOS's own correction: a view that opens while the keyboard is on its way has missed `Will`.
+const SHOWS = Platform.OS === PLATFORM.ios ? (['keyboardWillShow', 'keyboardDidShow'] as const) : (['keyboardDidShow'] as const);
+const HIDES = Platform.OS === PLATFORM.ios ? (['keyboardWillHide', 'keyboardDidHide'] as const) : (['keyboardDidHide'] as const);
+
 interface KeyboardHeightOptions {
   /** The view the keyboard slides over, which must not move itself: a tab bar under it is left out of the height */
   view: RefObject<HostInstance | null>;
@@ -35,7 +39,10 @@ export const useKeyboardHeight = ({ view, onChange, height }: KeyboardHeightOpti
   latest.current = onChange;
   useEffect(() => {
     if (IS_WEB) return;
+    let heading = 0;
     const move = (to: number) => {
+      if (to === heading) return;
+      heading = to;
       latest.current(to);
       if (isReducedMotion()) own.setValue(to);
       else Animated.spring(own, { toValue: to, ...KEYBOARD_SPRING, useNativeDriver: USE_NATIVE_DRIVER }).start();
@@ -57,10 +64,9 @@ export const useKeyboardHeight = ({ view, onChange, height }: KeyboardHeightOpti
         else move(0);
       });
     };
-    const ios = Platform.OS === PLATFORM.ios;
     const subscriptions = [
-      Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', show),
-      Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', hide),
+      ...SHOWS.map((name) => Keyboard.addListener(name, show)),
+      ...HIDES.map((name) => Keyboard.addListener(name, hide)),
     ];
     const open = Keyboard.metrics();
     if (open) show({ endCoordinates: open });

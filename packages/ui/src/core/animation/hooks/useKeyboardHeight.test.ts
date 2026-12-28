@@ -31,6 +31,20 @@ describe('useKeyboardHeight', () => {
     expect(onChange).toHaveBeenLastCalledWith(0);
   });
 
+  it('hears of a keyboard that was on its way as the view opened, and says each place once', async () => {
+    const onChange = jest.fn();
+    jest.spyOn(Keyboard, 'metrics').mockReturnValue(open.endCoordinates);
+    await renderHook(() => useKeyboardHeight({ view, onChange }));
+    expect(onChange).toHaveBeenLastCalledWith(250);
+    // It was leaving: `keyboardWillHide` went out before the view was there.
+    await act(async () => on.keyboardDidHide?.());
+    expect(onChange).toHaveBeenLastCalledWith(0);
+    await act(async () => on.keyboardDidShow?.(open));
+    await act(async () => on.keyboardWillHide?.());
+    await act(async () => on.keyboardDidHide?.());
+    expect(onChange.mock.calls).toEqual([[250], [0], [250], [0]]);
+  });
+
   it('stays above the bar of shortcuts an iPad leaves up for a real keyboard, but not a small floating one', async () => {
     const onChange = jest.fn();
     await renderHook(() => useKeyboardHeight({ view, onChange }));
