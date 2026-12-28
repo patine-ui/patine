@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   hairline: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   words: { gap: 6 },
   side: { flex: 1, minWidth: 0, alignSelf: 'stretch', gap: 18 },
-  below: { alignSelf: 'stretch', alignItems: 'center', gap: 14, maxWidth: CROP_LOOK.narrow, paddingHorizontal: 16 },
+  below: { alignSelf: 'center', width: '100%', alignItems: 'center', gap: 14, maxWidth: CROP_LOOK.narrow, paddingHorizontal: 16 },
   full: { alignSelf: 'stretch' },
   spring: { flex: 1 },
   previewBlock: { gap: 8 },
