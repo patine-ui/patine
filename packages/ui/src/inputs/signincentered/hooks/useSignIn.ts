@@ -20,6 +20,8 @@ export const useSignIn = (options: SignInOptions): SignInState => {
   app.current = options;
   const [step, setStep] = useState<SignInStep>('email');
   const [email, setEmail] = useState(options.defaultEmail ?? '');
+  // The return key may come before the last letter is drawn, so what is sent is what was typed.
+  const typed = useRef(email);
   const [person, setPerson] = useState<SignInPerson>();
   const arrive = useCallback((who?: SignInPerson) => {
     setPerson(who);
@@ -46,6 +48,7 @@ export const useSignIn = (options: SignInOptions): SignInState => {
     changeEmail: useCallback(
       (to: string) => {
         if (sending) return;
+        typed.current = to;
         setEmail(to);
         forgive();
       },
@@ -53,7 +56,7 @@ export const useSignIn = (options: SignInOptions): SignInState => {
     ),
     sendEmail: useCallback(() => {
       if (sending) return;
-      const to = email.trim();
+      const to = typed.current.trim();
       if (!isEmail(to)) {
         fail({ why: 'email', work: 'email' });
         return;
@@ -62,13 +65,14 @@ export const useSignIn = (options: SignInOptions): SignInState => {
         'email',
         (signal) => app.current.onEmail(to, signal),
         () => {
+          typed.current = to;
           setEmail(to);
           begin();
           setStep('code');
           app.current.onSent?.(false);
         }
       );
-    }, [email, sending, ask, fail, begin]),
+    }, [sending, ask, fail, begin]),
     enter: useCallback(
       (provider: SignInProvider) =>
         ask(
