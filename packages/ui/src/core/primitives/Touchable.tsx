@@ -95,7 +95,7 @@ export const Touchable = ({
   // Given a function, React Native draws the control again as it goes down and as it comes up. Only what reads the state asks for that.
   const contentFor = (state: PressableStateCallbackType) => (
     <>
-      <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={StyleSheet.flatten(callerStyle(state)) ?? undefined} />
+      <TouchFeedback {...touch.feedback} feedbackColor={feedbackColor} shape={callerStyle(state)} />
       {hint?.node}
       {typeof children === 'function' ? children(withFocus(state)) : children}
     </>

@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { FeelView } from '@/core/animation/feel';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { cs } from '@/core/core.styles';
@@ -12,13 +14,13 @@ import { View } from './View';
  */
 export const TouchFeedback = ({ touched, ...layers }: TouchFeedbackProps) => (touched ? <Layers {...layers} /> : null);
 
-const Layers = ({ hover, press, theme, borderRadius, shape, feedbackColor }: Omit<TouchFeedbackProps, 'touched'>) => {
+const Layers = ({ hover, press, theme, shape, feedbackColor }: Omit<TouchFeedbackProps, 'touched'>) => {
   const sheet = themed(theme);
   // A feedback color paints both layers in one color and fades the whole layer to its strength instead.
   const fill = feedbackColor ? { backgroundColor: feedbackColor } : null;
   const hoverFade = useGlowStyle(hover);
   const pressFade = useGlowStyle(press);
-  const box = shapeOf(shape ?? { borderRadius });
+  const box = shapeOf(StyleSheet.flatten(shape) ?? undefined);
   return (
     <View pointerEvents="none" style={[cs.fill, cs.clip, box]}>
       <View style={[cs.fill, fill && primStyles.tintHover]}>
