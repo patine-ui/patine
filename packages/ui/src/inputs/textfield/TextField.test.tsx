@@ -24,6 +24,12 @@ const Controlled = ({ onValueChange }: { onValueChange: (text: string) => void }
 };
 
 describe('TextField', () => {
+  it('wraps a long error under the field, beside a counter too', async () => {
+    await render(<TextField label="Email" error="This address can't get email. Check the part after the @." showCount maxLength={80} />);
+    const box = screen.getByText(/get email/).parent;
+    expect(StyleSheet.flatten(box?.props.style)).toMatchObject({ flexShrink: 1 });
+  });
+
   it('focuses the input when its box is pressed', async () => {
     const ref = createRef<ComponentRef<typeof TextInput>>();
     await render(<TextField label="Email" ref={ref} />);
