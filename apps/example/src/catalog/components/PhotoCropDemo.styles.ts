@@ -9,7 +9,7 @@ export const demoStyles = StyleSheet.create({
   header: { width: 300, overflow: 'hidden' },
   logo: { position: 'absolute', start: 12, bottom: 12, borderWidth: 3, borderRadius: 30 },
   under: { marginStart: 76, marginVertical: 8 },
-  page: { alignSelf: 'stretch', maxWidth: 960, width: '100%', borderWidth: 1, overflow: 'hidden' },
+  page: { alignSelf: 'center', maxWidth: 960, width: '100%', borderWidth: 1, overflow: 'hidden' },
   homeWide: { flexDirection: 'row', alignItems: 'center', gap: 20, padding: 24, paddingTop: 0 },
   homeNarrow: { alignItems: 'flex-start', gap: 12, padding: 20, paddingTop: 0 },
   bigLogo: { borderWidth: 5, borderRadius: 72, marginTop: -40, alignSelf: 'flex-start' },

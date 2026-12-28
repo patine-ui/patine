@@ -39,4 +39,13 @@ describe('PhotoCrop', () => {
     expect(screen.getByText('Too small')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Use it' })).toBeTruthy();
   });
+
+  it('offers another picture when this one is too small', async () => {
+    const onAnother = jest.fn();
+    const need = { square: { width: 4000, height: 4000 } };
+    await render(<PhotoCrop testID="crop" source={source} shapes={['square']} minSize={need} onAnother={onAnother} onUse={jest.fn()} />);
+    await layout(screen.getByTestId('crop'));
+    await press('Another');
+    expect(onAnother).toHaveBeenCalled();
+  });
 });

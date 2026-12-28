@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, type LayoutChangeEvent } from 'react-native';
+import { Image, type LayoutChangeEvent, Platform } from 'react-native';
 
 import {
   Box,
@@ -18,17 +18,38 @@ import { Icon } from '@patine-ui/icons';
 import { demoStyles as styles } from './PhotoCropDemo.styles';
 
 type DemoProps = Pick<PhotoCropProps, 'straighten' | 'theme'> & { shapes?: 'all' | 'circle' | 'wide'; warn?: boolean };
+/** A cut of the kite when it names no source. */
+type Saved = Pick<PhotoCut, 'crop' | 'turn'> & Partial<Pick<PhotoCut, 'source'>>;
+/** The little of a browser's page the file dialog needs: the app is typed without the DOM. */
+interface FilePage {
+  document: {
+    createElement: (tag: 'input') => { type: string; accept: string; files: Blob[] | null; onchange: () => void; click: () => void };
+  };
+}
 type Cuts = Partial<Record<CropShape, PhotoCut>>;
 
 /** A phone's bundler hands over a number, a web one the address, alone or in a box. */
 const kite = require('../../../assets/kite.jpg') as number | string | { uri?: string; default?: string; src?: string };
-const uri =
-  typeof kite === 'number'
-    ? (Image.resolveAssetSource(kite)?.uri ?? '')
-    : typeof kite === 'string'
-      ? kite
-      : (kite.uri ?? kite.default ?? kite.src ?? '');
+const uriOf = (asset: typeof kite) =>
+  typeof asset === 'number'
+    ? (Image.resolveAssetSource(asset)?.uri ?? '')
+    : typeof asset === 'string'
+      ? asset
+      : (asset.uri ?? asset.default ?? asset.src ?? '');
+const uri = uriOf(kite);
 const picture = { uri, width: 1296, height: 979 };
+/** The browser's file dialog; a phone has none built in, so there "Another" hands over the app's own icon, as an app's picker would. */
+const choose = (take: (uri: string) => void) => {
+  if (Platform.OS !== 'web') return take(uriOf(require('../../../assets/icon.png') as typeof kite));
+  const input = (globalThis as unknown as FilePage).document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (file) take(URL.createObjectURL(file));
+  };
+  input.click();
+};
 /** On the kite, which flies above the middle. */
 const FOCUS = { x: 0.48, y: 0.38 };
 
@@ -43,19 +64,19 @@ const PLAIN = {
 };
 
 /** A saved cut, drawn `width` wide from the picture by its rectangle and turn: what an app without a cut file does. */
-const Piece = ({ cut, width, radius }: { cut: Pick<PhotoCut, 'crop' | 'turn'>; width: number; radius: number }) => {
-  const { crop, turn } = cut;
+const Piece = ({ cut, width, radius }: { cut: Saved; width: number; radius: number }) => {
+  const { crop, turn, source = picture } = cut;
   const scale = width / crop.width;
   return (
     <Box style={[styles.piece, { width, height: crop.height * scale, borderRadius: radius }]}>
       <Box style={[styles.point, { transform: [{ rotate: `${turn}deg` }] }]}>
         <Image
-          source={{ uri }}
+          source={{ uri: source.uri }}
           style={[
             styles.laid,
             {
-              width: picture.width * scale,
-              height: picture.height * scale,
+              width: source.width * scale,
+              height: source.height * scale,
               left: -(crop.x + crop.width / 2) * scale,
               top: -(crop.y + crop.height / 2) * scale,
             },
@@ -76,7 +97,7 @@ const Words = ({ title, line }: { title: string; line: string }) => (
 );
 
 /** Each shape in the place it goes to, while it is cut. */
-const Place = ({ shape, cut, logo }: CropPreviewInfo & { logo: Pick<PhotoCut, 'crop' | 'turn'> }) => {
+const Place = ({ shape, cut, logo }: CropPreviewInfo & { logo: Saved }) => {
   const { colors, radius } = useTheme();
   if (shape === 'circle')
     return (
@@ -141,13 +162,15 @@ const Page = ({ cuts, onAgain }: { cuts: Cuts; onAgain: () => void }) => {
 export const PhotoCropDemo = ({ shapes = 'all', warn = true, ...props }: DemoProps) => {
   const [cuts, setCuts] = useState<Cuts>({});
   const [open, setOpen] = useState(true);
+  const [other, setOther] = useState<string>();
   if (!open) return <Page cuts={cuts} onAgain={() => setOpen(true)} />;
   return (
     <Stack gap="md" align="stretch">
       <PhotoCrop
         {...props}
-        source={picture}
-        focus={FOCUS}
+        source={other ? { uri: other } : picture}
+        focus={other ? undefined : FOCUS}
+        onAnother={() => choose(setOther)}
         shapes={shapes === 'all' ? undefined : [shapes]}
         minSize={warn ? NEED : undefined}
         renderPreview={(info) => (info.wide ? <Place {...info} logo={cuts.circle ?? PLAIN.circle} /> : null)}

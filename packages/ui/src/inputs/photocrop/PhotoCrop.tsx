@@ -62,7 +62,7 @@ export const PhotoCrop = ({
                 testID={testID}
               />
             ) : failed ? (
-              <Unreadable labels={labels} onCancel={rest.onAnother ?? rest.onCancel} />
+              <Unreadable labels={labels} onAnother={rest.onAnother} onCancel={rest.onCancel} />
             ) : null}
           </View>
         ) : null}
