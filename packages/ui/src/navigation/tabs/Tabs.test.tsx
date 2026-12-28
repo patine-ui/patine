@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
@@ -37,6 +37,27 @@ const Account = (props: Partial<React.ComponentProps<typeof Tabs>>) => (
 const Controlled = () => {
   const [value, setValue] = useState('account');
   return <Account value={value} onValueChange={(next) => next !== 'password' && setValue(next)} />;
+};
+
+const mounted = jest.fn();
+const Body = () => {
+  useEffect(() => mounted(), []);
+  return <Text>Body</Text>;
+};
+/** One panel for whichever tab is on. */
+const Served = () => {
+  const [tab, setTab] = useState('account');
+  return (
+    <Tabs value={tab} onValueChange={setTab}>
+      <TabsList>
+        <TabsTrigger value="account">Account</TabsTrigger>
+        <TabsTrigger value="password">Password</TabsTrigger>
+      </TabsList>
+      <TabsContent value={tab}>
+        <Body />
+      </TabsContent>
+    </Tabs>
+  );
 };
 
 describe('Tabs', () => {
@@ -85,6 +106,14 @@ describe('Tabs', () => {
     await render(<Controlled />);
     await fireEvent.press(screen.getByRole('tab', { name: 'Password' }));
     expect(screen.getByRole('tab', { name: 'Account' })).toBeSelected();
+  });
+
+  it('keeps what is in one panel that serves every tab', async () => {
+    await render(<Served />);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Password' }));
+    expect(screen.getByRole('tab', { name: 'Password' })).toBeSelected();
+    expect(screen.getByText('Body')).toBeOnTheScreen();
+    expect(mounted).toHaveBeenCalledTimes(1);
   });
 
   it('moves with the arrow keys, Home and End, skipping disabled tabs and wrapping', async () => {
