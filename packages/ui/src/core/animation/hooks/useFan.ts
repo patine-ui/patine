@@ -326,6 +326,7 @@ export const useFan = (options: FanOptions): Fan => {
       layout,
       goal,
       held,
+      base,
       slackX,
       slackY,
       slack,
@@ -338,7 +339,7 @@ export const useFan = (options: FanOptions): Fan => {
 
 /** Where one item of a fan is: turned about the pivot, and off its place while it is pulled. For a view that fills the `FanView`. */
 export const useFanItem = (fan: Fan, index: number): ViewStyle => {
-  const { open, goal, held, pulled, pullX, pullY, slackX, slackY, slack, strain, gone } = fan;
+  const { open, goal, held, base, pulled, pullX, pullY, slackX, slackY, slack, strain, gone } = fan;
   const { start, step, rests, hangs, sign, still, pivot, open: fanned } = fan.layout;
   const { x: pivotX, y: pivotY } = pivot;
   const rest = rests?.[index] ?? 0;
@@ -360,11 +361,10 @@ export const useFanItem = (fan: Fan, index: number): ViewStyle => {
     () => (held.get() ? open.get() : null),
     (now, last) => {
       if (now === null) return;
-      if (last === null) holdAt(own);
-      // By as much as the finger moved, not to where it is: one still on its way doesn't jump.
-      else own.set(own.get() + now - last);
+      // By as much as the finger moved, not to where it is: one still on its way doesn't jump. A quick finger is far by the first time.
+      own.set((last === null ? holdAt(own) - base.get() : own.get() - last) + now);
     },
-    webDeps([held, open, own])
+    webDeps([held, open, own, base])
   );
 
   return useAnimatedStyle(

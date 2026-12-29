@@ -77,11 +77,13 @@ describe('useFan', () => {
     await slow.send('onBegin');
     await slow.send('onStart', 6, 0);
     await slow.send('onUpdate', 45, 0, { passed: 16 });
+    const turned = slow.result.current.style;
     const quick = await setup();
     await quick.send('onBegin');
     await quick.send('onStart', 45, 0);
     expect(quick.result.current.fan.open.get()).toBeGreaterThan(0);
     expect(quick.result.current.fan.open.get()).toBe(slow.result.current.fan.open.get());
+    expect(quick.result.current.style).toEqual(turned);
   });
 
   it('opens under a sideways finger, and lands by the half', async () => {
