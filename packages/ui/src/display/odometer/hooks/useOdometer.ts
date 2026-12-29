@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
+import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import type { OdometerProps } from '@/display/odometer/odometer.types';
 import { getOdometerText, toPlaces, toWheels } from '@/display/odometer/odometer.utils';
@@ -11,6 +12,7 @@ export const useOdometer = ({ value, format = String, size = 'md', theme: themeP
   const theme = useTheme(themeProp);
   const scale = Math.min(useWindowDimensions().fontScale, MAX_FONT_SCALE);
   const text = format(value);
+  const still = useReducedMotion();
   const look = useMemo(() => getOdometerText(theme.typography, size, scale), [theme, size, scale]);
   const [shown, setShown] = useState(() => {
     const places = toPlaces(text);
@@ -18,7 +20,6 @@ export const useOdometer = ({ value, format = String, size = 'md', theme: themeP
       text,
       value,
       up: true,
-      places,
       wheels: toWheels([], places),
     };
   });
@@ -29,8 +30,7 @@ export const useOdometer = ({ value, format = String, size = 'md', theme: themeP
       text,
       value,
       up: Math.abs(value) === Math.abs(shown.value) ? shown.up : Math.abs(value) > Math.abs(shown.value),
-      places,
-      wheels: toWheels(shown.places, places),
+      wheels: toWheels(still ? [] : shown.wheels, places),
     });
   }
   const remove = useCallback((key: string) => {
@@ -42,6 +42,7 @@ export const useOdometer = ({ value, format = String, size = 'md', theme: themeP
   return {
     text,
     up: shown.up,
+    still,
     wheels: shown.wheels,
     remove,
     height: look.line.lineHeight,

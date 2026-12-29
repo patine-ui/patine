@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { render, screen } from '@testing-library/react-native';
 
+import * as motion from '@/core/animation/hooks/useReducedMotion';
 import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { Odometer } from './Odometer';
 import { DIGITS, UNPADDED_DIGITS } from './odometer.constants';
@@ -35,6 +36,16 @@ describe('Odometer', () => {
     await screen.rerender(<Odometer value={0} />);
     await screen.rerender(<Odometer value={0.5} />);
     expect(columns()).toHaveLength(2);
+  });
+
+  it('has no place on its way in or out with reduce motion', async () => {
+    const reduced = jest.spyOn(motion, 'useReducedMotion').mockReturnValue(true);
+    await render(<Odometer value={99} />);
+    await screen.rerender(<Odometer value={100} />);
+    expect(columns()).toHaveLength(3);
+    await screen.rerender(<Odometer value={93} />);
+    expect(columns()).toHaveLength(2);
+    reduced.mockRestore();
   });
 
   it('sizes its own text: a phone would grow the letters by one measure and the rolling by another', async () => {
