@@ -28,7 +28,8 @@ export const styles = StyleSheet.create({
   previews: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   pair: { flexDirection: 'row', gap: 10, alignSelf: 'stretch' },
   endPair: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
-  half: { flex: 1 },
+  // Equal while both words fit, and the longer one's button is the wider where they don't.
+  half: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   ruler: { alignSelf: 'stretch', gap: 6 },
   between: { flexDirection: 'row', justifyContent: 'space-between' },
   ticks: { height: tick.height, overflow: 'hidden' },

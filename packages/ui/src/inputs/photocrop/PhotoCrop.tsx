@@ -32,6 +32,8 @@ export const PhotoCrop = ({
   const labels = { ...words.photoCrop, ...labelsProp };
   const { photo, failed, busy, use } = useCut(source, onUse, maxSize);
   const [width, setWidth] = useState(0);
+  /** With a size given it is drawn unread: this is the address that then didn't open. */
+  const [broken, setBroken] = useState<string>();
   const wide = width >= CROP_LOOK.wide;
   const across = wide
     ? Math.min(CROP_LOOK.stage, Math.min(width, CROP_LOOK.card) - CROP_LOOK.side - 80)
@@ -45,7 +47,7 @@ export const PhotoCrop = ({
       <View style={[styles.root, style]} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)} testID={testID}>
         {width ? (
           <View style={[wide ? [styles.card, themed(theme).card] : styles.root, slots?.card]}>
-            {photo ? (
+            {photo && photo.uri !== broken ? (
               <Cropper
                 key={photo.uri}
                 {...rest}
@@ -59,9 +61,10 @@ export const PhotoCrop = ({
                 busy={busy}
                 styles={slots}
                 onUse={use}
+                onBroken={() => setBroken(photo.uri)}
                 testID={testID}
               />
-            ) : failed ? (
+            ) : failed || photo ? (
               <Unreadable labels={labels} onAnother={rest.onAnother} onCancel={rest.onCancel} />
             ) : null}
           </View>

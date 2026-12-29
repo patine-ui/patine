@@ -43,6 +43,8 @@ export interface CropperProps {
   busy?: boolean;
   styles?: PhotoCropProps['styles'];
   onUse: (cut: { shape: CropShape; crop: CropRect; turn: number }) => void;
+  /** The picture didn't open */
+  onBroken?: () => void;
   onCancel?: () => void;
   onAnother?: () => void;
   testID?: string;
@@ -67,6 +69,7 @@ export const Cropper = ({
   busy,
   styles: slots,
   onUse,
+  onBroken,
   onCancel,
   onAnother,
   testID,
@@ -202,7 +205,12 @@ export const Cropper = ({
                   />
                 ) : null}
                 <View style={frame.window} pointerEvents="none">
-                  <FeelImage source={picture} accessibilityIgnoresInvertColors style={[styles.picture, cropper.crop.style]} />
+                  <FeelImage
+                    source={picture}
+                    onError={onBroken}
+                    accessibilityIgnoresInvertColors
+                    style={[styles.picture, cropper.crop.style]}
+                  />
                 </View>
                 <View style={[frame.around, paint.veil]} pointerEvents="none" />
                 <View style={[frame.window, frame.ring, paint.rim]} pointerEvents="none">

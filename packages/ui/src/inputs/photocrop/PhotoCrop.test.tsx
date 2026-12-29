@@ -58,4 +58,16 @@ describe('PhotoCrop', () => {
     await press('Use photo');
     expect(onUse.mock.calls[0][0].crop.width).toBeLessThan(1000);
   });
+
+  it('says when a picture whose size is given does not open', async () => {
+    const onCancel = jest.fn();
+    const { container } = await render(<PhotoCrop testID="crop" source={source} onCancel={onCancel} onUse={jest.fn()} />);
+    await layout(screen.getByTestId('crop'));
+    const [picture] = container.queryAll((node) => node.type === 'Image' && Boolean(node.props.onError));
+    await act(async () => void fireEvent(picture as never, 'error'));
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Use photo' })).toBeNull();
+    await press('Cancel');
+    expect(onCancel).toHaveBeenCalled();
+  });
 });
