@@ -6,6 +6,7 @@ import {
   fromDateKey,
   getFirstDayOfWeek,
   getMonthNames,
+  getWeekdayNames,
   isBetweenDays,
   isDayPeriodFirst,
   isOutOfRange,
@@ -83,4 +84,12 @@ describe('date utils', () => {
 
 it('knows where a language writes AM and PM', () => {
   expect(['en-US', 'he', 'ar', 'ko', 'zh'].map(isDayPeriodFirst)).toEqual([false, false, false, true, true]);
+});
+
+describe('getWeekdayNames', () => {
+  it('uses one letter where the short names are too long for a day column', () => {
+    expect(getWeekdayNames('en-US')[3]).toBe('Wed');
+    expect(getWeekdayNames('ar')[3]).toBe(getWeekdayNames('ar', 'narrow')[3]);
+    expect(getWeekdayNames('ar')[3]).not.toContain('الأربعاء');
+  });
 });

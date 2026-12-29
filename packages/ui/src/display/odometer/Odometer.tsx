@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
-import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope } from '@/core/theme/ThemeProvider';
 import { RollingDigit } from './components/RollingDigit';
@@ -16,7 +15,7 @@ import type { OdometerProps } from './odometer.types';
  */
 export const Odometer = (props: OdometerProps) => {
   const { value: _value, format: _format, size: _size, weight = 'semibold', color = 'text', theme, style, ...rest } = props;
-  const { text, places, height, look: type } = useOdometer(props);
+  const { text, up, still, wheels, remove, height, look: type } = useOdometer(props);
   const look = useMemo(
     () => ({
       size: type.size,
@@ -31,16 +30,17 @@ export const Odometer = (props: OdometerProps) => {
     <ThemeScope theme={theme}>
       {/* A number reads left to right in every language. */}
       <View accessible role={IS_WEB ? 'img' : undefined} aria-label={text} {...rest} style={[styles.row, cs.ltr, style]}>
-        {places.map(({ key, char, digit }) => (
-          <View key={key} aria-hidden>
-            {digit === null ? (
-              <Text font="numeric" {...look}>
-                {char}
-              </Text>
-            ) : (
-              <RollingDigit digit={digit} height={height} text={look} />
-            )}
-          </View>
+        {/* With reduce motion a changed digit is a new one, drawn in place at once: a wheel moved by an effect is a frame late. */}
+        {wheels.map(({ key, ...wheel }) => (
+          <RollingDigit
+            key={still ? `${key}:${wheel.digit}` : key}
+            id={key}
+            {...wheel}
+            up={up}
+            height={height}
+            text={look}
+            onGone={remove}
+          />
         ))}
       </View>
     </ThemeScope>

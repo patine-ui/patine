@@ -59,7 +59,7 @@ describe('useSwipe', () => {
     responder().onPanResponderGrant?.({ currentTarget: null } as unknown as GestureResponderEvent, gesture({}));
     responder().onPanResponderMove?.(EVENT, gesture({ dx: 12 }));
     responder().onPanResponderMove?.(EVENT, gesture({ dx: 90 }));
-    expect(page.slide.follow).toHaveBeenLastCalledWith(78, false);
+    expect(page.slide.follow).toHaveBeenLastCalledWith(90, false);
     responder().onPanResponderRelease?.(EVENT, gesture({ dx: 90 }));
     expect(page.go).not.toHaveBeenCalled();
     expect(page.slide.settle).toHaveBeenCalled();

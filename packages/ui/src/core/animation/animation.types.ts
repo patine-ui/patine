@@ -196,7 +196,8 @@ export interface DragGestureOptions {
   onGrab: (at: number, event: GrabEvent) => void;
   /** The drag starts */
   onLift?: () => void;
-  onMove: (distance: number) => void;
+  /** `at` is where the finger is, `at` points from the view's left or top edge as in `onGrab` */
+  onMove: (distance: number, at: number) => void;
   /** Let go where it was put down, just before `onRelease`. Not called when a scroll took the finger */
   onTap?: () => void;
   /** Let go, always after `onGrab`. `moved` is false for a tap, `taken` true when something else took the finger away */
@@ -451,4 +452,21 @@ export interface PulseStyleOptions {
   min?: number;
   /** What it rests at instead when reducing motion. Default: 1 */
   still?: number;
+}
+
+export interface RollOptions {
+  /** The digit to show, 0 to 9 */
+  digit: number;
+  /** Whether the number went up, which is the way the wheel turns */
+  up: boolean;
+  /** It turns as a higher wheel does, only as the carry comes */
+  carry: boolean;
+  /** It was not in the number before */
+  fresh: boolean;
+  /** It is no longer in the number */
+  leaving: boolean;
+  /** One line's height, in points */
+  height: number;
+  spring: SpringShape;
+  onGone?: () => void;
 }

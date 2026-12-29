@@ -1,3 +1,5 @@
+import { Image } from 'react-native';
+
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { PhotoField } from './PhotoField';
@@ -20,6 +22,22 @@ describe('PhotoField', () => {
     await press('Undo');
     expect(onValueChange).toHaveBeenLastCalledWith(source.uri, { source, crop: { x: 100, y: 0, width: 800, height: 800 } });
     expect(screen.getByRole('button', { name: 'Remove' })).toBeTruthy();
+  });
+
+  it('shows that a chosen picture is on its way while its size is read', async () => {
+    let open = () => {};
+    const getSize = jest.spyOn(Image, 'getSize').mockImplementation((_, done) => {
+      open = () => done(1000, 800);
+    });
+    await render(<PhotoField onPick={async () => ({ uri: 'https://cdn.example/slow.jpg' })} />);
+    await press('Add a photo');
+    expect(screen.getByRole('progressbar')).toBeTruthy();
+    // Nothing under the spinner: not the initials of the field's own name.
+    expect(screen.queryByText('PP', { includeHiddenElements: true })).toBeNull();
+    await act(async () => open());
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use photo' })).toBeTruthy();
+    getSize.mockRestore();
   });
 
   it('shows the percent, stops, and tries again', async () => {

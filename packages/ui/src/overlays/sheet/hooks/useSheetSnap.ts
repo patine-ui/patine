@@ -219,23 +219,26 @@ export const useSheetSnap = ({
       const { dy, vy } = scaleGesture(g, scale);
       now.current.drag.onRelease(dy, vy);
     };
-    return createPanResponder({
-      // A list that scrolls keeps its drag to the end, even back at its start: React Native's ScrollView won't give it up.
-      onStartShouldSetPanResponderCapture: () => {
-        scroll.from = scroll.y;
-        return false;
+    return createPanResponder(
+      {
+        // A list that scrolls keeps its drag to the end, even back at its start: React Native's ScrollView won't give it up.
+        onStartShouldSetPanResponderCapture: () => {
+          scroll.from = scroll.y;
+          return false;
+        },
+        onMoveShouldSetPanResponderCapture: (_, g) => isVerticalDrag(g.dx, g.dy) && now.current.claimsContent(g.dy),
+        onPanResponderGrant: (e) => {
+          scale = toLayoutScale(e.currentTarget);
+          now.current.drag.onGrab();
+          now.current.drag.onLift();
+        },
+        onPanResponderMove: (_, g) => now.current.drag.onMove(scaleGesture(g, scale).dy),
+        onPanResponderRelease: (_, g) => release(g),
+        onPanResponderTerminate: () => now.current.drag.onRelease(0, 0),
+        onPanResponderTerminationRequest: () => false,
       },
-      onMoveShouldSetPanResponderCapture: (_, g) => isVerticalDrag(g.dx, g.dy) && now.current.claimsContent(g.dy),
-      onPanResponderGrant: (e) => {
-        scale = toLayoutScale(e.currentTarget);
-        now.current.drag.onGrab();
-        now.current.drag.onLift();
-      },
-      onPanResponderMove: (_, g) => now.current.drag.onMove(scaleGesture(g, scale).dy),
-      onPanResponderRelease: (_, g) => release(g),
-      onPanResponderTerminate: () => now.current.drag.onRelease(0, 0),
-      onPanResponderTerminationRequest: () => false,
-    }).panHandlers;
+      DRAG_START_DISTANCE
+    ).panHandlers;
   }, [scroll]);
 
   const scaleOf = useMemo(() => (IS_WEB ? () => toLayoutScale(sheetRef.current) : undefined), []);

@@ -91,6 +91,8 @@ export interface Fan {
   goal: SharedValue<FanGoal>;
   /** A finger is fanning it */
   held: SharedValue<boolean>;
+  /** How open it was as the finger took it */
+  base: SharedValue<number>;
   /** The jump from the hold to the finger as one slips, and how much of it is left, 1 to 0 */
   slackX: SharedValue<number>;
   slackY: SharedValue<number>;

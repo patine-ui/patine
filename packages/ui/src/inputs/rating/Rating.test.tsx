@@ -1,17 +1,12 @@
 import type React from 'react';
-import type { GestureResponderEvent, PanResponderCallbacks, PanResponderGestureState } from 'react-native';
-import { PanResponder, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Gesture, PointerType } from 'react-native-gesture-handler';
 
 import { Rating } from './Rating';
 
-const touchAt = (x: number) => ({ nativeEvent: { locationX: x, locationY: 22 } }) as unknown as GestureResponderEvent;
-const moved = (dx: number) =>
-  ({
-    dx,
-    dy: 0,
-  }) as PanResponderGestureState;
+type Handlers = Record<'onBegin' | 'onStart' | 'onUpdate' | 'onFinalize', (e: object, success?: boolean) => void>;
 const key = (k: string) => ({
   nativeEvent: { key: k },
   preventDefault: jest.fn(),
@@ -25,10 +20,24 @@ const fillOf = (index: number) => {
 
 /** Renders the row laid out as five 32 px stars 4 px apart: each star starts every 36 px. */
 const renderRating = async (ui: React.ReactElement, width = 176) => {
-  const spy = jest.spyOn(PanResponder, 'create');
+  const spy = jest.spyOn(Gesture, 'Pan');
   await render(ui);
   await fireEvent(screen.getByTestId('rating'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height: 44 } } });
-  return spy.mock.calls[0]?.[0] as PanResponderCallbacks;
+  /** A finger at `x` that came down `gone` points to the left of it and `off` above. */
+  return (name: keyof Handlers, x: number, gone = 0, { off = 0, success = name !== 'onFinalize' || gone !== 0 } = {}) =>
+    act(() => {
+      const { handlers } = (spy.mock.results.slice(-1)[0] as { value: { handlers: Handlers } }).value;
+      const e = {
+        x,
+        y: 22 + off,
+        absoluteX: x,
+        absoluteY: 22 + off,
+        translationX: gone,
+        translationY: off,
+        pointerType: PointerType.TOUCH,
+      };
+      handlers[name](e, success);
+    });
 };
 
 describe('Rating', () => {
@@ -36,29 +45,39 @@ describe('Rating', () => {
 
   it('rates the star tapped', async () => {
     const onValueChange = jest.fn();
-    const pan = await renderRating(<Rating onValueChange={onValueChange} testID="rating" />);
-    await act(() => pan.onPanResponderGrant?.(touchAt(80), moved(0)));
-    await act(() => pan.onPanResponderRelease?.(touchAt(80), moved(0)));
+    const send = await renderRating(<Rating onValueChange={onValueChange} testID="rating" />);
+    await send('onBegin', 80);
+    await send('onFinalize', 80);
     expect(onValueChange).toHaveBeenCalledWith(3);
+  });
+
+  it('is no rating when the page scrolls from the stars', async () => {
+    const onValueChange = jest.fn();
+    const send = await renderRating(<Rating onValueChange={onValueChange} testID="rating" />);
+    await send('onBegin', 80);
+    expect(fillOf(2)).toBe(32);
+    await send('onFinalize', 80, 0, { off: 12, success: false });
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(fillOf(0)).toBe(0);
   });
 
   it('ignores a tap in the empty row after the stars', async () => {
     const onValueChange = jest.fn();
-    const pan = await renderRating(<Rating onValueChange={onValueChange} testID="rating" />, 300);
-    await act(() => pan.onPanResponderGrant?.(touchAt(250), moved(0)));
-    await act(() => pan.onPanResponderRelease?.(touchAt(250), moved(0)));
+    const send = await renderRating(<Rating onValueChange={onValueChange} testID="rating" />, 300);
+    await send('onBegin', 250);
+    await send('onFinalize', 250);
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('previews a drag and commits once on release, in half steps', async () => {
     const onValueChange = jest.fn();
-    const pan = await renderRating(<Rating step={0.5} onValueChange={onValueChange} testID="rating" />);
-    const start = touchAt(10);
-    await act(() => pan.onPanResponderGrant?.(start, moved(0)));
-    await act(() => pan.onPanResponderMove?.(start, moved(105)));
+    const send = await renderRating(<Rating step={0.5} onValueChange={onValueChange} testID="rating" />);
+    await send('onBegin', 10);
+    await send('onStart', 15);
+    await send('onUpdate', 115, 100);
     expect(onValueChange).not.toHaveBeenCalled();
     expect(fillOf(3)).toBe(16);
-    await act(() => pan.onPanResponderRelease?.(start, moved(105)));
+    await send('onFinalize', 115, 100);
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith(3.5);
   });

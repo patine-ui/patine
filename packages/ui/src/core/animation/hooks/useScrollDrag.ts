@@ -5,7 +5,7 @@ import { spring } from '@/core/animation/animation.utils';
 import { goOn, isNewSwipe } from '@/core/animation/wheel.utils';
 import { REST_MS } from '@/core/core.constants';
 import { toLayoutScale } from '@/core/utils/touch.utils';
-import { clamp } from '@/core/utils/track.utils';
+import { beyond, clamp } from '@/core/utils/track.utils';
 import { useAnimatedValue } from './useAnimatedValue';
 
 /** How far the mouse goes before it's a drag and not a click, in pixels. */
@@ -151,15 +151,17 @@ export const useScrollDrag = ({ enabled, draggable, horizontal, getElement, with
       const gone = place(e) - from.mouse;
       if (!moved) {
         if (Math.abs(gone) < SLOP) return;
+        const ahead = beyond(gone, SLOP);
         moved = true;
         held.current = true;
-        // From here on, so nothing jumps by the slop.
-        from.mouse = place(e);
+        // Less the slop, so nothing jumps by it, and no more than that: a quick mouse is well past it by now.
+        from.mouse += gone - ahead;
         last.mouse = place(e);
         element.setPointerCapture(e.pointerId);
         loosen(element);
         element.style.cursor = 'grabbing';
         element.style.userSelect = 'none';
+        element[key] = clamp(from.scroll - ahead * from.scale, from.least, from.most);
         return;
       }
       element[key] = clamp(from.scroll - gone * from.scale, from.least, from.most);
