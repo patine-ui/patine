@@ -103,9 +103,14 @@ export const getMonthNames = (locale?: string, width: 'long' | 'short' = 'long')
 };
 
 /** Weekday names indexed by JS day (0 = Sunday). */
+/** The longest short day name a column has room for */
+const SHORT_DAY_FITS = 5;
+
 export const getWeekdayNames = (locale?: string, width: 'long' | 'short' | 'narrow' = 'short'): string[] => {
   // 2021-08-01 is a Sunday
-  return EN_DAYS.map((en, i) => safe(() => fmt(locale, { weekday: width }).format(new Date(2021, 7, 1 + i)), en));
+  const names = EN_DAYS.map((en, i) => safe(() => fmt(locale, { weekday: width }).format(new Date(2021, 7, 1 + i)), en));
+  // In some languages the short name is the whole word (Arabic, Hebrew), which a day column on a narrow phone cuts.
+  return width === 'short' && names.some((name) => name.length > SHORT_DAY_FITS) ? getWeekdayNames(locale, 'narrow') : names;
 };
 
 export const formatMonthYear = (d: Date, locale?: string) => {
