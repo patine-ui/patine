@@ -1,4 +1,4 @@
-import { clamp, clamp01, lerp, roundTo, stepDecimals, toFraction } from './track.utils';
+import { beyond, clamp, clamp01, lerp, roundTo, stepDecimals, toFraction } from './track.utils';
 
 describe('track utils', () => {
   it('clamps into a range', () => {
@@ -24,5 +24,11 @@ describe('track utils', () => {
     expect(stepDecimals(0.25)).toBe(2);
     expect(stepDecimals(5)).toBe(0);
     expect(stepDecimals(1e-7)).toBe(7);
+  });
+
+  it('says how far a move is past the slop, on either side', () => {
+    expect(beyond(45, 6)).toBe(39);
+    expect(beyond(-45, 6)).toBe(-39);
+    expect(Math.abs(beyond(4, 6))).toBe(0);
   });
 });
