@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
 import { KNOB_SIZE } from '@/core/core.constants';
@@ -21,7 +21,12 @@ export const styles = StyleSheet.create({
   fill: { flex: 1 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap' },
   swatch: { alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
-  slider: { height: MIN_TOUCH_TARGET, justifyContent: 'center', ...cs.grab },
+  slider: {
+    height: MIN_TOUCH_TARGET,
+    justifyContent: 'center',
+    ...cs.grab,
+    ...Platform.select({ web: { touchAction: 'pan-y' } as object, default: {} }),
+  },
   rail: { justifyContent: 'center' },
   track: { ...StyleSheet.absoluteFill, flexDirection: 'row', overflow: 'hidden' },
   sliderThumb: {
@@ -31,7 +36,8 @@ export const styles = StyleSheet.create({
     borderRadius: KNOB_SIZE / 2,
     marginLeft: -KNOB_SIZE / 2,
   },
-  pad: { overflow: 'hidden' },
+  // Every way is the pad's: a browser that scrolled the page would take the drag away.
+  pad: { overflow: 'hidden', ...Platform.select({ web: { touchAction: 'none' } as object, default: {} }) },
   layer: { ...StyleSheet.absoluteFill },
   layerRow: { ...StyleSheet.absoluteFill, flexDirection: 'row' },
   layerColumn: { ...StyleSheet.absoluteFill, flexDirection: 'column' },
