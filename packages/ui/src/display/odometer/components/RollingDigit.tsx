@@ -5,7 +5,7 @@ import { useRoll } from '@/core/animation/hooks/useRoll';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
-import { DIGITS } from '@/display/odometer/odometer.constants';
+import { DIGITS, UNPADDED_DIGITS } from '@/display/odometer/odometer.constants';
 import { styles } from '@/display/odometer/odometer.styles';
 import type { RollingDigitProps } from '@/display/odometer/odometer.types';
 
@@ -23,6 +23,8 @@ export const RollingDigit = memo(({ digit, char, height, text, id, onGone, ...wh
     spring: useTheme().motion.springs.heavy,
     onGone: () => onGone(id),
   });
+  // A place that shows 0 itself keeps it: that's a real zero, as the tens of 100 are.
+  const digits = (wheel.fresh || wheel.leaving) && digit !== 0 ? UNPADDED_DIGITS : DIGITS;
   const box = { height };
   const tall = { height: height * COUNT };
   return (
@@ -36,7 +38,7 @@ export const RollingDigit = memo(({ digit, char, height, text, id, onGone, ...wh
           {/* Room for them all: a phone measures text inside its parent's size, and in the window's it would keep only the first line. */}
           <FeelView style={[tall, column]}>
             <Text font="numeric" {...text}>
-              {DIGITS}
+              {digits}
             </Text>
           </FeelView>
         </View>
