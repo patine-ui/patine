@@ -45,7 +45,11 @@ export const useDragGesture = ({
       'worklet';
       return ((across ? e.translationY : e.translationX) - from.get()) * scale.get();
     };
-    const follow = (next: number) => {
+    const placeOf = (e: { x: number; y: number }) => {
+      'worklet';
+      return (across ? e.y : e.x) * scale.get();
+    };
+    const follow = (next: number, at: number) => {
       'worklet';
       const now = Date.now();
       const passed = now - movedAt.get();
@@ -54,7 +58,7 @@ export const useDragGesture = ({
         movedAt.set(now);
       }
       last.set(next);
-      onMove(next);
+      onMove(next, at);
     };
     const pan = Gesture.Pan()
       .enabled(enabled)
@@ -69,7 +73,7 @@ export const useDragGesture = ({
         last.set(0);
         down.set(across ? e.absoluteY : e.absoluteX);
         scale.set(scaleOf ? scaleOf() : 1);
-        onGrab((across ? e.y : e.x) * scale.get(), e);
+        onGrab(placeOf(e), e);
       })
       .onStart((e) => {
         'worklet';
@@ -84,12 +88,12 @@ export const useDragGesture = ({
         onLift?.();
         if (gone === off) return;
         last.set((gone - off) * scale.get());
-        onMove(last.get());
+        onMove(last.get(), placeOf(e));
       })
       .onUpdate((e) => {
         'worklet';
         if (keyed.get()) return;
-        follow(goneBy(e));
+        follow(goneBy(e), placeOf(e));
       })
       .onFinalize((e, success) => {
         'worklet';
@@ -97,7 +101,7 @@ export const useDragGesture = ({
         if (!moved.get() && Math.max(Math.abs(e.translationX), Math.abs(e.translationY)) <= slop) onTap?.();
         const rested = Date.now() - movedAt.get() > REST_MS;
         // A quick finger goes on between its last move and its lift.
-        if (success && moved.get() && goneBy(e) !== last.get()) follow(goneBy(e));
+        if (success && moved.get() && goneBy(e) !== last.get()) follow(goneBy(e), placeOf(e));
         onRelease(last.get(), rested ? 0 : speed.get(), moved.get(), !success);
       });
     if (start === 'touch')

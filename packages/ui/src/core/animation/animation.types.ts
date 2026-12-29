@@ -196,7 +196,8 @@ export interface DragGestureOptions {
   onGrab: (at: number, event: GrabEvent) => void;
   /** The drag starts */
   onLift?: () => void;
-  onMove: (distance: number) => void;
+  /** `at` is where the finger is, `at` points from the view's left or top edge as in `onGrab` */
+  onMove: (distance: number, at: number) => void;
   /** Let go where it was put down, just before `onRelease`. Not called when a scroll took the finger */
   onTap?: () => void;
   /** Let go, always after `onGrab`. `moved` is false for a tap, `taken` true when something else took the finger away */

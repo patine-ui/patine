@@ -1,14 +1,18 @@
-import { useRef, useState } from 'react';
-import type { LayoutChangeEvent, PointerEvent } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import type { HostInstance, LayoutChangeEvent, PointerEvent } from 'react-native';
 
 import { adjustableProps } from '@/core/a11y/adjustable.utils';
+import { onJS } from '@/core/animation/feel.utils';
+import { useCalls } from '@/core/animation/hooks/useCalls';
+import { useDragGesture } from '@/core/animation/hooks/useDragGesture';
+import { IS_WEB } from '@/core/core.constants';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
-import { useTrackPan } from '@/core/hooks/useTrackPan';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
+import { toLayoutScale } from '@/core/utils/touch.utils';
 import { toFraction } from '@/core/utils/track.utils';
-import { DEFAULT_RATING_MAX, DEFAULT_RATING_SIZE, DEFAULT_RATING_STEP } from '@/inputs/rating/rating.constants';
+import { DEFAULT_RATING_MAX, DEFAULT_RATING_SIZE, DEFAULT_RATING_STEP, RATING_SLOP } from '@/inputs/rating/rating.constants';
 import type { RatingProps, RatingState } from '@/inputs/rating/rating.types';
 import { fitSize, formatRating, getFills, isHugging, isOnStars, ratingAt, stepRating } from '@/inputs/rating/rating.utils';
 
@@ -43,41 +47,71 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
   const [value, commit] = useControllableState(props.value, props.defaultValue ?? 0, props.onValueChange);
   const [drag, setDrag] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
-  // The pan reads these between renders, so a fast drag never commits a stale value.
+  // The drag reads this between renders, so a fast one never commits a stale value.
   const live = useRef<number | null>(null);
-  const grabbed = useRef(false);
+  const ticked = useRef(false);
+  const node = useRef<HostInstance>(null);
   const width = useRef(0);
 
   const set = (next: number) => {
     if (next === value) return;
     commit(next);
     // A drag has ticked its way here.
-    if (drag === null) giveTick(next / max);
+    if (!ticked.current) giveTick(next / max);
   };
   // Touches come in screen coordinates; the stars run from the row's start, which is the right edge in RTL.
   const xAt = (fraction: number) => (rtl ? 1 - fraction : fraction) * width.current;
-  const moveTo = (fraction: number) => {
-    if (!grabbed.current) return;
-    const next = ratingAt(xAt(fraction), geometry);
-    if (next !== live.current) giveTick(next / max);
+  const show = (next: number | null) => {
     live.current = next;
     setDrag(next);
   };
-  const pan = useTrackPan({
+  const calls = useCalls({
     // A row wider than its stars ignores touches in the empty space after them; a drag that starts on a star can still run past it.
-    onStart: (fraction) => {
-      grabbed.current = isOnStars(xAt(fraction), geometry);
-      moveTo(fraction);
+    grab: (at: number) => {
+      const x = xAt(toFraction(at, width.current));
+      if (isOnStars(x, geometry)) show(ratingAt(x, geometry));
     },
-    onMove: moveTo,
-    onEnd: () => {
-      const next = live.current;
-      live.current = null;
-      grabbed.current = false;
-      setDrag(null);
-      if (next !== null) set(next);
+    move: (at: number) => {
+      if (live.current === null) return;
+      const next = ratingAt(xAt(toFraction(at, width.current)), geometry);
+      if (next === live.current) return;
+      ticked.current = true;
+      giveTick(next / max);
+      show(next);
+    },
+    // Before `release`, which a scroll that took the finger comes to as well.
+    commit: () => {
+      if (live.current !== null) set(live.current);
+    },
+    release: () => {
+      ticked.current = false;
+      show(null);
     },
   });
+  const hands = useMemo(
+    () => ({
+      onGrab: (at: number) => {
+        'worklet';
+        onJS(calls.grab)(at);
+      },
+      onMove: (_: number, at: number) => {
+        'worklet';
+        onJS(calls.move)(at);
+      },
+      onTap: () => {
+        'worklet';
+        onJS(calls.commit)();
+      },
+      onRelease: (_distance: number, _speed: number, moved: boolean, taken: boolean) => {
+        'worklet';
+        if (moved && !taken) onJS(calls.commit)();
+        onJS(calls.release)();
+      },
+      scaleOf: IS_WEB ? () => toLayoutScale(node.current) : undefined,
+    }),
+    [calls]
+  );
+  const gesture = useDragGesture({ axis: 'x', enabled: interactive, slop: RATING_SLOP, ...hands });
   const hoverAt = (offsetX: number) => {
     const x = xAt(toFraction(offsetX, width.current));
     setHover(isOnStars(x, geometry) ? ratingAt(x, geometry) : null);
@@ -113,7 +147,8 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
           onMin: () => set(0),
           onMax: () => set(max),
         }),
-    panHandlers: interactive ? pan.panHandlers : undefined,
+    node,
+    gesture,
     // offsetX is on the row, as the stars let the pointer through.
     hoverHandlers: interactive
       ? {
@@ -122,7 +157,6 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
         }
       : undefined,
     onLayout: (e: LayoutChangeEvent) => {
-      pan.onLayout(e);
       width.current = e.nativeEvent.layout.width;
       if (!isHugging(width.current, geometry)) setRoom(width.current);
     },
