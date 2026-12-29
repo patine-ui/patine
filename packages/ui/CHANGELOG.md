@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.2.1](https://github.com/patine-ui/patine/compare/v1.2.0...v1.2.1) (2026-12-29)
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** long day names give way to one letter instead of being cut ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **color:** the page no longer takes a drag on the color pad in a phone's browser ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **dropdownmenu:** styles.menu applies when the menu opens as a sheet ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **gestures:** a quick finger's first move counts in every swipe, sheet and toast ([#59](https://github.com/patine-ui/patine/issues/59)) ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **odometer:** digits roll the right way at a carry, and places fade in and out ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **otp:** a whole pasted code takes the place of what was typed ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **photofield:** a chosen picture shows that it is on its way ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **rating:** a page scrolled from the stars no longer rates ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **segmented:** the chosen chip is filled with the primary color ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+* **sheet:** wheeling past the end of a list no longer closes the sheet ([ea5f2b1](https://github.com/patine-ui/patine/commit/ea5f2b13582f059ea7a8deee18140b8fc4838f22))
+
 ## [1.2.0](https://github.com/patine-ui/patine/compare/v1.1.2...v1.2.0) (2026-12-29)
 
 
