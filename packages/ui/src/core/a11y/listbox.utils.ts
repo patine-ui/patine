@@ -23,3 +23,20 @@ type OptionPage = { document?: { getElementById: (id: string) => WebElement | nu
 /** The option's element on the web page, or null while a long list hasn't drawn it. */
 export const optionElement = (listId: string, index: number) =>
   (globalThis as OptionPage).document?.getElementById(optionId(listId, index)) ?? null;
+
+const SCROLLS = /auto|scroll/;
+
+/**
+ * Brings a row into view by scrolling its own list, and only that. `scrollIntoView` also scrolls the page and every clipped
+ * box around the list, so a sheet still sliding up dragged whatever holds it along, and stayed there.
+ */
+export const showOption = (option: WebElement | null) => {
+  const view = option?.ownerDocument.defaultView;
+  let list = option?.parentElement;
+  while (list && view && !SCROLLS.test(view.getComputedStyle(list).overflowY)) list = list.parentElement;
+  if (!option || !list) return;
+  const row = option.getBoundingClientRect();
+  const box = list.getBoundingClientRect();
+  if (row.top < box.top) list.scrollTop -= box.top - row.top;
+  else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
+};

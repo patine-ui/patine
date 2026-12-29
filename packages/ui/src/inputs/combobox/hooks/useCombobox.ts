@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import type { TextInputProps } from 'react-native';
 
 import { swallowKeyUp } from '@/core/a11y/keyboard.utils';
-import { optionElement } from '@/core/a11y/listbox.utils';
+import { optionElement, showOption } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
@@ -63,7 +63,7 @@ export const useCombobox = <T>({
   const show = () => setOpen(true);
   const moveTo = (index: number) => {
     setActive(index);
-    if (IS_WEB) optionElement(listId, index)?.scrollIntoView({ block: 'nearest' });
+    if (IS_WEB) showOption(optionElement(listId, index));
   };
   const pick = (option: SelectOption<T>) => {
     picked.current = option;

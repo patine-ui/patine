@@ -4,7 +4,7 @@ import type { FlatList, KeyDownEvent } from 'react-native';
 import { KEY } from '@/core/a11y/a11y.constants';
 import { GRID_ROLE } from '@/core/a11y/grid.utils';
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
-import { KEEP_FOCUS, optionElement, optionId } from '@/core/a11y/listbox.utils';
+import { KEEP_FOCUS, optionElement, optionId, showOption } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { stepRow } from '@/inputs/select/listNav';
 import type { ListKeysOptions, ListNav } from '@/inputs/select/select.types';
@@ -38,7 +38,7 @@ export const useListKeys = (
     setMoved({ query, index, key: keyOf(index) });
     // The first option's group header is above it.
     if (index === first()) list.current?.scrollToOffset({ offset: 0, animated: false });
-    else optionElement(nav.id, index)?.scrollIntoView({ block: 'nearest' });
+    else showOption(optionElement(nav.id, index));
   };
   /** The chosen option, unless a long list hasn't drawn it yet, else the first. */
   const start = () => {
