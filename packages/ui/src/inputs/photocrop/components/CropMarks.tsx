@@ -4,7 +4,7 @@ import { View } from '@/core/primitives/View';
 import { useContentColor } from '@/core/theme/ContentColor';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { fillOf, strokeOf } from '@/core/utils/style.utils';
-import { marks } from './CropMarks.styles';
+import { camera, marks } from './CropMarks.styles';
 
 export type CropMarkName =
   'camera' | 'trash' | 'retry' | 'check' | 'close' | 'minus' | 'plus' | 'circle' | 'square' | 'wide' | 'alert' | 'image';
@@ -17,13 +17,14 @@ export const CropMark = ({ name, large = false }: { name: CropMarkName; large?: 
   if (name === 'check') return <CheckMark on color={color} />;
   const line = strokeOf(color);
   const solid = fillOf(color);
+  const shot = large ? camera.large : camera.small;
   return (
-    <View aria-hidden pointerEvents="none" style={[marks.box, large && marks.large]}>
+    <View aria-hidden pointerEvents="none" style={name === 'camera' ? shot.box : marks.box}>
       {name === 'camera' ? (
         <>
-          <View style={[marks.hump, solid]} />
-          <View style={[marks.body, line]} />
-          <View style={[marks.lens, line]} />
+          <View style={[shot.hump, solid]} />
+          <View style={[shot.body, line]} />
+          <View style={[shot.lens, line]} />
         </>
       ) : null}
       {name === 'trash' ? (
