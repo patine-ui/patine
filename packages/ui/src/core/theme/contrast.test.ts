@@ -135,6 +135,8 @@ const primaryPairsOf = (theme: Theme): Pair[] => {
   const badge = getBadgeColors(colors, BADGE_VARIANT.default);
   return [
     ['button', button.text, button.background, TEXT],
+    ['chosen chip', segmentedStyles(theme).labelOn.color, segmentedStyles(theme).chipOn.backgroundColor, TEXT],
+    ['chosen chip edge', segmentedStyles(theme).chipOn.borderColor, colors.background, CONTROL],
     ['badge', badge.text, badge.background, TEXT],
     ['checkbox mark', checkbox.check.borderColor, checkbox.fill.backgroundColor, CONTROL],
     ['checkbox dash', checkbox.dash.backgroundColor, checkbox.fill.backgroundColor, CONTROL],
@@ -161,7 +163,6 @@ const primaryPairsOf = (theme: Theme): Pair[] => {
         ['stepper', colors.text, page, TEXT],
         ['toggle', pressed, paint(colors[TOGGLE_LOOK.onFill], page), TEXT],
         ['pill', pill.text, paint(pill.background, page), TEXT],
-        ['chip', segmentedStyles(theme).labelOn.color, tinted, TEXT],
         ['select chip or avatar initials', colors.primaryText, tinted, TEXT],
         ['tab bar item', colors[TABBAR_LOOK.selectedColor], paint(colors[TABBAR_LOOK.marker], page), TEXT],
         ['current page', paging.current.color, paint(paging.marker.backgroundColor, page), TEXT],

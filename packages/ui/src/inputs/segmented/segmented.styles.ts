@@ -60,9 +60,10 @@ export const themed = createStyles((t) => {
     stacked: { paddingVertical: t.spacing.xs },
     segment: { borderRadius: t.radius.sm, backgroundColor: 'transparent' },
     chip: { ...quiet, borderRadius: t.radius.full },
-    chipOn: { backgroundColor: t.colors.primaryMuted, borderColor: 'transparent' },
+    /** Filled. Its edge is the primary's readable shade, so a pale primary still sets the chip apart from a pale page. */
+    chipOn: { backgroundColor: t.colors.primary, borderColor: t.colors.primaryText },
     label: { color: t.colors.text },
-    labelOn: { color: t.colors.primaryText },
+    labelOn: { color: t.colors.onPrimary },
     segmentLabel: { color: t.colors.text },
     content: { gap: t.spacing.xs },
     arrow: { backgroundColor: t.colors.background, borderColor: t.colors.border, borderRadius: t.radius.full, boxShadow: t.shadows.xs },

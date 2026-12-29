@@ -14,6 +14,7 @@ import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { View } from '@/core/primitives/View';
 import { ContentColor } from '@/core/theme/ContentColor';
+import { ThemeScope } from '@/core/theme/ThemeProvider';
 import { CHOICE_ICON_POSITION, CHOICE_VARIANT, LABEL_REST } from '@/inputs/segmented/segmented.constants';
 import { styles, themed } from '@/inputs/segmented/segmented.styles';
 import type { ListItemProps } from '@/inputs/segmented/segmented.types';
@@ -89,16 +90,14 @@ export const ListItem = <T,>({
         ]}
       >
         {renderItem ? (
-          renderItem({ item, selected, disabled, theme })
+          // On the filled chip, what the app draws in the text colours takes the label's: they would be lost on the fill.
+          <ThemeScope theme={selected && !segmented ? { colors: { text: label.color, textSecondary: label.color } } : undefined}>
+            {renderItem({ item, selected, disabled, theme })}
+          </ThemeScope>
         ) : (
           <FeelView style={[styles.content, styles[iconPosition], sheet.content, segmented && warmed]}>
             <ContentColor color={label.color}>{icon}</ContentColor>
-            <Text
-              size="sm"
-              weight={selected && !segmented ? 'semibold' : 'medium'}
-              numberOfLines={1}
-              style={[eased, label, slots?.itemLabel, lit && slots?.selectedItemLabel]}
-            >
+            <Text size="sm" weight="medium" numberOfLines={1} style={[eased, label, slots?.itemLabel, lit && slots?.selectedItemLabel]}>
               {item.label}
             </Text>
           </FeelView>
