@@ -26,8 +26,9 @@ export const styles = StyleSheet.create({
   spring: { flex: 1 },
   previewBlock: { gap: 8 },
   previews: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  pair: { flexDirection: 'row', gap: 10, alignSelf: 'stretch' },
-  endPair: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10 },
+  // Where both words don't fit whole, one stands over the other, the main one first.
+  pair: { flexDirection: 'row', flexWrap: 'wrap-reverse', gap: 10, alignSelf: 'stretch' },
+  endPair: { flexDirection: 'row', flexWrap: 'wrap-reverse', justifyContent: 'flex-end', gap: 10 },
   // Equal while both words fit, and the longer one's button is the wider where they don't.
   half: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto' },
   ruler: { alignSelf: 'stretch', gap: 6 },
