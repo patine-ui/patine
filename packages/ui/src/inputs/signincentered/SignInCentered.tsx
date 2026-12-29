@@ -61,7 +61,7 @@ export const SignInCentered = (props: SignInCenteredProps) => {
                 {person?.name || person?.image ? (
                   <Avatar src={person.image} name={person.name} size={wide ? SIGN_IN_LOOK.avatar.wide : SIGN_IN_LOOK.avatar.phone} />
                 ) : (
-                  <CheckMark on style={styles.check} />
+                  <CheckMark on size={SIGN_IN_LOOK.check} />
                 )}
               </View>
             ) : step === 'code' ? (
