@@ -73,7 +73,10 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
       if (holding.get() === 0) onJS(calls.onRest)(move(asked.get()));
     };
     const pan = Gesture.Pan()
+      .withTestId('crop')
       .averageTouches(true)
+      // From the first move: the middle of a pinch stays put, and on Android the page would scroll before the pinch had begun.
+      .minDistance(0)
       .onStart(grab)
       .onChange((e) => {
         'worklet';

@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { PhotoCrop } from './PhotoCrop';
 
@@ -47,6 +48,12 @@ describe('PhotoCrop', () => {
     await layout(screen.getByTestId('crop'));
     await press('Another');
     expect(onAnother).toHaveBeenCalled();
+  });
+
+  it('has the fingers from their first move, so the page under a pinch stays still', async () => {
+    await render(<PhotoCrop testID="crop" source={source} onUse={jest.fn()} />);
+    await layout(screen.getByTestId('crop'));
+    expect(getByGestureTestId('crop').config).toMatchObject({ minDist: 0 });
   });
 
   it('zooms a step a press, and has nowhere to go back to at the start', async () => {
