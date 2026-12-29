@@ -25,9 +25,23 @@ export interface OdometerPlace {
   digit: number | null;
 }
 
-export interface RollingDigitProps {
-  digit: number;
+/** A place as it's drawn now, among the changes of the number. */
+export interface OdometerWheel extends OdometerPlace {
+  /** It wasn't in the number before */
+  fresh: boolean;
+  /** It isn't in the number any more, and is on its way out */
+  leaving: boolean;
+  /** A higher wheel, which turns only as the carry comes */
+  carry: boolean;
+}
+
+export interface RollingDigitProps extends Omit<OdometerWheel, 'key'> {
+  /** Whether the number went up */
+  up: boolean;
   /** One line's height as drawn, in points */
   height: number;
   text: Pick<TextProps, 'size' | 'weight' | 'color' | 'allowFontScaling'> & { style: StyleProp<TextStyle> };
+  /** The place's key, handed to `onGone` */
+  id: string;
+  onGone: (key: string) => void;
 }
