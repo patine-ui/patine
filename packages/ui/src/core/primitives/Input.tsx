@@ -6,7 +6,7 @@ import { cs } from '@/core/core.styles';
 import { useLastLetter } from '@/core/hooks/useLastLetter';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
-import { fade } from '@/core/utils/color.utils';
+import { fade, readColor } from '@/core/utils/color.utils';
 import { styles } from './primitives.styles';
 import type { InputProps } from './primitives.types';
 
@@ -40,13 +40,15 @@ export const Input = ({
   const handlers = useLastLetter(rest);
   const { primary } = theme.colors;
   // Android fills the selection with the color as it is given, over the letters' ground. iOS thins it by itself, and draws the caret in it.
-  const selected = Platform.OS === PLATFORM.android ? fade(primary, SELECTION_OPACITY) : primary;
+  const ground = selectionColor ?? primary;
+  const solid = typeof ground === 'string' && readColor(ground)?.[3] === 1;
+  const selected = Platform.OS === PLATFORM.android && solid ? fade(ground, SELECTION_OPACITY) : ground;
   const stays = IS_WEB && !rest.multiline && submitBehavior !== 'blurAndSubmit';
   return (
     <TextInput
       ref={ref}
       placeholderTextColor={placeholderTextColor ?? theme.colors.textSecondary}
-      selectionColor={selectionColor ?? selected}
+      selectionColor={selected}
       selectionHandleColor={selectionHandleColor ?? selectionColor ?? primary}
       cursorColor={cursorColor ?? primary}
       maxFontSizeMultiplier={maxFontSizeMultiplier}
