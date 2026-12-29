@@ -32,6 +32,8 @@ describe('PhotoField', () => {
     await render(<PhotoField onPick={async () => ({ uri: 'https://cdn.example/slow.jpg' })} />);
     await press('Add a photo');
     expect(screen.getByRole('progressbar')).toBeTruthy();
+    // Nothing under the spinner: not the initials of the field's own name.
+    expect(screen.queryByText('PP', { includeHiddenElements: true })).toBeNull();
     await act(async () => open());
     expect(screen.queryByRole('progressbar')).toBeNull();
     expect(screen.getByRole('button', { name: 'Use photo' })).toBeTruthy();

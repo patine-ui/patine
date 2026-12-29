@@ -69,7 +69,10 @@ export const PhotoFace = ({
         </>
       )}
     </View>
-  ) : reading ? null : (
+  ) : reading ? (
+    // Something, or the avatar writes the initials of the field's own name under the spinner.
+    <View />
+  ) : (
     <CropMark name="camera" large />
   );
   const avatar = (
