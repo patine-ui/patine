@@ -17,6 +17,7 @@ export const adjustableProps = ({
   max,
   disabled = false,
   onStep,
+  downLabel,
   onPage,
   onMin,
   onMax,
@@ -29,7 +30,10 @@ export const adjustableProps = ({
   'aria-valuemax': max,
   'aria-valuetext': valueText,
   'aria-disabled': disabled,
-  accessibilityActions: ADJUSTABLE_ACTIONS,
+  // iOS lists an action by its label, and sends its name.
+  accessibilityActions: downLabel
+    ? [{ name: A11Y_ACTION.increment }, { name: A11Y_ACTION.decrement, label: downLabel }]
+    : ADJUSTABLE_ACTIONS,
   onAccessibilityAction: (e: AccessibilityActionEvent) => {
     if (!disabled) onStep(e.nativeEvent.actionName === A11Y_ACTION.increment ? 1 : -1);
   },

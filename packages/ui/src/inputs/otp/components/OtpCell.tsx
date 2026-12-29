@@ -13,7 +13,7 @@ import { FieldEdge } from '@/overlays/sheet/components/FieldEdge';
 const Caret = ({ style }: { style: StyleProp<ViewStyle> }) => <FeelView style={[style, useBlinkStyle()]} />;
 
 /** One character of the code in a box drawn like the text fields, with the caret while it's next to fill. */
-export const OtpCell = ({ cell, hover, invalid, theme, slots, testID }: OtpCellProps) => {
+export const OtpCell = ({ cell, hover, invalid, bare, divided, theme, slots, testID }: OtpCellProps) => {
   const sheet = themed(theme);
   const { edge, pop } = useOtpCell(cell, hover, theme);
 
@@ -21,20 +21,21 @@ export const OtpCell = ({ cell, hover, invalid, theme, slots, testID }: OtpCellP
     <View
       style={[
         styles.cell,
-        sheet.cell,
-        invalid && sheet.invalid,
+        bare ? styles.bare : sheet.cell,
+        bare && divided && sheet.divider,
+        !bare && invalid && sheet.invalid,
         slots?.cell,
         cell.filled && slots?.filledCell,
         cell.focused && slots?.focusedCell,
       ]}
       testID={testID}
     >
-      <FieldEdge feel={edge} invalid={invalid} />
+      {bare ? null : <FieldEdge feel={edge} invalid={invalid} />}
       {cell.caret ? (
         <Caret style={[styles.caret, sheet.caret, slots?.caret]} />
       ) : (
         <FeelView style={pop}>
-          <Text size="xl" weight="medium" style={slots?.cellText}>
+          <Text size="2xl" weight="medium" style={slots?.cellText}>
             {cell.char}
           </Text>
         </FeelView>

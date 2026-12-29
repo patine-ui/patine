@@ -11,6 +11,14 @@ const key = (k: string) =>
   }) as unknown as KeyDownEvent;
 
 describe('adjustableProps', () => {
+  it('names the step down when it does something else, and still answers to it', () => {
+    const onStep = jest.fn();
+    const props = adjustableProps({ valueText: '1', onStep, downLabel: 'Remove Coffee mug' });
+    expect(props.accessibilityActions).toEqual([{ name: 'increment' }, { name: 'decrement', label: 'Remove Coffee mug' }]);
+    props.onAccessibilityAction(action('decrement'));
+    expect(onStep).toHaveBeenCalledWith(-1);
+  });
+
   it('steps on screen-reader actions and arrow keys, pages, and goes to the ends', () => {
     const onStep = jest.fn();
     const onPage = jest.fn();

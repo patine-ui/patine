@@ -7,14 +7,23 @@ import { useAnchor } from '@/overlays/sheet/hooks/useAnchor';
 import { PopoverPanel } from './components/PopoverPanel';
 import { PopoverContext, usePopoverContext } from './hooks/usePopoverContext';
 import { POPOVER_PRESENTATION } from './popover.constants';
+import { styles } from './popover.styles';
 import type { PopoverCloseProps, PopoverContentProps, PopoverProps, PopoverTriggerProps, TriggerChildProps } from './popover.types';
-import { chain } from './popover.utils';
+import { chain, splitForSheet } from './popover.utils';
 
 /**
  * Holds a popover's open state for its trigger, content and close buttons. Controlled with `open`, or on its own. Give it a
  * `trigger` and its children are the content; or compose PopoverTrigger and PopoverContent for full control.
  */
-export const Popover = ({ children, open: openProp, defaultOpen = false, onOpenChange, trigger, ...content }: PopoverProps) => {
+export const Popover = ({
+  children,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  trigger,
+  returnFocusRef,
+  ...content
+}: PopoverProps) => {
   const [open, setValue] = useControllableState(openProp, defaultOpen, onOpenChange);
   const anchor = useAnchor();
   const value = {
@@ -23,6 +32,7 @@ export const Popover = ({ children, open: openProp, defaultOpen = false, onOpenC
       if (next !== open) setValue(next);
     },
     anchor,
+    returnFocusRef,
   };
   return (
     <PopoverContext.Provider value={value}>
@@ -62,10 +72,20 @@ export const PopoverClose = ({ children }: PopoverCloseProps) => {
 
 /** The popover itself: beside the trigger, flipped and kept on screen, or a bottom sheet with `presentation="sheet"`. */
 export const PopoverContent = ({ presentation = POPOVER_PRESENTATION.popover, ...props }: PopoverContentProps) => {
-  const { open, setOpen } = usePopoverContext();
+  const { open, setOpen, returnFocusRef } = usePopoverContext();
   if (presentation === POPOVER_PRESENTATION.sheet) {
+    const { surface, content } = splitForSheet(props.style);
     return (
-      <BottomSheet open={open} onOpenChange={setOpen} showCloseButton={props.showCloseButton} theme={props.theme} testID={props.testID}>
+      <BottomSheet
+        open={open}
+        onOpenChange={setOpen}
+        returnFocusRef={returnFocusRef}
+        showCloseButton={props.showCloseButton}
+        aria-label={props['aria-label']}
+        styles={{ sheet: surface, content: [styles.sheetContent, content] }}
+        theme={props.theme}
+        testID={props.testID}
+      >
         {props.children}
       </BottomSheet>
     );

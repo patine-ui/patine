@@ -20,9 +20,9 @@ interface PopoverPanelState extends ReturnType<typeof useSpringPresence> {
 
 /** A popover's coming and going, the place of its trigger, and the focus it takes and gives back. */
 export const usePopoverPanel = (theme: Theme): PopoverPanelState => {
-  const { open, setOpen, anchor } = usePopoverContext();
+  const { open, setOpen, anchor, returnFocusRef } = usePopoverContext();
   const { mounted, progress } = useSpringPresence({ visible: open, spring: theme.motion.springs.snap });
-  useReturnFocus(mounted);
+  useReturnFocus(mounted, returnFocusRef);
   const panel = useRef<HostInstance>(null);
   // With only text in it, focus would go past it to Close, and a screen reader with it.
   const focusText = () => {

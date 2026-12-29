@@ -20,25 +20,26 @@ export const toPlaces = (text: string): OdometerPlace[] => {
   });
 };
 
-/** The type step and style to draw `size` with. Past the scale, the largest step's tracking grows with the number. */
+/**
+ * The type step and style to draw `size` with, `scale` times as large for the reader's text size. Worked out here and not by the
+ * phone: Android makes large text grow less than small text, and a column has to know how tall its lines are. Past the scale, the
+ * largest step's tracking grows with the number.
+ */
 export const getOdometerText = (
   typography: Theme['typography'],
-  size: TextSize | number
+  size: TextSize | number,
+  scale = 1
 ): { size: TextSize; line: TextStyle & { lineHeight: number } } => {
   const { sizes } = typography;
-  if (typeof size !== 'number') {
-    return {
-      size,
-      line: { lineHeight: lineOf(sizes[size]) },
-    };
-  }
-  const tracking = trackingOf(typography, LARGEST_STEP);
+  const step = typeof size === 'number' ? LARGEST_STEP : size;
+  const fontSize = (typeof size === 'number' ? size : sizes[size]) * scale;
+  const tracking = trackingOf(typography, step, 'numeric');
   return {
-    size: LARGEST_STEP,
+    size: step,
     line: {
-      fontSize: size,
-      lineHeight: lineOf(size),
-      ...(tracking !== undefined && { letterSpacing: (tracking / sizes[LARGEST_STEP]) * size }),
+      fontSize,
+      lineHeight: lineOf(fontSize),
+      ...(tracking !== undefined && { letterSpacing: (tracking / sizes[step]) * fontSize }),
     },
   };
 };

@@ -221,6 +221,8 @@ export interface SidePanelOptions {
   draggable: boolean;
   /** A finger let go of it on its way out */
   onClose: () => void;
+  /** It is seen to stand in its place */
+  onShown?: () => void;
 }
 
 /** For `useRideStyle`. */

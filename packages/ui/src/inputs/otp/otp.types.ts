@@ -29,6 +29,8 @@ export interface InputOTPProps extends ThemableProps, Omit<FieldStatusProps, 're
   inputMode?: OtpInputMode;
   /** Each character shows as a dot, for a PIN. Default: false */
   secureTextEntry?: boolean;
+  /** 'boxes': a box per character. 'bare': a hairline between them and nothing round, for a frame of your own. Default: 'boxes' */
+  variant?: 'boxes' | 'bare';
   autoFocus?: boolean;
   /** Dims it and ignores input. Default: false */
   disabled?: boolean;
@@ -78,6 +80,9 @@ export interface OtpCellProps {
   /** The mouse over the field, 0 to 1 */
   hover: SharedValue<number>;
   invalid: boolean;
+  /** Without a box, and not the first: the hairline at its start */
+  bare: boolean;
+  divided: boolean;
   theme: Theme;
   slots?: SlotStyles<InputOTPSlot>;
   testID?: string;

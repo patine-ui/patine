@@ -38,7 +38,6 @@ import {
   List,
   ListItem,
   MessageBubble,
-  Modal,
   MonthPicker,
   MonthPickerField,
   MultiWheelPicker,
@@ -82,7 +81,11 @@ import type { PlaygroundConfig, PlaygroundKey, PlaygroundSelection } from './cat
 import { CollapsibleDemo } from './components/CollapsibleDemo';
 import { DropdownMenuTrigger } from './components/DropdownMenuTrigger';
 import { ImageViewerDemo } from './components/ImageViewerDemo';
+import { ModalDemo } from './components/ModalDemo';
+import { PhotoCropDemo } from './components/PhotoCropDemo';
+import { PhotoFieldDemo } from './components/PhotoFieldDemo';
 import { PopoverDemo } from './components/PopoverDemo';
+import { SignInCenteredDemo } from './components/SignInCenteredDemo';
 import { SortableDemo } from './components/SortableDemo';
 import { SwipeableDemo } from './components/SwipeableDemo';
 import { ToastDemo } from './components/ToastDemo';
@@ -1014,9 +1017,29 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     controls: [
       { prop: 'length', options: [6, 4, 8], default: 6 },
       { prop: 'inputMode', options: ['numeric', 'text'], default: 'numeric' },
+      { prop: 'variant', options: ['boxes', 'bare'], default: 'boxes' },
       { prop: 'secureTextEntry', options: [false, true] },
       { prop: 'error', options: ['none', 'That code didn’t match'], unset: 'none' },
       { prop: 'disabled', options: [false, true] },
+    ],
+  },
+  signInCentered: {
+    wide: true,
+    platforms: false,
+    name: 'SignInCentered',
+    component: SignInCenteredDemo,
+    code: 'title="Sign in to Kite" onEmail={sendCode} onCode={checkCode} onProvider={signInWith} onSignedIn={openApp}',
+    controls: [
+      { prop: 'codeLength', options: [6, 4, 8], default: 6 },
+      {
+        prop: 'providers',
+        options: ['all', 'apple', 'passkey'],
+        unset: 'all',
+        values: {
+          apple: { live: ['apple', 'google'], code: "['apple', 'google']" },
+          passkey: { live: ['passkey'], code: "['passkey']" },
+        },
+      },
     ],
   },
   colorPickerField: {
@@ -1262,7 +1285,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       { prop: 'position', options: ['auto', 'top', 'bottom'], unset: 'auto' },
       { prop: 'max', options: [3, 1, 5] },
       { prop: 'duration', options: [4000, 2000, 8000] },
-      { prop: 'closeButton', options: ['auto', true, false], unset: 'auto' },
+      { prop: 'closeButton', options: [true, false], default: true },
     ],
   },
   tabs: {
@@ -1318,7 +1341,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
   },
   modal: {
     name: 'Modal',
-    component: Modal,
+    component: ModalDemo,
     opener: 'Edit profile',
     props: {
       title: 'Edit profile',
@@ -1336,6 +1359,12 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
         options: ['none', 'note'],
         unset: 'none',
         values: { note: { live: <UIText color="textSecondary">Saved 2 min ago</UIText>, code: '<Text>Saved 2 min ago</Text>' } },
+      },
+      {
+        prop: 'returnFocusRef',
+        options: ['none', 'menuButton'],
+        unset: 'none',
+        values: { menuButton: { live: 'menuButton', code: 'menuButton' } },
       },
     ],
     children: (
@@ -1411,6 +1440,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     code: "trailingActions={[{ label: 'Delete', variant: 'destructive', onPress: remove }]}",
     controls: [
       { prop: 'fullSwipe', options: [false, true] },
+      { prop: 'quiet', options: [false, true] },
       { prop: 'disabled', options: [false, true] },
     ],
   },
@@ -1419,6 +1449,27 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
     component: ImageViewerDemo,
     code: 'images={photos} open={open} onOpenChange={setOpen}',
     controls: [{ prop: 'swipeToClose', options: [true, false] }],
+  },
+  photoCrop: {
+    name: 'PhotoCrop',
+    component: PhotoCropDemo,
+    code: 'source={{ uri }} minSize={{ wide: { width: 1200, height: 400 } }} onUse={save}',
+    controls: [
+      { prop: 'shapes', options: ['all', 'circle', 'wide'] },
+      { prop: 'straighten', options: [true, false] },
+      { prop: 'warn', options: [true, false] },
+    ],
+  },
+  photoField: {
+    name: 'PhotoField',
+    component: PhotoFieldDemo,
+    code: 'name={user.name} value={user.photo} onValueChange={save} onUpload={upload}',
+    controls: [
+      { prop: 'upload', options: ['works', 'stops', 'none'] },
+      { prop: 'shape', options: ['circle', 'square'] },
+      { prop: 'size', options: [208, 128, 256], default: null },
+      DISABLED,
+    ],
   },
   signaturePad: {
     name: 'SignaturePad',

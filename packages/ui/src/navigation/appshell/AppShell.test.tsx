@@ -1,6 +1,6 @@
-import { Text } from 'react-native';
+import { AccessibilityInfo, Text } from 'react-native';
 
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { AppShell } from './AppShell';
 import { AppShellAccount } from './AppShellAccount';
@@ -86,6 +86,20 @@ describe('AppShell', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     await fireEvent.press(screen.getByRole('button', { name: 'Ouro, €4,280.16' }));
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('moves a phone’s screen reader into the drawer once it is there', async () => {
+    const send = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    await draw({ form: 'bar' });
+    expect(send).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open menu' }));
+    await waitFor(async () => {
+      // The stand-in for the UI thread looks again when it is drawn.
+      await resize(380 + Math.random());
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+    expect(send.mock.calls[0]?.[1]).toBe('focus');
+    send.mockRestore();
   });
 
   it('has no menu on a phone when the bar holds everything', async () => {

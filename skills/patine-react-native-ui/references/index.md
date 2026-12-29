@@ -53,11 +53,14 @@ By kind: the import path, then what it exports. The props are in `<path>.md` bes
 - combobox: Combobox
 - field: NumberField, Stepper
 - otp: InputOTP
+- photocrop: PhotoCrop
+- photofield: PhotoField
 - radio: RadioGroup, RadioGroupItem
 - rating: Rating
 - segmented: ChipGroup, SegmentedControl
 - select: Select, SelectList
 - signature: SignaturePad
+- signincentered: SignInCentered
 - slider: Slider
 - switch: Switch
 - tags: TagInput

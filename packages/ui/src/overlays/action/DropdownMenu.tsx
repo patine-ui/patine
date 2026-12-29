@@ -74,6 +74,7 @@ export const DropdownMenu = (props: DropdownMenuProps) => {
           onOpenChange={menu.close}
           actions={actions}
           title={title}
+          sheetProps={!title && accessibilityLabel ? { 'aria-label': accessibilityLabel } : undefined}
           styles={slots}
           theme={themeProp}
           testID={testID && `${testID}-menu`}

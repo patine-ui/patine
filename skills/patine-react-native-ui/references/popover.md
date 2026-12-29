@@ -14,6 +14,7 @@ align?: 'start' | 'center' | 'end'
 arrow?: boolean
 side?: 'bottom' | 'left' | 'right' | 'top'
 sideOffset?: number
+returnFocusRef?: RefObject<HostInstance | null>
 ```
 
 **PopoverClose**

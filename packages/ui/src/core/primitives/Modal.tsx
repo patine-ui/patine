@@ -1,9 +1,9 @@
 import { useEffect, useReducer } from 'react';
-import { type ModalProps, Modal as RNModal, type ViewProps } from 'react-native';
+import { type ModalProps, Modal as RNModal } from 'react-native';
 
 import { useModalFocus } from '@/core/a11y/hooks/useModalFocus';
 import { IS_WEB } from '@/core/core.constants';
-import { useDirection } from '@/core/theme/ThemeProvider';
+import { useDirection, WebDirection } from '@/core/theme/ThemeProvider';
 import { styles } from '@/core/theme/theme.styles';
 import { View } from './View';
 
@@ -29,9 +29,8 @@ export const Modal = ({ children, onShow, ...rest }: ModalProps) => {
   return (
     <RNModal {...rest} onShow={IS_WEB ? onWebShow : onShow}>
       {IS_WEB ? (
-        // `dir` is a React Native Web prop, missing from React Native's types.
-        <View {...({ dir } as ViewProps)} {...focus.contentProps} style={styles.contents}>
-          {children}
+        <View {...focus.contentProps} style={styles.contents}>
+          <WebDirection dir={dir}>{children}</WebDirection>
         </View>
       ) : (
         children

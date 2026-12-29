@@ -1,5 +1,11 @@
 import { Children, useEffect, useRef, useState } from 'react';
-import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+  useWindowDimensions,
+} from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
@@ -9,7 +15,6 @@ import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { useScrollDrag } from '@/core/animation/hooks/useScrollDrag';
 import { useScrollPosition } from '@/core/animation/hooks/useScrollPosition';
 import { IS_WEB } from '@/core/core.constants';
-import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection } from '@/core/theme/ThemeProvider';
 import { flipScrollX } from '@/core/utils/scroll.utils';
@@ -54,7 +59,6 @@ export const usePager = ({
   scrollEnabled = true,
   gap,
 }: Params) => {
-  const { giveTick } = useFeedback();
   const horizontal = orientation === ORIENTATION.horizontal;
   const slides = Children.toArray(children);
   const count = slides.length;
@@ -64,7 +68,9 @@ export const usePager = ({
   const reduced = useReducedMotion();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [size, setSize] = useState(0);
-  const item = resolveItemSize(itemWidth, size);
+  const screen = useWindowDimensions();
+  // Hidden until measured, but never zero wide: iOS keeps a photo at the size it was first laid out at.
+  const item = resolveItemSize(itemWidth, size || (IS_WEB ? 0 : horizontal ? screen.width : screen.height));
   // None until measured: a step of only the gap would put the first scroll, and the slide it settles on, in the wrong place.
   const step = size > 0 ? item + gap : 0;
   const most = slidesInView(size, step, gap);
@@ -113,25 +119,24 @@ export const usePager = ({
     scrollRef.current?.scrollTo(horizontal ? { x: offset, animated } : { y: offset, animated });
   };
 
-  /** A change the user made (or autoplay): store it and tell the app. */
-  const select = (next: number, byHand = true) => {
+  /** A change the user made (or autoplay): store it and tell the app. A slide makes no sound of its own. */
+  const select = (next: number) => {
     if (next === indexRef.current) return;
-    if (byHand) giveTick(next / Math.max(1, count - 1));
     indexRef.current = next;
     setStored(next);
     onValueChange?.(next);
   };
 
-  const goTo = (next: number, byHand = true) => {
+  const goTo = (next: number) => {
     if (count < 2 || step <= 0) return;
     scrollToVirtual(nearestVirtual(next, target.current, count, copies), !reduced);
-    select(next, byHand);
+    select(next);
   };
 
-  const go = (delta: number, byHand = true) => {
+  const go = (delta: number) => {
     const next = stepIndex(indexRef.current, delta, count, loop);
     if (next === indexRef.current || step <= 0) return;
-    if (copies === 1) return goTo(next, byHand);
+    if (copies === 1) return goTo(next);
     // Presses faster than the scroll settles can run off the copies: jump back to the middle one first.
     let from = target.current;
     if (from + delta < 0 || from + delta >= total) {
@@ -139,7 +144,7 @@ export const usePager = ({
       scrollToVirtual(from, false);
     }
     scrollToVirtual(from + delta, !reduced);
-    select(next, byHand);
+    select(next);
   };
 
   const settle = (offset: number) => {
@@ -181,7 +186,7 @@ export const usePager = ({
   }, [index, step, count, copies]);
 
   const autoplayState = useAutoplay(autoplay, index, count, () =>
-    loop ? go(1, false) : goTo(indexRef.current === count - 1 ? 0 : indexRef.current + 1, false)
+    loop ? go(1) : goTo(indexRef.current === count - 1 ? 0 : indexRef.current + 1)
   );
 
   const page = usePagePosition(position, { count, total, step, start: flip(0), sign: rtl ? -1 : 1 });

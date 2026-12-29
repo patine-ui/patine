@@ -19,6 +19,7 @@ export const InputOTP = (props: InputOTPProps) => {
   const {
     inputMode = OTP_INPUT_MODE.numeric,
     secureTextEntry = false,
+    variant = 'boxes',
     autoFocus,
     disabled = false,
     error,
@@ -32,6 +33,7 @@ export const InputOTP = (props: InputOTPProps) => {
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.otp;
   const theme = useTheme(themeProp);
+  const bare = variant === 'bare';
   const otp = useInputOTP(props);
   const feel = usePressFeel(theme, disabled);
   const shake = useShake(error, theme.motion.springs.bounce);
@@ -40,13 +42,15 @@ export const InputOTP = (props: InputOTPProps) => {
     <ThemeScope theme={themeProp}>
       <View onPointerEnter={feel.handlers.onHoverIn} onPointerLeave={feel.handlers.onHoverOut} style={[disabled && cs.disabled, style]}>
         <FieldFrame error={error} helperText={helperText} centered theme={theme} slots={slots}>
-          <FeelView style={[styles.row, themed(theme).row, slots?.container, shake]} aria-hidden>
-            {otp.cells.map((cell) => (
+          <FeelView style={[styles.row, !bare && themed(theme).row, slots?.container, shake]} aria-hidden>
+            {otp.cells.map((cell, i) => (
               <OtpCell
                 key={cell.key}
                 cell={cell}
                 hover={feel.hover}
                 invalid={!!error}
+                bare={bare}
+                divided={i > 0}
                 theme={theme}
                 slots={slots}
                 testID={testID ? `${testID}-cell-${cell.key}` : undefined}

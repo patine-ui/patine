@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Insets, StyleProp, ViewStyle } from 'react-native';
 
 import type { ThemableProps } from '@/core/core.types';
@@ -14,6 +15,13 @@ export interface NumberRange {
   step?: number;
 }
 
+export interface StepperLastStep {
+  /** In place of the −, in its color: a bin. Left out, the − stays */
+  icon?: ReactNode;
+  /** What the step does, for screen readers: 'Remove Coffee mug' */
+  label: string;
+}
+
 export interface StepperProps extends NumberRange, ThemableProps {
   /** The value, when you control it */
   value?: number;
@@ -25,6 +33,8 @@ export interface StepperProps extends NumberRange, ThemableProps {
   showValue?: boolean;
   /** Turns the value into text, for the display and screen readers. Default: the number as is */
   formatValue?: (value: number) => string;
+  /** What the − becomes when its next step is the last one, down to `min`: a bin where 0 takes the item out. Holding the − stops before it */
+  lastStep?: StepperLastStep;
   /** Names it for screen readers, e.g. 'Guests' */
   'aria-label'?: string;
   /** Dims it and ignores input. Default: false */
@@ -64,6 +74,8 @@ export interface StepperLook {
 export interface StepButtonProps {
   direction: 1 | -1;
   label: string;
+  /** It is on its last step, which holding the button doesn't run into */
+  last?: StepperLastStep;
   disabled: boolean;
   onStep: () => void;
   theme: Theme;

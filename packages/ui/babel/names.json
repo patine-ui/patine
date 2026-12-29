@@ -319,6 +319,7 @@
     "Pressable",
     "QueryStateLabels",
     "RELIEF",
+    "ReturnFocusProps",
     "RovingAxis",
     "RovingEntry",
     "RovingGroup",
@@ -589,6 +590,7 @@
     "NumberRange",
     "StepLabels",
     "Stepper",
+    "StepperLastStep",
     "StepperProps"
   ],
   "header": [
@@ -717,6 +719,26 @@
     "PaginationSlot",
     "getPageItems"
   ],
+  "photocrop": [
+    "CropPreviewInfo",
+    "CropRect",
+    "CropShape",
+    "PhotoCrop",
+    "PhotoCropLabels",
+    "PhotoCropProps",
+    "PhotoCropSlot",
+    "PhotoCut",
+    "PhotoSource"
+  ],
+  "photofield": [
+    "CroppedPhoto",
+    "PhotoField",
+    "PhotoFieldLabels",
+    "PhotoFieldProps",
+    "PhotoFieldSlot",
+    "PhotoShape",
+    "PhotoUploadControls"
+  ],
   "pill": [
     "PILL_VARIANT",
     "Pill",
@@ -834,6 +856,30 @@
     "isSignatureEmpty",
     "signatureToPath",
     "signatureToSvg"
+  ],
+  "signincentered": [
+    "SignInAnswer",
+    "SignInAnswered",
+    "SignInCentered",
+    "SignInCenteredProps",
+    "SignInCodeOptions",
+    "SignInCodeState",
+    "SignInLabels",
+    "SignInOptions",
+    "SignInPerson",
+    "SignInProblem",
+    "SignInProvider",
+    "SignInRefusal",
+    "SignInSlot",
+    "SignInState",
+    "SignInStep",
+    "SignInWork",
+    "clockText",
+    "isEmail",
+    "useEmailField",
+    "useSecondsLeft",
+    "useSignIn",
+    "useSignInCode"
   ],
   "skeleton": [
     "Skeleton",

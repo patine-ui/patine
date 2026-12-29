@@ -18,6 +18,10 @@ export const stepValue = (value: number | null, steps: number, range: NumberRang
 export const canStep = (value: number | null, direction: 1 | -1, range: NumberRange) =>
   value === null || stepValue(value, direction, range) !== value;
 
+/** Whether the next step down is the last one, onto `min`. */
+export const isLastStep = (value: number, range: NumberRange) =>
+  canStep(value, -1, range) && !canStep(stepValue(value, -1, range), -1, range);
+
 /** What each key of a spin button does in a number field. Home and End stay the caret's where there's no `min` or `max` to go to. */
 export const getFieldKeys = (
   field: { step: (steps: number) => void; jump: (to: number) => void },

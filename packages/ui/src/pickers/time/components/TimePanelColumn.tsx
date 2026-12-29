@@ -40,6 +40,8 @@ export const TimePanelColumn = ({ column, visibleRows, theme }: TimePanelColumnP
               <GridCell
                 grid={grid}
                 selected={selected}
+                // A choice ticks, as a wheel's row does; scrolling the column chooses nothing and is silent.
+                feedback={selected ? 'stay' : 'tick'}
                 theme={theme}
                 pressFeel={CELL_FEEL}
                 disabled={item.disabled}

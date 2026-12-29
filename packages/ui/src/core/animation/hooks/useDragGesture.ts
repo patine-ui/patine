@@ -6,6 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { SOFT } from '@/core/animation/animation.constants';
 import type { DragGesture, DragGestureOptions } from '@/core/animation/animation.types';
 import { IS_WEB, REST_MS } from '@/core/core.constants';
+import { clamp } from '@/core/utils/track.utils';
 
 /** How much of each move's speed counts, so one jumpy event doesn't throw what's held. */
 const SPEED_BLEND = 0.5;
@@ -27,6 +28,8 @@ export const useDragGesture = ({
   scaleOf,
   isTaken,
 }: DragGestureOptions): DragGesture => {
+  /** Where the finger came down */
+  const down = useSharedValue(0);
   const from = useSharedValue(0);
   const last = useSharedValue(0);
   const movedAt = useSharedValue(0);
@@ -38,6 +41,21 @@ export const useDragGesture = ({
 
   return useMemo(() => {
     const across = axis === 'y';
+    const goneBy = (e: { translationX: number; translationY: number }) => {
+      'worklet';
+      return ((across ? e.translationY : e.translationX) - from.get()) * scale.get();
+    };
+    const follow = (next: number) => {
+      'worklet';
+      const now = Date.now();
+      const passed = now - movedAt.get();
+      if (passed > 0) {
+        speed.set(speed.get() + ((next - last.get()) / passed - speed.get()) * SPEED_BLEND);
+        movedAt.set(now);
+      }
+      last.set(next);
+      onMove(next);
+    };
     const pan = Gesture.Pan()
       .enabled(enabled)
       .maxPointers(1)
@@ -49,6 +67,7 @@ export const useDragGesture = ({
         moved.set(false);
         speed.set(0);
         last.set(0);
+        down.set(across ? e.absoluteY : e.absoluteX);
         scale.set(scaleOf ? scaleOf() : 1);
         onGrab((across ? e.y : e.x) * scale.get(), e);
       })
@@ -56,29 +75,29 @@ export const useDragGesture = ({
         'worklet';
         if (keyed.get()) return;
         moved.set(true);
-        // From where it was picked up, so nothing jumps by the slop.
-        from.set(across ? e.translationY : e.translationX);
+        // Not the translation: Gesture Handler counts it from here, not from where the finger came down.
+        const gone = (across ? e.absoluteY : e.absoluteX) - down.get();
+        // Less the slop, so nothing jumps by it, and no more than that: a flick is well past it by its first event. What was held first goes from where it was picked up.
+        const off = start === 'slop' || start === 'mouse' ? clamp(gone, -slop, slop) : gone;
+        from.set((across ? e.translationY : e.translationX) - (gone - off));
         movedAt.set(Date.now());
         onLift?.();
+        if (gone === off) return;
+        last.set((gone - off) * scale.get());
+        onMove(last.get());
       })
       .onUpdate((e) => {
         'worklet';
         if (keyed.get()) return;
-        const next = ((across ? e.translationY : e.translationX) - from.get()) * scale.get();
-        const now = Date.now();
-        const passed = now - movedAt.get();
-        if (passed > 0) {
-          speed.set(speed.get() + ((next - last.get()) / passed - speed.get()) * SPEED_BLEND);
-          movedAt.set(now);
-        }
-        last.set(next);
-        onMove(next);
+        follow(goneBy(e));
       })
       .onFinalize((e, success) => {
         'worklet';
         if (keyed.get()) return;
         if (!moved.get() && Math.max(Math.abs(e.translationX), Math.abs(e.translationY)) <= slop) onTap?.();
         const rested = Date.now() - movedAt.get() > REST_MS;
+        // A quick finger goes on between its last move and its lift.
+        if (success && moved.get() && goneBy(e) !== last.get()) follow(goneBy(e));
         onRelease(last.get(), rested ? 0 : speed.get(), moved.get(), !success);
       });
     if (start === 'touch')
@@ -122,6 +141,7 @@ export const useDragGesture = ({
     onRelease,
     scaleOf,
     isTaken,
+    down,
     from,
     last,
     movedAt,

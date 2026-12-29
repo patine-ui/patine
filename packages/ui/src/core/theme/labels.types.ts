@@ -57,6 +57,110 @@ export interface TagInputLabels {
   suggestions: string;
 }
 
+export interface PhotoCropLabels {
+  cancel: string;
+  use: string;
+  /** In place of `use` and `cancel` when the cut is too small */
+  useAnyway: string;
+  another: string;
+  crop: string;
+  hint: string;
+  hintMouse: string;
+  zoom: string;
+  zoomIn: string;
+  zoomOut: string;
+  moveUp: string;
+  moveDown: string;
+  moveLeft: string;
+  moveRight: string;
+  preview: string;
+  unreadable: string;
+  /** The switch between shapes, and its choices */
+  shape: string;
+  circle: string;
+  square: string;
+  wide: string;
+  straighten: string;
+  degrees: (degrees: number) => string;
+  tooSmall: string;
+  tooSmallText: (width: number, height: number, needWidth: number, needHeight: number) => string;
+}
+
+export interface PhotoFieldLabels extends PhotoCropLabels {
+  field: string;
+  add: string;
+  change: string;
+  remove: string;
+  retry: string;
+  drop: string;
+  uploading: (percent: number | undefined) => string;
+  stopped: string;
+  done: string;
+  removed: string;
+  notPicture: string;
+  tooBig: (megabytes: number) => string;
+  /** The wide layout's words */
+  dropCard: string;
+  dropNow: string;
+  dropReplace: string;
+  undo: string;
+  /** The one button on a small finished photo */
+  edit: string;
+}
+
+export interface SignInLabels {
+  /** Default: 'Sign in' */
+  title: string;
+  /** Default: 'Your email first, then a code.' */
+  line: string;
+  email: string;
+  /** In the empty field. Default: 'you@example.com' */
+  emailHint: string;
+  /** Default: 'Enter an email address, such as ana@example.com' */
+  emailInvalid: string;
+  continue: string;
+  or: string;
+  /** The ways in besides the email. Apple and Google ask for words like these: 'Continue with', 'Sign in with' or 'Sign up with' */
+  providers: { apple: string; google: string; passkey: string };
+  /** On a way's button while it waits */
+  waiting: { apple: string; google: string; passkey: string };
+  /** When it said no */
+  refused: { apple: string; google: string; passkey: string };
+  cancel: string;
+  codeTitle: string;
+  /** With the code's `{count}` and the `{email}`. Default: 'We sent a {count}-digit code to {email}' */
+  codeSent: string;
+  checking: string;
+  /** Back to the email. Default: 'Use another email' */
+  back: string;
+  wrongTitle: string;
+  wrongLine: string;
+  expiredTitle: string;
+  expiredLine: string;
+  lockedTitle: string;
+  lockedLine: string;
+  /** Read out with the `{time}` until tries open again. Default: 'Try again in {time}' */
+  opensIn: string;
+  /** Read out as they do. Default: 'You can try again now' */
+  opened: string;
+  again: string;
+  /** With the `{time}` left. Default: 'New code in {time}' */
+  againIn: string;
+  sentAgain: string;
+  offlineTitle: string;
+  offlineEmail: string;
+  offlineCode: string;
+  offlineOther: string;
+  retry: string;
+  failed: string;
+  /** With the person's `{name}`. Default: 'Welcome back, {name}' */
+  welcome: string;
+  /** When there is no name. Default: 'Welcome back' */
+  welcomeBack: string;
+  /** While your app opens. Default: 'Opening' */
+  opening: string;
+}
+
 export interface SignatureLabels {
   /** Shown on the empty pad. Default: 'Sign here' */
   placeholder: string;
@@ -468,6 +572,9 @@ export interface Labels {
   buttonStatus: ButtonStatusLabels;
   tagInput: TagInputLabels;
   signature: SignatureLabels;
+  photoCrop: PhotoCropLabels;
+  photoField: PhotoFieldLabels;
+  signIn: SignInLabels;
   composer: ChatComposerLabels;
   toolCall: ToolCallLabels;
   /** What a screen reader calls an ActionSheet with no title or message. Default: 'Actions' */

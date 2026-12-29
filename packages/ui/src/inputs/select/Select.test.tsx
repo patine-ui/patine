@@ -1,5 +1,5 @@
 import React from 'react';
-import { type HostInstance, Text } from 'react-native';
+import { type HostInstance, StyleSheet, Text } from 'react-native';
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
@@ -198,6 +198,12 @@ describe('Select', () => {
       expect(onValueChange).toHaveBeenCalledWith('par', { label: 'par City', value: 'par' });
       await rerender(<Select label="City" presentation="dropdown" loadOptions={loadOptions} searchDebounce={0} value="par" />);
       await waitFor(() => expect(screen.getByText('par City')).toBeTruthy());
+    });
+
+    it('lets the field get narrower than a browser makes an input, so the arrow stays inside', async () => {
+      await render(<Select label="Stack" presentation="dropdown" options={options} />);
+      await fireEvent.press(screen.getByRole('button', { name: 'Stack' }));
+      expect(StyleSheet.flatten(screen.getByPlaceholderText('Search').props.style)).toMatchObject({ flex: 1, minWidth: 0 });
     });
 
     it('keeps the field read-only with searchable={false}', async () => {

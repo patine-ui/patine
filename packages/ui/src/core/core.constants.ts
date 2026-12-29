@@ -11,6 +11,7 @@ export const PLATFORM = {
 export const SHOWS_SCROLL_INDICATOR = Platform.select({ web: false, default: true });
 
 export const IS_WEB = Platform.OS === PLATFORM.web;
+export const IS_ANDROID = Platform.OS === PLATFORM.android;
 
 /** What it runs on, for what the system itself draws, not for behavior (`usePlatform`). `version` is an API level on Android and "18.4" on iOS. */
 export const SYSTEM = { os: Platform.OS, version: String(Platform.Version ?? '') } as const;
@@ -67,6 +68,8 @@ export const SEARCH_ICON_SIZE = 16;
 /** A `feedbackColor` layer's strength on hover and while held, strong enough to read on dark fills. Press adds to hover while held. */
 export const TINT_HOVER_OPACITY = 0.12;
 export const TINT_PRESS_OPACITY = 0.14;
+/** How much of `primary` selected text has behind it: plain to see, and the letters still read. */
+export const SELECTION_OPACITY = 0.3;
 
 /** A finger that has held still this long, in ms, lets go with no speed. */
 export const REST_MS = 100;

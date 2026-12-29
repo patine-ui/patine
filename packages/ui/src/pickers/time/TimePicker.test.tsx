@@ -3,6 +3,7 @@ import { ScrollView } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { setFeedback } from '@/core/feedback/feedback';
 import { TimePicker } from './TimePicker';
 
 const H = 40;
@@ -19,6 +20,18 @@ const Page = (ScrollView as unknown as { Context: React.Context<unknown> }).Cont
 describe('TimePicker', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
+
+  it('ticks once for a choice in a list, and not for a scroll or a value from code', async () => {
+    const heard: string[] = [];
+    setFeedback({ playSound: (name) => heard.push(name) });
+    const view = await render(<TimePicker value={at(9, 0)} display="list" testID="time" />);
+    await view.rerender(<TimePicker value={at(10, 0)} display="list" testID="time" />);
+    await fireEvent.scroll(screen.getByTestId('time-hour'), { nativeEvent: { contentOffset: { y: 120 } } });
+    expect(heard).toEqual([]);
+    await fireEvent.press(screen.getByLabelText('Hour 11'));
+    expect(heard).toEqual(['tick']);
+    setFeedback({ playSound: undefined });
+  });
 
   it('sits in a page that scrolls without a warning', async () => {
     const error = jest.spyOn(console, 'error').mockImplementation(() => {});

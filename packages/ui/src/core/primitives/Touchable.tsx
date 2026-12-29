@@ -6,6 +6,7 @@ import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { useSaidDisabled } from '@/core/a11y/hooks/useSaidDisabled';
 import { useTouchArea } from '@/core/a11y/hooks/useTouchArea';
 import { pressWithKeys } from '@/core/a11y/press.utils';
+import { rememberPress } from '@/core/a11y/readerFocus';
 import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import type { TouchableProps, TouchableState } from '@/core/core.types';
@@ -127,6 +128,7 @@ export const Touchable = ({
       onPress={
         onPress || href
           ? (e) => {
+              rememberPress(e?.currentTarget);
               const given = feedbackCount();
               const felt = hapticCount();
               onPress?.(e);

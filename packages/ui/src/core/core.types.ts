@@ -1,4 +1,5 @@
 import type React from 'react';
+import type { RefObject } from 'react';
 import type {
   Animated,
   BlurEvent,
@@ -145,6 +146,15 @@ export interface TriggeredOpenProps {
   defaultOpen?: boolean;
   /** Called when the user opens or closes it. Never called when `open` changes from your code */
   onOpenChange?: (open: boolean) => void;
+}
+
+/** Where focus goes when an overlay closes. */
+export interface ReturnFocusProps {
+  /**
+   * What gets focus, and a phone's screen reader, when it closes. Default: what opened it. Give it when that is a pressable of your own on
+   * Android, or is gone by then, like a menu's item: point it at the menu's button
+   */
+  returnFocusRef?: RefObject<HostInstance | null>;
 }
 
 export interface ThemableProps {
@@ -331,6 +341,8 @@ export interface AdjustableOptions {
   disabled?: boolean;
   /** 1 to step up, -1 to step down */
   onStep: (direction: 1 | -1) => void;
+  /** What stepping down does now, where that isn't just one less: 'Remove Coffee mug' */
+  downLabel?: string;
   /** Page Up and Page Down: 1 or -1 */
   onPage?: (direction: 1 | -1) => void;
   onMin?: () => void;
@@ -366,7 +378,7 @@ export interface TrackPanOptions {
 export interface WebElement {
   getBoundingClientRect: () => Rect;
   focus: (options?: { preventScroll?: boolean }) => void;
-  scrollIntoView: (options: { block: 'nearest' }) => void;
+  scrollTop: number;
   click: () => void;
   tagName: string;
   getAttribute: (name: string) => string | null;
@@ -378,7 +390,7 @@ export interface WebElement {
   ownerDocument: {
     activeElement: WebElement | null;
     defaultView: {
-      getComputedStyle: (element: WebElement) => { direction: string };
+      getComputedStyle: (element: WebElement) => { direction: string; overflowY: string };
       KeyboardEvent: new (type: string, init: { key: string; bubbles: boolean; cancelable: boolean }) => unknown;
     } | null;
   };

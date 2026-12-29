@@ -22,9 +22,11 @@ const ALLOWED = [
 // than React Native's Animated was. Library code imports each motion hook from its own file, never the `core/animation` barrel.
 // Text is 95: ReadMore, the text that opens, sits beside Text and brings the press, its sound and the unrolling. Text and Heading alone read 43.
 // The JavaScript is built without its comments, which the types and the source both carry: 292 kB that shipped three times.
-const MAX_UNPACKED_KB = 5900;
+// Raised for 1.2: PhotoField, PhotoCrop and SignInCentered are 170 kB of source, shipped as source, code and types.
+const MAX_UNPACKED_KB = 6600;
 // The JavaScript one subpath's import reads: a stray import of a big folder shows up here.
-const MAX_REACH_KB = { './text': 104, './button': 160, './select': 308, './date': 366 };
+// Raised for 1.2: every component reads the default labels, which hold the new ones' words, and a sheet gives the focus back on Android.
+const MAX_REACH_KB = { './text': 110, './button': 172, './select': 332, './date': 390 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(

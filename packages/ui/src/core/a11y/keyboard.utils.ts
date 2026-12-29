@@ -1,5 +1,6 @@
 import type { KeyDownEvent, TextInputKeyPressEvent } from 'react-native';
 
+import { showOption } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import type { Direction, Key, KeyHandlers, Rect, WebElement } from '@/core/core.types';
 import {
@@ -160,7 +161,10 @@ export const focusInside = (node: unknown, label?: string) => {
   if (active && (root.contains(active) || TEXT_FIELD_TAGS.includes(active.tagName))) return;
   const targets = Array.from(root.querySelectorAll(FOCUS_TARGETS));
   const labelled = label === undefined ? undefined : targets.find((target) => target.getAttribute('aria-label') === label);
-  (labelled ?? root.querySelectorAll(SELECTED_TARGET)[0] ?? targets[0])?.focus();
+  const target = labelled ?? root.querySelectorAll(SELECTED_TARGET)[0] ?? targets[0];
+  // Not `focus()` alone: a list still sliding in would take the page and the boxes around it along.
+  target?.focus({ preventScroll: true });
+  showOption(target ?? null);
 };
 
 /**

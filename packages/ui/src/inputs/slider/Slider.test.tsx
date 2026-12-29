@@ -20,13 +20,23 @@ const renderSlider = async (ui: React.ReactElement) => {
   await render(ui);
   await fireEvent(screen.getByTestId('slider-track'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 222, height: 44 } } });
   let x = 0;
+  let dragged = 0;
   const send = (name: keyof Handlers, translationX = 0, translationY = 0) =>
     act(() => {
       const { handlers } = (spy.mock.results.slice(-1)[0] as { value: { handlers: Handlers } }).value;
-      handlers[name]({ x: x + translationX, y: 22, translationX, translationY, pointerType: PointerType.TOUCH });
+      handlers[name]({
+        x: x + translationX,
+        y: 22,
+        absoluteX: x + translationX,
+        absoluteY: 22 + translationY,
+        translationX,
+        translationY,
+        pointerType: PointerType.TOUCH,
+      });
     });
   const down = (at: number) => {
     x = at;
+    dragged = 0;
     return send('onBegin');
   };
   return {
@@ -35,8 +45,9 @@ const renderSlider = async (ui: React.ReactElement) => {
     drag: async (distance: number) => {
       await send('onStart', 0);
       await send('onUpdate', distance);
+      dragged = distance;
     },
-    up: (translationX = 0, translationY = 0) => send('onFinalize', translationX, translationY),
+    up: (translationX = dragged, translationY = 0) => send('onFinalize', translationX, translationY),
     tap: async (at: number) => {
       await down(at);
       await send('onFinalize');
@@ -60,7 +71,7 @@ describe('Slider', () => {
     await pan.drag(40);
     expect(onValueChanging).toHaveBeenLastCalledWith(70);
     expect(onValueChange).not.toHaveBeenCalled();
-    expect(screen.getByTestId('slider-thumb-0').props['aria-valuetext']).toEqual('70');
+    expect(screen.getByTestId('slider-track').props['aria-valuetext']).toEqual('70');
     await pan.up(40);
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith(70);
@@ -111,7 +122,7 @@ describe('Slider', () => {
   it('steps with keys and screen-reader actions, in steps, within min and max', async () => {
     const onValueChange = jest.fn();
     await render(<Slider defaultValue={20} min={0} max={50} step={10} onValueChange={onValueChange} testID="slider" />);
-    const thumb = screen.getByTestId('slider-thumb-0');
+    const thumb = screen.getByRole('slider');
     await fireEvent(thumb, 'keyDown', key('ArrowRight'));
     expect(onValueChange).toHaveBeenLastCalledWith(30);
     await fireEvent(thumb, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
@@ -135,9 +146,9 @@ describe('Slider', () => {
   it('follows a controlled value without reporting it', async () => {
     const onValueChange = jest.fn();
     await render(<Slider value={30} onValueChange={onValueChange} formatValue={(v) => `${v}%`} testID="slider" />);
-    expect(screen.getByTestId('slider-thumb-0').props['aria-valuetext']).toEqual('30%');
+    expect(screen.getByTestId('slider-track').props['aria-valuetext']).toEqual('30%');
     await screen.rerender(<Slider value={60} onValueChange={onValueChange} formatValue={(v) => `${v}%`} testID="slider" />);
-    expect(screen.getByTestId('slider-thumb-0').props['aria-valuetext']).toEqual('60%');
+    expect(screen.getByTestId('slider-track').props['aria-valuetext']).toEqual('60%');
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -151,10 +162,18 @@ describe('Slider', () => {
     expect(screen.queryByText('50')).toBeNull();
   });
 
+  it('is reached by its whole track, and each of two by its own thumb', async () => {
+    const { unmount } = await render(<Slider defaultValue={20} aria-label="Light" testID="slider" />);
+    expect(screen.getByLabelText('Light').props.testID).toBe('slider-track');
+    await unmount();
+    await render(<Slider range defaultValue={[20, 80]} testID="slider" />);
+    expect(screen.getAllByRole('slider').map((each) => each.props.testID)).toEqual(['slider-thumb-0', 'slider-thumb-1']);
+  });
+
   it('ignores touches and keys while disabled', async () => {
     const onValueChange = jest.fn();
     await render(<Slider defaultValue={20} disabled onValueChange={onValueChange} testID="slider" />);
-    const thumb = screen.getByTestId('slider-thumb-0');
+    const thumb = screen.getByRole('slider');
     await fireEvent(thumb, 'keyDown', key('ArrowRight'));
     expect(onValueChange).not.toHaveBeenCalled();
     expect(thumb.props['aria-disabled']).toBe(true);

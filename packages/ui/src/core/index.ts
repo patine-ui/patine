@@ -90,6 +90,7 @@ export type {
   GridCellOptions,
   Locale,
   OpenStateProps,
+  ReturnFocusProps,
   RovingAxis,
   RovingEntry,
   RovingGroup,

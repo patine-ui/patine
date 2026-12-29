@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { PanResponder } from 'react-native';
 
-import type { PanHandlers } from '@/core/core.types';
+import { usePenGesture } from '@/core/animation/hooks/usePenGesture';
+import type { HostRef } from '@/core/core.types';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import type { SignaturePadProps, SignatureStroke } from '@/inputs/signature/signature.types';
@@ -12,7 +12,7 @@ const NONE: readonly SignatureStroke[] = [];
 type Params = Pick<SignaturePadProps, 'value' | 'defaultValue' | 'onValueChange' | 'onBegin' | 'onEnd' | 'disabled'>;
 
 /**
- * Drawing on the pad: the pen claims the touch at once (so a sheet or scroll view around it doesn't take it), each move
+ * Drawing on the pad: the pen has the touch from the moment it lands (so a sheet or scroll view around it doesn't move), each move
  * adds a point, and lifting it commits the stroke through `onValueChange`.
  */
 export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onBegin, onEnd, disabled = false }: Params) => {
@@ -23,7 +23,7 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
   /** One that opens disabled shows a signature made before. One disabled after signing keeps its buttons' row, so nothing under it jumps. */
   const [signable, setSignable] = useState(!disabled);
   if (!disabled && !signable) setSignable(true);
-  const g = useRef({ x: 0, y: 0, scale: 1, stroke: [] as SignatureStroke }).current;
+  const g = useRef({ scale: 1, stroke: [] as SignatureStroke }).current;
   const latest = useRef({ strokes, onValueChange, onBegin, onEnd, disabled, setStrokes });
   latest.current = { strokes, onValueChange, onBegin, onEnd, disabled, setStrokes };
 
@@ -50,38 +50,32 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
     latest.current.onEnd?.();
   };
 
-  const responder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => !latest.current.disabled,
-      onMoveShouldSetPanResponder: () => !latest.current.disabled,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: (e) => {
-        // Touches in a zoomed region of a web page come in screen pixels; the pad draws in its own.
-        g.scale = toLayoutScale(e.currentTarget);
-        g.x = e.nativeEvent.locationX * g.scale;
-        g.y = e.nativeEvent.locationY * g.scale;
-        g.stroke = addPoint([], { x: g.x, y: g.y });
-        setCurrent(g.stroke);
-        latest.current.onBegin?.();
-      },
-      // locationX jumps when the finger crosses a drawn segment, so moves are measured from where the pen landed.
-      onPanResponderMove: (_, gesture) => {
-        const next = addPoint(g.stroke, { x: g.x + gesture.dx * g.scale, y: g.y + gesture.dy * g.scale });
-        if (next === g.stroke) return;
-        g.stroke = next;
-        setCurrent(next);
-      },
-      onPanResponderRelease: end,
-      onPanResponderTerminate: end,
-    })
-  ).current;
+  const surface = useRef<HostRef>(null);
+  const gesture = usePenGesture({
+    enabled: !disabled,
+    onDown: (atX, atY) => {
+      // A zoomed region of a web page reports screen pixels; the pad draws in its own.
+      g.scale = toLayoutScale(surface.current);
+      g.stroke = addPoint([], { x: atX * g.scale, y: atY * g.scale });
+      setCurrent(g.stroke);
+      latest.current.onBegin?.();
+    },
+    onMove: (x, y) => {
+      const next = addPoint(g.stroke, { x: x * g.scale, y: y * g.scale });
+      if (next === g.stroke) return;
+      g.stroke = next;
+      setCurrent(next);
+    },
+    onUp: end,
+  });
 
   return {
     strokes,
     current,
     empty: isSignatureEmpty(strokes) && current.length === 0,
     signable,
-    panHandlers: responder.panHandlers as PanHandlers,
+    surface,
+    gesture,
     gone,
     undo: () => take(latest.current.strokes.length - 1),
     clear: () => take(0),

@@ -14,6 +14,8 @@ export const styles = StyleSheet.create({
   toastStage: { height: 280 },
   centered: { alignSelf: 'center' },
   atStart: { alignSelf: 'flex-start' },
+  signInDemo: { width: '100%' },
+  signIn: { flex: 0, height: 700, borderRadius: 24 },
   shell: { height: 560, width: '100%' },
   shellView: { padding: 24 },
 });

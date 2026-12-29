@@ -26,6 +26,11 @@ describe('Odometer', () => {
     expect(columns()).toHaveLength(2);
   });
 
+  it('sizes its own text: a phone would grow the letters by one measure and the rolling by another', async () => {
+    await render(<Odometer value={60} />);
+    expect(columns()[0]?.props.allowFontScaling).toBe(false);
+  });
+
   it('takes a label of its own', async () => {
     await render(<Odometer value={3} aria-label="3 items" />);
     expect(screen.getByLabelText('3 items')).toBeTruthy();

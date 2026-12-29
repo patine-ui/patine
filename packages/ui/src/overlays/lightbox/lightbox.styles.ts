@@ -6,8 +6,9 @@ import { createStyles } from '@/core/theme/theme.utils';
 export const styles = StyleSheet.create({
   fill: { flex: 1 },
   page: { flex: 1, overflow: 'hidden' },
-  /** The web's: what a click does */
-  zoomable: Platform.select({ web: { cursor: 'zoom-in' } as object, default: {} }),
+  /** The web's: what a click does, and a pinch that is ours, not the browser's to zoom the page with. Sideways still pages. */
+  zoomable: Platform.select({ web: { cursor: 'zoom-in', touchAction: 'pan-x' } as object, default: {} }),
+  zoomed: Platform.select({ web: { touchAction: 'none' } as object, default: {} }),
   image: { width: '100%', height: '100%' },
   bar: { position: 'absolute', top: 0, left: 0, right: 0, flexDirection: 'row-reverse', alignItems: 'center' },
   counter: { position: 'absolute', left: 0, right: 0, textAlign: 'center' },

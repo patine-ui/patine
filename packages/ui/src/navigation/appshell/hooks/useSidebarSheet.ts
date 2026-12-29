@@ -4,8 +4,10 @@ import type { HostInstance } from 'react-native';
 import { useEscape } from '@/core/a11y/hooks/useEscape';
 import { useReturnFocus } from '@/core/a11y/hooks/useReturnFocus';
 import { focusInside } from '@/core/a11y/keyboard.utils';
+import { focusReader } from '@/core/a11y/readerFocus';
 import { SPRING } from '@/core/animation/animation.constants';
 import { useSidePanel } from '@/core/animation/hooks/useSidePanel';
+import { IS_WEB } from '@/core/core.constants';
 import { useFinePointer } from '@/core/hooks/useFinePointer';
 import { useScrollLock } from '@/core/hooks/useScrollLock';
 import { useBackButton } from '@/core/primitives/useBackButton';
@@ -25,6 +27,8 @@ interface SidebarSheetState {
   motion: ReturnType<typeof useSidePanel>;
   panel: PanelInfo;
   column: RefObject<HostInstance | null>;
+  /** The drawer itself, where a phone's screen reader goes once it has come in */
+  dialog: RefObject<HostInstance | null>;
 }
 
 /** The sidebar over the content: its width, its slide, and what a layer over a page owes it (focus, scroll, Escape, back). */
@@ -39,6 +43,8 @@ export const useSidebarSheet = (shellWidth: number): SidebarSheetState => {
   const own = getSheetWidth(shellWidth, drawer);
   const width = own + notch;
   const close = () => setOpen(false);
+  const dialog = useRef<HostInstance>(null);
+  const drop = useRef(() => {});
   const motion = useSidePanel({
     open,
     width,
@@ -47,7 +53,13 @@ export const useSidebarSheet = (shellWidth: number): SidebarSheetState => {
     dim: drawer ? 1 : APPSHELL_LOOK.overlay.dim,
     draggable: !fine,
     onClose: close,
+    onShown: () => {
+      if (open && !IS_WEB && dialog.current) drop.current = focusReader(dialog.current);
+    },
   });
+  useEffect(() => {
+    if (open) return () => drop.current();
+  }, [open]);
   const panel = useMemo<PanelInfo>(
     () => ({
       mode: 'full',
@@ -73,5 +85,6 @@ export const useSidebarSheet = (shellWidth: number): SidebarSheetState => {
     motion,
     panel,
     column,
+    dialog,
   };
 };

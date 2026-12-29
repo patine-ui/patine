@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import type { HostInstance, ViewProps } from 'react-native';
 
 import type { ButtonProps, ButtonVariant } from '@/actions/button/button.types';
-import type { DeepPartial, ThemableProps } from '@/core/core.types';
+import type { DeepPartial, ReturnFocusProps, ThemableProps } from '@/core/core.types';
 import type { ShadowLevel, Theme } from '@/core/theme/theme.types';
 export interface DialogPressSlotProps {
   /** One pressable element, such as a Button. Its own `onPress` still runs */
@@ -35,7 +35,7 @@ export interface DialogLayoutProps extends DialogShorthandProps {
   children?: React.ReactNode;
 }
 
-interface DialogBaseProps extends ThemableProps, DialogShorthandProps {
+interface DialogBaseProps extends ThemableProps, DialogShorthandProps, ReturnFocusProps {
   /** The parts (DialogTrigger, DialogContent…), or the body when you use the shorthand props */
   children?: React.ReactNode;
   /** Open, when you control it. Pair with `onOpenChange` */
@@ -101,7 +101,7 @@ export interface DialogLook {
   scaleFrom: number;
 }
 
-export interface DialogContextValue {
+export interface DialogContextValue extends ReturnFocusProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   dismissible: boolean;

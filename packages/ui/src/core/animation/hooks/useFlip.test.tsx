@@ -21,7 +21,7 @@ const setup = async (more: Partial<FlipOptions> = {}) => {
     const handlers = hook.result.current.gesture.handlers as unknown as Handlers;
     await act(() => {
       time += passed;
-      handlers[name]({ x: 0, y: 30, translationX: 0, translationY, pointerType: PointerType.TOUCH });
+      handlers[name]({ x: 0, y: 30, absoluteX: 0, absoluteY: translationY, translationX: 0, translationY, pointerType: PointerType.TOUCH });
     });
   };
   return {

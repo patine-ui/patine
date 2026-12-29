@@ -6,7 +6,7 @@ The library by folder. Each folder is also an import path, `patine-ui/<folder>`.
 |---|---|
 | Layout and text | `layout` `separator` `stack` `text` |
 | Buttons | `button` `iconbutton` |
-| Forms and selection | `checkbox` `combobox` `field` `otp` `radio` `rating` `segmented` `select` `signature` `slider` `switch` `tags` `textfield` |
+| Forms and selection | `checkbox` `combobox` `field` `otp` `photocrop` `photofield` `radio` `rating` `segmented` `select` `signature` `slider` `switch` `tags` `textfield` |
 | Pickers, date and time | `calendar` `color` `country` `date` `datetime` `duration` `emoji` `language` `month` `time` `timezone` `wheel` |
 | Overlays | `action` `dialog` `lightbox` `modal` `popover` `sheet` `tooltip` |
 | Navigation | `appshell` `breadcrumbs` `header` `pagination` `steps` `tabbar` `tabs` |

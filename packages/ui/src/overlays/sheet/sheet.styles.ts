@@ -64,6 +64,8 @@ export const styles = StyleSheet.create({
   fillingContent: { flexGrow: 1 },
   scrolledContent: { paddingTop: RING_ROOM },
   fieldLabel: { marginBottom: 6 },
+  /** Beside a counter it is in a row, where a long message would run past the field instead of wrapping. */
+  messageBox: { flexShrink: 1 },
   fieldMessage: { marginTop: 4 },
   centeredMessage: { textAlign: 'center' },
   trigger: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },

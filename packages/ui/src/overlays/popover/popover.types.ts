@@ -3,7 +3,7 @@ import type { GestureResponderEvent, HostInstance, StyleProp, ViewProps, ViewSty
 
 import type { SharedValue } from 'react-native-reanimated';
 
-import type { ThemableProps, ValueOf } from '@/core/core.types';
+import type { ReturnFocusProps, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { FieldAnchor } from '@/overlays/sheet/sheet.types';
 import type { POPOVER_ALIGN, POPOVER_PRESENTATION, POPOVER_SIDE } from './popover.constants';
@@ -48,7 +48,7 @@ export interface PopoverLook {
   sideOffset: number;
 }
 
-export interface PopoverContextValue {
+export interface PopoverContextValue extends ReturnFocusProps {
   open: boolean;
   /** For user actions only: calls `onOpenChange` */
   setOpen: (open: boolean) => void;
@@ -62,7 +62,7 @@ export interface PopoverShorthandProps
   trigger?: React.ReactElement;
 }
 
-export interface PopoverProps extends PopoverShorthandProps {
+export interface PopoverProps extends PopoverShorthandProps, ReturnFocusProps {
   /** The parts (PopoverTrigger, PopoverContent), or the content when you give `trigger` */
   children: React.ReactNode;
   /** Controlled open state */
@@ -111,7 +111,7 @@ export interface PopoverContentProps extends PopoverPlacementProps, ThemableProp
   showCloseButton?: boolean;
   /** What screen readers call the dialog */
   'aria-label'?: string;
-  /** The panel: its width, padding, colors */
+  /** The panel: its width, padding, colors. As a sheet, its width is the sheet's own */
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }

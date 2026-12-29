@@ -64,8 +64,29 @@ describe('WheelPicker', () => {
     ];
     await render(<WheelPicker items={items} onValueChange={onValueChange} testID="wheel" />);
     await scrollTo(H);
-    expect(onValueChange).not.toHaveBeenCalled();
-    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 2 * H, animated: true });
+    expect(scrollToOffset).toHaveBeenCalledWith({ offset: 2 * H, animated: true });
+    expect(onValueChange.mock.calls).toEqual([['c', 2]]);
+  });
+
+  it('comes to rest where the list did, when the phone was too busy to say it', async () => {
+    const onValueChange = jest.fn();
+    await render(<WheelPicker items={[1, 2, 3, 4]} onValueChange={onValueChange} testID="wheel" />);
+    const list = screen.getByTestId('wheel-list');
+    await fireEvent(list, 'momentumScrollBegin', { nativeEvent: {} });
+    await fireEvent.scroll(list, { nativeEvent: { contentOffset: { y: 1.7 * H } } });
+    await fireEvent(list, 'momentumScrollEnd', { nativeEvent: { contentOffset: { y: 3 * H } } });
+    await act(() => jest.advanceTimersByTime(500));
+    expect(currentLabel()).toBe('4');
+    expect(onValueChange.mock.calls).toEqual([[4, 3]]);
+  });
+
+  it('lands on a new value though its last scroll never came', async () => {
+    const { rerender } = await render(<WheelPicker items={[1, 2, 3, 4]} value={1} testID="wheel" />);
+    await fireEvent(screen.getByTestId('wheel'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 100, height: 5 * H } } });
+    await act(() => jest.advanceTimersByTime(50));
+    await rerender(<WheelPicker items={[1, 2, 3, 4]} value={4} testID="wheel" />);
+    await scrollTo(2.8 * H);
+    expect(scrollToOffset).toHaveBeenLastCalledWith({ offset: 3 * H, animated: false });
   });
 
   it('follows a controlled value without reporting it back', async () => {

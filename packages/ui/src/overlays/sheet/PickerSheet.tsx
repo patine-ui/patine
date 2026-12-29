@@ -88,6 +88,7 @@ export const PickerSheet = ({
         open={visible}
         onOpenChange={onClose}
         title={title}
+        aria-label={typeof title === 'string' ? title : words.select}
         presentation={presentation}
         // A picker's content scrolls itself
         scrollable={false}

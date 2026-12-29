@@ -75,12 +75,12 @@ module.exports = (api) => {
 ## What is inside
 
 - **Pickers**: calendar, date, time, duration, wheel, color, country, emoji
-- **Inputs**: fields, select, combobox, slider, switch, OTP, rating, signature
+- **Inputs**: fields, select, combobox, slider, switch, OTP, a whole sign in, rating, signature, profile photo, photo crop
 - **Overlays**: bottom sheet, dialog, menu, popover, tooltip
 - **Data and lists**: table, sortable and swipeable lists, carousel, stat, odometer
 - **Around them**: navigation, feedback, chat, layout and text
 
-The [full list](https://github.com/patine-ui/patine/blob/master/COMPONENTS.md), and each one live on [patine.dev/components](https://patine.dev/components). Also free: [`@patine-ui/icons`](https://github.com/patine-ui/patine/tree/master/packages/icons) (227 icons), [`@patine-ui/mcp`](https://github.com/patine-ui/patine/tree/master/packages/mcp) for coding agents, and four signature pieces on the site (Passcode, Ticket, Liquid Tabs, Pull to Refresh).
+The [full list](https://github.com/patine-ui/patine/blob/master/COMPONENTS.md), and each one live on [patine.dev/components](https://patine.dev/components). Also free: [`@patine-ui/icons`](https://github.com/patine-ui/patine/tree/master/packages/icons) (227 icons), [`@patine-ui/mcp`](https://github.com/patine-ui/patine/tree/master/packages/mcp) for coding agents, four signature pieces (Passcode, Ticket, Liquid Tabs, Pull to Refresh) and two blocks (Code Check, Order Summary) on the site.
 
 ## For coding agents
 
@@ -96,6 +96,6 @@ npx -y @patine-ui/mcp check src                  # finds props and imports that 
 
 [Contributing](https://github.com/patine-ui/patine/blob/master/CONTRIBUTING.md) · [Security](https://github.com/patine-ui/patine/blob/master/SECURITY.md) · [Roadmap](https://github.com/patine-ui/patine/blob/master/ROADMAP.md) · support@patine.dev
 
-[Patine Pro](https://patine.dev/pricing), paid, adds signature pieces, blocks and whole apps.
+[Patine Pro](https://patine.dev/pricing), paid, adds more signature pieces and blocks, and whole apps.
 
 Emoji data comes from [emojibase](https://emojibase.dev) (MIT). Patine is MIT licensed.

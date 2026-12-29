@@ -56,7 +56,7 @@ export const useWheelScroll = <T>({
   onTick,
   scrollEnabled,
 }: UseWheelScrollParams<T>) => {
-  const { giveFeedback, giveTick } = useFeedback();
+  const { giveTick } = useFeedback();
   const count = items.length;
   const layout = getLoopLayout(count, loop);
 
@@ -85,6 +85,7 @@ export const useWheelScroll = <T>({
     heading: null as number | null,
     // Placed, or on its way to a value the app set: nobody's hand is on it, so it makes no sound.
     byCode: true,
+    settleSoon: () => {},
   }).current;
 
   const callbacks = useRef({ onValueChange, onValueChanging, onDragStart, onTick });
@@ -115,15 +116,18 @@ export const useWheelScroll = <T>({
         // A glide still landing would pull the jump back.
         drag.stop();
         listRef.current?.scrollToOffset({ offset: dataIndex * h, animated: animated && !reduced });
+        // A list that is there already says nothing, and nothing would settle it.
+        if (animated) st.settleSoon();
       }
       st.heading = animated ? dataIndex : null;
       if (!animated) {
         st.y = dataIndex * h;
+        scrollY.setValue(st.y);
         st.tick = dataIndex;
         setActive(dataIndex);
       }
     },
-    [drag, h, reduced, setActive, st]
+    [drag, h, reduced, scrollY, setActive, st]
   );
 
   const scrollToLogical = useCallback(
@@ -133,8 +137,12 @@ export const useWheelScroll = <T>({
 
   const settle = useCallback(() => {
     if (count === 0 || st.dragging || st.momentum || drag.isHeld()) return;
-    // A busy page can stall the browser's smooth scroll long enough to look settled on a row it was only passing.
-    if (st.heading !== null && st.tick !== st.heading) scrollToData(clamp(st.heading, 0, layout.total - 1), false);
+    // A busy page can stall the browser's smooth scroll long enough to look settled on a row it was only passing. A busy phone loses the last
+    // scroll event, and the rows stay drawn for a place that the list has left.
+    if (st.heading !== null) {
+      const row = clamp(st.heading, 0, layout.total - 1);
+      if (st.y !== row * h) scrollToData(row, false);
+    }
     const result = getSettleResult({ y: st.y, itemHeight: h, items, committed: st.committed, loop, layout });
     if (result.kind === SETTLE_KIND.snap) {
       scrollToData(result.dataIndex, true);
@@ -142,14 +150,14 @@ export const useWheelScroll = <T>({
     }
     st.heading = null;
     st.byCode = false;
+    // The row's tick has already sounded as it passed: a second sound here would arrive late.
     if (result.changed) {
-      giveFeedback('detent', { volume: 0.7 });
       st.committed = result.logicalIndex;
       const item = items[result.logicalIndex];
       if (item) callbacks.current.onValueChange?.(item.value, result.logicalIndex);
     }
     if (result.recenterTo !== null) scrollToData(result.recenterTo, false);
-  }, [count, drag, h, items, layout, loop, scrollToData, st, giveFeedback]);
+  }, [count, drag, h, items, layout, loop, scrollToData, st]);
 
   const scheduleSettle = useCallback(
     (delay: number) => {
@@ -158,6 +166,8 @@ export const useWheelScroll = <T>({
     },
     [settle, st]
   );
+
+  st.settleSoon = () => scheduleSettle(SETTLE_DELAY.scrollNative);
 
   useEffect(
     () => () => {
@@ -230,6 +240,20 @@ export const useWheelScroll = <T>({
 
   const data = useMemo(() => Array.from({ length: layout.total }, (_, i) => i), [layout.total]);
 
+  /** Where the list says it came to rest, which the last scroll event may have missed. */
+  const restAt = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent> | undefined) => {
+      const y = e?.nativeEvent?.contentOffset?.y;
+      if (y === undefined || y === st.y) return;
+      st.y = y;
+      scrollY.setValue(y);
+      const row = offsetToIndex(y, h, layout.total);
+      st.tick = row;
+      setActive(row);
+    },
+    [h, layout.total, scrollY, setActive, st]
+  );
+
   const takeOver = useCallback(() => {
     st.heading = null;
     st.byCode = false;
@@ -252,12 +276,13 @@ export const useWheelScroll = <T>({
       onMomentumScrollBegin: () => {
         st.momentum = true;
       },
-      onMomentumScrollEnd: () => {
+      onMomentumScrollEnd: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         st.momentum = false;
+        restAt(e);
         scheduleSettle(SETTLE_DELAY.momentumEnd);
       },
     }),
-    [onScroll, scheduleSettle, st, takeOver]
+    [onScroll, restAt, scheduleSettle, st, takeOver]
   );
 
   return {

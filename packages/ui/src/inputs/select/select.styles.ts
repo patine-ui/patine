@@ -6,7 +6,8 @@ import { DISABLED_OPTION_OPACITY, ROW_HEIGHT, SELECT_PRESENTATION } from './sele
 import type { SelectPresentation } from './select.types';
 
 export const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  /** A browser's input is never narrower than its own width unless told: in a narrow field the arrow would leave it. */
+  flex: { flex: 1, minWidth: 0 },
   option: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, marginVertical: 1 },
   icon: { alignItems: 'center', justifyContent: 'center' },
   description: { marginTop: 2 },

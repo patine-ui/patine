@@ -183,6 +183,14 @@
       "types": "./lib/navigation/pagination/index.d.ts",
       "default": "./lib/navigation/pagination/index.js"
     },
+    "./photocrop": {
+      "types": "./lib/inputs/photocrop/index.d.ts",
+      "default": "./lib/inputs/photocrop/index.js"
+    },
+    "./photofield": {
+      "types": "./lib/inputs/photofield/index.d.ts",
+      "default": "./lib/inputs/photofield/index.js"
+    },
     "./pill": {
       "types": "./lib/display/pill/index.d.ts",
       "default": "./lib/display/pill/index.js"
@@ -226,6 +234,10 @@
     "./signature": {
       "types": "./lib/inputs/signature/index.d.ts",
       "default": "./lib/inputs/signature/index.js"
+    },
+    "./signincentered": {
+      "types": "./lib/inputs/signincentered/index.d.ts",
+      "default": "./lib/inputs/signincentered/index.js"
     },
     "./skeleton": {
       "types": "./lib/feedback/skeleton/index.d.ts",
@@ -337,10 +349,13 @@
   ],
   "sideEffects": false,
   "keywords": [
+    "react native image crop",
     "react-native",
     "expo",
     "react-native-web",
     "ui-kit",
+    "avatar-upload",
+    "image-crop",
     "component-library",
     "design-system",
     "shadcn",

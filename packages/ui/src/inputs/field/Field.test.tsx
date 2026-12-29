@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { Text } from '@/core/primitives/Text';
 import { NumberField } from './NumberField';
 import { Stepper } from './Stepper';
 
@@ -46,6 +47,35 @@ describe('Stepper', () => {
       await fireEvent(screen.getByLabelText('Guests'), 'keyDown', event);
     }
     expect(onValueChange.mock.calls).toEqual([[6], [5], [1], [6], [1]]);
+  });
+
+  it('turns the − into its last step, and says what that does', async () => {
+    const onValueChange = jest.fn();
+    const lastStep = { icon: <Text>bin</Text>, label: 'Remove Coffee mug' };
+    await render(<Stepper defaultValue={2} min={0} lastStep={lastStep} onValueChange={onValueChange} aria-label="Coffee mugs" />);
+    expect(screen.queryByText('bin')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Decrease' }));
+    expect(screen.getByText('bin')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Decrease' })).toBeNull();
+    expect(screen.getByLabelText('Coffee mugs').props.accessibilityActions).toContainEqual({
+      name: 'decrement',
+      label: 'Remove Coffee mug',
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove Coffee mug' }));
+    expect(onValueChange.mock.calls).toEqual([[1], [0]]);
+    // At the end there is no step left to name.
+    expect(screen.getByRole('button', { name: 'Decrease' })).toBeDisabled();
+  });
+
+  it('stops a held − before its last step', async () => {
+    jest.useFakeTimers();
+    const onValueChange = jest.fn();
+    const lastStep = { icon: <Text>bin</Text>, label: 'Remove' };
+    await render(<Stepper defaultValue={4} min={0} lastStep={lastStep} onValueChange={onValueChange} />);
+    await fireEvent(screen.getByRole('button', { name: 'Decrease' }), 'longPress');
+    for (let tick = 0; tick < 10; tick++) await act(() => jest.advanceTimersByTime(100));
+    expect(onValueChange.mock.calls).toEqual([[3], [2], [1]]);
+    jest.useRealTimers();
   });
 
   it('hides the value with showValue={false}', async () => {

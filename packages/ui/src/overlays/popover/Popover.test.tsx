@@ -129,12 +129,15 @@ describe('Popover', () => {
         <PopoverTrigger>
           <Pressable accessibilityRole="button" aria-label="Filters" />
         </PopoverTrigger>
-        <PopoverContent presentation="sheet">
+        <PopoverContent presentation="sheet" aria-label="Filter options" style={{ backgroundColor: 'red', gap: 4 }}>
           <Text>In a sheet</Text>
         </PopoverContent>
       </Popover>
     );
-    expect(screen.getByText('In a sheet')).toBeTruthy();
+    const sheet = screen.getByLabelText('Filter options');
+    expect(sheet.props.role).toBe('dialog');
+    expect(sheet).toHaveStyle({ backgroundColor: 'red' });
+    expect(screen.getByText('In a sheet').parent).toHaveStyle({ padding: 16, gap: 4 });
   });
 });
 

@@ -15,7 +15,16 @@ import type { ZoomableImageProps, ZoomState } from '@/overlays/lightbox/lightbox
 import { clampPan, doubleTapZoom, shouldDismiss, touchCenter, touchDistance, zoomAround } from '@/overlays/lightbox/lightbox.utils';
 
 const REST: ZoomState = { scale: 1, x: 0, y: 0 };
-const point = (t: NativeTouchEvent) => ({
+/** A finger on the screen. `locationX` is measured in the view it touched, here the picture that the pinch is scaling: read back, it shakes. */
+const onScreen = (t: NativeTouchEvent) => {
+  const { clientX, clientY } = t as NativeTouchEvent & { clientX?: number; clientY?: number };
+  return {
+    x: (IS_WEB ? clientX : undefined) ?? t.pageX,
+    y: (IS_WEB ? clientY : undefined) ?? t.pageY,
+  };
+};
+
+const pointIn = (t: NativeTouchEvent) => ({
   x: t.locationX,
   y: t.locationY,
 });
@@ -26,7 +35,7 @@ const tapPoint = ({ nativeEvent, currentTarget }: GestureResponderEvent) => {
   const box = (
     currentTarget as unknown as { getBoundingClientRect?: () => { left: number; top: number } } | null
   )?.getBoundingClientRect?.();
-  if (!IS_WEB || clientX === undefined || clientY === undefined || !box) return point(nativeEvent);
+  if (!IS_WEB || clientX === undefined || clientY === undefined || !box) return pointIn(nativeEvent);
   const scale = toLayoutScale(currentTarget);
   return {
     x: (clientX - box.left) * scale,
@@ -55,7 +64,14 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     dy: 0,
     caught: 0,
     mode: null as 'zoom' | 'dismiss' | null,
+    zoomed: false,
+    /** Two fingers are on it, and when they last left: Safari follows a pinch with a click, which is not a tap */
+    pinching: false,
+    pinchedAt: 0,
     tap: 0,
+    /** Where the page starts on the screen */
+    left: 0,
+    top: 0,
   }).current;
   const latest = useRef({ swipeToClose, onZoomChange, onDismiss, spring });
   latest.current = { swipeToClose, onZoomChange, onDismiss, spring };
@@ -71,10 +87,11 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
       else value.set(to);
     }
     const isZoomed = next.scale > 1;
-    setZoomed((was) => {
-      if (was !== isZoomed) latest.current.onZoomChange(isZoomed);
-      return isZoomed;
-    });
+    // Told only when it changes: asked on every move of a pinch, the viewer around it is drawn again and again.
+    if (isZoomed === g.zoomed) return;
+    g.zoomed = isZoomed;
+    setZoomed(isZoomed);
+    latest.current.onZoomChange(isZoomed);
   };
 
   // Leaving an image resets it; a key's zoom applies to the image in view.
@@ -93,10 +110,16 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     g.start = { scale: holdAt(scale), x: holdAt(x), y: holdAt(y) };
     state.current = g.start;
     g.touches = touches.length;
+    if (touches.length === 2) g.pinching = true;
     g.dx = dx;
     g.dy = dy;
     const [a, b] = touches;
-    if (a && b) g.distance = touchDistance(point(a), point(b));
+    if (a && b) g.distance = touchDistance(onScreen(a), onScreen(b));
+  };
+
+  const endPinch = () => {
+    if (g.pinching) g.pinchedAt = Date.now();
+    g.pinching = false;
   };
 
   const root = useRef<HostRef>(null);
@@ -113,6 +136,10 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
         click.hold();
         g.mode = e.nativeEvent.touches.length === 2 || state.current.scale > 1 ? 'zoom' : 'dismiss';
         g.caught = holdAt(pulled);
+        root.current?.measureInWindow?.((left, top) => {
+          g.left = left;
+          g.top = top;
+        });
         rebase(e.nativeEvent.touches, gesture.dx, gesture.dy);
       },
       onPanResponderMove: (e: GestureResponderEvent, gesture) => {
@@ -126,12 +153,14 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
         const { width, height } = size.current;
         const panned = { ...g.start, x: g.start.x + gesture.dx - g.dx, y: g.start.y + gesture.dy - g.dy };
         if (a && b && g.distance > 0) {
-          const center = touchCenter(point(a), point(b));
-          const focal = { x: center.x - width / 2, y: center.y - height / 2 };
-          show(zoomAround(panned, (g.start.scale * touchDistance(point(a), point(b))) / g.distance, focal, size.current), false);
+          const center = touchCenter(onScreen(a), onScreen(b));
+          const focal = { x: center.x - g.left - width / 2, y: center.y - g.top - height / 2 };
+          const spread = touchDistance(onScreen(a), onScreen(b));
+          show(zoomAround(panned, (g.start.scale * spread) / g.distance, focal, size.current), false);
         } else show(clampPan(panned, size.current), false);
       },
       onPanResponderRelease: (_, gesture) => {
+        endPinch();
         if (g.mode === 'dismiss') {
           const at = Math.max(0, g.caught + gesture.dy);
           if (shouldDismiss(at, gesture.vy)) {
@@ -144,6 +173,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
         click.release();
       },
       onPanResponderTerminate: () => {
+        endPinch();
         click.release();
         g.mode = null;
         springTo(pulled, 0, latest.current.spring);
@@ -164,6 +194,7 @@ export const useZoom = ({ active, command, swipeToClose, pulled, spring, onZoomC
     /** A mouse's click, or a second tap soon after the first, zooms in there, or back out. */
     onPress: (e: GestureResponderEvent) => {
       const now = Date.now();
+      if (g.pinching || now - g.pinchedAt < DOUBLE_TAP_MS) return;
       const second = now - g.tap < DOUBLE_TAP_MS;
       g.tap = now;
       if ((e.nativeEvent as { pointerType?: string }).pointerType === 'mouse') {

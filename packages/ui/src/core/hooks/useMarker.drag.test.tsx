@@ -31,7 +31,7 @@ const drag = async (ui: React.ReactElement, layout: () => Promise<void>, from: n
   const send = (name: keyof Handlers, x: number, translationX: number) =>
     act(() => {
       const { handlers } = (pan.mock.results.slice(-1)[0] as { value: { handlers: Handlers } }).value;
-      handlers[name]({ x, y: 5, translationX, translationY: 0, pointerType: PointerType.TOUCH });
+      handlers[name]({ x, y: 5, absoluteX: translationX, absoluteY: 0, translationX, translationY: 0, pointerType: PointerType.TOUCH });
     });
   await send('onBegin', from, 0);
   await send('onStart', from, 0);

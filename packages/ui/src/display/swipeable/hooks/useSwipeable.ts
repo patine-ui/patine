@@ -25,7 +25,9 @@ let openRow: OpenRow | null = null;
 
 const NO_ACTIONS: readonly SwipeAction[] = [];
 
-type Params = Pick<SwipeableRowProps, 'leadingActions' | 'trailingActions' | 'fullSwipe' | 'disabled' | 'onOpenChange'> & { theme: Theme };
+type Params = Pick<SwipeableRowProps, 'leadingActions' | 'trailingActions' | 'fullSwipe' | 'disabled' | 'quiet' | 'onOpenChange'> & {
+  theme: Theme;
+};
 type Focusable = { focus?: (options?: { preventScroll: boolean }) => void } | null;
 
 const focusOn = (node: unknown) => (node as Focusable)?.focus?.({ preventScroll: true });
@@ -48,6 +50,7 @@ export const useSwipeable = ({
   trailingActions = NO_ACTIONS,
   fullSwipe = false,
   disabled = false,
+  quiet = false,
   onOpenChange,
   theme,
 }: Params) => {
@@ -215,11 +218,15 @@ export const useSwipeable = ({
     rootProps:
       IS_WEB && on
         ? {
-            onPointerMove,
-            onPointerLeave: () => {
-              row.onPoint(null);
-              setTab(0);
-            },
+            ...(quiet
+              ? null
+              : {
+                  onPointerMove,
+                  onPointerLeave: () => {
+                    row.onPoint(null);
+                    setTab(0);
+                  },
+                }),
             onKeyDown: onEscape,
           }
         : null,
