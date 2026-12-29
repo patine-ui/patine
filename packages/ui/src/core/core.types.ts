@@ -366,7 +366,7 @@ export interface TrackPanOptions {
 export interface WebElement {
   getBoundingClientRect: () => Rect;
   focus: (options?: { preventScroll?: boolean }) => void;
-  scrollIntoView: (options: { block: 'nearest' }) => void;
+  scrollTop: number;
   click: () => void;
   tagName: string;
   getAttribute: (name: string) => string | null;
@@ -378,7 +378,7 @@ export interface WebElement {
   ownerDocument: {
     activeElement: WebElement | null;
     defaultView: {
-      getComputedStyle: (element: WebElement) => { direction: string };
+      getComputedStyle: (element: WebElement) => { direction: string; overflowY: string };
       KeyboardEvent: new (type: string, init: { key: string; bubbles: boolean; cancelable: boolean }) => unknown;
     } | null;
   };
