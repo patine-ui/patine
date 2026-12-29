@@ -104,6 +104,7 @@ export const PhotoField = ({
                     shape={shape}
                     arrived={field.arrived}
                     over={drop.over}
+                    reading={field.reading}
                     actions={
                       onFace ? (
                         <PhotoActions
@@ -119,7 +120,7 @@ export const PhotoField = ({
                         />
                       ) : undefined
                     }
-                    onAdd={disabled || !canPick ? undefined : field.pick}
+                    onAdd={disabled || !canPick || field.reading ? undefined : field.pick}
                     style={slots?.photo}
                     testID={testID ? `${testID}-photo` : undefined}
                   />
@@ -136,7 +137,7 @@ export const PhotoField = ({
                 over={drop.over}
                 canPick={canPick}
                 canDrop={IS_WEB && !disabled}
-                disabled={disabled}
+                disabled={disabled || field.reading}
                 labels={labels}
                 styles={slots}
                 canUndo={field.canUndo}
