@@ -8,7 +8,7 @@ const STOPS = [
   { name: 'Porto', note: 'Ribeira, by the river', stay: '2 nights' },
   { name: 'Lisbon', stay: '4 nights' },
   { name: 'Lagos', note: 'Boat on Saturday', stay: '1 night' },
-  { name: 'Home', stay: '3 January' },
+  { name: 'Home', stay: 'January 3' },
 ];
 
 /** The SortableList playground: a trip whose last stop stays last. */
