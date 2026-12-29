@@ -1,5 +1,5 @@
 import { lightTheme } from '@/core/theme/theme.constants';
-import { getOdometerText, lineOf, toPlaces } from './odometer.utils';
+import { getOdometerText, lineOf, toPlaces, toWheels } from './odometer.utils';
 
 describe('toPlaces', () => {
   it('tells digits from the rest', () => {
@@ -58,5 +58,28 @@ describe('getOdometerText for a larger text size', () => {
 describe('lineOf', () => {
   it('is whole points', () => {
     expect(lineOf(13)).toBe(16);
+  });
+});
+
+describe('toWheels', () => {
+  const wheels = (from: string, to: string) =>
+    toWheels(toPlaces(from), toPlaces(to)).map(({ char, fresh, leaving }) => (fresh ? `+${char}` : leaving ? `-${char}` : char));
+
+  it('brings in the places the number gains, separators too, and moves the sign in front', () => {
+    expect(wheels('99', '100')).toEqual(['+1', '0', '0']);
+    expect(wheels('$999', '$1,000')).toEqual(['$', '+1', '+,', '0', '0', '0']);
+  });
+
+  it('keeps the places the number loses until they are out', () => {
+    expect(wheels('100', '99')).toEqual(['-1', '9', '9']);
+    expect(wheels('$1,000', '$999')).toEqual(['$', '-1', '-,', '9', '9', '9']);
+  });
+
+  it('has nothing coming in at first, and turns only the lowest digit freely', () => {
+    expect(toWheels([], toPlaces('1.5')).map(({ fresh, carry }) => [fresh, carry])).toEqual([
+      [false, true],
+      [false, true],
+      [false, false],
+    ]);
   });
 });

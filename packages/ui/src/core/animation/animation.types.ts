@@ -453,3 +453,20 @@ export interface PulseStyleOptions {
   /** What it rests at instead when reducing motion. Default: 1 */
   still?: number;
 }
+
+export interface RollOptions {
+  /** The digit to show, 0 to 9 */
+  digit: number;
+  /** Whether the number went up, which is the way the wheel turns */
+  up: boolean;
+  /** It turns as a higher wheel does, only as the carry comes */
+  carry: boolean;
+  /** It was not in the number before */
+  fresh: boolean;
+  /** It is no longer in the number */
+  leaving: boolean;
+  /** One line's height, in points */
+  height: number;
+  spring: SpringShape;
+  onGone?: () => void;
+}
