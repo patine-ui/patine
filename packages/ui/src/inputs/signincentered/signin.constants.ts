@@ -17,6 +17,7 @@ export const SIGN_IN_LOOK = {
   height: { row: 88, stacked: 154 },
   face: { wide: 148, phone: 136 },
   avatar: { wide: 112, phone: 104 },
+  check: 46,
   radius: 28,
   faceRadius: 44,
   stroke: 2,

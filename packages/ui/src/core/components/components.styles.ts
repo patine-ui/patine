@@ -94,3 +94,22 @@ export const themed = createStyles((t) => {
     searchIcon: { start: iconStart },
   };
 });
+
+/** The side of the box the check is drawn in. */
+export const CHECK_SIZE = 18;
+
+/** The check drawn larger, its line and all. */
+export const checkOf = (size: number): { box: ViewStyle; arms: ViewStyle } => {
+  const k = size / CHECK_SIZE;
+  const { width, height, borderRightWidth, borderBottomWidth, marginTop } = styles.checkArms;
+  return {
+    box: { width: size, height: size },
+    arms: {
+      width: width * k,
+      height: height * k,
+      borderRightWidth: borderRightWidth * k,
+      borderBottomWidth: borderBottomWidth * k,
+      marginTop: marginTop * k,
+    },
+  };
+};

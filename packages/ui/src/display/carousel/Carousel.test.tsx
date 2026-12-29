@@ -1,4 +1,4 @@
-import { Platform, ScrollView, View } from 'react-native';
+import { Dimensions, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -25,6 +25,14 @@ describe('Carousel', () => {
     expect(onValueChange).toHaveBeenCalledWith(1);
     await fireEvent(scroll, 'momentumScrollEnd', scrollEnd(310));
     expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('lays slides out at the screen’s width until measured: iOS keeps a photo at its first size', async () => {
+    await render(<Pager testID="pager">{slides}</Pager>);
+    const widthOf = () => StyleSheet.flatten(screen.getByTestId('slide-a').parent?.props.style).width;
+    expect(widthOf()).toBe(Dimensions.get('window').width);
+    await fireEvent(screen.getByTestId('pager-scroll'), 'layout', layout(300));
+    expect(widthOf()).toBe(300);
   });
 
   it('counts from the right end in a right-to-left provider, where iOS and Android count from the left', async () => {

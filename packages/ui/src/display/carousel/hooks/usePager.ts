@@ -1,5 +1,11 @@
 import { Children, useEffect, useRef, useState } from 'react';
-import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+  useWindowDimensions,
+} from 'react-native';
 
 import { KEY } from '@/core/a11y/a11y.constants';
 import { keyboardProps } from '@/core/a11y/keyboard.utils';
@@ -62,7 +68,9 @@ export const usePager = ({
   const reduced = useReducedMotion();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [size, setSize] = useState(0);
-  const item = resolveItemSize(itemWidth, size);
+  const screen = useWindowDimensions();
+  // Hidden until measured, but never zero wide: iOS keeps a photo at the size it was first laid out at.
+  const item = resolveItemSize(itemWidth, size || (IS_WEB ? 0 : horizontal ? screen.width : screen.height));
   // None until measured: a step of only the gap would put the first scroll, and the slide it settles on, in the wrong place.
   const step = size > 0 ? item + gap : 0;
   const most = slidesInView(size, step, gap);

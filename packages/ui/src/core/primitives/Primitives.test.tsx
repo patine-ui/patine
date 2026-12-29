@@ -97,6 +97,15 @@ describe('Input', () => {
     os.restore();
   });
 
+  it('thins a solid color of the caller there too, and leaves one that is see-through', async () => {
+    const os = jest.replaceProperty(Platform, 'OS', 'android');
+    const { rerender } = await render(<Input placeholder="Name" selectionColor="#112233" />);
+    expect(screen.getByPlaceholderText('Name').props.selectionColor).toBe(fade('#112233', SELECTION_OPACITY));
+    await rerender(<Input placeholder="Name" selectionColor="rgba(0, 0, 0, 0.01)" />);
+    expect(screen.getByPlaceholderText('Name').props.selectionColor).toBe('rgba(0, 0, 0, 0.01)');
+    os.restore();
+  });
+
   it('gives the handles the color a caller selects with', async () => {
     await render(<Input placeholder="Code" selectionColor="transparent" />);
     expect(screen.getByPlaceholderText('Code').props.selectionHandleColor).toBe('transparent');

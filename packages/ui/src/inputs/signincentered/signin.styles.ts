@@ -44,7 +44,6 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 12,
   },
-  check: { transform: [{ scale: 2.6 }] },
   below: { alignSelf: 'stretch', maxWidth: width },
   belowWide: { width: '100%', alignSelf: 'center' },
   or: { flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 20 },
