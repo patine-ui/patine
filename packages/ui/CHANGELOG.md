@@ -1,5 +1,51 @@
 # Changelog
 
+## [1.2.0](https://github.com/patine-ui/patine/compare/v1.1.2...v1.2.0) (2026-12-29)
+
+
+### ✨ Features
+
+* **field:** `lastStep` on `Stepper`: the last step down can take an icon, such as a bin, and say what it does ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **otp:** `variant="bare"`: a hairline between the characters and no boxes, for a frame of your own ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **otp:** bigger boxes, 56 high with a bigger digit ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **overlays:** `returnFocusRef`: say where the focus goes when a dialog, a modal, a sheet or a popover closes ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **photocrop:** `PhotoCrop`: cut a picture to the place it goes, with a drag, a pinch, a slider and zoom buttons ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **photofield:** a profile photo from choosing to done, on the avatar ([#57](https://github.com/patine-ui/patine/issues/57)) ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **signincentered:** `SignInCentered`: a whole sign in on one box, with an email, a code or a provider. `useSignIn` and `useSignInCode` have its logic for a screen of your own ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **swipeable:** `quiet`: a row with no bars that stays put under a mouse, when its actions have another way in plain sight ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **toast:** every toast has a close button by default. Pass `closeButton={false}` to take it away ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+
+
+### 🐛 Bug Fixes
+
+* **a11y:** Android's screen reader goes back to what opened a sheet or a modal ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **appshell:** a phone's screen reader goes into the drawer once it is open ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **carousel:** a photo from the web is sharp on iOS ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **carousel:** no late tick after a slide lands, in the carousel and the lightbox ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **gestures:** a quick flick counts the whole way of the finger ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **lightbox:** a picture no longer shakes under a pinch, and Safari no longer zooms it back out after one ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **odometer:** whole digits at a large text size on Android ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **peel:** typing in a peeled sheet no longer moves it on the web ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **popover:** a popover, a menu or a picker that opens as a sheet keeps its name, padding and style ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **select:** opening a list no longer moves the page or the box around a sheet ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **select:** the arrow of a searchable field stays inside a narrow one on the web ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **signature:** the page no longer scrolls while someone signs ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **slider:** a screen reader reaches the whole track ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **textfield:** a long error wraps under its field again ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **textfield:** selected text is readable on Android ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **textfield:** the done key and leaving a field never lose the last letter ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **time:** choosing in a time or a duration list ticks as the wheel does ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **toast:** the close button is 44 to the touch in a phone's browser too ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **wheel:** a wheel lands on its row on a busy phone ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **wheel:** large text keeps its size in the rows on Android ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **wheel:** no second sound after the wheel stops ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+
+
+### ⚡ Performance
+
+* **lightbox:** the viewer hears of a zoom once, not on every move of the pinch ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+* **modal:** what is inside is no longer drawn again each time the modal draws ([057ed79](https://github.com/patine-ui/patine/commit/057ed79e10af4f0d08f56352ec474a7c019a6825))
+
 ## [1.1.2](https://github.com/patine-ui/patine/compare/v1.1.1...v1.1.2) (2026-12-28)
 
 
