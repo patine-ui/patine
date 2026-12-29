@@ -21,6 +21,7 @@ import {
   peeledOf,
 } from '@/core/animation/peel.utils';
 import { REST_MS } from '@/core/core.constants';
+import { beyond } from '@/core/utils/track.utils';
 import { useCalls } from './useCalls';
 import { useDragClick } from './useDragClick';
 import { useReducedMotion } from './useReducedMotion';
@@ -69,6 +70,8 @@ export const usePeel = (options: PeelOptions): Peel => {
   const landing = useSharedValue(false);
   /** The drag: where the corner was taken, how it moves and which way it would go now */
   const from = useSharedValue({ a: 0, b: 0 });
+  /** Where the finger came down */
+  const down = useSharedValue({ x: 0, y: 0 });
   const last = useSharedValue({ a: 0, b: 0, at: 0 });
   const speed = useSharedValue({ a: 0, b: 0 });
   const moved = useSharedValue(false);
@@ -166,6 +169,32 @@ export const usePeel = (options: PeelOptions): Peel => {
     const toward = inwardOf({ corner, rtl });
     const size = { width, height };
     const level = lean === 0;
+    const follow = (x: number, y: number) => {
+      'worklet';
+      const taken = from.get();
+      const raw = { a: level ? 0 : taken.a + toward.x * x, b: taken.b + toward.y * y };
+      const now = Date.now();
+      const before = last.get();
+      const passed = now - before.at;
+      // Browsers keep reporting the last move's speed after a finger has come to rest, so it's measured here.
+      if (passed > 0) {
+        const was = speed.get();
+        speed.set({
+          a: was.a + ((raw.a - before.a) / passed - was.a) * SPEED_BLEND,
+          b: was.b + ((raw.b - before.b) / passed - was.b) * SPEED_BLEND,
+        });
+        last.set({ a: raw.a, b: raw.b, at: now });
+      }
+      const at = holdCorner(raw, size);
+      if (!still) {
+        a.set(at.a);
+        b.set(at.b);
+      }
+      const willOpen = peeledOf(at, flat, peeled) > OPEN_AT;
+      if (willOpen === over.get()) return;
+      over.set(willOpen);
+      onJS(calls.cross)(willOpen);
+    };
     const drag = () =>
       Gesture.Pan()
         .enabled(!disabled)
@@ -177,6 +206,7 @@ export const usePeel = (options: PeelOptions): Peel => {
           if (e.pointerType === PointerType.KEY) return;
           held.set(true);
           moved.set(false);
+          down.set({ x: e.absoluteX, y: e.absoluteY });
           landing.set(false);
           const isOpen = goal.get() === 1;
           from.set(still ? (isOpen ? peeled : flat) : { a: holdAt(a), b: holdAt(b) });
@@ -185,38 +215,19 @@ export const usePeel = (options: PeelOptions): Peel => {
         .onStart((e) => {
           'worklet';
           moved.set(true);
-          // From where it was picked up, so nothing jumps by the slop.
+          // Less the slop, so nothing jumps by it, and no more than that: a quick finger is well past it by now.
           const { a: fromA, b: fromB } = from.get();
-          from.set({ a: fromA - toward.x * e.translationX, b: fromB - toward.y * e.translationY });
-          last.set({ a: fromA, b: fromB, at: Date.now() });
+          const x = beyond(e.absoluteX - down.get().x, SLOP);
+          const y = beyond(e.absoluteY - down.get().y, SLOP);
+          from.set({ a: fromA - toward.x * (e.translationX - x), b: fromB - toward.y * (e.translationY - y) });
+          last.set({ a: fromA + toward.x * x, b: fromB + toward.y * y, at: Date.now() });
           speed.set({ a: 0, b: 0 });
           onJS(calls.lift)();
+          follow(e.translationX, e.translationY);
         })
         .onUpdate((e) => {
           'worklet';
-          const taken = from.get();
-          const raw = { a: level ? 0 : taken.a + toward.x * e.translationX, b: taken.b + toward.y * e.translationY };
-          const now = Date.now();
-          const before = last.get();
-          const passed = now - before.at;
-          // Browsers keep reporting the last move's speed after a finger has come to rest, so it's measured here.
-          if (passed > 0) {
-            const was = speed.get();
-            speed.set({
-              a: was.a + ((raw.a - before.a) / passed - was.a) * SPEED_BLEND,
-              b: was.b + ((raw.b - before.b) / passed - was.b) * SPEED_BLEND,
-            });
-            last.set({ a: raw.a, b: raw.b, at: now });
-          }
-          const at = holdCorner(raw, size);
-          if (!still) {
-            a.set(at.a);
-            b.set(at.b);
-          }
-          const willOpen = peeledOf(at, flat, peeled) > OPEN_AT;
-          if (willOpen === over.get()) return;
-          over.set(willOpen);
-          onJS(calls.cross)(willOpen);
+          follow(e.translationX, e.translationY);
         })
         .onFinalize((e: GestureStateChangeEvent<{ pointerType: PointerType }>) => {
           'worklet';
@@ -243,6 +254,7 @@ export const usePeel = (options: PeelOptions): Peel => {
     calls,
     corner,
     disabled,
+    down,
     flat,
     from,
     goTo,

@@ -72,6 +72,18 @@ describe('useFan', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
+  it('has the first hop of a quick finger, less the points a drag starts after', async () => {
+    const slow = await setup();
+    await slow.send('onBegin');
+    await slow.send('onStart', 6, 0);
+    await slow.send('onUpdate', 45, 0, { passed: 16 });
+    const quick = await setup();
+    await quick.send('onBegin');
+    await quick.send('onStart', 45, 0);
+    expect(quick.result.current.fan.open.get()).toBeGreaterThan(0);
+    expect(quick.result.current.fan.open.get()).toBe(slow.result.current.fan.open.get());
+  });
+
   it('opens under a sideways finger, and lands by the half', async () => {
     const { onHold, onOpenChange, result, send } = await setup();
     await send('onBegin');

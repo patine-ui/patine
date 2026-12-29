@@ -57,11 +57,13 @@ describe('useScrollDrag', () => {
     await send('pointermove', { clientX: 190 });
     expect(result.current.isHeld()).toBe(true);
     expect(element.style.scrollSnapType).toBe('none');
+    // Ten pixels, less the four that tell a drag from a click.
+    expect(element.scrollLeft).toBe(306);
     await act(async () => jest.advanceTimersByTime(16));
     await send('pointermove', { clientX: 110 });
-    expect(element.scrollLeft).toBe(380);
+    expect(element.scrollLeft).toBe(386);
     await send('pointerup');
-    expect(onRelease).toHaveBeenCalledWith(380, expect.any(Number), 300);
+    expect(onRelease).toHaveBeenCalledWith(386, expect.any(Number), 300);
     expect(onRelease.mock.calls[0]?.[1]).toBeGreaterThan(0);
     expect(result.current.isHeld()).toBe(false);
     await act(async () => jest.advanceTimersByTime(3000));
