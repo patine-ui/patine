@@ -7,7 +7,7 @@
   </a>
 </h1>
 
-[![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![license](https://img.shields.io/npm/l/patine-ui)](https://github.com/patine-ui/patine/blob/master/LICENSE) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/patine-ui/patine/badge)](https://scorecard.dev/viewer/?uri=github.com/patine-ui/patine)
+[![npm](https://img.shields.io/npm/v/patine-ui)](https://www.npmjs.com/package/patine-ui) [![downloads](https://img.shields.io/npm/dw/patine-ui)](https://www.npmjs.com/package/patine-ui) [![CI](https://github.com/patine-ui/patine/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/patine-ui/patine/actions/workflows/ci.yml) [![license](https://img.shields.io/npm/l/patine-ui)](https://github.com/patine-ui/patine/blob/master/LICENSE) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/patine-ui/patine/badge)](https://scorecard.dev/viewer/?uri=github.com/patine-ui/patine)
 
 React Native components that move under your finger, on iOS, Android and the web from one codebase. 73 of them, MIT, with no native code of their own.
 
