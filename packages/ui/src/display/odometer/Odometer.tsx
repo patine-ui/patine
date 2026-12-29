@@ -15,7 +15,7 @@ import type { OdometerProps } from './odometer.types';
  */
 export const Odometer = (props: OdometerProps) => {
   const { value: _value, format: _format, size: _size, weight = 'semibold', color = 'text', theme, style, ...rest } = props;
-  const { text, up, wheels, remove, height, look: type } = useOdometer(props);
+  const { text, up, still, wheels, remove, height, look: type } = useOdometer(props);
   const look = useMemo(
     () => ({
       size: type.size,
@@ -30,8 +30,17 @@ export const Odometer = (props: OdometerProps) => {
     <ThemeScope theme={theme}>
       {/* A number reads left to right in every language. */}
       <View accessible role={IS_WEB ? 'img' : undefined} aria-label={text} {...rest} style={[styles.row, cs.ltr, style]}>
+        {/* With reduce motion a changed digit is a new one, drawn in place at once: a wheel moved by an effect is a frame late. */}
         {wheels.map(({ key, ...wheel }) => (
-          <RollingDigit key={key} id={key} {...wheel} up={up} height={height} text={look} onGone={remove} />
+          <RollingDigit
+            key={still ? `${key}:${wheel.digit}` : key}
+            id={key}
+            {...wheel}
+            up={up}
+            height={height}
+            text={look}
+            onGone={remove}
+          />
         ))}
       </View>
     </ThemeScope>

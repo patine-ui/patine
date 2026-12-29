@@ -75,6 +75,16 @@ describe('toWheels', () => {
     expect(wheels('$1,000', '$999')).toEqual(['$', '-1', '-,', '9', '9', '9']);
   });
 
+  it('keeps a place on its way out through the changes that follow, and takes it back', () => {
+    const marks = (...texts: string[]) =>
+      texts
+        .reduce<ReturnType<typeof toWheels>>((drawn, text) => toWheels(drawn, toPlaces(text)), [])
+        .map(({ char, fresh, leaving }) => (fresh ? `+${char}` : leaving ? `-${char}` : char));
+    expect(marks('100', '99', '98')).toEqual(['-1', '9', '8']);
+    expect(marks('100', '99', '100')).toEqual(['+1', '0', '0']);
+    expect(marks('$1,000', '$999', '$998')).toEqual(['$', '-1', '-,', '9', '9', '8']);
+  });
+
   it('has nothing coming in at first, and turns only the lowest digit freely', () => {
     expect(toWheels([], toPlaces('1.5')).map(({ fresh, carry }) => [fresh, carry])).toEqual([
       [false, true],

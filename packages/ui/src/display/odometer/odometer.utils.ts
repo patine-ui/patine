@@ -24,17 +24,18 @@ export const toPlaces = (text: string): OdometerPlace[] => {
 const fromEnd = ({ key }: OdometerPlace) => Number.parseInt(key, 10);
 
 /**
- * The places to draw when the number turns from `before` into `after`: a digit or a separator further left than any digit there was
- * comes in, one further left than any digit there is goes out, and a sign or a currency in front just moves.
+ * The places to draw when what's drawn, `before`, turns into `after`: a digit or a separator further left than any digit there was
+ * comes in, one further left than any digit there is goes out, and a sign or a currency in front just moves. One still on its way
+ * out stays until it's gone, or comes back in if the number wants it again.
  */
-export const toWheels = (before: OdometerPlace[], after: OdometerPlace[]): OdometerWheel[] => {
+export const toWheels = (before: (OdometerPlace & { leaving?: boolean })[], after: OdometerPlace[]): OdometerWheel[] => {
   const reach = (places: OdometerPlace[]) => Math.max(0, ...places.filter(({ digit }) => digit !== null).map(fromEnd));
   const beyond = (places: OdometerPlace[], limit: number) => {
     const first = places.findIndex(({ digit }) => digit !== null);
     return new Set(first < 0 ? [] : places.slice(first).filter((place) => fromEnd(place) > limit));
   };
   const lowest = [...after].reverse().find(({ digit }) => digit !== null);
-  const fresh = beyond(after, reach(before));
+  const fresh = beyond(after, reach(before.filter(({ leaving }) => !leaving)));
   const kept = new Set(after.map(({ key }) => key));
   const leaving = [...beyond(before, reach(after))].filter(({ key }) => !kept.has(key));
   const wheels = after.map((place) => ({
