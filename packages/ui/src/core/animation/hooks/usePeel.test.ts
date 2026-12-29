@@ -15,6 +15,8 @@ jest.mock('@/core/animation/feel.utils', () => ({
 }));
 
 interface Move {
+  absoluteX: number;
+  absoluteY: number;
   translationX: number;
   translationY: number;
   pointerType: PointerType;
@@ -31,7 +33,13 @@ const setup = async (options: Partial<PeelOptions> = {}) => {
   const send = (name: keyof Handlers, x: number, y: number, passed = 0, pointerType = PointerType.TOUCH) =>
     act(() => {
       time += passed;
-      (hook.result.current.gesture.handlers as unknown as Handlers)[name]({ translationX: x, translationY: y, pointerType });
+      (hook.result.current.gesture.handlers as unknown as Handlers)[name]({
+        absoluteX: x,
+        absoluteY: y,
+        translationX: x,
+        translationY: y,
+        pointerType,
+      });
     });
   const corner = async () => {
     await hook.rerender({ ...SHEET, ...calls, ...options });
@@ -66,6 +74,15 @@ describe('usePeel', () => {
     expect(await corner()).toEqual([180, 290]);
     await send('onUpdate', -40, -20, 100);
     expect(await corner()).toEqual([240, 360]);
+  });
+
+  it('has the first hop of a quick finger, less the points a drag starts after', async () => {
+    const { corner, send } = await setup();
+    await send('onBegin', 0, 0);
+    await send('onStart', -104, -94);
+    expect(await corner()).toEqual([180, 290]);
+    await send('onUpdate', -124, -94, 16);
+    expect(await corner()).toEqual([160, 290]);
   });
 
   it('mirrors from right to left', async () => {

@@ -9,6 +9,12 @@ export const lerp = (from: number, to: number, t: number) => {
   return from + (to - from) * t;
 };
 
+/** How far a finger that went `moved` has gone as a drag: less the first `slop` points, so nothing jumps by them. */
+export const beyond = (moved: number, slop: number) => {
+  'worklet';
+  return moved - clamp(moved, -slop, slop);
+};
+
 export const clamp01 = (n: number) => {
   'worklet';
   return clamp(n, 0, 1);

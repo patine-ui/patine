@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { GestureResponderHandlers } from 'react-native';
 
 import type { useSpringSlide } from '@/core/animation/hooks/useSpringSlide';
@@ -19,19 +18,11 @@ interface SwipeOptions {
 export const useSwipe = ({ canGo, go, slide }: SwipeOptions): GestureResponderHandlers => {
   const { giveFeedback } = useFeedback();
   const rtl = useDirection() === 'rtl';
-  // From where the page was picked up, so it doesn't jump by the distance that told a drag from a tap.
-  const pickedUp = useRef<number | undefined>(undefined);
   return useDrag({
     // A mouse has the arrows.
     touchOnly: true,
-    onStart: () => {
-      pickedUp.current = undefined;
-      slide.hold();
-    },
-    onMove: ({ dx }) => {
-      pickedUp.current ??= dx;
-      slide.follow(dx - pickedUp.current, canGo(dx < 0 === rtl ? -1 : 1));
-    },
+    onStart: slide.hold,
+    onMove: ({ dx }) => slide.follow(dx, canGo(dx < 0 === rtl ? -1 : 1)),
     onEnd: ({ dx, vx }) => {
       const delta = getSwipeDelta(dx, vx, rtl);
       if (!delta || !canGo(delta)) {

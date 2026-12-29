@@ -1,4 +1,5 @@
 import { useFocusRing } from '@/core/a11y/hooks/useFocusRing';
+import { DragArea, DragRoot } from '@/core/animation/drag';
 import { cs } from '@/core/core.styles';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
@@ -15,6 +16,19 @@ export const Rating = (props: RatingProps) => {
   const color = colorProp ?? theme.colors.rating;
   const rating = useRating(props, theme);
   const ring = useFocusRing(theme);
+  const stars = rating.items.map((item) => (
+    <RatingItem
+      key={item.key}
+      item={item}
+      size={rating.size}
+      color={color}
+      interactive={rating.interactive}
+      emptyColor={emptyColor ?? theme.colors.outline}
+      renderIcon={renderIcon}
+      slots={slots}
+      testID={testID ? `${testID}-star-${item.index}` : undefined}
+    />
+  ));
 
   return (
     <ThemeScope theme={themeProp}>
@@ -31,24 +45,21 @@ export const Rating = (props: RatingProps) => {
         ]}
         onLayout={rating.onLayout}
         {...ring.handlers}
-        {...rating.panHandlers}
         {...rating.hoverHandlers}
         {...rating.a11y}
         testID={testID}
       >
-        {rating.items.map((item) => (
-          <RatingItem
-            key={item.key}
-            item={item}
-            size={rating.size}
-            color={color}
-            interactive={rating.interactive}
-            emptyColor={emptyColor ?? theme.colors.outline}
-            renderIcon={renderIcon}
-            slots={slots}
-            testID={testID ? `${testID}-star-${item.index}` : undefined}
-          />
-        ))}
+        {rating.interactive ? (
+          <DragRoot style={styles.hand}>
+            <DragArea gesture={rating.gesture} touchAction="pan-y">
+              <View ref={rating.node} style={[styles.stars, getRatingGap(rating.gap)]}>
+                {stars}
+              </View>
+            </DragArea>
+          </DragRoot>
+        ) : (
+          stars
+        )}
       </View>
     </ThemeScope>
   );

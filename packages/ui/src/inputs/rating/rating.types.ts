@@ -1,7 +1,8 @@
 import type React from 'react';
-import type { GestureResponderHandlers, LayoutChangeEvent, PointerEvent, StyleProp, ViewProps, ViewStyle } from 'react-native';
+import type { HostInstance, LayoutChangeEvent, PointerEvent, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps } from '@/core';
+import type { DragGesture } from '@/core/animation/animation.types';
 
 /** What a custom icon is drawn with. Each star draws it twice: empty, then filled and cut to the rating. */
 export interface RatingIconInfo {
@@ -75,7 +76,8 @@ export interface RatingState {
   size: number;
   interactive: boolean;
   a11y: ViewProps;
-  panHandlers?: GestureResponderHandlers;
+  node: React.RefObject<HostInstance | null>;
+  gesture: DragGesture;
   hoverHandlers?: {
     onPointerMove: (e: PointerEvent) => void;
     onPointerLeave: () => void;

@@ -47,4 +47,44 @@ describe('createPanResponder', () => {
     pan.onPanResponderRelease?.(EVENT, FLICK);
     expect(onRelease).toHaveBeenCalledWith(EVENT, { ...FLICK, vx: 0, vy: 0 });
   });
+
+  const at = (dx: number, dy: number, numberActiveTouches = 1) =>
+    ({
+      dx,
+      dy,
+      vx: 0,
+      vy: 0,
+      numberActiveTouches,
+    }) as PanResponderGestureState;
+  const claim = (touches = 1) => {
+    const create = jest.spyOn(PanResponder, 'create');
+    const onMove = jest.fn();
+    createPanResponder({ onMoveShouldSetPanResponder: () => true, onPanResponderMove: onMove }, 6);
+    const pan = create.mock.lastCall?.[0] as PanResponderCallbacks;
+    pan.onStartShouldSetPanResponderCapture?.(EVENT, at(0, 0));
+    pan.onMoveShouldSetPanResponder?.(EVENT, at(2, 45, touches));
+    pan.onPanResponderGrant?.(EVENT, at(0, 0));
+    return {
+      pan,
+      onMove,
+    };
+  };
+
+  it('counts a quick finger from where it came down, less the slop, also when it rests there', () => {
+    const { pan, onMove } = claim();
+    expect(onMove).toHaveBeenLastCalledWith(EVENT, expect.objectContaining({ dx: 0, dy: 39 }));
+    pan.onPanResponderMove?.(EVENT, at(0, 45));
+    expect(onMove).toHaveBeenLastCalledWith(EVENT, expect.objectContaining({ dx: 0, dy: 84 }));
+  });
+
+  it('counts nothing for two fingers, nor for the next touch', () => {
+    const two = claim(2);
+    expect(two.onMove).not.toHaveBeenCalled();
+    const { pan, onMove } = claim();
+    onMove.mockClear();
+    pan.onStartShouldSetPanResponderCapture?.(EVENT, at(0, 0));
+    pan.onPanResponderGrant?.(EVENT, at(0, 0));
+    pan.onPanResponderMove?.(EVENT, at(0, 10));
+    expect(onMove.mock.calls).toEqual([[EVENT, at(0, 10)]]);
+  });
 });

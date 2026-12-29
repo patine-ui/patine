@@ -18,6 +18,8 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
   /** Where the fingers have asked for, past the ends too. */
   const asked = useSharedValue<CropView>({ zoom: 1, x: 0, y: 0 });
   const holding = useSharedValue(0);
+  /** Where the finger came down */
+  const landed = useSharedValue({ x: 0, y: 0 });
   const { width, height } = image;
   const { width: across, height: down } = window;
   const { x: midX, y: midY } = middle;
@@ -77,7 +79,21 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
       .averageTouches(true)
       // From the first move: the middle of a pinch stays put, and on Android the page would scroll before the pinch had begun.
       .minDistance(0)
-      .onStart(grab)
+      .onBegin((e) => {
+        'worklet';
+        landed.set({ x: e.absoluteX, y: e.absoluteY });
+      })
+      .onStart((e) => {
+        'worklet';
+        grab();
+        // A second finger moves the point that is told of to between the two: no finger went there.
+        if (e.numberOfPointers > 1) return;
+        const now = asked.get();
+        // What the finger went before this: the changes to come count from the translation's nought.
+        const aheadX = e.absoluteX - landed.get().x - e.translationX;
+        const aheadY = e.absoluteY - landed.get().y - e.translationY;
+        drag({ zoom: now.zoom, x: now.x + aheadX, y: now.y + aheadY });
+      })
       .onChange((e) => {
         'worklet';
         const now = asked.get();
@@ -120,7 +136,7 @@ export const useCrop = ({ image, window, middle, spring, onRest }: CropOptions):
         onJS(calls.onRest)(move({ zoom: now.zoom, x: now.x + dx, y: now.y + dy }));
       }),
     };
-  }, [width, height, across, down, midX, midY, spring, still, calls, zoom, x, y, turn, asked, holding]);
+  }, [width, height, across, down, midX, midY, spring, still, calls, zoom, x, y, turn, asked, holding, landed]);
 
   return {
     ...hands,

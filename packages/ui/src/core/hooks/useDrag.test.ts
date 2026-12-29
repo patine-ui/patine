@@ -33,16 +33,18 @@ describe('useDrag', () => {
       }
     );
     await rerender({ onMove });
-    expect(responder().onMoveShouldSetPanResponder?.(EVENT, gesture({ dx: 2, dy: 30 }))).toBe(true);
     expect(responder().onMoveShouldSetPanResponder?.(EVENT, gesture({ dx: 30, dy: 2 }))).toBe(false);
+    expect(responder().onMoveShouldSetPanResponder?.(EVENT, gesture({ dx: 2, dy: 30 }))).toBe(true);
     responder().onPanResponderGrant?.(EVENT, gesture({}));
+    // The 30 points that asked for it, less the 14 that tell a drag from a tap.
+    expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ dx: 0, dy: 16 }));
     responder().onPanResponderMove?.(EVENT, gesture({ dy: 40 }));
     responder().onPanResponderRelease?.(EVENT, gesture({ dy: 80, vy: 1 }));
     responder().onPanResponderTerminate?.(EVENT, gesture({}));
     expect(onStart).toHaveBeenCalled();
     expect(first).not.toHaveBeenCalled();
-    expect(onMove).toHaveBeenCalledWith(expect.objectContaining({ dy: 40 }));
-    expect(onEnd).toHaveBeenCalledWith(expect.objectContaining({ dy: 80, vy: 1 }));
+    expect(onMove).toHaveBeenLastCalledWith(expect.objectContaining({ dy: 56 }));
+    expect(onEnd).toHaveBeenCalledWith(expect.objectContaining({ dy: 96, vy: 1 }));
     expect(onCancel).toHaveBeenCalled();
   });
 });

@@ -40,7 +40,7 @@ describe('useDragGesture', () => {
     await send('onStart', 5);
     expect(onLift).toHaveBeenCalledTimes(1);
     await send('onUpdate', 25, 10);
-    expect(onMove).toHaveBeenLastCalledWith(21);
+    expect(onMove).toHaveBeenLastCalledWith(21, expect.any(Number));
     await send('onFinalize', 25);
     // Half of a single move's 2 px/ms.
     expect(onRelease).toHaveBeenCalledWith(21, 1, true, false);
@@ -50,7 +50,7 @@ describe('useDragGesture', () => {
     const { onMove, onRelease, send } = await setup();
     await send('onBegin', 0);
     await send('onStart', -44);
-    expect(onMove).toHaveBeenLastCalledWith(-40);
+    expect(onMove).toHaveBeenLastCalledWith(-40, expect.any(Number));
     await send('onFinalize', -44);
     expect(onRelease.mock.calls[0]?.[0]).toBe(-40);
   });
@@ -59,9 +59,9 @@ describe('useDragGesture', () => {
     const { onMove, onRelease, send } = await setup();
     await send('onBegin', 0, 0, PointerType.TOUCH, 100);
     await send('onStart', 0, 10, PointerType.TOUCH, 145);
-    expect(onMove).toHaveBeenLastCalledWith(41);
+    expect(onMove).toHaveBeenLastCalledWith(41, expect.any(Number));
     await send('onUpdate', 20, 10, PointerType.TOUCH, 165);
-    expect(onMove).toHaveBeenLastCalledWith(61);
+    expect(onMove).toHaveBeenLastCalledWith(61, expect.any(Number));
     await send('onFinalize', 55, 5, PointerType.TOUCH, 200);
     expect(onRelease.mock.calls[0]?.[0]).toBe(96);
   });
@@ -105,7 +105,7 @@ describe('useDragGesture', () => {
     await send('onBegin', 0);
     await send('onStart', 0);
     await send('onUpdate', 20, 10);
-    expect(onMove).toHaveBeenLastCalledWith(40);
+    expect(onMove).toHaveBeenLastCalledWith(40, expect.any(Number));
   });
 
   it('gives up at once a finger that is somebody else’s', async () => {

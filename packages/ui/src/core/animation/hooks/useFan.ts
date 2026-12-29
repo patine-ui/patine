@@ -18,6 +18,7 @@ import { FAN, fanAngle, fanHit, fanLands, fanShare, fanStep, fanUnder, isPull } 
 import { holdAt, onJS, settle, webDeps } from '@/core/animation/feel.utils';
 import { isReducedMotion } from '@/core/animation/motion.utils';
 import { REST_MS } from '@/core/core.constants';
+import { beyond } from '@/core/utils/track.utils';
 import { useCalls } from './useCalls';
 import { useReducedMotion } from './useReducedMotion';
 import { useSpringTo } from './useSpringTo';
@@ -163,6 +164,54 @@ export const useFan = (options: FanOptions): Fan => {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the shared values are the same for the hook's life
   const gesture = useMemo(() => {
+    const follow = (x: number, y: number) => {
+      'worklet';
+      const now = plan.get();
+      const time = Date.now();
+      const passed = time - movedAt.get();
+      if (passed > 0) {
+        speedX.set(speedX.get() + ((x - lastX.get()) / passed - speedX.get()) * SPEED_BLEND);
+        speedY.set(speedY.get() + ((y - lastY.get()) / passed - speedY.get()) * SPEED_BLEND);
+        movedAt.set(time);
+        lastX.set(x);
+        lastY.set(y);
+      }
+      if (mode.get() === 'fan') {
+        open.set(fanUnder(base.get() + (now.sign * x) / FAN.way));
+        return;
+      }
+      const angle = fanAngle(index.get(), now);
+      const outX = Math.sin(angle);
+      const outY = -Math.cos(angle);
+      // Where the finger is from the item's place, with what it had given already.
+      const fingerX = x + base.get() * outX;
+      const fingerY = y + base.get() * outY;
+      if (slipped.get()) {
+        pullX.set(fingerX);
+        pullY.set(fingerY);
+        return;
+      }
+      const along = Math.max(0, fingerX * outX + fingerY * outY);
+      const given = Math.min(along, now.pullAt) * now.resist;
+      if (along < now.pullAt) {
+        strain.set(along / now.pullAt);
+        pullX.set(given * outX);
+        pullY.set(given * outY);
+        return;
+      }
+      // It slips: what the hold kept back of the finger runs out on a spring, so it doesn't jump there.
+      slipped.set(true);
+      slackX.set(given * outX - fingerX);
+      slackY.set(given * outY - fingerY);
+      slack.set(1);
+      settle(slack, 0, snap, { still: now.still });
+      pullX.set(fingerX);
+      pullY.set(fingerY);
+      // Where nothing moves the fade stays as the sign that it is free.
+      if (now.still) strain.set(1);
+      else settle(strain, 0, bounce);
+      onJS(calls.slip)(index.get());
+    };
     const pan = Gesture.Pan()
       .maxPointers(1)
       .onBegin((e) => {
@@ -183,22 +232,26 @@ export const useFan = (options: FanOptions): Fan => {
         const now = plan.get();
         const item = index.get();
         const angle = fanAngle(item, now);
-        fromX.set(e.translationX);
-        fromY.set(e.translationY);
-        lastX.set(0);
-        lastY.set(0);
+        // Not the translation: Gesture Handler counts that from here, and a quick finger is far from where it came down by now.
+        const goneX = e.absoluteX - downX.get();
+        const goneY = e.absoluteY - downY.get();
+        const x = beyond(goneX, FAN.slop);
+        const y = beyond(goneY, FAN.slop);
+        fromX.set(e.translationX - x);
+        fromY.set(e.translationY - y);
+        lastX.set(x);
+        lastY.set(y);
         speedX.set(0);
         speedY.set(0);
         movedAt.set(Date.now());
-        // Not the translation: a browser starts that at 0 here.
-        const out = isPull(e.absoluteX - downX.get(), e.absoluteY - downY.get(), angle);
+        const out = isPull(goneX, goneY, angle);
         if (now.open && open.get() > 0.5 && item < now.pullable && gone.get() === 0 && out) {
           mode.set('pull');
           slipped.set(false);
-          const x = holdAt(pullX);
-          const y = holdAt(pullY);
+          const atX = holdAt(pullX);
+          const atY = holdAt(pullY);
           const same = pulled.get() === item;
-          base.set(same ? Math.max(0, x * Math.sin(angle) - y * Math.cos(angle)) / now.resist : 0);
+          base.set(same ? Math.max(0, atX * Math.sin(angle) - atY * Math.cos(angle)) / now.resist : 0);
           slack.set(0);
           pulled.set(item);
         } else {
@@ -207,57 +260,12 @@ export const useFan = (options: FanOptions): Fan => {
           held.set(true);
         }
         onJS(calls.drag)();
+        follow(x, y);
       })
       .onUpdate((e) => {
         'worklet';
         if (keyed.get()) return;
-        const now = plan.get();
-        const x = e.translationX - fromX.get();
-        const y = e.translationY - fromY.get();
-        const time = Date.now();
-        const passed = time - movedAt.get();
-        if (passed > 0) {
-          speedX.set(speedX.get() + ((x - lastX.get()) / passed - speedX.get()) * SPEED_BLEND);
-          speedY.set(speedY.get() + ((y - lastY.get()) / passed - speedY.get()) * SPEED_BLEND);
-          movedAt.set(time);
-          lastX.set(x);
-          lastY.set(y);
-        }
-        if (mode.get() === 'fan') {
-          open.set(fanUnder(base.get() + (now.sign * x) / FAN.way));
-          return;
-        }
-        const angle = fanAngle(index.get(), now);
-        const outX = Math.sin(angle);
-        const outY = -Math.cos(angle);
-        // Where the finger is from the item's place, with what it had given already.
-        const fingerX = x + base.get() * outX;
-        const fingerY = y + base.get() * outY;
-        if (slipped.get()) {
-          pullX.set(fingerX);
-          pullY.set(fingerY);
-          return;
-        }
-        const along = Math.max(0, fingerX * outX + fingerY * outY);
-        const given = Math.min(along, now.pullAt) * now.resist;
-        if (along < now.pullAt) {
-          strain.set(along / now.pullAt);
-          pullX.set(given * outX);
-          pullY.set(given * outY);
-          return;
-        }
-        // It slips: what the hold kept back of the finger runs out on a spring, so it doesn't jump there.
-        slipped.set(true);
-        slackX.set(given * outX - fingerX);
-        slackY.set(given * outY - fingerY);
-        slack.set(1);
-        settle(slack, 0, snap, { still: now.still });
-        pullX.set(fingerX);
-        pullY.set(fingerY);
-        // Where nothing moves the fade stays as the sign that it is free.
-        if (now.still) strain.set(1);
-        else settle(strain, 0, bounce);
-        onJS(calls.slip)(index.get());
+        follow(e.translationX - fromX.get(), e.translationY - fromY.get());
       })
       .onFinalize((e, success) => {
         'worklet';
@@ -318,6 +326,7 @@ export const useFan = (options: FanOptions): Fan => {
       layout,
       goal,
       held,
+      base,
       slackX,
       slackY,
       slack,
@@ -330,7 +339,7 @@ export const useFan = (options: FanOptions): Fan => {
 
 /** Where one item of a fan is: turned about the pivot, and off its place while it is pulled. For a view that fills the `FanView`. */
 export const useFanItem = (fan: Fan, index: number): ViewStyle => {
-  const { open, goal, held, pulled, pullX, pullY, slackX, slackY, slack, strain, gone } = fan;
+  const { open, goal, held, base, pulled, pullX, pullY, slackX, slackY, slack, strain, gone } = fan;
   const { start, step, rests, hangs, sign, still, pivot, open: fanned } = fan.layout;
   const { x: pivotX, y: pivotY } = pivot;
   const rest = rests?.[index] ?? 0;
@@ -352,11 +361,10 @@ export const useFanItem = (fan: Fan, index: number): ViewStyle => {
     () => (held.get() ? open.get() : null),
     (now, last) => {
       if (now === null) return;
-      if (last === null) holdAt(own);
-      // By as much as the finger moved, not to where it is: one still on its way doesn't jump.
-      else own.set(own.get() + now - last);
+      // By as much as the finger moved, not to where it is: one still on its way doesn't jump. A quick finger is far by the first time.
+      own.set((last === null ? holdAt(own) - base.get() : own.get() - last) + now);
     },
-    webDeps([held, open, own])
+    webDeps([held, open, own, base])
   );
 
   return useAnimatedStyle(

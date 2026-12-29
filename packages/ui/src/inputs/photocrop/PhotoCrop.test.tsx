@@ -56,6 +56,38 @@ describe('PhotoCrop', () => {
     expect(getByGestureTestId('crop').config).toMatchObject({ minDist: 0 });
   });
 
+  it('goes with a quick finger from where it came down', async () => {
+    const cutAfter = async (began: number) => {
+      const onUse = jest.fn();
+      const { unmount } = await render(<PhotoCrop testID="crop" source={source} shapes={['square']} onUse={onUse} />);
+      await layout(screen.getByTestId('crop'));
+      const hand = getByGestureTestId('crop') as unknown as {
+        handlers: Record<'onBegin' | 'onStart' | 'onChange' | 'onEnd', (e: object) => void>;
+      };
+      const at = (x: number, translationX: number, changeX = 0) => ({
+        absoluteX: x,
+        absoluteY: 0,
+        translationX,
+        translationY: 0,
+        changeX,
+        changeY: 0,
+        numberOfPointers: 1,
+      });
+      await act(() => {
+        hand.handlers.onBegin(at(100, 0));
+        hand.handlers.onStart(at(100 - began, 0));
+        hand.handlers.onChange(at(80, began - 20, began - 20));
+        hand.handlers.onEnd(at(80, began - 20));
+      });
+      await press('Use photo');
+      await unmount();
+      return Math.round(onUse.mock.calls[0][0].crop.x);
+    };
+    const slow = await cutAfter(0);
+    expect(slow).toBeGreaterThan(100);
+    expect(await cutAfter(20)).toBe(slow);
+  });
+
   it('zooms a step a press, and has nowhere to go back to at the start', async () => {
     const onUse = jest.fn();
     await render(<PhotoCrop testID="crop" source={source} shapes={['square']} onUse={onUse} />);
