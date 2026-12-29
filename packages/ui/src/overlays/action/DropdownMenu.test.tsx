@@ -110,6 +110,16 @@ describe('DropdownMenu', () => {
     expect(screen.getAllByLabelText('More').map((node) => node.props.role)).toContain('dialog');
   });
 
+  it('gives `styles.menu` to the sheet when it opens as one', async () => {
+    await render(
+      <DropdownMenu actions={[{ label: 'Share' }]} presentation="sheet" aria-label="More" styles={{ menu: { borderTopWidth: 7 } }}>
+        <Button>More</Button>
+      </DropdownMenu>
+    );
+    await act(async () => void fireEvent.press(screen.getByRole('button', { name: 'More' })));
+    expect(JSON.stringify(screen.toJSON())).toContain('"borderTopWidth":7');
+  });
+
   it('merges into a Button child instead of wrapping it in a second button', async () => {
     const onPress = jest.fn();
     await render(
