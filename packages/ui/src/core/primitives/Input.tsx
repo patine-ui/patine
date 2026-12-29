@@ -3,6 +3,7 @@ import { Platform, TextInput } from 'react-native';
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
 import { IS_WEB, PLATFORM, SELECTION_OPACITY } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
+import { useLastLetter } from '@/core/hooks/useLastLetter';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
 import { fade } from '@/core/utils/color.utils';
@@ -19,6 +20,7 @@ const STAYS = { blurOnSubmit: false };
  * Right to left, it says it starts at the start: a phone aligns by the app's own language, so an app that switches
  * would start left, and a browser starts an empty field's placeholder left whatever the page's direction.
  * On the web Enter leaves the caret where it is, as in any browser field; React Native Web alone would drop focus on the page.
+ * The done key, or leaving the field, never comes before the last letter (`useLastLetter`).
  */
 export const Input = ({
   ref,
@@ -35,6 +37,7 @@ export const Input = ({
 }: InputProps) => {
   const theme = useTheme(themeProp);
   const rtl = useDirection() === 'rtl';
+  const handlers = useLastLetter(rest);
   const { primary } = theme.colors;
   // Android fills the selection with the color as it is given, over the letters' ground. iOS thins it by itself, and draws the caret in it.
   const selected = Platform.OS === PLATFORM.android ? fade(primary, SELECTION_OPACITY) : primary;
@@ -50,6 +53,7 @@ export const Input = ({
       submitBehavior={submitBehavior ?? (stays ? 'submit' : undefined)}
       {...(stays ? STAYS : null)}
       {...rest}
+      {...handlers}
       style={[textStyle(theme, size), !rest.multiline && styles.oneLine, rtl && styles.inputRtl, cs.noOutline, style]}
     />
   );
