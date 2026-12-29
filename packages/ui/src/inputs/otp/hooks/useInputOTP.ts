@@ -6,7 +6,7 @@ import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { DEFAULT_OTP_LENGTH, OTP_INPUT_MODE, OTP_PITCH } from '@/inputs/otp/otp.constants';
 import type { InputOTPProps, InputOTPState } from '@/inputs/otp/otp.types';
-import { getCells, sanitizeCode } from '@/inputs/otp/otp.utils';
+import { getCells, readCode, sanitizeCode } from '@/inputs/otp/otp.utils';
 
 /**
  * The code the cells show, and the handler that turns typing and pasting into it. `onComplete` fires when the user fills the
@@ -35,7 +35,7 @@ export const useInputOTP = ({
   const cells = getCells(code, length, focus.focused, secureTextEntry);
 
   const changeText = (text: string) => {
-    const next = sanitizeCode(text, length, inputMode);
+    const next = readCode(text, code, length, inputMode);
     if (next === code) return;
     // Each character a little higher than the last, and the last one lands.
     if (next.length < code.length) giveFeedback('delete', { volume: 0.6 });

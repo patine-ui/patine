@@ -31,6 +31,8 @@ export const usePhotoField = (props: Params) => {
   const [source, setSource] = useState<SizedPhoto>();
   const [made, setMade] = useState<{ value: string; photo: CroppedPhoto }>();
   const [problem, setProblem] = useState<PhotoProblem>();
+  /** A chosen picture is being opened, which takes a while from a slow network */
+  const [reading, setReading] = useState(false);
   /** What Remove took away, until another is chosen */
   const [removed, setRemoved] = useState<{ value: string; made: typeof made }>();
   /** Counts photos that just arrived, for the landing. */
@@ -89,8 +91,9 @@ export const usePhotoField = (props: Params) => {
     };
     const why = turnedAway(chosen, latest.current.maxBytes ?? PHOTO_LOOK.maxBytes);
     if (why) return refuse(why);
+    setReading(true);
     try {
-      const sized = await withSize(chosen);
+      const sized = await withSize(chosen).finally(() => setReading(false));
       if (ours) own(chosen.uri);
       setSource(sized);
       setRemoved(undefined);
@@ -114,6 +117,7 @@ export const usePhotoField = (props: Params) => {
     step,
     arrived,
     problem,
+    reading,
     /** The source and crop behind the value shown, when it was made here. */
     placed: made && made.value === value ? made.photo : undefined,
     drop: (chosen: PhotoSource) => take(chosen, true),

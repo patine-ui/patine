@@ -6,6 +6,7 @@ import { Pressable, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { Avatar } from '@/display/avatar/Avatar';
 import { getAvatarBox } from '@/display/avatar/avatar.utils';
+import { Spinner } from '@/feedback/spinner/Spinner';
 import { CropMark } from '@/inputs/photocrop/components/CropMarks';
 import { below, squareOf, styles, themed } from '@/inputs/photofield/photofield.styles';
 import type { CroppedPhoto, PhotoFieldProps, PhotoShape } from '@/inputs/photofield/photofield.types';
@@ -25,6 +26,8 @@ export interface PhotoFaceProps {
   shape: PhotoShape;
   arrived: number;
   over?: boolean;
+  /** A chosen picture is on its way */
+  reading?: boolean;
   /** A press on the empty circle */
   onAdd?: () => void;
   /** Stands on the finished photo */
@@ -44,6 +47,7 @@ export const PhotoFace = ({
   shape,
   arrived,
   over,
+  reading,
   onAdd,
   actions,
   style,
@@ -65,7 +69,7 @@ export const PhotoFace = ({
         </>
       )}
     </View>
-  ) : (
+  ) : reading ? null : (
     <CropMark name="camera" large />
   );
   const avatar = (
@@ -92,6 +96,11 @@ export const PhotoFace = ({
         <View style={[styles.layer, paint.hairline, getAvatarBox(size, shape === 'circle', theme.radius.md)]} pointerEvents="none" />
       )}
       {actions}
+      {reading ? (
+        <View style={[styles.layer, cs.center]} pointerEvents="none">
+          <Spinner size="large" />
+        </View>
+      ) : null}
     </FeelView>
   );
 };

@@ -112,6 +112,13 @@ export const canScrollWithin = (
   return false;
 };
 
+/** Whether `target` is in content that scrolls, wherever it now stands in it. */
+export const isInScroller = (target: ScrollNode | null, root: ScrollNode, overflowOf: (node: ScrollNode) => string): boolean => {
+  for (let node = target; node && node !== root; node = node.parentElement)
+    if (SCROLLABLE_OVERFLOW.includes(overflowOf(node)) && node.scrollHeight > node.clientHeight + 1) return true;
+  return false;
+};
+
 /** `auto` picks a modal on web windows wider than the sheet, where a bottom sheet looks cut off. */
 export const resolvePresentation = (
   presentation: SheetPresentation,

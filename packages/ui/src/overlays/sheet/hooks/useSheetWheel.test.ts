@@ -50,12 +50,25 @@ describe('useSheetWheel', () => {
     expect(onStep).not.toHaveBeenCalled();
   });
 
-  it('moves the sheet with the next flick', async () => {
+  it('does not close a list wheeled past its end, however often', async () => {
     const { onStep, body, wheel } = await setup();
-    await wheel(WHEEL_THRESHOLD);
     body.scrollTop = 100;
+    await wheel(WHEEL_THRESHOLD);
     await act(() => jest.advanceTimersByTime(WHEEL_IDLE_MS));
     await wheel(WHEEL_THRESHOLD);
+    expect(onStep).not.toHaveBeenCalled();
+  });
+
+  it('closes a sheet with nothing to scroll', async () => {
+    const { onStep, body, wheel } = await setup();
+    body.scrollHeight = 300;
+    await wheel(WHEEL_THRESHOLD);
     expect(onStep).toHaveBeenCalledWith(WHEEL_THRESHOLD);
+  });
+
+  it('moves the sheet with a flick up from the top of the content', async () => {
+    const { onStep, wheel } = await setup();
+    await wheel(-WHEEL_THRESHOLD);
+    expect(onStep).toHaveBeenCalledWith(-WHEEL_THRESHOLD);
   });
 });
