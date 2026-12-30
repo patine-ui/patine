@@ -497,6 +497,26 @@ export interface KeyLabels {
 }
 
 /** Every default word in the library, by component. Give PatineProvider a partial copy in your language. */
+/** `{date}` is the date itself and `{text}` what was typed. */
+export interface DateFieldLabels {
+  /** The button that opens the calendar, for screen readers, before the field's own name. Default: 'Open calendar' */
+  open: string;
+  /** One letter for each digit still to type. Defaults: 'D', 'M', 'Y', drawn as MM/DD/YYYY in the locale's order */
+  pattern: Record<'day' | 'month' | 'year', string>;
+  /** Default: '{text} isn’t a date' */
+  invalid: string;
+  /** Earlier than `minDate`. Default: 'Choose {date} or later' */
+  before: string;
+  /** Later than `maxDate`. Default: 'Choose {date} or earlier' */
+  after: string;
+  /** A disabled day. Default: '{date} isn’t available' */
+  unavailable: string;
+  /** Default: 'The end is before the start' */
+  order: string;
+  /** A range too short, too long, or over a disabled day. Default: 'Those dates aren’t available' */
+  range: string;
+}
+
 export interface Labels {
   /** Closes a sheet, dialog, popover or menu. Default: 'Close' */
   close: string;
@@ -614,6 +634,8 @@ export interface Labels {
   };
   /** The date wheels' names for screen readers */
   dateColumns: Record<'day' | 'month' | 'year', string>;
+  /** A date field that is typed in */
+  dateField: DateFieldLabels;
   /** The duration wheels' names for screen readers */
   durationColumns: Record<'hours' | 'minutes' | 'seconds', string>;
   calendar: {

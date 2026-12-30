@@ -12,11 +12,12 @@ import type {
   CalendarSlot,
   DateRange,
   DateRangePreset,
+  DayDisabledRules,
   RangePresetsListProps,
   RangeRules,
 } from '@/pickers/calendar/calendar.types';
 import type { MultiWheelSlot, WheelColumn, WheelVariant } from '@/pickers/wheel/wheel.types';
-import type { DATE_PART, MONTH_FORMAT } from './date.constants';
+import type { DATE_PART, MONTH_FORMAT, TYPED_STATE } from './date.constants';
 
 export type DatePart = ValueOf<typeof DATE_PART>;
 
@@ -99,3 +100,38 @@ export type DatePickerFieldProps = WithPickerField<DatePickerSheetProps, Calenda
 
 /** A date wheel column before its change handlers are attached. */
 export type DateColumnSpec = Omit<WheelColumn<number>, 'onValueChange' | 'onValueChanging'>;
+
+/** How the locale writes a date in digits: its order, and what stands between the parts. */
+export interface DatePattern {
+  order: DatePart[];
+  separators: [string, string];
+}
+
+/** What one typed text reads as. `short`: its year has two digits, so more may follow. */
+export type TypedDay = { state: 'empty' | 'partial' | 'invalid' } | { state: 'date'; date: Date; short: boolean };
+
+export interface TypedRules extends DayDisabledRules, RangeRules {
+  locale?: Locale;
+  /** Two texts, a start and an end, instead of one */
+  range: boolean;
+}
+
+/** What the typed texts come to. */
+export interface TypedReading {
+  state: ValueOf<typeof TYPED_STATE>;
+  /** The date or range to confirm; a range has only its start while the end is still to come */
+  value?: DateDraft;
+  /** Why it can't be chosen, to show under the field */
+  problem?: string;
+  /** A year has two digits: nothing to say or to turn to yet, since it may go on to four */
+  short?: boolean;
+}
+
+export interface TypedDateOptions extends TypedRules {
+  /** The confirmed value */
+  value: DateDraft | undefined;
+  /** Leaving it empty clears it, instead of putting the date back */
+  clearable?: boolean;
+  /** A new date or range, or null once cleared; only when it isn't the one there was */
+  onCommit: (next: DateDraft) => void;
+}

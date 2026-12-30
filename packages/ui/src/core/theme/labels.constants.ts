@@ -244,6 +244,16 @@ export const DEFAULT_LABELS: Labels = {
     toDial: 'Pick the time on the dial',
   },
   dateColumns: { day: 'Day', month: 'Month', year: 'Year' },
+  dateField: {
+    open: 'Open calendar',
+    pattern: { day: 'D', month: 'M', year: 'Y' },
+    invalid: '{text} isn’t a date',
+    before: 'Choose {date} or later',
+    after: 'Choose {date} or earlier',
+    unavailable: '{date} isn’t available',
+    order: 'The end is before the start',
+    range: 'Those dates aren’t available',
+  },
   durationColumns: { hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds' },
   calendar: {
     previous: 'Previous',
