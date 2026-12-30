@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.2](https://github.com/patine-ui/patine/compare/v1.2.1...v1.2.2) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **calendar:** week, digits and calendar follow one locale, and a range reads as selected ([#64](https://github.com/patine-ui/patine/issues/64)) ([d3821ee](https://github.com/patine-ui/patine/commit/d3821ee5bdd21da8f253f6200db21041c4bfc512))
+* **feedback:** a long sound is made in less than half the time ([#62](https://github.com/patine-ui/patine/issues/62)) ([cfb5d4d](https://github.com/patine-ui/patine/commit/cfb5d4de9b30ae1edc64d9f78af950322fd85f4b))
+
 ## [1.2.1](https://github.com/patine-ui/patine/compare/v1.2.0...v1.2.1) (2026-12-29)
 
 
