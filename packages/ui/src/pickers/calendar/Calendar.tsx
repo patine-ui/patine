@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { FeelView } from '@/core/animation/feel';
+import { useDrawnLocale } from '@/core/hooks/useDrawnLocale';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
@@ -30,7 +31,7 @@ import { useMonthNavigation } from './hooks/useMonthNavigation';
 
 export const Calendar = (props: CalendarProps) => {
   const {
-    locale,
+    locale: localeProp,
     minDate,
     maxDate,
     isDateDisabled,
@@ -54,6 +55,7 @@ export const Calendar = (props: CalendarProps) => {
     testID,
   } = props;
   const theme = useTheme(themeProp);
+  const locale = useDrawnLocale(localeProp);
   const weekdayFormat = weekdayFormatProp ?? WEEKDAY_FORMAT.short;
   const firstDayOfWeek = props.firstDayOfWeek ?? getFirstDayOfWeek(locale);
   const today = useMemo(() => new Date(), []);
@@ -108,7 +110,7 @@ export const Calendar = (props: CalendarProps) => {
           />
         ) : null}
         <CalendarHeader
-          label={getHeaderLabel(view, month, title)}
+          label={getHeaderLabel(view, month, title, locale)}
           spokenLabel={title}
           view={view}
           enableQuickJump={enableQuickJump}
@@ -121,7 +123,7 @@ export const Calendar = (props: CalendarProps) => {
         />
         {view === CALENDAR_VIEW.months && (
           <QuickGrid
-            label={getHeaderLabel(view, month, title)}
+            label={getHeaderLabel(view, month, title, locale)}
             cells={getMonthCells(month, getMonthNames(locale, 'short'), minDate, maxDate)}
             height={quickGridHeight}
             onSelect={nav.pickMonth}
@@ -131,8 +133,8 @@ export const Calendar = (props: CalendarProps) => {
         )}
         {view === CALENDAR_VIEW.years && (
           <QuickGrid
-            label={getHeaderLabel(view, month, title)}
-            cells={getYearCells(month, getYearBounds(today, yearRange, minDate, maxDate))}
+            label={getHeaderLabel(view, month, title, locale)}
+            cells={getYearCells(month, getYearBounds(today, yearRange, minDate, maxDate), locale)}
             height={quickGridHeight}
             onSelect={nav.pickYear}
             theme={theme}

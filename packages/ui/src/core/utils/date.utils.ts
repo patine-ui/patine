@@ -1,4 +1,4 @@
-import { safe } from './intl.utils';
+import { dateFormat, safe } from './intl.utils';
 
 /** Pure date helpers. All operate in local time and never mutate inputs. */
 
@@ -65,21 +65,6 @@ export const buildMonthGrid = (year: number, month: number, firstDayOfWeek = 0, 
   return grid;
 };
 
-const fmtCache = new Map<string, Intl.DateTimeFormat>();
-const fmt = (locale: string | undefined, opts: Intl.DateTimeFormatOptions) => {
-  const key = `${locale ?? ''}|${JSON.stringify(opts)}`;
-  let f = fmtCache.get(key);
-  if (!f) {
-    try {
-      f = new Intl.DateTimeFormat(locale, opts);
-    } catch {
-      f = new Intl.DateTimeFormat('en-US', opts);
-    }
-    fmtCache.set(key, f);
-  }
-  return f;
-};
-
 const EN_MONTHS = [
   'January',
   'February',
@@ -98,7 +83,7 @@ const EN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const getMonthNames = (locale?: string, width: 'long' | 'short' = 'long'): string[] => {
   return EN_MONTHS.map((en, m) =>
-    safe(() => fmt(locale, { month: width }).format(new Date(2021, m, 1)), width === 'long' ? en : en.slice(0, 3))
+    safe(() => dateFormat(locale, { month: width }).format(new Date(2021, m, 1)), width === 'long' ? en : en.slice(0, 3))
   );
 };
 
@@ -108,13 +93,13 @@ const SHORT_DAY_FITS = 5;
 
 export const getWeekdayNames = (locale?: string, width: 'long' | 'short' | 'narrow' = 'short'): string[] => {
   // 2021-08-01 is a Sunday
-  const names = EN_DAYS.map((en, i) => safe(() => fmt(locale, { weekday: width }).format(new Date(2021, 7, 1 + i)), en));
+  const names = EN_DAYS.map((en, i) => safe(() => dateFormat(locale, { weekday: width }).format(new Date(2021, 7, 1 + i)), en));
   // In some languages the short name is the whole word (Arabic, Hebrew), which a day column on a narrow phone cuts.
   return width === 'short' && names.some((name) => name.length > SHORT_DAY_FITS) ? getWeekdayNames(locale, 'narrow') : names;
 };
 
 export const formatMonthYear = (d: Date, locale?: string) => {
-  return safe(() => fmt(locale, { month: 'long', year: 'numeric' }).format(d), `${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}`);
+  return safe(() => dateFormat(locale, { month: 'long', year: 'numeric' }).format(d), `${EN_MONTHS[d.getMonth()]} ${d.getFullYear()}`);
 };
 
 export const formatDate = (
@@ -122,13 +107,13 @@ export const formatDate = (
   locale?: string,
   opts: Intl.DateTimeFormatOptions = { dateStyle: 'medium' } as Intl.DateTimeFormatOptions
 ) => {
-  return safe(() => fmt(locale, opts).format(d), toDateKey(d));
+  return safe(() => dateFormat(locale, opts).format(d), toDateKey(d));
 };
 
 /** True when the locale prefers a 12-hour clock. */
 export const uses12HourClock = (locale?: string): boolean => {
   return safe(() => {
-    const parts = fmt(locale, { hour: 'numeric' }).formatToParts(new Date(2021, 0, 1, 15));
+    const parts = dateFormat(locale, { hour: 'numeric' }).formatToParts(new Date(2021, 0, 1, 15));
     return parts.some((p) => p.type === 'dayPeriod');
   }, false);
 };
@@ -154,21 +139,21 @@ const firstDayFromTables = (locale: string) => {
   return starts(region ? SUNDAY_REGIONS : SUNDAY_LANGUAGES) ? 0 : 1;
 };
 
-/** The locale's first day of the week, 0 (Sunday) to 6; Sunday without a locale. */
+/** The locale's first day of the week, 0 (Sunday) to 6. Without a locale, the device's, as in the names above. */
 export const getFirstDayOfWeek = (locale?: string): number => {
-  if (!locale) return 0;
+  const named = locale || safe(() => dateFormat(undefined, {}).resolvedOptions().locale, 'en-US');
   return safe(() => {
-    const loc: Intl.Locale & LocaleWeekInfo = new Intl.Locale(locale);
+    const loc: Intl.Locale & LocaleWeekInfo = new Intl.Locale(named);
     const info = loc.getWeekInfo?.() ?? loc.weekInfo;
     return info?.firstDay ? info.firstDay % 7 : null; // Intl uses 1 = Monday ... 7 = Sunday
-  }, firstDayFromTables(locale));
+  }, firstDayFromTables(named));
 };
 
 export const getDayPeriods = (locale?: string): [string, string] => {
   const get = (h: number, fb: string) =>
     safe(
       () =>
-        fmt(locale, { hour: 'numeric', hour12: true })
+        dateFormat(locale, { hour: 'numeric', hour12: true })
           .formatToParts(new Date(2021, 0, 1, h))
           .find((p) => p.type === 'dayPeriod')?.value ?? fb,
       fb
@@ -179,7 +164,7 @@ export const getDayPeriods = (locale?: string): [string, string] => {
 /** Whether the locale writes AM or PM before the time, as Korean and Chinese do. */
 export const isDayPeriodFirst = (locale?: string): boolean =>
   safe(() => {
-    const parts = fmt(locale, { hour: 'numeric', hour12: true }).formatToParts(new Date(2021, 0, 1, 9));
+    const parts = dateFormat(locale, { hour: 'numeric', hour12: true }).formatToParts(new Date(2021, 0, 1, 9));
     const period = parts.findIndex((p) => p.type === 'dayPeriod');
     return period >= 0 && period < parts.findIndex((p) => p.type === 'hour');
   }, false);

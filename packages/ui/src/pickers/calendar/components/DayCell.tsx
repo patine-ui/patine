@@ -16,6 +16,7 @@ import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
 import { Pressable, View } from '@/core/primitives/View';
 import { formatDate, toDateKey } from '@/core/utils/date.utils';
+import { toLocaleDigits } from '@/core/utils/digits.utils';
 import { DAY_FEEL, MAX_MARKING_DOTS } from '@/pickers/calendar/calendar.constants';
 import { styles, themed } from '@/pickers/calendar/calendar.styles';
 import type { DayCellProps } from '@/pickers/calendar/calendar.types';
@@ -70,7 +71,8 @@ export const DayCell = memo(
         tabIndex={cell.focusable === false ? -1 : 0}
         role={GRID_ROLE.cell}
         aria-label={formatDate(date, locale, ACCESSIBLE_DATE)}
-        aria-selected={selected}
+        // The days between a range's ends are chosen too.
+        aria-selected={selected || state.inRange}
         aria-current={IS_WEB && today ? 'date' : undefined}
         aria-disabled={disabled}
       >
@@ -108,7 +110,7 @@ export const DayCell = memo(
                     selected && slots?.selectedDayText,
                   ]}
                 >
-                  {date.getDate()}
+                  {toLocaleDigits(date.getDate(), locale)}
                 </Text>
                 {marking?.label ? (
                   <Text style={[styles.dayLabel, look.filled ? sheet.labelOnFill : sheet.label, slots?.dayLabel]} numberOfLines={1}>

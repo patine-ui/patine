@@ -52,6 +52,7 @@ export const useTimeColumns = ({
       secondInterval,
       bounds: [minSecond, maxSecond],
       loop,
+      locale,
     });
     return specs.map(({ toPatch, ...column }) => {
       const timeFor = (v: number) => buildTime(date, parts, toPatch(v), showSeconds);
@@ -68,6 +69,7 @@ export const useTimeColumns = ({
     date,
     dayPeriodFirst,
     is12,
+    locale,
     loop,
     maxSecond,
     minSecond,

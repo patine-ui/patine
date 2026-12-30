@@ -5,6 +5,7 @@ import { PanResponder } from 'react-native';
 import type { SpringShape } from '@/core/animation/animation.types';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { getDayPeriods } from '@/core/utils/date.utils';
+import { toLatinDigits, toLocaleDigits } from '@/core/utils/digits.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { CLOCK_MODE, DIAL_SIZE, TIME_FORMAT } from '@/pickers/time/time.constants';
 import type { ClockMode, TimeOptions, TimeParts } from '@/pickers/time/time.types';
@@ -18,10 +19,10 @@ import {
   getTimeBounds,
   getTimeParts,
   is12HourFormat,
-  pad2,
   parseTypedTime,
   pickDialHour,
   pickDialMinute,
+  timeDigits,
 } from '@/pickers/time/time.utils';
 import { useDialHand } from './useDialHand';
 
@@ -118,8 +119,8 @@ export const useClockDial = (
   const hand = getDialHand(mode, parts.hours, parts.minutes, is12);
   const handStyle = useDialHand(hand.angle, dragging, spring);
   const panHandlers: GestureResponderHandlers = pan.panHandlers;
-  const hourLabel = is12 ? String(parts.hours % 12 || 12) : pad ? pad2(parts.hours) : String(parts.hours);
-  const minuteLabel = pad2(parts.minutes);
+  const hourLabel = is12 ? timeDigits(parts.hours % 12 || 12, false, locale) : timeDigits(parts.hours, pad, locale);
+  const minuteLabel = timeDigits(parts.minutes, true, locale);
 
   return {
     mode,
@@ -131,7 +132,7 @@ export const useClockDial = (
     hourLabel,
     minuteLabel,
     valueText: formatTimeValue(date, { format, locale }),
-    numbers: getDialNumbers({ mode, hours: parts.hours, is12, padHours: pad, bounds }),
+    numbers: getDialNumbers({ mode, hours: parts.hours, is12, padHours: pad, bounds, locale }),
     handRadius: hand.radius,
     handStyle,
     typing,
@@ -142,7 +143,7 @@ export const useClockDial = (
     /** What a typed field shows: the text being typed into it, else the time. */
     fieldText: (field: ClockMode) => (draft?.mode === field ? draft.text : field === CLOCK_MODE.hour ? hourLabel : minuteLabel),
     type: (field: ClockMode, text: string) => {
-      setDraft({ mode: field, text });
+      setDraft({ mode: field, text: toLocaleDigits(toLatinDigits(text), locale) });
       const patch = parseTypedTime(field, text, is12, isPM, minuteInterval);
       if (patch) set(patch);
     },

@@ -16,8 +16,8 @@ export const getMonthGridCells = (year: number, value: Date, locale?: string, mi
   }));
 
 /** The page of years holding `year`, the value's year chosen. */
-export const getYearGridCells = (year: number, value: Date, bounds: [number, number]): QuickCell[] =>
-  getYearCells(new Date(year, 0, 1), bounds).map((cell) => ({
+export const getYearGridCells = (year: number, value: Date, bounds: [number, number], locale?: string): QuickCell[] =>
+  getYearCells(new Date(year, 0, 1), bounds, locale).map((cell) => ({
     ...cell,
     selected: cell.value === value.getFullYear(),
   }));

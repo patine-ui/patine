@@ -1,5 +1,6 @@
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { toLocaleDigits } from '@/core/utils/digits.utils';
 import { formatDuration } from '@/pickers/duration/duration.utils';
 import { RangeEnds } from './components/RangeEnds';
 import { useTimeRange } from './hooks/useTimeRange';
@@ -34,7 +35,7 @@ export const TimeRangePicker = (props: TimeRangePickerProps) => {
           items={getTimeRangeEndItems(range, { start: startLabel, end: endLabel }, pickerProps)}
           active={active}
           onSelect={setActive}
-          duration={formatDuration(getTimeRangeSeconds(range))}
+          duration={toLocaleDigits(formatDuration(getTimeRangeSeconds(range)), pickerProps.locale)}
           theme={theme}
           testID={testID && `${testID}-ends`}
           renderPicker={(end) => (

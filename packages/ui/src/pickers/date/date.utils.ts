@@ -2,6 +2,8 @@ import type { Locale } from '@/core';
 import { PICKER_DISPLAY } from '@/core/core.constants';
 import type { PickerDisplay } from '@/core/core.types';
 import { clampDate, daysInMonth, formatDate, getMonthNames, isOutOfRange } from '@/core/utils/date.utils';
+import { toLocaleDigits } from '@/core/utils/digits.utils';
+import { dateFormat } from '@/core/utils/intl.utils';
 import { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
 import type { DateRange } from '@/pickers/calendar/calendar.types';
 import {
@@ -20,7 +22,7 @@ const isDatePart = (type: string): type is DatePart => Object.values<string>(DAT
 /** Day/month/year order as the locale writes dates, e.g. M/D/Y for en-US and D/M/Y for en-GB. */
 export const getLocaleDateOrder = (locale?: string): DatePart[] => {
   try {
-    const order = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+    const order = dateFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
       .formatToParts(ORDER_PROBE_DATE)
       .map((part) => part.type)
       .filter(isDatePart);
@@ -61,7 +63,7 @@ export const getDateColumnSpecs = (params: {
       key: DATE_PART.day,
       items: Array.from({ length: daysInMonth(year, month) }, (_, i) => ({
         value: i + 1,
-        label: String(i + 1).padStart(monthFormat === MONTH_FORMAT.numeric ? 2 : 1, '0'),
+        label: toLocaleDigits(String(i + 1).padStart(monthFormat === MONTH_FORMAT.numeric ? 2 : 1, '0'), locale),
         disabled: isOutOfRange(new Date(year, month, i + 1), minDate, maxDate),
       })),
       value: date.getDate(),
@@ -72,7 +74,7 @@ export const getDateColumnSpecs = (params: {
       key: DATE_PART.month,
       items: Array.from({ length: 12 }, (_, i) => ({
         value: i,
-        label: monthNames?.[i] ?? String(i + 1).padStart(2, '0'),
+        label: monthNames?.[i] ?? toLocaleDigits(String(i + 1).padStart(2, '0'), locale),
         disabled: isOutOfRange(new Date(year, i, daysInMonth(year, i)), minDate, null) || isOutOfRange(new Date(year, i, 1), null, maxDate),
       })),
       value: month,
@@ -81,7 +83,10 @@ export const getDateColumnSpecs = (params: {
     },
     year: {
       key: DATE_PART.year,
-      items: Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i),
+      items: Array.from({ length: maxYear - minYear + 1 }, (_, i) => ({
+        value: minYear + i,
+        label: toLocaleDigits(minYear + i, locale),
+      })),
       value: year,
       flex: COLUMN_FLEX.year,
     },
