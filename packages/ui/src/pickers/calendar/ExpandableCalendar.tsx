@@ -29,7 +29,6 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
     initialDate,
     onWeekChange,
     onMonthChange,
-    locale,
     minDate,
     maxDate,
     markedDates,
@@ -44,7 +43,7 @@ export const ExpandableCalendar = (props: ExpandableCalendarProps) => {
     styles: slots,
     testID,
   } = props;
-  const { theme, firstDayOfWeek, today, isDisabled, selection, select, weekdays } = useDayCalendar(props);
+  const { theme, locale, firstDayOfWeek, today, isDisabled, selection, select, weekdays } = useDayCalendar(props);
   const [expanded, setExpanded] = useControllableState(expandedProp, () => defaultExpanded, onExpandedChange);
   const anchor = initialDate ?? selection.single ?? today;
   const navigation = { followDate: selection.single, minDate, maxDate, spring: theme.motion.springs.snap };

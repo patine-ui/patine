@@ -222,6 +222,13 @@ export const getDayTextColor = (state: DayState, colors: Theme['colors']) => {
 
 export const getDaySize = (dayHeight: number) => Math.min(dayHeight - 4, MAX_DAY_SIZE);
 
+/** The week shown, from another first day: the one with `day` when that is in it, else the one with its middle. */
+export const realignWeek = (weekStart: Date, firstDayOfWeek: number, day: Date) => {
+  if (weekStart.getDay() === firstDayOfWeek) return weekStart;
+  const shown = isSameDay(getWeekStart(day, weekStart.getDay()), weekStart);
+  return getWeekStart(shown ? day : addDays(weekStart, 3), firstDayOfWeek);
+};
+
 /** Weekday headers starting at `firstDayOfWeek`, keyed by day of week (narrow names repeat, e.g. S M T W T F S). */
 export const orderWeekdays = (names: string[], firstDayOfWeek: number): Weekday[] =>
   Array.from({ length: 7 }, (_, i) => {

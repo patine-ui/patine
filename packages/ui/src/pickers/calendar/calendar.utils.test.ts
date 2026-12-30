@@ -37,6 +37,7 @@ import {
   orderWeekdays,
   rangeContains,
   rangeCrossesDisabled,
+  realignWeek,
   shiftMonthForView,
   shouldExpand,
   showsRangeBand,
@@ -457,4 +458,12 @@ describe('getWeekBands', () => {
     expect(getWeekBands([first, none], false, true)).toEqual([]);
     expect(getWeekBands([day({ inRange: true, outside: true })], true, false)).toEqual([]);
   });
+});
+
+it('realigns the week shown to another first day', () => {
+  const sunday = new Date(2026, 9, 4);
+  expect(realignWeek(sunday, 0, sunday)).toBe(sunday);
+  // The day it was shown for stays in it, else most of its days do.
+  expect(realignWeek(sunday, 1, sunday)).toEqual(new Date(2026, 8, 28));
+  expect(realignWeek(sunday, 1, new Date(2026, 0, 1))).toEqual(new Date(2026, 9, 5));
 });

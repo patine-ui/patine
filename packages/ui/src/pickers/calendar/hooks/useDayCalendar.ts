@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react';
 
+import { useDrawnLocale } from '@/core/hooks/useDrawnLocale';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { getFirstDayOfWeek, getWeekdayNames } from '@/core/utils/date.utils';
 import { WEEKDAY_FORMAT } from '@/pickers/calendar/calendar.constants';
@@ -12,7 +13,7 @@ export const useDayCalendar = ({
   value,
   defaultValue,
   onValueChange,
-  locale,
+  locale: localeProp,
   minDate,
   maxDate,
   isDateDisabled,
@@ -22,6 +23,7 @@ export const useDayCalendar = ({
   theme: themeProp,
 }: WeekStripProps) => {
   const theme = useTheme(themeProp);
+  const locale = useDrawnLocale(localeProp);
   const weekdayFormat = weekdayFormatProp ?? WEEKDAY_FORMAT.short;
   const firstDayOfWeek = firstDayOfWeekProp ?? getFirstDayOfWeek(locale);
   const today = useMemo(() => new Date(), []);
@@ -36,6 +38,7 @@ export const useDayCalendar = ({
   );
   return {
     theme,
+    locale,
     firstDayOfWeek,
     today,
     isDisabled,

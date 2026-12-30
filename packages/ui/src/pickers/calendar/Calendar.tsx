@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react';
 
 import { ARROW_FOCUS } from '@/core/a11y/keyboard.utils';
 import { FeelView } from '@/core/animation/feel';
+import { useDrawnLocale } from '@/core/hooks/useDrawnLocale';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
@@ -30,7 +31,7 @@ import { useMonthNavigation } from './hooks/useMonthNavigation';
 
 export const Calendar = (props: CalendarProps) => {
   const {
-    locale,
+    locale: localeProp,
     minDate,
     maxDate,
     isDateDisabled,
@@ -54,6 +55,7 @@ export const Calendar = (props: CalendarProps) => {
     testID,
   } = props;
   const theme = useTheme(themeProp);
+  const locale = useDrawnLocale(localeProp);
   const weekdayFormat = weekdayFormatProp ?? WEEKDAY_FORMAT.short;
   const firstDayOfWeek = props.firstDayOfWeek ?? getFirstDayOfWeek(locale);
   const today = useMemo(() => new Date(), []);

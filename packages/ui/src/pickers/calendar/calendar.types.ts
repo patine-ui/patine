@@ -86,7 +86,7 @@ export interface CalendarBaseProps extends ThemableProps {
   maxDate?: Date;
   /** Return true to disable a day */
   isDateDisabled?: (date: Date) => boolean;
-  /** 0 = Sunday ... 6 = Saturday. Default: from locale, else 0 */
+  /** 0 = Sunday ... 6 = Saturday. Default: the locale's, and without one the device's */
   firstDayOfWeek?: number;
   /** Keyed by `YYYY-MM-DD` */
   markedDates?: Record<string, MarkedDate>;

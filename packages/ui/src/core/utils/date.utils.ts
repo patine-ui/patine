@@ -154,14 +154,14 @@ const firstDayFromTables = (locale: string) => {
   return starts(region ? SUNDAY_REGIONS : SUNDAY_LANGUAGES) ? 0 : 1;
 };
 
-/** The locale's first day of the week, 0 (Sunday) to 6; Sunday without a locale. */
+/** The locale's first day of the week, 0 (Sunday) to 6. Without a locale, the device's, as in the names above. */
 export const getFirstDayOfWeek = (locale?: string): number => {
-  if (!locale) return 0;
+  const named = locale || safe(() => fmt(undefined, {}).resolvedOptions().locale, 'en-US');
   return safe(() => {
-    const loc: Intl.Locale & LocaleWeekInfo = new Intl.Locale(locale);
+    const loc: Intl.Locale & LocaleWeekInfo = new Intl.Locale(named);
     const info = loc.getWeekInfo?.() ?? loc.weekInfo;
     return info?.firstDay ? info.firstDay % 7 : null; // Intl uses 1 = Monday ... 7 = Sunday
-  }, firstDayFromTables(locale));
+  }, firstDayFromTables(named));
 };
 
 export const getDayPeriods = (locale?: string): [string, string] => {

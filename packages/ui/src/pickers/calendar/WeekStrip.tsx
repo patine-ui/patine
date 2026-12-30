@@ -19,7 +19,6 @@ const noop = () => {};
 /** One week of days to pick from, under its month, with arrows and a swipe to the next or previous week. */
 export const WeekStrip = (props: WeekStripProps) => {
   const {
-    locale,
     minDate,
     maxDate,
     markedDates,
@@ -36,7 +35,7 @@ export const WeekStrip = (props: WeekStripProps) => {
     styles: slots,
     testID,
   } = props;
-  const { theme, firstDayOfWeek, today, isDisabled, selection, select, weekdays } = useDayCalendar(props);
+  const { theme, locale, firstDayOfWeek, today, isDisabled, selection, select, weekdays } = useDayCalendar(props);
   const nav = useWeekNavigation({
     anchor: initialWeek ?? selection.single ?? today,
     firstDayOfWeek,

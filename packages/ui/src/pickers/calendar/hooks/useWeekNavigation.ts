@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { SpringShape } from '@/core/animation/animation.types';
 import { useSpringSlide } from '@/core/animation/hooks/useSpringSlide';
@@ -7,7 +7,7 @@ import { useDirection } from '@/core/theme/ThemeProvider';
 import { addDays, isSameDay, toDateKey } from '@/core/utils/date.utils';
 import { ARROW_DIRECTION, DAY_MS, DAYS_PER_WEEK } from '@/pickers/calendar/calendar.constants';
 import type { ArrowDirection } from '@/pickers/calendar/calendar.types';
-import { canGoToWeek, getWeekStart } from '@/pickers/calendar/calendar.utils';
+import { canGoToWeek, getWeekStart, realignWeek } from '@/pickers/calendar/calendar.utils';
 
 interface UseWeekNavigationParams {
   anchor: Date;
@@ -31,7 +31,10 @@ export const useWeekNavigation = ({
   spring,
 }: UseWeekNavigationParams) => {
   const rtl = useDirection() === 'rtl';
-  const [weekStart, setWeekStart] = useState(() => getWeekStart(anchor, firstDayOfWeek));
+  const [kept, setWeekStart] = useState(() => getWeekStart(anchor, firstDayOfWeek));
+  // The names over the days turn at once when the week starts on another day, so the days do too, round the day they were shown for.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new anchor doesn't move the strip.
+  const weekStart = useMemo(() => realignWeek(kept, firstDayOfWeek, followDate ?? anchor), [kept, firstDayOfWeek]);
   const slide = useSpringSlide(spring);
   const canGo = useCallback((delta: number) => canGoToWeek(weekStart, delta < 0 ? -1 : 1, minDate, maxDate), [maxDate, minDate, weekStart]);
 
