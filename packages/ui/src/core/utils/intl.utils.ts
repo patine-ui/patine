@@ -31,6 +31,30 @@ export const getCompare = (locale?: Locale) =>
     (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
   );
 
+/** A locale that asks for a calendar of its own, such as `fa-IR-u-ca-persian`. */
+const ASKS_CALENDAR = /-u-(?:.*-)?ca-/i;
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * The locale's date formatter, cached; English where the engine doesn't know the locale. Dates are Gregorian, as the grids and wheels
+ * are: Persian and Thai would otherwise count a field's days or years in a calendar of their own. A `calendar` option or a locale with
+ * `-u-ca-` still gets the one it asks for.
+ */
+export const dateFormat = (locale: Locale | undefined, options: Intl.DateTimeFormatOptions) => {
+  const key = `${locale ?? ''}|${JSON.stringify(options)}`;
+  let format = dateFormats.get(key);
+  if (!format) {
+    const asked = locale && ASKS_CALENDAR.test(locale) ? options : { calendar: 'gregory', ...options };
+    try {
+      format = new Intl.DateTimeFormat(locale, asked);
+    } catch {
+      format = new Intl.DateTimeFormat('en-US', asked);
+    }
+    dateFormats.set(key, format);
+  }
+  return format;
+};
+
 const formats = new Map<string, Intl.NumberFormat>();
 const numberFormat = (locale: Locale | undefined, options: Intl.NumberFormatOptions) => {
   const key = `${locale ?? ''}|${JSON.stringify(options)}`;

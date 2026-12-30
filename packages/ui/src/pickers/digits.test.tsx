@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { formatDate, getMonthNames } from '@/core/utils/date.utils';
 import { Calendar } from '@/pickers/calendar/Calendar';
 import { ExpandableCalendar } from '@/pickers/calendar/ExpandableCalendar';
 import { WeekStrip } from '@/pickers/calendar/WeekStrip';
@@ -97,4 +98,33 @@ it('finds a wheel’s row by either kind', () => {
   expect(isNumericWheel(items)).toBe(true);
   expect(['5', '٥', '1', '30'].map((typed) => matchLabel(items, typed, true))).toEqual([0, 0, 1, 2]);
   expect(canExtend(items, '3')).toBe(true);
+});
+
+describe('days and years are Gregorian, as the grid is', () => {
+  it.each([
+    ['fa-IR', 'اکتبر ۲۰۲۶', '۱۴ اکتبر ۲۰۲۶', '۲۰۲۶'],
+    ['th-TH', 'ตุลาคม 2026', '14 ต.ค. 2026', '2026'],
+    ['ar-SA', 'أكتوبر ٢٠٢٦', '١٤‏/١٠‏/٢٠٢٦', '٢٠٢٦'],
+  ])('in %s', async (locale, month, day, year) => {
+    await render(<DatePickerField label="Day" value={DAY} locale={locale} />);
+    expect(screen.getByText(day)).toBeTruthy();
+    await render(<Calendar value={DAY} locale={locale} />);
+    expect(screen.getByText(month)).toBeTruthy();
+    // The day marked is the day said.
+    const marked = screen.getByRole('button', { selected: true });
+    expect(marked.props['aria-label'] ?? marked.props.accessibilityLabel).toBe(
+      formatDate(DAY, locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+    );
+    expect(wordsOf(screen.toJSON()).filter((word) => /1405|2569|۱۴۰۵|٢٥٦٩/.test(word))).toEqual([]);
+    await fireEvent.press(screen.getAllByRole('button')[0] as never);
+    expect(screen.getByText(year)).toBeTruthy();
+    expect(screen.getByText(getMonthNames(locale, 'short')[9] ?? '')).toBeTruthy();
+  });
+
+  it('unless another calendar is asked for', () => {
+    expect(formatDate(DAY, 'fa-IR')).toBe('۱۴ اکتبر ۲۰۲۶');
+    expect(formatDate(DAY, 'fa-IR-u-ca-persian')).toBe('۲۲ مهر ۱۴۰۵');
+    expect(formatDate(DAY, 'th-TH-u-nu-thai-ca-buddhist', { year: 'numeric' })).toContain('๒๕๖๙');
+    expect(formatDate(DAY, 'fa-IR', { calendar: 'persian', year: 'numeric' })).toBe('۱۴۰۵');
+  });
 });

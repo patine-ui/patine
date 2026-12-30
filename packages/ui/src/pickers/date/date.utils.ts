@@ -3,6 +3,7 @@ import { PICKER_DISPLAY } from '@/core/core.constants';
 import type { PickerDisplay } from '@/core/core.types';
 import { clampDate, daysInMonth, formatDate, getMonthNames, isOutOfRange } from '@/core/utils/date.utils';
 import { toLocaleDigits } from '@/core/utils/digits.utils';
+import { dateFormat } from '@/core/utils/intl.utils';
 import { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
 import type { DateRange } from '@/pickers/calendar/calendar.types';
 import {
@@ -21,7 +22,7 @@ const isDatePart = (type: string): type is DatePart => Object.values<string>(DAT
 /** Day/month/year order as the locale writes dates, e.g. M/D/Y for en-US and D/M/Y for en-GB. */
 export const getLocaleDateOrder = (locale?: string): DatePart[] => {
   try {
-    const order = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+    const order = dateFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
       .formatToParts(ORDER_PROBE_DATE)
       .map((part) => part.type)
       .filter(isDatePart);

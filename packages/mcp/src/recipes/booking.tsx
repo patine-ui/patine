@@ -7,6 +7,7 @@ import {
   Button,
   type ButtonStatus,
   ChipGroup,
+  formatDate,
   Heading,
   IconButton,
   Scroll,
@@ -48,7 +49,7 @@ const tomorrow = () => {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
 };
-const inWords = (day: Date) => day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+const inWords = (day: Date) => formatDate(day, undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
 export interface Booking {
   party: number;
