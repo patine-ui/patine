@@ -2,6 +2,7 @@ import type React from 'react';
 import type { GestureResponderHandlers, StyleProp, ViewStyle } from 'react-native';
 
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
+import type { SpringShape } from '@/core/animation/animation.types';
 import type { DeepPartial, FocusGrid, HostRef, ValueOf } from '@/core/core.types';
 import type { ChoiceListProps } from '@/inputs/segmented/segmented.types';
 import type { ARROW_DIRECTION, CALENDAR_MODE, CALENDAR_VIEW, WEEKDAY_FORMAT } from './calendar.constants';
@@ -199,6 +200,8 @@ export interface CalendarExpansion {
   /** The month grid is drawn: open, or animating */
   showsMonth: boolean;
   grid: Date[][];
+  /** The row of the week it folds into */
+  row: number;
   /** For the view the handlers are on */
   root: React.RefObject<HostRef | null>;
   /** Dragging down or up opens or folds the month, which follows the finger */
@@ -207,6 +210,19 @@ export interface CalendarExpansion {
   clipStyle: ViewStyle;
   /** Shifts the month up so the week it opens from or folds into stays in place; none while folded */
   gridStyle?: ViewStyle;
+}
+
+export interface WeekFoldProps {
+  folded: boolean;
+  month: Date;
+  /** The day whose week is left */
+  day: Date | null;
+  today: Date;
+  firstDayOfWeek: number;
+  fixedWeeks: boolean;
+  rowHeight: number;
+  spring: SpringShape;
+  children: (row: number | null) => React.ReactNode;
 }
 
 export interface ExpandHandleProps {

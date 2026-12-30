@@ -19,6 +19,8 @@ interface UseCalendarExpansionParams {
   weekStart: Date;
   month: Date;
   firstDayOfWeek: number;
+  /** Six rows in every month. Default: true */
+  fixedWeeks?: boolean;
   selected: Date | null;
   today: Date;
   rowHeight: number;
@@ -38,6 +40,7 @@ export const useCalendarExpansion = ({
   weekStart,
   month,
   firstDayOfWeek,
+  fixedWeeks = true,
   selected,
   today,
   rowHeight,
@@ -48,7 +51,10 @@ export const useCalendarExpansion = ({
   const progress = useSharedValue(expanded ? 1 : 0);
   const [showsMonth, setShowsMonth] = useState(expanded);
   const dragFrom = useRef(0);
-  const grid = useMemo(() => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek), [firstDayOfWeek, month]);
+  const grid = useMemo(
+    () => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek, fixedWeeks),
+    [firstDayOfWeek, fixedWeeks, month]
+  );
   const row = getWeekRow(grid, weekStart);
   const travel = (grid.length - 1) * rowHeight;
 
@@ -107,6 +113,7 @@ export const useCalendarExpansion = ({
   return {
     showsMonth,
     grid,
+    row,
     root,
     panHandlers,
     clipStyle: styles.clip,

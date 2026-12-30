@@ -8,7 +8,7 @@ import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { buildMonthGrid, formatMonthYear, getFirstDayOfWeek, getMonthNames, getWeekdayNames } from '@/core/utils/date.utils';
 import { CALENDAR_MODE, CALENDAR_VIEW, DEFAULT_DAY_HEIGHT, WEEKDAY_FORMAT } from './calendar.constants';
 import { styles, themed } from './calendar.styles';
-import type { CalendarProps } from './calendar.types';
+import type { CalendarProps, DayState } from './calendar.types';
 import {
   getAnchorMonth,
   getHeaderLabel,
@@ -26,7 +26,9 @@ import { DayGrid } from './components/DayGrid';
 import { QuickGrid } from './components/QuickGrid';
 import { RangePresets } from './components/RangePresets';
 import { WeekdayRow } from './components/WeekdayRow';
+import { WeekFold } from './components/WeekFold';
 import { useCalendarSelection } from './hooks/useCalendarSelection';
+import { useCalendarView } from './hooks/useCalendarView';
 import { useMonthNavigation } from './hooks/useMonthNavigation';
 
 export const Calendar = (props: CalendarProps) => {
@@ -66,9 +68,11 @@ export const Calendar = (props: CalendarProps) => {
   );
   const { selection, select, selectRange } = useCalendarSelection(props, isDisabled);
   const range = props.mode === CALENDAR_MODE.range ? props : undefined;
+  const { follow, folded } = useCalendarView();
+  const followDate = selection.single ?? follow ?? selection.range.start;
   const nav = useMonthNavigation({
     anchor: getAnchorMonth(initialMonth, selection),
-    followDate: selection.single ?? selection.range.start,
+    followDate,
     minDate,
     maxDate,
     onMonthChange,
@@ -94,6 +98,25 @@ export const Calendar = (props: CalendarProps) => {
 
   const title = formatTitle ? formatTitle(month, locale) : formatMonthYear(month, locale);
   const quickGridHeight = getQuickGridHeight(dayHeight, fixedWeeks, showWeekdays);
+
+  const drawDays = (shown: DayState[][]) => (
+    <DayGrid
+      label={title}
+      multiple={selection.mode !== CALENDAR_MODE.single}
+      minDate={minDate}
+      maxDate={maxDate}
+      onShowDate={nav.goToDate}
+      weeks={shown}
+      showOutsideDays={showOutsideDays}
+      hasRangeEnd={hasRangeEnd(selection)}
+      dayHeight={dayHeight}
+      locale={locale}
+      renderDay={renderDay}
+      onDayPress={select}
+      theme={theme}
+      slots={slots}
+    />
+  );
 
   return (
     <ThemeScope theme={themeProp}>
@@ -146,22 +169,22 @@ export const Calendar = (props: CalendarProps) => {
             {/* Still while the days turn: the names are the same in every month. */}
             {showWeekdays ? <WeekdayRow weekdays={weekdays} theme={theme} slots={slots} /> : null}
             <FeelView style={nav.slideStyle}>
-              <DayGrid
-                label={title}
-                multiple={selection.mode !== CALENDAR_MODE.single}
-                minDate={minDate}
-                maxDate={maxDate}
-                onShowDate={nav.goToDate}
-                weeks={weeks}
-                showOutsideDays={showOutsideDays}
-                hasRangeEnd={hasRangeEnd(selection)}
-                dayHeight={dayHeight}
-                locale={locale}
-                renderDay={renderDay}
-                onDayPress={select}
-                theme={theme}
-                slots={slots}
-              />
+              {folded === undefined ? (
+                drawDays(weeks)
+              ) : (
+                <WeekFold
+                  folded={folded}
+                  month={month}
+                  day={followDate}
+                  today={today}
+                  firstDayOfWeek={firstDayOfWeek}
+                  fixedWeeks={fixedWeeks}
+                  rowHeight={dayHeight}
+                  spring={theme.motion.springs.heavy}
+                >
+                  {(row) => drawDays(row === null ? weeks : weeks.slice(row, row + 1))}
+                </WeekFold>
+              )}
             </FeelView>
           </View>
         )}
