@@ -43,3 +43,20 @@ export const SHORT_YEAR_AHEAD = 20;
 
 /** A date before it was most likely not finished, and calendars before it differ. */
 export const FIRST_TYPED_YEAR = 1000;
+
+/** Where a date is typed: in the field itself, in its stand-in over it while the calendar is open, or at the head of a sheet. */
+export const TYPED_PLACE = { field: 'field', over: 'over', sheet: 'sheet' } as const;
+
+/** What gets the focus as the calendar opens from a field that is typed in. */
+export const TYPED_ENTRY = {
+  /** The text, for a mouse */
+  caret: 'caret',
+  /** The chosen day, for the keyboard, the calendar's button and a finger, which would bring up a phone's keyboard over the calendar */
+  days: 'days',
+} as const;
+
+/** Text that keeps its room and is drawn by what is over or under it. */
+export const UNSEEN_TEXT = { color: 'transparent' } as const;
+
+/** The input under the date in words. Never 0: iOS sends such a view no touches, and screen readers leave it out. */
+export const LEAST_SEEN = 0.02;

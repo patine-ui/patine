@@ -26,7 +26,8 @@ const ALLOWED = [
 const MAX_UNPACKED_KB = 6600;
 // The JavaScript one subpath's import reads: a stray import of a big folder shows up here.
 // Raised for 1.2: every component reads the default labels, which hold the new ones' words, and a sheet gives the focus back on Android.
-const MAX_REACH_KB = { './text': 110, './button': 172, './select': 332, './date': 390 };
+// Raised for the typed date: reading and writing a date as text in any locale, its line, and the calendar's fold are 40 kB of the date's 434.
+const MAX_REACH_KB = { './text': 110, './button': 172, './select': 332, './date': 475 };
 const FORBIDDEN = /(\.test\.|__tests__|__mocks__|\.env|\.npmrc|\.pem$|\.key$)/;
 
 const [pack] = JSON.parse(

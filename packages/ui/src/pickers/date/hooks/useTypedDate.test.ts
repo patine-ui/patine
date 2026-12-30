@@ -100,17 +100,17 @@ describe('useTypedDate, one date', () => {
     const { onCommit, now, set, run, rerender } = await setUp({ value: JAN_8 });
     await set('02/30/2027');
     await run('leave');
-    expect(now()).toMatchObject({ texts: ['01/08/2027', ''], note: '02/30/2027 isn’t a date', problem: undefined });
+    expect(now()).toMatchObject({ texts: ['01/08/2027', ''], note: { text: '02/30/2027 isn’t a date', wrong: false }, problem: undefined });
     expect(onCommit).not.toHaveBeenCalled();
     await act(async () => rerender(JAN_22));
-    expect(now().note).toBeUndefined();
+    expect(now().note).toBeNull();
   });
 
   it('left unusable with no date to go back to, it is an error', async () => {
     const { now, type, run } = await setUp();
     await type('01/1');
     await run('leave');
-    expect(now()).toMatchObject({ texts: ['', ''], note: undefined, problem: '01/1 isn’t a date' });
+    expect(now()).toMatchObject({ texts: ['', ''], note: { text: '01/1 isn’t a date', wrong: true } });
   });
 
   it('emptied, clears only where it may', async () => {
@@ -118,7 +118,7 @@ describe('useTypedDate, one date', () => {
     await kept.set('');
     expect(kept.now().ready).toBe(false);
     await kept.run('leave');
-    expect(kept.now()).toMatchObject({ texts: ['01/08/2027', ''], note: undefined, problem: undefined });
+    expect(kept.now()).toMatchObject({ texts: ['01/08/2027', ''], note: null, problem: undefined });
     expect(kept.onCommit).not.toHaveBeenCalled();
     const cleared = await setUp({ value: JAN_8, clearable: true });
     await cleared.set('');
@@ -172,7 +172,7 @@ describe('useTypedDate, a range', () => {
     await set('01/12/2027', 1);
     expect(now()).toMatchObject({ problem: 'The end is before the start', draft: value });
     await run('leave');
-    expect(now()).toMatchObject({ texts: ['01/14/2027', '01/22/2027'], note: 'The end is before the start' });
+    expect(now()).toMatchObject({ texts: ['01/14/2027', '01/22/2027'], note: { text: 'The end is before the start' } });
     expect(onCommit).not.toHaveBeenCalled();
   });
 });

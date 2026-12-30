@@ -282,6 +282,25 @@ describe("Words that stay out of a server's HTML", () => {
   });
 });
 
+describe('A date that can be typed', () => {
+  it("is a named combobox in a server's HTML, with its text out of what a form sends", () => {
+    const html = renderToString(<DatePickerField label="Due" name="due" locale="en-US" defaultValue={DAY} />);
+    const box = inputs(html).find((tag) => attr(tag, 'role') === 'combobox') ?? '';
+    expect(attr(box, 'aria-label')).toBe('Due');
+    expect(attr(box, 'value')).toBe('Jan 5, 2026');
+    expect(attr(box, 'name')).toBeUndefined();
+    expect(html).toContain(`<label for="${attr(box, 'id')}"`);
+    expect(html).toMatch(/<button[^>]* aria-label="Open calendar, Due"/);
+    expect(html.match(/aria-label="Due"/g)).toHaveLength(1);
+  });
+
+  it('is one button, and no input, with typeable off', () => {
+    const html = renderToString(<DatePickerField label="Due" locale="en-US" typeable={false} />);
+    expect(inputs(html)).toEqual([]);
+    expect(html).not.toContain('combobox');
+  });
+});
+
 describe('Button type', () => {
   it('leaves a plain one a button', () => {
     expect(renderToString(<Button>Save</Button>)).toMatch(/<button[^>]* type="button"/);

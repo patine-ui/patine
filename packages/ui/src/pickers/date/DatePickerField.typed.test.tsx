@@ -1,0 +1,126 @@
+import { Keyboard } from 'react-native';
+
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { DatePickerField } from './DatePickerField';
+
+const JANUARY_8 = new Date(2027, 0, 8);
+const input = (name: string) => {
+  const [node] = screen.getAllByLabelText(name).filter(({ props }) => props.onChangeText !== undefined);
+  if (!node) throw new Error(`No input is called ${name}`);
+  return node;
+};
+const openSheet = () => fireEvent.press(screen.getByRole('button', { name: 'Due' }));
+const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+
+/** Types as a keyboard does: a key at a time, over what the field then shows. */
+const type = async (name: string, keys: string, from = '') => {
+  let text = from;
+  for (const key of keys) {
+    await fireEvent.changeText(input(name), text + key);
+    text = input(name).props.value;
+  }
+};
+
+describe('A date typed in the sheet', () => {
+  it('rests in words, and takes no focus of its own', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
+    await openSheet();
+    expect(input('Due').props.value).toBe('Jan 8, 2027');
+    expect(input('Due').props.autoFocus).toBeFalsy();
+  });
+
+  it('puts the separators in, moves the calendar, and confirms once with Done', async () => {
+    const onValueChange = jest.fn();
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} onValueChange={onValueChange} />);
+    await openSheet();
+    await fireEvent(input('Due'), 'focus', { nativeEvent: {} });
+    expect(input('Due').props.value).toBe('01/08/2027');
+    await type('Due', '02152027');
+    expect(input('Due').props.value).toBe('02/15/2027');
+    expect(screen.getByText('February 2027')).toBeTruthy();
+    expect(onValueChange).not.toHaveBeenCalled();
+    await press('Done');
+    expect(onValueChange.mock.calls).toEqual([[new Date(2027, 1, 15)]]);
+  });
+
+  it('dims Done and says why while the text is no date to pick', async () => {
+    const onValueChange = jest.fn();
+    await render(
+      <DatePickerField label="Due" locale="en-US" maxDate={new Date(2027, 2, 31)} defaultValue={JANUARY_8} onValueChange={onValueChange} />
+    );
+    await openSheet();
+    await type('Due', '0414');
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await type('Due', '2027', '04/14/');
+    expect(screen.getByText('Choose Mar 31, 2027 or earlier')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await press('Cancel');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('lets a day that is pressed win over half a date', async () => {
+    const onValueChange = jest.fn();
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} onValueChange={onValueChange} />);
+    await openSheet();
+    await type('Due', '031');
+    await fireEvent.press(screen.getByLabelText(/January 20, 2027/));
+    expect(input('Due').props.value).toBe('Jan 20, 2027');
+    await press('Done');
+    expect(onValueChange.mock.calls).toEqual([[new Date(2027, 0, 20)]]);
+  });
+
+  it('types a range in two inputs, each with its name', async () => {
+    const onValueChange = jest.fn();
+    await render(<DatePickerField mode="range" label="Due" locale="en-US" onValueChange={onValueChange} />);
+    await openSheet();
+    await type('Due, Start', '01142027');
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await type('Due, End', '01222027');
+    await press('Done');
+    expect(onValueChange.mock.calls).toEqual([[{ start: new Date(2027, 0, 14), end: new Date(2027, 0, 22) }]]);
+  });
+
+  it('forgets what was typed when it is cancelled', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
+    await openSheet();
+    await type('Due', '02152027');
+    await press('Cancel');
+    await openSheet();
+    expect(input('Due').props.value).toBe('Jan 8, 2027');
+  });
+
+  it('folds the calendar to the week of the date while the keyboard is up', async () => {
+    const on: [string, (e: object) => void][] = [];
+    const say = (event: string) =>
+      act(async () => {
+        for (const [name, listener] of on) if (name === event) listener({ duration: 0, endCoordinates: { height: 300, screenY: 500 } });
+      });
+    const listen = jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, listener: (e: object) => void) => {
+      on.push([name, listener]);
+      return { remove: jest.fn() };
+    }) as unknown as typeof Keyboard.addListener);
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
+    await openSheet();
+    expect(screen.getByLabelText(/January 20, 2027/)).toBeTruthy();
+    await say('keyboardWillShow');
+    await act(async () => new Promise<void>((resolve) => setTimeout(resolve, 1500)));
+    expect(screen.getByLabelText(/January 8, 2027/)).toBeTruthy();
+    expect(screen.queryByLabelText(/January 20, 2027/)).toBeNull();
+    await say('keyboardWillHide');
+    expect(screen.getByLabelText(/January 20, 2027/)).toBeTruthy();
+    listen.mockRestore();
+  });
+
+  it.each([
+    ['typeable is off', { typeable: false }],
+    ['it is a wheel', { display: 'wheel' as const }],
+    ['it holds several dates', { mode: 'multiple' as const }],
+    ['the locale asks for another calendar', { locale: 'fa-IR-u-ca-persian' }],
+    ['it opens in place', { presentation: 'inline' as const }],
+  ])('has no line when %s', async (_, props) => {
+    await render(<DatePickerField label="Due" locale="en-US" {...(props as object)} />);
+    await openSheet();
+    expect(screen.queryAllByLabelText('Due').filter((node) => node.props.onChangeText)).toEqual([]);
+  });
+});

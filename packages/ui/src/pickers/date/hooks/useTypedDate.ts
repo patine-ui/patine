@@ -4,7 +4,7 @@ import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { TYPED_STATE } from '@/pickers/date/date.constants';
 import type { DateDraft, TypedDateOptions, TypedReading } from '@/pickers/date/date.types';
-import { getEnds, isSameTyped, readDate, readTyped, splitRange, typeDate, writeDate } from '@/pickers/date/typed.utils';
+import { afterPress, getEnds, isSameTyped, readDate, readTyped, splitRange, typeDate, writeDate } from '@/pickers/date/typed.utils';
 
 interface Typing {
   /** What each input holds; one that isn't written in yet shows the date itself */
@@ -16,7 +16,7 @@ interface Typing {
   problem?: string;
 }
 
-interface Note {
+export interface Note {
   text: string;
   /** An error only where there was no date to go back to */
   wrong: boolean;
@@ -45,7 +45,12 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
   ];
   const texts = getTexts(typing.texts);
   const touched = typing.texts.some((text) => text !== undefined);
-  const reading: TypedReading = touched ? readTyped(texts, rules, words) : { state: TYPED_STATE.value, value: draft ?? undefined };
+  const picked = shown[0] && (!range || shown[1]);
+  const untouched: TypedReading = {
+    state: picked || !shown[0] ? TYPED_STATE.value : TYPED_STATE.partial,
+    value: picked ? draft : undefined,
+  };
+  const reading: TypedReading = touched ? readTyped(texts, rules, words) : untouched;
 
   /** Why the texts aren't a date to confirm. Nothing for a range that only lacks its end */
   const getWhyNot = () => {
@@ -54,8 +59,9 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
   };
 
   /** Forgets what was typed and picked: the date there was is back. */
+  const forget = () => setTyping(UNTOUCHED);
   const cancel = () => {
-    setTyping(UNTOUCHED);
+    forget();
     setNote(null);
   };
 
@@ -114,7 +120,7 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     if (reading.state === TYPED_STATE.empty && clearable) return confirm(null);
     cancel();
     const text = touched && getWhyNot();
-    if (text) setNote({ text, wrong: !getEnds(value)[0], value });
+    if (text) afterPress(() => setNote({ text, wrong: !getEnds(value)[0], value }));
   };
 
   /** A day pressed in the calendar. */
@@ -132,13 +138,17 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     draft,
     follow: typing.follow,
     /** There is something to confirm, so Done isn't dimmed */
-    ready: reading.state === TYPED_STATE.value || (reading.state === TYPED_STATE.empty && clearable),
-    problem: typing.problem ?? (said?.wrong ? said.text : undefined),
-    note: said && !said.wrong ? said.text : undefined,
+    ready: reading.value ? reading.state === TYPED_STATE.value : reading.state === TYPED_STATE.empty && clearable,
+    /** What is wrong with the text, while it is typed */
+    problem: typing.problem,
+    /** What was wrong with it, once it was left */
+    note: said,
     change,
     commit,
     leave,
     cancel,
+    /** As `cancel`, and what is said of a text that was left stays */
+    forget,
     pick,
   };
 };

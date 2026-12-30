@@ -1,9 +1,11 @@
+import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { Locale, SlotStyles, ThemableProps } from '@/core';
+import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
 import type { PICKER_DISPLAY } from '@/core/core.constants';
 import type { PickerDisplay, ValueOf } from '@/core/core.types';
-import type { SheetChromeProps, WithPickerField } from '@/overlays/sheet';
+import type { InputProps } from '@/core/primitives/primitives.types';
+import type { ChevronInfo, FieldError, PickerFieldSlot, SheetChromeProps, WithPickerField } from '@/overlays/sheet';
 import type { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
 import type {
   CalendarBaseProps,
@@ -17,7 +19,8 @@ import type {
   RangeRules,
 } from '@/pickers/calendar/calendar.types';
 import type { MultiWheelSlot, WheelColumn, WheelVariant } from '@/pickers/wheel/wheel.types';
-import type { DATE_PART, MONTH_FORMAT, TYPED_STATE } from './date.constants';
+import type { DATE_PART, MONTH_FORMAT, TYPED_ENTRY, TYPED_PLACE, TYPED_STATE } from './date.constants';
+import type { TypedDateState } from './hooks/useTypedDate';
 
 export type DatePart = ValueOf<typeof DATE_PART>;
 
@@ -94,6 +97,13 @@ export type DatePickerSheetProps = SheetChromeProps &
     wheelProps?: Partial<DateWheelPickerProps>;
     /** Single mode: confirm as soon as a day is tapped. Default: false */
     confirmOnSelect?: boolean;
+    /**
+     * Type or paste the date as well as pick it: in the field itself on the web, and at the head of the sheet on phones. For a single date
+     * or a range on the calendar, in the locale's own order and digits. Default: true
+     */
+    typeable?: boolean;
+    /** What the browser or the phone may fill in, such as 'birthdate-full' for a birthday, which a browser gets as `bday`. Default: 'off' */
+    autoComplete?: InputProps['autoComplete'];
   };
 
 export type DatePickerFieldProps = WithPickerField<DatePickerSheetProps, CalendarSlot>;
@@ -134,4 +144,62 @@ export interface TypedDateOptions extends TypedRules {
   clearable?: boolean;
   /** A new date or range, or null once cleared; only when it isn't the one there was */
   onCommit: (next: DateDraft) => void;
+}
+
+export type TypedEntry = ValueOf<typeof TYPED_ENTRY>;
+
+interface TypedNameProps {
+  /** The field's name; a range's inputs add Start and End to it */
+  label: string;
+  locale?: Locale;
+  required?: boolean;
+  disabled?: boolean;
+  /** The message's `id`, under the field or at the head of the panel */
+  describedBy?: string;
+  autoComplete?: InputProps['autoComplete'];
+  theme: Theme;
+}
+
+export interface TypedInputProps extends TypedNameProps, Omit<InputProps, keyof TypedNameProps | 'value'> {
+  text: string;
+  /** At rest: the date in words, which the field itself draws over it */
+  words?: string;
+  /** As wide as a whole date, for a range's two */
+  hugs?: boolean;
+  invalid: boolean;
+  /** On the web, what the field opens: it makes the input a combobox */
+  popup?: object;
+}
+
+export interface TypedDateFieldProps extends TypedNameProps {
+  typed: TypedDateState;
+  range: boolean;
+  place: ValueOf<typeof TYPED_PLACE>;
+  /** The name a form around it gets the date by: with one, Enter sends the form */
+  formName?: string;
+  /** The first input's `id` */
+  inputId?: string;
+  /** The date in words, for a field that isn't being typed in */
+  displayValue?: string;
+  placeholder?: string;
+  error?: FieldError;
+  open?: boolean;
+  enter?: TypedEntry;
+  onOpen?: (enter: TypedEntry) => void;
+  /** Enter was pressed: confirms the date, or returns false */
+  onEnter: () => boolean;
+  clearable?: boolean;
+  onClear?: () => void;
+  renderChevron?: (info: ChevronInfo) => React.ReactNode;
+  slots?: SlotStyles<PickerFieldSlot>;
+  testID?: string;
+}
+
+export interface TypedHeadProps extends TypedNameProps {
+  typed: TypedDateState;
+  range: boolean;
+  /** It has the line too, where the field isn't typed in itself */
+  alone: boolean;
+  messageId: string;
+  onEnter: () => boolean;
 }

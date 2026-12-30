@@ -1,8 +1,16 @@
+import type { PlatformOSType } from 'react-native';
+
 import type { Locale } from '@/core';
+import { IS_WEB, PICKER_DISPLAY, PLATFORM } from '@/core/core.constants';
+import type { WebElement } from '@/core/core.types';
 import type { Labels } from '@/core/theme/labels.types';
 import { formatDate, getMonthNames, isOutOfRange, isSameDay } from '@/core/utils/date.utils';
 import { toLatinDigits, toLocaleDigits } from '@/core/utils/digits.utils';
-import { dateFormat } from '@/core/utils/intl.utils';
+import { asksCalendar, dateFormat } from '@/core/utils/intl.utils';
+import { FIELD_PRESENTATION } from '@/overlays/sheet/sheet.constants';
+import type { FieldPresentation } from '@/overlays/sheet/sheet.types';
+import { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
+import type { RangeRules } from '@/pickers/calendar/calendar.types';
 import { isDayDisabled, nextRange } from '@/pickers/calendar/calendar.utils';
 import {
   DATE_PART,
@@ -14,7 +22,7 @@ import {
   SHORT_YEAR_AHEAD,
   TYPED_STATE,
 } from './date.constants';
-import type { DateDraft, DatePart, DatePattern, TypedDay, TypedReading, TypedRules } from './date.types';
+import type { DateDraft, DatePart, DatePattern, DatePickerSheetProps, TypedDay, TypedReading, TypedRules } from './date.types';
 
 const FALLBACK_PATTERN: DatePattern = { order: FALLBACK_DATE_ORDER, separators: ['/', '/'] };
 
@@ -83,6 +91,18 @@ export const getPatternRest = (text: string, letters: Record<DatePart, string>, 
   const between = separators.join('');
   const fits = typed.every((char, i) => (/\d/.test(char) ? !between.includes(places[i] ?? between) : char === places[i]));
   return fits && !LETTERS.test(typed.join('')) ? places.slice(typed.length).join('') : '';
+};
+
+/** Holds letters apart that would join into one stroke, as three Arabic ones do. */
+const APART = '\u200c';
+
+/**
+ * The pattern's rest as it is drawn: in the order the digits have, whichever script its letters are of. Arabic letters after a date that
+ * reads left to right are held to that, and Latin ones after Arabic digits start a run of their own.
+ */
+export const drawPatternRest = (rest: string, pattern: DatePattern) => {
+  const apart = /[\u0600-\u06ff]/.test(rest) ? rest.replace(/(\S)(?=\1)/g, `$1${APART}`) : rest;
+  return isPatternRtl(pattern) ? apart.replace(/[A-Z]+/gi, '\u200f$&\u200f') : `\u202d${apart}\u202c`;
 };
 
 /**
@@ -287,3 +307,71 @@ export const isSameTyped = (a: DateDraft | undefined, b: DateDraft | undefined) 
   const [first, second] = [getEnds(a), getEnds(b)];
   return first.every((day, i) => (day ? isSameDay(day, second[i]) : !second[i]));
 };
+
+/** Whether a picker's value can be typed: one date or a range, on a calendar, in a locale whose years are the calendar's own. */
+export const canTypeDate = ({
+  typeable = true,
+  mode,
+  display,
+  locale,
+}: Pick<DatePickerSheetProps, 'typeable' | 'mode' | 'display' | 'locale'>) =>
+  typeable &&
+  display !== PICKER_DISPLAY.wheel &&
+  (mode === undefined || mode === CALENDAR_MODE.single || mode === CALENDAR_MODE.range) &&
+  !(locale && asksCalendar(locale));
+
+/** A dropdown is typed in on the web alone: on a phone the keyboard would cover it. A picker expanded in place has no head for a line. */
+export const canTypeIn = (presentation: FieldPresentation | undefined, platform: PlatformOSType) =>
+  presentation !== FIELD_PRESENTATION.inline && (presentation !== FIELD_PRESENTATION.dropdown || platform === PLATFORM.web);
+
+/** The picker's own limits, as the text is held to them. */
+export const getTypedRules = (props: DatePickerSheetProps, locale: Locale | undefined): TypedRules => {
+  const { minDate, maxDate, isDateDisabled, markedDates } = props;
+  const { minRangeDays, maxRangeDays, allowSingleDayRange } = props as RangeRules;
+  return {
+    locale,
+    range: props.mode === CALENDAR_MODE.range,
+    minDate,
+    maxDate,
+    isDateDisabled,
+    markedDates,
+    minRangeDays,
+    maxRangeDays,
+    allowSingleDayRange,
+  };
+};
+
+const DAY_STOP = '[role="grid"] [tabindex="0"]';
+
+/** On the web, moves focus from a text field over a calendar into its days: the chosen one, else today. */
+export const focusDays = (field: unknown) => {
+  if (!IS_WEB || !field) return;
+  for (let box = (field as WebElement).parentElement; box; box = box.parentElement) {
+    const [day] = Array.from(box.querySelectorAll(DAY_STOP));
+    if (day) return day.focus({ preventScroll: true });
+  }
+};
+
+interface PressPage {
+  querySelector: (selector: string) => unknown;
+  addEventListener: (type: string, listener: () => void, options: { once: boolean }) => void;
+}
+
+/**
+ * Runs `show` now, or once the press that is on the page lets go. A message that comes in as a press takes the focus moves what is under
+ * it, and the button pressed would be somewhere else by the time the finger is up.
+ */
+export const afterPress = (show: () => void) => {
+  const page = IS_WEB ? (globalThis as { document?: PressPage }).document : undefined;
+  if (!page?.querySelector(':active')) return show();
+  let shown = false;
+  const release = () => {
+    if (!shown) setTimeout(show);
+    shown = true;
+  };
+  for (const end of ['pointerup', 'pointercancel']) page.addEventListener(end, release, { once: true });
+};
+
+/** React Native's name for a birthday isn't one a browser knows, and its types leave out the browser's. */
+export const getAutoComplete = (name: DatePickerSheetProps['autoComplete'] = 'off') =>
+  IS_WEB && name === 'birthdate-full' ? ('bday' as 'birthdate-full') : name;
