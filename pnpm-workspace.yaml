@@ -19,8 +19,8 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   es-toolkit@<1.53.1: ^1.53.1
   glob@>=9.0.0 <14.0.6: ^14.0.6
-  minimatch@>=9.0.0 <11.0.8: ^11.0.8
-  node-forge@<1.4.4: ^1.4.4
+  minimatch@>=9.0.0 <11.0.25: ^11.0.25
+  node-forge@<1.4.6: ^1.4.6
   semver@>=6.0.0 <6.3.2: ^6.3.2
   semver@>=7.0.0 <7.8.6: ^7.8.6
   terser@>=5.0.0 <5.51.3: ^5.51.3
@@ -28,11 +28,16 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0
   serialize-javascript@<7.1.3: ^7.1.3
   tinypool@<2.1.2: ^2.1.2
+  ua-parser-js@>=1.0.0 <1.0.42: ^1.0.42
   uuid@<11.1.1: ^11.1.1
   yaml@>=2.0.0 <2.8.3: ^2.8.3
 
 auditConfig:
   ignoreGhsas:
+    # node-forge, through the example app's Expo CLI, which only signs its own local certificates with it: the fix,
+    # 1.5.0, passes minimumReleaseAge on 30 December 2026. Take it then, and drop these two.
+    - GHSA-9qhm-wq3j-j774
+    - GHSA-6jp5-wpxx-g65c
     # deepmerge, through jest-config: no patched release exists, and Jest only merges its own config.
     - GHSA-gcqx-w48m-w2h4
     # zod 3, through the example app's Expo CLI: the fix is zod 4, a major Expo hasn't moved to, and the CLI
