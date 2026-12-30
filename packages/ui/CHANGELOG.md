@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/patine-ui/patine/compare/v1.2.2...v1.3.0) (2026-12-30)
+
+
+### ✨ Features
+
+* **forms:** fields and pickers work in an HTML form, and the web gets more real HTML ([#66](https://github.com/patine-ui/patine/issues/66)) ([40cd3c4](https://github.com/patine-ui/patine/commit/40cd3c40840175b09a037bd1f1876018d01dabd9))
+
 ## [1.2.2](https://github.com/patine-ui/patine/compare/v1.2.1...v1.2.2) (2026-12-30)
 
 
