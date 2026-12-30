@@ -2,7 +2,7 @@ import type React from 'react';
 import type { HostInstance, StyleProp, TextStyle, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { DistributiveOmit, NoInferValue, SearchInputProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type { DistributiveOmit, FormNameProps, NoInferValue, SearchInputProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
 import type { ChevronInfo, FieldError, FieldStatusProps, PickerFieldSlot, SheetChromeProps } from '@/overlays/sheet';
 import type { FieldTriggerProps } from '@/overlays/sheet/sheet.types';
 import type { SELECT_PRESENTATION, SELECT_ROW_TYPE } from './select.constants';
@@ -169,6 +169,7 @@ export type BuiltInSelectProps<T> = DistributiveOmit<SelectProps<T>, ServerSearc
 export type SelectProps<T> = Omit<SelectListBaseProps<T>, 'style' | 'styles' | 'query' | 'aria-label'> &
   SelectValueProps<T, null> &
   FieldStatusProps &
+  FormNameProps &
   TriggeredOpenProps & {
     /** The field's button, e.g. to `focus()` it from a form. With `renderTrigger`, put a ref on your own */
     ref?: React.Ref<HostInstance>;

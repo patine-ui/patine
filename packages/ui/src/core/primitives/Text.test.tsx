@@ -175,4 +175,15 @@ describe('Text', () => {
     expect(styleOf('Revolut').textAlign).toBe('right');
     expect(styleOf('Centred').textAlign).toBe('center');
   });
+
+  it("drops the web's paragraph on a phone, which has no such role, and keeps the ones it has", async () => {
+    await render(
+      <>
+        <Text role="paragraph">Words</Text>
+        <Text role="note">Noted</Text>
+      </>
+    );
+    expect(screen.getByText('Words').props).not.toHaveProperty('role');
+    expect(screen.getByText('Noted').props.role).toBe('note');
+  });
 });

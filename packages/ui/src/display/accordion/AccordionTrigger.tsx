@@ -34,7 +34,8 @@ export const AccordionTrigger = ({
         theme={theme}
         role="button"
         id={item.triggerId}
-        aria-controls={item.contentId}
+        // Shut, its content isn't on the page to point at.
+        aria-controls={item.open || accordion.forceMount ? item.contentId : undefined}
         aria-expanded={item.open}
         disabled={item.disabled}
         onPress={() => accordion.toggle(item.value)}

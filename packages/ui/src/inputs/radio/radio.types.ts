@@ -1,14 +1,14 @@
 import type React from 'react';
 import type { PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { RovingGroup, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
+import type { FormNameProps, RovingGroup, SlotStyles, ThemableProps, ValueOf } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { FieldStatusProps } from '@/overlays/sheet/sheet.types';
 import type { RADIO_VARIANT } from './radio.constants';
 
 export type RadioVariant = ValueOf<typeof RADIO_VARIANT>;
 
-export interface RadioGroupProps extends ViewProps, ThemableProps, FieldStatusProps {
+export interface RadioGroupProps extends ViewProps, ThemableProps, FieldStatusProps, FormNameProps {
   /** The question, above the options. Names the group for screen readers too */
   label?: string;
   /** 'card': each option in a bordered box, the chosen one tinted. Default: 'default' */
@@ -57,6 +57,8 @@ export interface RadioLook {
 export interface RadioGroupContextValue {
   value: string | undefined;
   select: (value: string) => void;
+  /** With its form: back to `defaultValue` */
+  reset: (() => void) | undefined;
   theme: Theme;
   disabled: boolean;
   invalid: boolean;

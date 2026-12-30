@@ -1,3 +1,4 @@
+import { formText } from '@/core/utils/form.utils';
 import { PickerField } from '@/overlays/sheet';
 import { useFieldValue } from '@/overlays/sheet/hooks/useFieldValue';
 import { splitFieldProps } from '@/overlays/sheet/sheet.utils';
@@ -9,7 +10,7 @@ export const EmojiPickerField = (props: EmojiPickerFieldProps) => {
   const { field, sheet } = splitFieldProps(props);
   const v = useFieldValue<string>(props);
   return (
-    <PickerField {...field} onClear={v.clear} displayValue={field.displayValue ?? v.value ?? ''}>
+    <PickerField {...field} onClear={v.clear} {...v.form(formText)} displayValue={field.displayValue ?? v.value ?? ''}>
       {(state) => (
         <EmojiPickerSheet
           title={field.label}

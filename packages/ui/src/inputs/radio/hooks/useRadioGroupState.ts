@@ -12,7 +12,7 @@ interface Params extends Pick<RadioGroupContextValue, 'theme' | 'disabled' | 'in
 /** The selected value, and arrow-key movement between them. */
 export const useRadioGroupState = ({ value: valueProp, defaultValue, onValueChange, ...look }: Params): RadioGroupContextValue => {
   const { giveFeedback } = useFeedback();
-  const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue, (next) => {
+  const [value, setValue, , reset] = useControllableState<string | undefined>(valueProp, defaultValue, (next) => {
     if (next !== undefined) onValueChange?.(next);
   });
   const select = (next: string) => {
@@ -22,6 +22,7 @@ export const useRadioGroupState = ({ value: valueProp, defaultValue, onValueChan
   return {
     value,
     select,
+    reset,
     ...look,
     roving: useRovingGroup(value, select),
   };

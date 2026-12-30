@@ -24,6 +24,7 @@ action?: React.ReactNode
 
 **CardDescription**
 ```ts
+role?: Role | 'paragraph'
 variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
@@ -48,6 +49,7 @@ wrap?: 'balance' | 'pretty'
 ```ts
 level?: 1 | 2 | 3 | 4
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+role?: Role | 'paragraph'
 underline?: boolean
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
 font?: 'heading' | 'body' | 'display' | 'mono' | 'numeric'

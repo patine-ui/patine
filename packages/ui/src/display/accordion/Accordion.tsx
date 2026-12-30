@@ -22,6 +22,7 @@ export const Accordion = (props: AccordionProps) => {
     onValueChange: _onValueChange,
     collapsible: _collapsible,
     disabled: _disabled,
+    forceMount: _forceMount,
     theme: themeProp,
     items,
     children,

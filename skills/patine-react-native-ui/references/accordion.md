@@ -10,6 +10,7 @@ defaultValue?: string | string[]
 onValueChange?: (value: string) => void | (value: string[]) => void
 collapsible?: boolean
 disabled?: boolean
+forceMount?: boolean
 items?: AccordionListItem[]
 ```
 

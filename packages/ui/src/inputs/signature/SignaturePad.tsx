@@ -4,6 +4,7 @@ import { Button } from '@/actions/button/Button';
 import { DragArea, DragRoot } from '@/core/animation/drag';
 import { CloseMark } from '@/core/components/CloseMark';
 import { commonStyles, cs } from '@/core/core.styles';
+import { FormValue } from '@/core/primitives/FormValue';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -13,7 +14,7 @@ import { useSignaturePad } from './hooks/useSignaturePad';
 import { CLEAR_ACTION, SIGNATURE_DEFAULTS, UNDO_ACTION } from './signature.constants';
 import { styles, themed } from './signature.styles';
 import type { SignaturePadProps } from './signature.types';
-import { getPadHeight } from './signature.utils';
+import { getPadHeight, signatureForForm } from './signature.utils';
 
 /**
  * A pad to sign with a finger, a pen or the mouse: a smooth line that's thicker where the pen is slow, drawn with plain views. `value` is the strokes as points: turn them
@@ -35,6 +36,8 @@ export const SignaturePad = ({
   theme: themeProp,
   style,
   testID,
+  name,
+  required,
 }: SignaturePadProps) => {
   const theme = useTheme(themeProp);
   const words = useLabels();
@@ -107,6 +110,13 @@ export const SignaturePad = ({
           </View>
         ) : null}
       </View>
+      <FormValue
+        name={name}
+        value={() => signatureForForm(pad.strokes, { height, color: strokeColor, strokeWidth })}
+        required={required}
+        disabled={disabled}
+        onReset={pad.reset}
+      />
     </ThemeScope>
   );
 };

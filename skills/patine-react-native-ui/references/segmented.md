@@ -6,9 +6,11 @@
 ```ts
 items: ReadonlyArray<ChoiceItem<T>>
 'aria-label'?: string
+name?: string
 iconPosition?: 'bottom' | 'left' | 'right' | 'top'
 showArrows?: boolean
 renderItem?: (info: ChoiceRenderItemInfo<T>) => React.ReactNode
+required?: boolean
 isEqual?: (a: T, b: T) => boolean
 arrowPosition?: 'overlay' | 'outside'
 renderArrow?: (side: ChoiceArrowSide, disabled: boolean) => React.ReactNode
@@ -23,11 +25,13 @@ type?: 'single' | 'multiple'
 items: ReadonlyArray<ChoiceItem<T>>
 'aria-label'?: string
 value?: T | null
+name?: string
 defaultValue?: T | null
 onValueChange?: (value: NoInferValue<T>, item: ChoiceItem<T>) => void
 iconPosition?: 'bottom' | 'left' | 'right' | 'top'
 showArrows?: boolean
 renderItem?: (info: ChoiceRenderItemInfo<T>) => React.ReactNode
+required?: boolean
 isEqual?: (a: T, b: T) => boolean
 arrowPosition?: 'overlay' | 'outside'
 renderArrow?: (side: ChoiceArrowSide, disabled: boolean) => React.ReactNode

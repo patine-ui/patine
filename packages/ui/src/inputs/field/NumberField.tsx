@@ -1,7 +1,9 @@
 import type { TextInputKeyPressEvent } from 'react-native';
 
 import { A11Y_ACTION, ADJUSTABLE_ACTIONS } from '@/core/a11y/a11y.constants';
+import { FormValue } from '@/core/primitives/FormValue';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { formText, submitOnEnter } from '@/core/utils/form.utils';
 import { stepDecimals } from '@/core/utils/track.utils';
 import { TextField } from '@/inputs/textfield/TextField';
 import { StepButton } from './components/StepButton';
@@ -35,6 +37,7 @@ export const NumberField = ({
   onBlur,
   onSubmitEditing,
   onKeyPress,
+  name,
   theme: themeProp,
   ...rest
 }: NumberFieldProps) => {
@@ -88,7 +91,7 @@ export const NumberField = ({
         }}
         onSubmitEditing={(e) => {
           field.commit();
-          onSubmitEditing?.(e);
+          submitOnEnter(e, onSubmitEditing, name, rest.returnKeyType);
         }}
         onKeyPress={(e: TextInputKeyPressEvent) => {
           const move = blocked ? undefined : getFieldKeys(field, range)[e.nativeEvent.key];
@@ -101,6 +104,14 @@ export const NumberField = ({
         }}
         {...buttons}
         {...rest}
+      />
+      {/* The number itself: the text may be formatted, or half typed. */}
+      <FormValue
+        name={name}
+        value={() => formText(field.value)}
+        required={rest.required && !readOnly}
+        disabled={disabled}
+        onReset={field.reset}
       />
     </ThemeScope>
   );

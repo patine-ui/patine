@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
 import { IS_WEB } from '@/core/core.constants';
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldLabel } from '@/overlays/sheet/components/FieldLabel';
@@ -28,6 +29,7 @@ export const RadioGroup = ({
   error,
   helperText,
   required = false,
+  name,
   theme: themeProp,
   style,
   options,
@@ -71,6 +73,14 @@ export const RadioGroup = ({
           {label ? <FieldLabel label={label} invalid={!!error} required={required} theme={theme} /> : null}
           {/* Always here, so a message that comes and goes leaves the options mounted. */}
           <View style={[layout, bare && styles.contents]}>{items}</View>
+          {/* Nothing selected, or one that is disabled, sends nothing, as a browser's radios. */}
+          <FormValue
+            name={name}
+            value={() => (ctx.value !== undefined && !options?.some((one) => one.disabled && one.value === ctx.value) ? [ctx.value] : [])}
+            required={required}
+            disabled={disabled}
+            onReset={ctx.reset}
+          />
           <FieldMessage fieldId={id} error={error} helperText={helperText} style={styles.message} />
         </View>
       </RadioGroupContext.Provider>

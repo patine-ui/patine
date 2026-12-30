@@ -6,6 +6,7 @@
 ```ts
 href?: string
 external?: boolean
+type?: 'button' | 'submit' | 'reset'
 variant?: 'default' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link'
 size?: 'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'
 loading?: boolean
@@ -78,6 +79,7 @@ feedback?: FeedbackEvent | false
 size?: 'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'
 startIcon?: React.ReactNode
 endIcon?: React.ReactNode
+type?: 'button' | 'submit' | 'reset'
 href?: string
 external?: boolean
 ```
@@ -106,6 +108,7 @@ variant?: 'default' | 'outline'
 size?: 'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'
 startIcon?: React.ReactNode
 endIcon?: React.ReactNode
+type?: 'button' | 'submit' | 'reset'
 href?: string
 external?: boolean
 ```

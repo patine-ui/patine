@@ -1,3 +1,4 @@
+import { formRange, formTime } from '@/core/utils/form.utils';
 import { PickerField } from '@/overlays/sheet';
 import { useFieldValue } from '@/overlays/sheet/hooks/useFieldValue';
 import { splitFieldProps } from '@/overlays/sheet/sheet.utils';
@@ -10,7 +11,12 @@ export const TimeRangePickerField = (props: TimeRangePickerFieldProps) => {
   const { field, sheet } = splitFieldProps(props);
   const v = useFieldValue(props);
   return (
-    <PickerField {...field} onClear={v.clear} displayValue={field.displayValue ?? (v.value ? formatTimeRange(v.value, props) : '')}>
+    <PickerField
+      {...field}
+      onClear={v.clear}
+      {...v.form(({ start, end }) => formRange(formTime(start, props.showSeconds), formTime(end, props.showSeconds)))}
+      displayValue={field.displayValue ?? (v.value ? formatTimeRange(v.value, props) : '')}
+    >
       {(state) => (
         <TimeRangePickerSheet
           title={field.label}

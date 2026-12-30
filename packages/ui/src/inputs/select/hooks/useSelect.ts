@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { usePlatform } from '@/core/theme/ThemeProvider';
+import { formText } from '@/core/utils/form.utils';
 import { NO_OPTIONS, SELECT_PRESENTATION } from '@/inputs/select/select.constants';
 import type { SelectOption, SelectProps, SelectValueProps } from '@/inputs/select/select.types';
 import { findOptions, shouldSearchInField, toValueList } from '@/inputs/select/select.utils';
@@ -86,7 +87,24 @@ export const useSelect = <T>(props: SelectProps<T>, isEqual: (a: T, b: T) => boo
     else props.onValueChange?.(null, null);
   };
 
+  const form = {
+    // From the props' value, so an option that isn't loaded counts too.
+    value: () => {
+      const values = toValueList(props.multiple, props.value).map((value) => formText(value) ?? '');
+      return props.multiple ? values : (values[0] ?? null);
+    },
+    /** With its form, when uncontrolled: back to `defaultValue` */
+    onReset: () => {
+      if (formText(props.value) === formText(props.defaultValue)) return;
+      const first = toValueList(props.multiple, props.defaultValue);
+      const found = findOptions(first, [...options, ...known.current], isEqual);
+      if (props.multiple) props.onValueChange?.(first, found);
+      else props.onValueChange?.((first[0] ?? null) as T | null, found[0] ?? null);
+    },
+  };
+
   return {
+    form,
     open,
     presentation,
     searchInField,

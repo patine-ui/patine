@@ -32,6 +32,7 @@ onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty
 error?: FieldError
 helperText?: string
 required?: boolean
+name?: string
 open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void

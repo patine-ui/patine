@@ -15,7 +15,16 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { DragGesture, PressFeel, SpringShape } from '@/core/animation/animation.types';
-import type { DistributiveOmit, OpenStateProps, ReturnFocusProps, TouchableProps, TriggeredOpenProps, ValueOf } from '@/core/core.types';
+import type {
+  DistributiveOmit,
+  FormNameProps,
+  OpenStateProps,
+  ReturnFocusProps,
+  TouchableProps,
+  TriggeredOpenProps,
+  ValueOf,
+} from '@/core/core.types';
+import type { FormEntry } from '@/core/utils/form.utils';
 import type { FIELD_PRESENTATION, SHEET_PRESENTATION, SHEET_SNAP, SNAP_CONTENT } from './sheet.constants';
 
 /** `auto`: a centered modal on web windows wider than the sheet, a bottom sheet everywhere else. */
@@ -413,7 +422,7 @@ export interface FieldStatusProps {
   error?: FieldError;
   /** Shown under the field, replaced by the `error` message */
   helperText?: string;
-  /** Marks the label with an asterisk and tells screen readers the field is required */
+  /** Marks the label with an asterisk and tells screen readers the field is required. With a `name`, a form on the web isn't sent without it */
   required?: boolean;
 }
 
@@ -427,7 +436,7 @@ export interface PickerFieldTriggerInfo {
 }
 
 /** The props every `*PickerField` shares; `styles` also reaches the picker inside the sheet, so it takes the picker's slots `S` too. */
-export interface PickerFieldBaseProps<S extends string = never> extends ThemableProps, FieldStatusProps, TriggeredOpenProps {
+export interface PickerFieldBaseProps<S extends string = never> extends ThemableProps, FieldStatusProps, FormNameProps, TriggeredOpenProps {
   /** Label rendered above the field, and the sheet title unless `title` is set */
   label?: string;
   /** Default: 'Select…' */
@@ -458,6 +467,10 @@ export interface PickerFieldBaseProps<S extends string = never> extends Themable
 export interface PickerFieldProps extends PickerFieldBaseProps {
   /** Called by the clear (✕) button: empty your value here */
   onClear?: () => void;
+  /** With a `name`, what the form on the web gets: your value as plain text, '' when null, or one for each of several */
+  formValue?: FormEntry | (() => FormEntry);
+  /** The form is being reset: put a value you don't leave to the app back to its default */
+  onReset?: () => void;
   /** Shown before the value, such as a color swatch or a flag */
   icon?: React.ReactNode;
   /** Render the sheet the field opens: spread the state on it */
@@ -490,6 +503,8 @@ export type WithPickerField<SheetProps, S extends string> = ToFieldValue<Distrib
 
 export interface FieldLabelProps {
   label: string;
+  /** The web: the `id` of the input it names, which makes it a real `<label>`: pressing it puts the caret there */
+  htmlFor?: string;
   invalid?: boolean;
   required?: boolean;
   theme: Theme;

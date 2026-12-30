@@ -1,3 +1,4 @@
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { PickerSheet } from '@/overlays/sheet';
@@ -42,6 +43,7 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
     value: _value,
     defaultValue: _defaultValue,
     onValueChange: _onChange,
+    name,
     ...listProps
   } = props;
   const words = useLabels();
@@ -95,6 +97,13 @@ export const Select = <T,>(selectProps: SelectProps<T>) => {
               />
             )}
           </View>
+          <FormValue
+            name={name}
+            value={picker.form.value}
+            required={required}
+            disabled={disabled}
+            onReset={selectProps.value === undefined ? picker.form.onReset : undefined}
+          />
         </FieldFrame>
         {picker.presentation === SELECT_PRESENTATION.dropdown ? (
           <Dropdown

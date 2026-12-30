@@ -1,4 +1,5 @@
 import { comboboxProps } from '@/core/a11y/listbox.utils';
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldInput } from '@/inputs/textfield/components/FieldInput';
@@ -33,6 +34,7 @@ export const TagInput = (props: TagInputProps) => {
     style,
     styles: slots,
     theme: themeProp,
+    name,
     ...rest
   } = props;
   const theme = useTheme(themeProp);
@@ -78,6 +80,7 @@ export const TagInput = (props: TagInputProps) => {
             input: [editable || tags.length === 0 ? styles.input : styles.inputIdle, slots?.input],
           }}
         />
+        <FormValue name={name} value={tags} required={rest.required && !rest.readOnly} disabled={rest.disabled} onReset={field.reset} />
         {suggestions ? (
           <InlinePanel visible={open} typing theme={theme}>
             <SuggestionList id={listId} label={labels.suggestions} items={field.shown} active={active} onPick={field.pick} slots={slots} />

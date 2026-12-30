@@ -1,6 +1,8 @@
 import { useFocusRing } from '@/core/a11y/hooks/useFocusRing';
 import { DragArea, DragRoot } from '@/core/animation/drag';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { RatingItem } from './components/RatingItem';
@@ -47,6 +49,7 @@ export const Rating = (props: RatingProps) => {
         {...ring.handlers}
         {...rating.hoverHandlers}
         {...rating.a11y}
+        {...(IS_WEB && props.required && !props.readOnly ? { 'aria-required': true } : null)}
         testID={testID}
       >
         {rating.interactive ? (
@@ -61,6 +64,7 @@ export const Rating = (props: RatingProps) => {
           stars
         )}
       </View>
+      <FormValue name={props.name} required={props.required && !props.readOnly} disabled={disabled} {...rating.form} />
     </ThemeScope>
   );
 };

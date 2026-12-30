@@ -1,10 +1,10 @@
 import type React from 'react';
 import type { PressableProps, StyleProp, ViewStyle } from 'react-native';
 
-import type { ControlPosition, SlotStyles, ThemableProps } from '@/core/core.types';
+import type { ControlPosition, FormTickProps, SlotStyles, ThemableProps } from '@/core/core.types';
 import type { ThemeColor } from '@/core/primitives/primitives.types';
 
-export interface SwitchProps extends Omit<PressableProps, 'children' | 'style' | 'onPress' | 'role'>, ThemableProps {
+export interface SwitchProps extends Omit<PressableProps, 'children' | 'style' | 'onPress' | 'role'>, ThemableProps, FormTickProps {
   /** Controlled state */
   checked?: boolean;
   /** Initial state when uncontrolled. Default: false */

@@ -2,7 +2,7 @@ import type React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { MarkerLayout, NoInferValue, RovingGroup, ValueOf } from '@/core/core.types';
+import type { FormProps, MarkerLayout, NoInferValue, RovingGroup, ValueOf } from '@/core/core.types';
 import type { ARROW_POSITION, CHOICE_ICON_POSITION, CHOICE_VARIANT, SCROLL_ARROW_SIDE } from './segmented.constants';
 
 /** What an item's icon can match: its state and its label's color. */
@@ -59,30 +59,31 @@ export interface ChoiceMultipleProps<T> {
   onValueChange?: (value: NoInferValue<T>[], item: ChoiceItem<T>) => void;
 }
 
-type ChoiceListBaseProps<T> = ThemableProps & {
-  items: ReadonlyArray<ChoiceItem<T>>;
-  isEqual?: (a: T, b: T) => boolean;
-  /** 'segmented': items on a track, the selected one on a sliding thumb. 'chips': separate pills. Set by SegmentedControl and ChipGroup */
-  variant?: ChoiceVariant;
-  /** Where each item's icon sits around its label. 'left' and 'right' follow the layout direction, so they swap in RTL. Default: 'left' */
-  iconPosition?: ChoiceIconPosition;
-  /** Round ‹ › buttons that scroll the list about a page, shown while its items overflow. Default: false */
-  showArrows?: boolean;
-  /**
-   * 'outside': the arrows sit beside the list, the one that can't scroll further dimmed.
-   * 'overlay': they float over the list's edges, each shown only while items are hidden past it. Default: 'outside'
-   */
-  arrowPosition?: ChoiceArrowPosition;
-  /** Custom arrow content, inside the pressable arrow */
-  renderArrow?: (side: ChoiceArrowSide, disabled: boolean) => React.ReactNode;
-  /** Custom item content, inside the pressable item */
-  renderItem?: (info: ChoiceRenderItemInfo<T>) => React.ReactNode;
-  /** Names the list for screen readers */
-  'aria-label'?: string;
-  style?: StyleProp<ViewStyle>;
-  styles?: SlotStyles<ChoiceSlot>;
-  testID?: string;
-};
+type ChoiceListBaseProps<T> = ThemableProps &
+  FormProps & {
+    items: ReadonlyArray<ChoiceItem<T>>;
+    isEqual?: (a: T, b: T) => boolean;
+    /** 'segmented': items on a track, the selected one on a sliding thumb. 'chips': separate pills. Set by SegmentedControl and ChipGroup */
+    variant?: ChoiceVariant;
+    /** Where each item's icon sits around its label. 'left' and 'right' follow the layout direction, so they swap in RTL. Default: 'left' */
+    iconPosition?: ChoiceIconPosition;
+    /** Round ‹ › buttons that scroll the list about a page, shown while its items overflow. Default: false */
+    showArrows?: boolean;
+    /**
+     * 'outside': the arrows sit beside the list, the one that can't scroll further dimmed.
+     * 'overlay': they float over the list's edges, each shown only while items are hidden past it. Default: 'outside'
+     */
+    arrowPosition?: ChoiceArrowPosition;
+    /** Custom arrow content, inside the pressable arrow */
+    renderArrow?: (side: ChoiceArrowSide, disabled: boolean) => React.ReactNode;
+    /** Custom item content, inside the pressable item */
+    renderItem?: (info: ChoiceRenderItemInfo<T>) => React.ReactNode;
+    /** Names the list for screen readers */
+    'aria-label'?: string;
+    style?: StyleProp<ViewStyle>;
+    styles?: SlotStyles<ChoiceSlot>;
+    testID?: string;
+  };
 
 export type ChoiceListProps<T> = ChoiceListBaseProps<T> & ChoiceSingleProps<T>;
 

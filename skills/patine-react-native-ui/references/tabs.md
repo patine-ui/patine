@@ -10,6 +10,7 @@ onValueChange?: (value: string) => void
 orientation?: 'horizontal' | 'vertical'
 variant?: 'underline' | 'pills'
 items?: TabsItem[]
+forceMount?: boolean
 ```
 
 **TabsContent**

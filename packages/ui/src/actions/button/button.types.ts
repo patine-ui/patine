@@ -19,6 +19,12 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'>,
   href?: string;
   /** With `href`, opens in a new tab on the web. Default: false */
   external?: boolean;
+  /**
+   * The web: what it does to the form around it, as an HTML button's. 'submit' sends it, by a press or by Enter in one of its text fields;
+   * 'reset' puts each field that keeps its own value back to its default, and leaves one you control to the form's `onReset`. On iOS and
+   * Android it does nothing. Default: 'button'
+   */
+  type?: 'button' | 'submit' | 'reset';
   /** 'default' (filled with the primary color), 'secondary', 'outline', 'ghost', 'destructive' or 'link'. Default: 'default' */
   variant?: ButtonVariant;
   /** 'sm', 'default', 'lg', or a square 'icon', 'icon-sm' or 'icon-lg' (give those an `aria-label`). Default: 'default' */

@@ -18,8 +18,12 @@ export const toImageStatus = (key: string, settled: { key: string; status: Image
   return settled?.key === key ? settled.status : 'loading';
 };
 
-/** On the web, the `aria-label` React Native Web turns into the `<img>`'s `alt`. Native reads `alt` from the frame instead. */
-export const getImageAlt = (alt: string | undefined) => (IS_WEB && alt ? { 'aria-label': alt } : {});
+/**
+ * What React Native Web writes its `<img>` from, for search engines and image context menus: `aria-label` becomes the `alt`, and with a
+ * `defaultSource` the `<img>` is there before the page's code runs, in a server's HTML too. Native reads `alt` from the frame instead.
+ */
+export const getWebImage = (source: ImageSourcePropType, alt: string | undefined) =>
+  IS_WEB ? { defaultSource: source, 'aria-label': alt || undefined } : {};
 
 /** The frame's size and corners: a theme radius step or points. */
 export const getFrameBox = (

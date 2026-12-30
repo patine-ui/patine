@@ -4,6 +4,8 @@ import { createStyles } from '@/core/theme/theme.utils';
 import { SELECT_WIDTH, TABLE_LOOK } from './table.constants';
 
 export const styles = StyleSheet.create({
+  /** Around a caption of the app's own, to name the table by: it draws nothing and takes no space. */
+  contents: { display: 'contents' },
   row: { flexDirection: 'row' },
   cell: { justifyContent: 'center' },
   // Cells line up their content by the column's align, and the text inside follows.

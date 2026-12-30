@@ -24,6 +24,7 @@ returnFocusRef?: RefObject<HostInstance | null>
 variant?: 'default' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link'
 href?: string
 external?: boolean
+type?: 'button' | 'submit' | 'reset'
 size?: 'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'
 loading?: boolean
 status?: 'idle' | 'pending' | 'success' | 'error'
@@ -39,6 +40,7 @@ feedback?: FeedbackEvent | false
 variant?: 'default' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'link'
 href?: string
 external?: boolean
+type?: 'button' | 'submit' | 'reset'
 size?: 'default' | 'sm' | 'lg' | 'icon' | 'icon-sm' | 'icon-lg'
 loading?: boolean
 status?: 'idle' | 'pending' | 'success' | 'error'
@@ -57,6 +59,7 @@ closeLabel?: string
 
 **AlertDialogDescription**
 ```ts
+role?: Role | 'paragraph'
 variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
@@ -81,6 +84,7 @@ wrap?: 'balance' | 'pretty'
 ```ts
 level?: 1 | 2 | 3 | 4
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+role?: Role | 'paragraph'
 underline?: boolean
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
 font?: 'heading' | 'body' | 'display' | 'mono' | 'numeric'
@@ -121,6 +125,7 @@ closeLabel?: string
 
 **DialogDescription**
 ```ts
+role?: Role | 'paragraph'
 variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
@@ -145,6 +150,7 @@ wrap?: 'balance' | 'pretty'
 ```ts
 level?: 1 | 2 | 3 | 4
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
+role?: Role | 'paragraph'
 underline?: boolean
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
 font?: 'heading' | 'body' | 'display' | 'mono' | 'numeric'

@@ -1,4 +1,5 @@
 import { comboboxProps } from '@/core/a11y/listbox.utils';
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldInput } from '@/inputs/textfield/components/FieldInput';
@@ -21,6 +22,7 @@ export const Combobox = <T,>(props: ComboboxProps<T>) => {
     filterOption: _filterOption,
     isEqual: _isEqual,
     emptyText,
+    name,
     label,
     style,
     styles: slots,
@@ -29,7 +31,7 @@ export const Combobox = <T,>(props: ComboboxProps<T>) => {
   } = props;
   const theme = useTheme(themeProp);
   const words = useLabels();
-  const { listId, open, shown, active, isSelected, pick, input } = useCombobox(props);
+  const { listId, open, shown, active, isSelected, pick, input, form } = useCombobox(props);
 
   return (
     <ThemeScope theme={themeProp}>
@@ -47,6 +49,7 @@ export const Combobox = <T,>(props: ComboboxProps<T>) => {
           submitBehavior="submit"
           styles={slots}
         />
+        <FormValue name={name} required={rest.required && !rest.readOnly} disabled={rest.disabled} {...form} />
         <InlinePanel visible={open} typing theme={theme}>
           <ComboboxList
             id={listId}

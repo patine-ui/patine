@@ -34,7 +34,7 @@ export const useTextField = (
   }: FieldInputProps,
   theme: Theme
 ) => {
-  const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
+  const [value, setValue, , reset] = useControllableState(valueProp, defaultValue, onValueChange);
   const focus = useFocus();
   const labelId = useId();
   const [revealed, setRevealed] = useState(false);
@@ -53,6 +53,8 @@ export const useTextField = (
   return {
     value,
     changeText: setValue,
+    /** With its form: back to `defaultValue` */
+    reset,
     clear: () => setValue(''),
     focused: focus.focused,
     onFocus: (e: EventOf<'onFocus'>) => {

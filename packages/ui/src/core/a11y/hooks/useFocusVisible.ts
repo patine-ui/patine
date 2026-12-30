@@ -26,6 +26,13 @@ const listen = () => {
   doc.addEventListener('pointerdown', modality.onPointerDown, true);
 };
 
+/** Focuses a view the page picked, such as the field a form is missing: it shows its ring even after a press, as someone has to find it. */
+export const focusFromPage = (view: { focus: () => void } | null | undefined) => {
+  listen();
+  modality.onKeyDown({});
+  view?.focus();
+};
+
 /**
  * Focus state for a ring that shows on keyboard focus only: spread `onFocus` and `onBlur` on the focusable view. While
  * focused it follows the modality, so a click on a view focused from the keyboard hides the ring, and a key brings it back.

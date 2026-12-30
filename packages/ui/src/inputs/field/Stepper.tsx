@@ -4,9 +4,11 @@ import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { cs } from '@/core/core.styles';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { FormValue } from '@/core/primitives/FormValue';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
+import { formText } from '@/core/utils/form.utils';
 import { Odometer } from '@/display/odometer/Odometer';
 import { StepButton } from './components/StepButton';
 import { PAGE_STEPS, STEPPER_LOOK, STEPPER_ROLE } from './field.constants';
@@ -30,6 +32,7 @@ export const Stepper = ({
   lastStep,
   'aria-label': accessibilityLabel,
   disabled = false,
+  name,
   labels: labelsProp,
   theme: themeProp,
   style,
@@ -38,7 +41,7 @@ export const Stepper = ({
   const { giveStep } = useFeedback();
   const theme = useTheme(themeProp);
   const range = { min, max, step };
-  const [current, setCurrent] = useControllableState(value, () => clampValue(defaultValue ?? min ?? 0, range), onValueChange);
+  const [current, setCurrent, , reset] = useControllableState(value, () => clampValue(defaultValue ?? min ?? 0, range), onValueChange);
   const look = STEPPER_LOOK;
   const words = useLabels();
   const labels = { ...words.stepper, ...labelsProp };
@@ -114,6 +117,7 @@ export const Stepper = ({
         )}
         {button(1)}
       </View>
+      <FormValue name={name} value={() => formText(current)} disabled={disabled} onReset={reset} />
     </ThemeScope>
   );
 };

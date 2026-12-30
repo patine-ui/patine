@@ -1,5 +1,6 @@
 import { useFocus } from '@/core/a11y/hooks/useFocus';
 import { cs } from '@/core/core.styles';
+import { FormValue } from '@/core/primitives/FormValue';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
@@ -37,6 +38,7 @@ export const PhoneField = (props: PhoneFieldProps) => {
     styles: slots,
     theme: themeProp,
     testID,
+    name,
   } = props;
   const words = useLabels();
   const countrySheetTitle = countrySheetTitleProp ?? words.country.code;
@@ -110,6 +112,7 @@ export const PhoneField = (props: PhoneFieldProps) => {
                 style={[styles.phoneInput, slots?.input]}
                 testID={testID}
               />
+              <FormValue name={name} value={phone.value} required={required} disabled={disabled} onReset={phone.reset} />
             </View>
           </View>
         </FieldFrame>

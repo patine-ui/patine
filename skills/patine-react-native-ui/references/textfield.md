@@ -12,6 +12,7 @@ onCancel?: () => void
 placeholder?: string
 disabled?: boolean
 labels?: Partial<SearchFieldLabels>
+name?: string
 ```
 
 **TextArea**
@@ -36,6 +37,7 @@ labels?: Partial<TextFieldLabels>
 error?: FieldError
 helperText?: string
 required?: boolean
+name?: string
 ```
 
 **TextField**
@@ -58,6 +60,7 @@ labels?: Partial<TextFieldLabels>
 error?: FieldError
 helperText?: string
 required?: boolean
+name?: string
 ```
 
 Import these types from `patine-ui`, not from this path: FieldError.

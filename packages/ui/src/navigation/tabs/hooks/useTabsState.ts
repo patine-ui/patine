@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
@@ -14,10 +14,19 @@ interface Params {
   theme: Theme;
   variant: TabsVariant;
   vertical: boolean;
+  forceMount: boolean;
 }
 
 /** The active tab, arrow-key movement between the tabs, and the sliding indicator. */
-export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, theme, variant, vertical }: Params): TabsContextValue => {
+export const useTabsState = ({
+  value: valueProp,
+  defaultValue,
+  onValueChange,
+  theme,
+  variant,
+  vertical,
+  forceMount,
+}: Params): TabsContextValue => {
   const { giveFeedback } = useFeedback();
   const [value, setValue] = useControllableState<string | undefined>(valueProp, defaultValue);
   const baseId = useId();
@@ -38,6 +47,12 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
   const down = useMarker(value, true, theme);
   const indicator = vertical ? down : across;
 
+  const [kept, setKept] = useState<readonly string[]>([]);
+  const keep = useCallback((tab: string) => {
+    setKept((all) => [...all, tab]);
+    return () => setKept((all) => all.filter((one) => one !== tab));
+  }, []);
+
   const roving = useRovingGroup(value, select);
 
   return {
@@ -46,6 +61,9 @@ export const useTabsState = ({ value: valueProp, defaultValue, onValueChange, th
     theme,
     variant,
     vertical,
+    forceMount,
+    kept,
+    keep,
     baseId,
     indicator,
     draggable: fits && !vertical,

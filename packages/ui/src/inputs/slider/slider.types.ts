@@ -6,7 +6,7 @@ import type { SharedValue } from 'react-native-reanimated';
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
 import type { adjustableProps } from '@/core/a11y/adjustable.utils';
 import type { DragGesture } from '@/core/animation/animation.types';
-import type { ValueOf } from '@/core/core.types';
+import type { FormNameProps, ValueOf } from '@/core/core.types';
 import type { SLIDER_VALUE_LABEL } from './slider.constants';
 
 /** When the value bubble shows: `never`, `drag` (while dragging) or `always`. */
@@ -32,7 +32,7 @@ export type SliderSlot = 'container' | 'track' | 'activeTrack' | 'thumb' | 'mark
 /** A range slider's value: its start and end. */
 export type SliderRange = [number, number];
 
-interface SliderBaseProps extends ThemableProps {
+interface SliderBaseProps extends ThemableProps, FormNameProps {
   /** Default: 0 */
   min?: number;
   /** Default: 100 */

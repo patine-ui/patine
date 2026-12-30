@@ -28,6 +28,11 @@ describe('Text on the web', () => {
     expect(screen.getByText('Noted').props.role).toBe('note');
   });
 
+  it('takes the role of a paragraph', async () => {
+    await render(<Text role="paragraph">Words</Text>);
+    expect(screen.getByText('Words').props.role).toBe('paragraph');
+  });
+
   it("puts a quote's bar on the side the layout starts from, whatever the script", async () => {
     await render(
       <PatineProvider dir="rtl">

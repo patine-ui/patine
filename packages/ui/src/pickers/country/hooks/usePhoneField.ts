@@ -49,7 +49,23 @@ export const usePhoneField = ({
     if (nationalNumber) emit(nationalNumber, code);
   };
 
+  const reset = () => {
+    const at = countryProp ?? defaultCountry;
+    if (chosen !== at) setChosen(at);
+    if (value === defaultValue) return;
+    const first = parsePhone(defaultValue, at);
+    setValue(defaultValue);
+    onValueChange?.(defaultValue, {
+      country: first.country ?? at,
+      nationalNumber: first.nationalNumber,
+      valid: isValidPhone(first.nationalNumber, first.country ?? at),
+    });
+  };
+
   return {
+    value,
+    /** With its form: back to `defaultValue` and `defaultCountry` */
+    reset: valueProp === undefined ? reset : undefined,
     country,
     text,
     changeText,

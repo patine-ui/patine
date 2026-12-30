@@ -11,7 +11,7 @@ import { fromOpenList, toggleOpen, toOpenList } from '@/display/accordion/accord
 /** The open items and arrow-key focus between them. */
 export const useAccordionState = (props: AccordionProps, theme: Theme): AccordionContextValue => {
   const { giveFeedback } = useFeedback();
-  const { type = ACCORDION_TYPE.single, disabled = false } = props;
+  const { type = ACCORDION_TYPE.single, disabled = false, forceMount = false } = props;
   const collapsible = props.type !== ACCORDION_TYPE.multiple && !!props.collapsible;
   // Both types share one handler shape here; `fromOpenList` hands each its own.
   const onValueChange = props.onValueChange as ((value: string | string[]) => void) | undefined;
@@ -32,6 +32,7 @@ export const useAccordionState = (props: AccordionProps, theme: Theme): Accordio
     },
     theme,
     disabled,
+    forceMount,
     baseId,
     roving,
   };

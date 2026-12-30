@@ -17,6 +17,8 @@ emptyColor?: string
 renderIcon?: (info: RatingIconInfo) => React.ReactNode
 formatValue?: (value: number, max: number) => string
 'aria-label'?: string
+required?: boolean
+name?: string
 ```
 
 Types

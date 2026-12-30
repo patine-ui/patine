@@ -6,6 +6,7 @@ import { swallowKeyUp } from '@/core/a11y/keyboard.utils';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels, usePlatform } from '@/core/theme/ThemeProvider';
+import { submitOnEnter } from '@/core/utils/form.utils';
 import { DEFAULT_SEPARATORS, HELD_KEY_MS, SUGGESTION_LIMIT } from '@/inputs/tags/tags.constants';
 import type { TagInputProps, WebTextInput } from '@/inputs/tags/tags.types';
 import {
@@ -43,6 +44,8 @@ export const useTagInput = ({
   onKeyPress,
   onChange,
   onSubmitEditing,
+  name,
+  returnKeyType,
   ref,
 }: TagInputProps) => {
   const { giveFeedback } = useFeedback();
@@ -50,7 +53,7 @@ export const useTagInput = ({
   const rtl = useDirection() === 'rtl';
   const platform = usePlatform();
   const listId = useId();
-  const [tags, setTags] = useControllableState(value, defaultValue, onValueChange);
+  const [tags, setTags, , reset] = useControllableState(value, defaultValue, onValueChange);
   const [text, setText] = useState('');
   const [message, setMessage] = useState<string>();
   const [focused, setFocused] = useState(false);
@@ -124,6 +127,14 @@ export const useTagInput = ({
     shown: shown.current,
     active,
     pick: (tag: string) => add([tag]),
+    /** With its form: back to `defaultValue`, and nothing half typed */
+    reset:
+      reset &&
+      (() => {
+        type('');
+        setMessage(undefined);
+        reset();
+      }),
     /** Removing with ✕ on the web leaves the caret in the text; on a phone it doesn't call up the keyboard */
     remove: (index: number) => {
       removeAt(index);
@@ -170,7 +181,7 @@ export const useTagInput = ({
         const picked = matches[active];
         if (picked !== undefined) add([picked]);
         else if (text.trim()) commit(text);
-        else onSubmitEditing?.(e);
+        else submitOnEnter(e, onSubmitEditing, name, returnKeyType);
       },
       onKeyPress: (e: EventOf<'onKeyPress'>) => {
         onKeyPress?.(e);

@@ -13,6 +13,8 @@ export const styles = StyleSheet.create({
   inputRtl: { textAlign: 'right' },
   /** The default cursor over what can't be pressed. */
   still: Platform.select({ web: { cursor: 'auto' }, default: {} }),
+  /** A form's input behind a control: there for the browser to focus and to point at, and never seen or pressed. */
+  formInput: { position: 'absolute', width: 1, height: 1, margin: 0, opacity: 0, pointerEvents: 'none' },
   tintHover: { opacity: TINT_HOVER_OPACITY },
   tintPress: { opacity: TINT_PRESS_OPACITY },
 });

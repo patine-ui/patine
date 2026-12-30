@@ -1,3 +1,4 @@
+import { formText } from '@/core/utils/form.utils';
 import { PickerField } from '@/overlays/sheet';
 import { useFieldValue } from '@/overlays/sheet/hooks/useFieldValue';
 import { splitFieldProps } from '@/overlays/sheet/sheet.utils';
@@ -10,7 +11,12 @@ export const DurationPickerField = (props: DurationPickerFieldProps) => {
   const { field, sheet } = splitFieldProps(props);
   const v = useFieldValue(props);
   return (
-    <PickerField {...field} onClear={v.clear} displayValue={field.displayValue ?? (v.value != null ? formatDuration(v.value, props) : '')}>
+    <PickerField
+      {...field}
+      onClear={v.clear}
+      {...v.form(formText)}
+      displayValue={field.displayValue ?? (v.value != null ? formatDuration(v.value, props) : '')}
+    >
       {(state) => (
         <DurationPickerSheet
           title={field.label}

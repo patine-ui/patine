@@ -128,6 +128,7 @@ export const FIELD_PROP_KEYS = [
   'error',
   'helperText',
   'required',
+  'name',
   'style',
   'testID',
 ] as const satisfies ReadonlyArray<keyof PickerFieldProps>;

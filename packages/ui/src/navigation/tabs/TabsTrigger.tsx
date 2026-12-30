@@ -34,7 +34,8 @@ export const TabsTrigger = ({ value, disabled = false, icon, children, style, st
       // Inset, since the list clips anything drawn outside a tab.
       focusRing="inset"
       id={ids.tab}
-      aria-controls={ids.panel}
+      // Another tab's panel is there to point at only when it's kept mounted.
+      aria-controls={selected || tabs.forceMount || tabs.kept.includes(value) ? ids.panel : undefined}
       aria-selected={selected}
       disabled={disabled}
       onPress={() => tabs.select(value)}

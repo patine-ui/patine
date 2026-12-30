@@ -1,8 +1,9 @@
 import type { Locale } from '@/core';
 import { PICKER_DISPLAY } from '@/core/core.constants';
 import type { PickerDisplay } from '@/core/core.types';
-import { clampDate, daysInMonth, formatDate, getMonthNames, isOutOfRange } from '@/core/utils/date.utils';
+import { clampDate, daysInMonth, formatDate, getMonthNames, isOutOfRange, toDateKey } from '@/core/utils/date.utils';
 import { toLocaleDigits } from '@/core/utils/digits.utils';
+import { type FormEntry, formRange } from '@/core/utils/form.utils';
 import { dateFormat } from '@/core/utils/intl.utils';
 import { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
 import type { DateRange } from '@/pickers/calendar/calendar.types';
@@ -125,4 +126,12 @@ export const formatDateValue = (value: DateDraft | undefined, locale?: Locale): 
     .filter((d): d is Date => !!d)
     .map((d) => formatDate(d, locale))
     .join(VALUE_RANGE_SEPARATOR);
+};
+
+/** What a form sends: `YYYY-MM-DD`, a range as `start/end` (an end not picked yet is left empty), and an entry for each of several. */
+export const dateForForm = (value: NonNullable<DateDraft>): FormEntry => {
+  if (value instanceof Date) return toDateKey(value);
+  if (Array.isArray(value)) return value.flatMap((item: Date | DateRange) => dateForForm(item) ?? []);
+  const [start, end] = [value.start, value.end].map((day) => (day ? toDateKey(day) : ''));
+  return start || end ? formRange(start ?? '', end ?? '') : null;
 };

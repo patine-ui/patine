@@ -13,6 +13,7 @@ feedback?: FeedbackEvent | false
 loading?: boolean
 status?: 'idle' | 'pending' | 'success' | 'error'
 statusLabels?: Partial<Record<Exclude<ButtonStatus, 'idle'>, string>>
+type?: 'button' | 'submit' | 'reset'
 href?: string
 external?: boolean
 ```

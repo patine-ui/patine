@@ -134,6 +134,7 @@ describe('Tabs', () => {
     await render(<Account orientation="vertical" onValueChange={onValueChange} />);
     expect(screen.getByText('Password panel', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText('Password panel')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Password' }).props['aria-controls']).toBeTruthy();
     await fireEvent(screen.getByRole('tab', { name: 'Account' }), 'keyDown', keyDown('ArrowRight'));
     expect(onValueChange).not.toHaveBeenCalled();
     await fireEvent(screen.getByRole('tab', { name: 'Account' }), 'keyDown', keyDown('ArrowDown'));
@@ -166,6 +167,25 @@ describe('Tabs shorthand', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'Password' }));
     expect(onValueChange).toHaveBeenCalledWith('password');
     expect(screen.getByText('Password panel')).toBeTruthy();
+    expect(screen.queryByText('Account panel')).toBeNull();
+  });
+
+  it('keeps every panel mounted and hidden with forceMount, each tab pointing at its own', async () => {
+    const items = [
+      { value: 'account', label: 'Account', content: <Text>Account panel</Text> },
+      { value: 'password', label: 'Password', content: <Text>Password panel</Text> },
+    ];
+    const controls = (name: string) => screen.getByRole('tab', { name }).props['aria-controls'];
+    const { rerender } = await render(<Tabs items={items} />);
+    expect(controls('Account')).toBeTruthy();
+    expect(controls('Password')).toBeUndefined();
+    await rerender(<Tabs items={items} forceMount />);
+    const panel = screen.getByText('Password panel', { includeHiddenElements: true });
+    expect(panel).not.toBeVisible();
+    expect(screen.queryByText('Password panel')).toBeNull();
+    expect(controls('Password')).toBe(panel.parent?.props.id);
+    await fireEvent.press(screen.getByRole('tab', { name: 'Password' }));
+    expect(screen.getByText('Password panel')).toBeOnTheScreen();
     expect(screen.queryByText('Account panel')).toBeNull();
   });
 

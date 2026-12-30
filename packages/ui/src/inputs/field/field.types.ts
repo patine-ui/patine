@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Insets, StyleProp, ViewStyle } from 'react-native';
 
-import type { ThemableProps } from '@/core/core.types';
+import type { FormNameProps, ThemableProps } from '@/core/core.types';
 import type { StepLabels } from '@/core/theme/labels.types';
 import type { Theme } from '@/core/theme/theme.types';
 import type { TextFieldProps } from '@/inputs/textfield/textfield.types';
@@ -22,7 +22,7 @@ export interface StepperLastStep {
   label: string;
 }
 
-export interface StepperProps extends NumberRange, ThemableProps {
+export interface StepperProps extends NumberRange, ThemableProps, FormNameProps {
   /** The value, when you control it */
   value?: number;
   /** Initial value when uncontrolled. Default: `min`, or 0 */

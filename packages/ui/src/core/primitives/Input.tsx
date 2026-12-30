@@ -7,8 +7,9 @@ import { useLastLetter } from '@/core/hooks/useLastLetter';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
 import { fade, readColor } from '@/core/utils/color.utils';
+import { NamedInput } from './NamedInput';
 import { styles } from './primitives.styles';
-import type { InputProps } from './primitives.types';
+import type { InputFormProps, InputProps } from './primitives.types';
 
 /** React Native Web before 0.22 knows only this name. React Native 0.89 has dropped it from its types. */
 const STAYS = { blurOnSubmit: false };
@@ -33,8 +34,9 @@ export const Input = ({
   cursorColor,
   maxFontSizeMultiplier = MAX_FONT_SCALE,
   submitBehavior,
+  form,
   ...rest
-}: InputProps) => {
+}: InputProps & InputFormProps) => {
   const theme = useTheme(themeProp);
   const rtl = useDirection() === 'rtl';
   const handlers = useLastLetter(rest);
@@ -44,9 +46,12 @@ export const Input = ({
   const solid = typeof ground === 'string' && readColor(ground)?.[3] === 1;
   const selected = Platform.OS === PLATFORM.android && solid ? fade(ground, SELECTION_OPACITY) : ground;
   const stays = IS_WEB && !rest.multiline && submitBehavior !== 'blurAndSubmit';
+  // One type for both: `form` comes with the one that needs it.
+  const Field = (IS_WEB && form ? NamedInput : TextInput) as typeof TextInput;
   return (
-    <TextInput
+    <Field
       ref={ref}
+      {...(IS_WEB && form ? { form } : null)}
       placeholderTextColor={placeholderTextColor ?? theme.colors.textSecondary}
       selectionColor={selected}
       selectionHandleColor={selectionHandleColor ?? selectionColor ?? primary}
