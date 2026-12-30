@@ -32,7 +32,11 @@ export const getCompare = (locale?: Locale) =>
   );
 
 /** A locale that asks for a calendar of its own, such as `fa-IR-u-ca-persian`. */
-const ASKS_CALENDAR = /-u-(?:.*-)?ca-/i;
+const asksCalendar = (locale: string) => {
+  const tag = locale.toLowerCase();
+  const extension = tag.indexOf('-u-');
+  return extension >= 0 && tag.includes('-ca-', extension + 2);
+};
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 /**
@@ -44,7 +48,7 @@ export const dateFormat = (locale: Locale | undefined, options: Intl.DateTimeFor
   const key = `${locale ?? ''}|${JSON.stringify(options)}`;
   let format = dateFormats.get(key);
   if (!format) {
-    const asked = locale && ASKS_CALENDAR.test(locale) ? options : { calendar: 'gregory', ...options };
+    const asked = locale && asksCalendar(locale) ? options : { calendar: 'gregory', ...options };
     try {
       format = new Intl.DateTimeFormat(locale, asked);
     } catch {
