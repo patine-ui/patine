@@ -38,6 +38,20 @@ describe('Calendar', () => {
     ]);
   });
 
+  it('reads every day of a range as selected, and none past its ends', async () => {
+    const value = { start: new Date(2026, 9, 10), end: new Date(2026, 9, 13) };
+    const ranges = [value, { start: new Date(2026, 9, 20), end: null }];
+    const chosen = () =>
+      screen
+        .getAllByRole('button', { selected: true })
+        .map((cell) => cell.props['aria-label'] ?? cell.props.accessibilityLabel)
+        .map((label: string) => /October (\d+)/.exec(label)?.[1]);
+    const { rerender } = await render(<Calendar mode="range" initialMonth={OCTOBER} locale="en-US" value={value} />);
+    expect(chosen()).toEqual(['10', '11', '12', '13']);
+    await rerender(<Calendar mode="ranges" initialMonth={OCTOBER} locale="en-US" value={ranges} />);
+    expect(chosen()).toEqual(['10', '11', '12', '13', '20']);
+  });
+
   it('picks a whole range from a preset, marks it selected and shows its month', async () => {
     const onValueChange = jest.fn();
     const presets = [{ label: 'Trip', start: new Date(2026, 10, 2), end: new Date(2026, 10, 6) }];

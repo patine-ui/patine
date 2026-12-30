@@ -70,7 +70,8 @@ export const DayCell = memo(
         tabIndex={cell.focusable === false ? -1 : 0}
         role={GRID_ROLE.cell}
         aria-label={formatDate(date, locale, ACCESSIBLE_DATE)}
-        aria-selected={selected}
+        // The days between a range's ends are chosen too.
+        aria-selected={selected || state.inRange}
         aria-current={IS_WEB && today ? 'date' : undefined}
         aria-disabled={disabled}
       >
