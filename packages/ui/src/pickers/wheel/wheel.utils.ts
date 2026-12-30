@@ -2,6 +2,7 @@ import type React from 'react';
 import type { TextStyle } from 'react-native';
 
 import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
+import { toLatinDigits } from '@/core/utils/digits.utils';
 import { clamp } from '@/core/utils/track.utils';
 import {
   ALIGN_TOLERANCE_PX,
@@ -79,7 +80,8 @@ export const offsetToIndex = (y: number, itemHeight: number, total: number) => c
 export const alignToLap = (currentDataIndex: number, logicalIndex: number, count: number, loop: boolean) =>
   loop ? currentDataIndex - wrapIndex(currentDataIndex, count) + logicalIndex : logicalIndex;
 
-export const isNumericWheel = (items: ReadonlyArray<{ label: string }>) => items.length > 0 && items.every((it) => /^\d+$/.test(it.label));
+export const isNumericWheel = (items: ReadonlyArray<{ label: string }>) =>
+  items.length > 0 && items.every((it) => /^\d+$/.test(toLatinDigits(it.label)));
 
 /**
  * Decides what to do once scrolling stops at offset `y`: snap to a row (off-grid or disabled),

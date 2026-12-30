@@ -1,5 +1,6 @@
 import type { Locale } from '@/core';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
+import { toLocaleDigits } from '@/core/utils/digits.utils';
 import { getCompare, safe } from '@/core/utils/intl.utils';
 import type { SelectOption } from '@/inputs/select';
 import { pinPreferred } from '@/inputs/select/select.utils';
@@ -142,7 +143,7 @@ export const buildTimeZoneOptions = ({
     return {
       label: zone.city,
       value: zone.id,
-      description: `${gmt} · ${name ?? zone.region}`,
+      description: `${toLocaleDigits(gmt, locale)} · ${name ?? zone.region}`,
       group,
       keywords: [zone.id, zone.alias ?? '', zone.region, gmt, gmt.replace(GMT, 'UTC'), name ?? ''],
       offset,

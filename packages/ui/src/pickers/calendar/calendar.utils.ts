@@ -1,4 +1,4 @@
-import type { Theme } from '@/core';
+import type { Locale, Theme } from '@/core';
 import { GRID_RANK, KEY } from '@/core/a11y/a11y.constants';
 import { SWIPE } from '@/core/core.constants';
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
@@ -15,6 +15,7 @@ import {
   startOfMonth,
   toDateKey,
 } from '@/core/utils/date.utils';
+import { toLocaleDigits } from '@/core/utils/digits.utils';
 import { clamp01 } from '@/core/utils/track.utils';
 import {
   CALENDAR_MODE,
@@ -253,14 +254,14 @@ export const shiftMonthForView = (view: Exclude<CalendarView, typeof CALENDAR_VI
 
 export const getYearPageStart = (year: number) => Math.floor(year / YEARS_PER_PAGE) * YEARS_PER_PAGE;
 
-export const getYearPageLabel = (year: number) => {
+export const getYearPageLabel = (year: number, locale?: Locale) => {
   const start = getYearPageStart(year);
-  return `${start} – ${start + YEARS_PER_PAGE - 1}`;
+  return toLocaleDigits(`${start} – ${start + YEARS_PER_PAGE - 1}`, locale);
 };
 
-export const getHeaderLabel = (view: CalendarView, month: Date, title: string) => {
-  if (view === CALENDAR_VIEW.years) return getYearPageLabel(month.getFullYear());
-  if (view === CALENDAR_VIEW.months) return String(month.getFullYear());
+export const getHeaderLabel = (view: CalendarView, month: Date, title: string, locale?: Locale) => {
+  if (view === CALENDAR_VIEW.years) return getYearPageLabel(month.getFullYear(), locale);
+  if (view === CALENDAR_VIEW.months) return toLocaleDigits(month.getFullYear(), locale);
   return title;
 };
 
@@ -284,13 +285,13 @@ export const getYearBounds = (today: Date, yearRange?: [number, number], minDate
   return [first, Math.max(first, Math.min(to, maxDate?.getFullYear() ?? to))];
 };
 
-export const getYearCells = (month: Date, [minYear, maxYear]: [number, number]): QuickCell[] => {
+export const getYearCells = (month: Date, [minYear, maxYear]: [number, number], locale?: Locale): QuickCell[] => {
   const start = getYearPageStart(month.getFullYear());
   return Array.from({ length: YEARS_PER_PAGE }, (_, i) => {
     const year = start + i;
     return {
       key: String(year),
-      label: String(year),
+      label: toLocaleDigits(year, locale),
       value: year,
       selected: year === month.getFullYear(),
       disabled: year < minYear || year > maxYear,

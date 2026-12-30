@@ -110,7 +110,7 @@ export const Calendar = (props: CalendarProps) => {
           />
         ) : null}
         <CalendarHeader
-          label={getHeaderLabel(view, month, title)}
+          label={getHeaderLabel(view, month, title, locale)}
           spokenLabel={title}
           view={view}
           enableQuickJump={enableQuickJump}
@@ -123,7 +123,7 @@ export const Calendar = (props: CalendarProps) => {
         />
         {view === CALENDAR_VIEW.months && (
           <QuickGrid
-            label={getHeaderLabel(view, month, title)}
+            label={getHeaderLabel(view, month, title, locale)}
             cells={getMonthCells(month, getMonthNames(locale, 'short'), minDate, maxDate)}
             height={quickGridHeight}
             onSelect={nav.pickMonth}
@@ -133,8 +133,8 @@ export const Calendar = (props: CalendarProps) => {
         )}
         {view === CALENDAR_VIEW.years && (
           <QuickGrid
-            label={getHeaderLabel(view, month, title)}
-            cells={getYearCells(month, getYearBounds(today, yearRange, minDate, maxDate))}
+            label={getHeaderLabel(view, month, title, locale)}
+            cells={getYearCells(month, getYearBounds(today, yearRange, minDate, maxDate), locale)}
             height={quickGridHeight}
             onSelect={nav.pickYear}
             theme={theme}

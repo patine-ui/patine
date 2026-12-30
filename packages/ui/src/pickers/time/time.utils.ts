@@ -1,6 +1,7 @@
 import type React from 'react';
 
 import { formatDate, uses12HourClock } from '@/core/utils/date.utils';
+import { toLatinDigits, toLocaleDigits } from '@/core/utils/digits.utils';
 import { clamp } from '@/core/utils/track.utils';
 import type { WheelItem } from '@/pickers/wheel/wheel.types';
 import {
@@ -44,6 +45,9 @@ import type {
 } from './time.types';
 
 export const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** An hour, minute or second as a picker draws it, in the locale's digits. */
+export const timeDigits = (n: number, pad: boolean, locale?: string) => toLocaleDigits(pad ? pad2(n) : n, locale);
 
 /** 0, step, 2·step… below `count`. */
 export const steps = (count: number, step = 1) => Array.from({ length: Math.ceil(count / step) }, (_, i) => i * step);
@@ -98,9 +102,15 @@ export const spanOutOfBounds = (start: number, length: number, [minSecond, maxSe
   start + length - 1 < minSecond || start > maxSecond;
 
 /** In 12h mode the wheel values are 0–11 and 0 reads as 12. */
-export const getHourItems = (params: { is12: boolean; isPM: boolean; padHours: boolean; bounds: TimeBounds }): WheelItem<number>[] => {
-  const { is12, isPM, padHours, bounds } = params;
-  const label = (hour: number) => (padHours ? pad2(hour) : String(hour));
+export const getHourItems = (params: {
+  is12: boolean;
+  isPM: boolean;
+  padHours: boolean;
+  bounds: TimeBounds;
+  locale?: string;
+}): WheelItem<number>[] => {
+  const { is12, isPM, padHours, bounds, locale } = params;
+  const label = (hour: number) => timeDigits(hour, padHours, locale);
   if (!is12) {
     return steps(24).map((hour) => ({
       value: hour,
@@ -115,17 +125,17 @@ export const getHourItems = (params: { is12: boolean; isPM: boolean; padHours: b
   }));
 };
 
-export const getMinuteItems = (hours: number, minuteInterval: number, bounds: TimeBounds): WheelItem<number>[] =>
+export const getMinuteItems = (hours: number, minuteInterval: number, bounds: TimeBounds, locale?: string): WheelItem<number>[] =>
   steps(60, minuteInterval).map((minute) => ({
     value: minute,
-    label: pad2(minute),
+    label: timeDigits(minute, true, locale),
     disabled: spanOutOfBounds(hours * SECONDS_PER_HOUR + minute * SECONDS_PER_MINUTE, SECONDS_PER_MINUTE, bounds),
   }));
 
-export const getSecondItems = (secondInterval: number): WheelItem<number>[] =>
+export const getSecondItems = (secondInterval: number, locale?: string): WheelItem<number>[] =>
   steps(60, secondInterval).map((second) => ({
     value: second,
-    label: pad2(second),
+    label: timeDigits(second, true, locale),
   }));
 
 export const getPeriodItems = ([am, pm]: [string, string], [minSecond, maxSecond]: TimeBounds): WheelItem<number>[] => [
@@ -152,8 +162,9 @@ export const getTimeColumnSpecs = (params: {
   secondInterval: number;
   bounds: TimeBounds;
   loop: boolean;
+  locale?: string;
 }): TimeColumnSpec[] => {
-  const { parts, is12, padHours, periods, dayPeriodFirst, minuteInterval, showSeconds, secondInterval, bounds, loop } = params;
+  const { parts, is12, padHours, periods, dayPeriodFirst, minuteInterval, showSeconds, secondInterval, bounds, loop, locale } = params;
   const isPM = parts.hours >= 12;
 
   const period: TimeColumnSpec = {
@@ -166,7 +177,7 @@ export const getTimeColumnSpecs = (params: {
   const hour: TimeColumnSpec = {
     key: TIME_COLUMN.hour,
     ltr: true,
-    items: getHourItems({ is12, isPM, padHours, bounds }),
+    items: getHourItems({ is12, isPM, padHours, bounds, locale }),
     value: is12 ? parts.hours % 12 : parts.hours,
     loop,
     flex: 1,
@@ -175,7 +186,7 @@ export const getTimeColumnSpecs = (params: {
   const minute: TimeColumnSpec = {
     key: TIME_COLUMN.minute,
     ltr: true,
-    items: getMinuteItems(parts.hours, minuteInterval, bounds),
+    items: getMinuteItems(parts.hours, minuteInterval, bounds, locale),
     value: parts.minutes,
     loop,
     flex: 1,
@@ -184,7 +195,7 @@ export const getTimeColumnSpecs = (params: {
   const second: TimeColumnSpec = {
     key: TIME_COLUMN.second,
     ltr: true,
-    items: getSecondItems(secondInterval),
+    items: getSecondItems(secondInterval, locale),
     value: parts.seconds,
     loop,
     flex: 1,
@@ -264,13 +275,13 @@ export const getDialNumbers = (params: {
   is12: boolean;
   padHours: boolean;
   bounds: TimeBounds;
+  locale?: string;
 }): DialNumber[] => {
-  const { mode, hours, is12, padHours, bounds } = params;
-  const hourLabel = (h: number) => (padHours ? pad2(h) : String(h));
+  const { mode, hours, is12, padHours, bounds, locale } = params;
   if (mode === CLOCK_MODE.minute) {
     return steps(60, DIAL_MINUTE_LABEL_STEP).map((minute) => ({
       value: minute,
-      label: pad2(minute),
+      label: timeDigits(minute, true, locale),
       ...getDialPoint(minute * DEGREES_PER_MINUTE, DIAL_OUTER_RADIUS, DIAL_SIZE),
       inner: false,
       disabled: spanOutOfBounds(hours * SECONDS_PER_HOUR + minute * SECONDS_PER_MINUTE, SECONDS_PER_MINUTE, bounds),
@@ -281,7 +292,7 @@ export const getDialNumbers = (params: {
     const hour = is12 ? (slot % 12) + pm : inner ? (slot === 0 ? 0 : slot + 12) : slot === 0 ? 12 : slot;
     return {
       value: hour,
-      label: is12 ? String(slot === 0 ? 12 : slot) : hourLabel(hour),
+      label: is12 ? timeDigits(slot === 0 ? 12 : slot, false, locale) : timeDigits(hour, padHours, locale),
       ...getDialPoint(slot * DEGREES_PER_HOUR, inner ? DIAL_INNER_RADIUS : DIAL_OUTER_RADIUS, DIAL_SIZE),
       inner,
       disabled: spanOutOfBounds(hour * SECONDS_PER_HOUR, SECONDS_PER_HOUR, bounds),
@@ -305,8 +316,9 @@ export const parseTypedTime = (
   isPM: boolean,
   minuteInterval: number
 ): Partial<TimeParts> | null => {
-  if (!/^\d{1,2}$/.test(text)) return null;
-  const n = Number(text);
+  const latin = toLatinDigits(text);
+  if (!/^\d{1,2}$/.test(latin)) return null;
+  const n = Number(latin);
   if (mode === CLOCK_MODE.minute) return n < 60 ? { minutes: Math.floor(n / minuteInterval) * minuteInterval } : null;
   if (is12) return n >= 1 && n <= 12 ? { hours: (n % 12) + (isPM ? 12 : 0) } : null;
   return n < 24 ? { hours: n } : null;
@@ -370,7 +382,7 @@ type TimeFormatOptions = Pick<TimeOptions, 'format' | 'locale' | 'showSeconds'>;
 
 /** "9:00 AM – 5:00 PM", with " +1" after an end on the next day. */
 export const formatTimeRange = (range: TimeRange, options: TimeFormatOptions = {}) =>
-  `${formatTimeValue(range.start, options)}${TIME_RANGE_SEPARATOR}${formatTimeValue(range.end, options)}${isOvernight(range) ? NEXT_DAY_MARK : ''}`;
+  `${formatTimeValue(range.start, options)}${TIME_RANGE_SEPARATOR}${formatTimeValue(range.end, options)}${isOvernight(range) ? toLocaleDigits(NEXT_DAY_MARK, options.locale) : ''}`;
 
 /** The Start and End ends: each one's label and time, with " +1" after an end on the next day. */
 export const getTimeRangeEndItems = (range: TimeRange, labels: { start: string; end: string }, options: TimeFormatOptions) =>
@@ -383,7 +395,7 @@ export const getTimeRangeEndItems = (range: TimeRange, labels: { start: string; 
     {
       end: TIME_RANGE_END.end,
       label: labels.end,
-      time: `${formatTimeValue(range.end, options)}${isOvernight(range) ? NEXT_DAY_MARK : ''}`,
+      time: `${formatTimeValue(range.end, options)}${isOvernight(range) ? toLocaleDigits(NEXT_DAY_MARK, options.locale) : ''}`,
     },
   ] as const;
 

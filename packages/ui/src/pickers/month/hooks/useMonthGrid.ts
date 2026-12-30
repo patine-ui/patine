@@ -23,8 +23,8 @@ export const useMonthGrid = ({ value, onValueChange, locale, minDate, maxDate, y
   const years = view === CALENDAR_VIEW.years;
   return {
     view,
-    title: getHeaderLabel(view, new Date(year, 0, 1), ''),
-    cells: years ? getYearGridCells(year, value, bounds) : getMonthGridCells(year, value, locale, minDate, maxDate),
+    title: getHeaderLabel(view, new Date(year, 0, 1), '', locale),
+    cells: years ? getYearGridCells(year, value, bounds, locale) : getMonthGridCells(year, value, locale, minDate, maxDate),
     isArrowDisabled: (direction: ArrowDirection) => !canShiftGridYear(view, year, toDelta(direction), bounds),
     onArrowPress: (direction: ArrowDirection) => setYear(shiftGridYear(view, year, toDelta(direction))),
     toggleView: () => setView(years ? CALENDAR_VIEW.months : CALENDAR_VIEW.years),
