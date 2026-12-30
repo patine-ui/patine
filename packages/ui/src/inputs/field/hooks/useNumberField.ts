@@ -20,7 +20,7 @@ export const useNumberField = (
   range: NumberRange
 ) => {
   const { giveStep } = useFeedback();
-  const [current, setCurrent] = useControllableState<number | null>(value, defaultValue, onValueChange);
+  const [current, setCurrent, , reset] = useControllableState<number | null>(value, defaultValue, onValueChange);
   const [draft, setDraft] = useState<string | null>(null);
   const set = (next: number | null) => {
     if (next !== current) setCurrent(next);
@@ -47,5 +47,12 @@ export const useNumberField = (
     },
     step: (steps: number) => jump(stepValue(read(), steps, range)),
     jump,
+    /** With its form: back to `defaultValue` */
+    reset:
+      reset &&
+      (() => {
+        setDraft(null);
+        reset();
+      }),
   };
 };

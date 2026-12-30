@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { usePenGesture } from '@/core/animation/hooks/usePenGesture';
 import type { HostRef } from '@/core/core.types';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { formText } from '@/core/utils/form.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import type { SignaturePadProps, SignatureStroke } from '@/inputs/signature/signature.types';
 import { addPoint, isSignatureEmpty } from '@/inputs/signature/signature.utils';
@@ -79,5 +80,7 @@ export const useSignaturePad = ({ value, defaultValue = NONE, onValueChange, onB
     gone,
     undo: () => take(latest.current.strokes.length - 1),
     clear: () => take(0),
+    /** With its form: back to `defaultValue` */
+    reset: value === undefined ? () => formText(strokes) !== formText(defaultValue) && commit([...defaultValue]) : undefined,
   };
 };

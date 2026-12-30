@@ -1,3 +1,4 @@
+import { formText } from '@/core/utils/form.utils';
 import { PickerField } from '@/overlays/sheet';
 import { useFieldValue } from '@/overlays/sheet/hooks/useFieldValue';
 import { splitFieldProps } from '@/overlays/sheet/sheet.utils';
@@ -13,6 +14,7 @@ export const WheelPickerField = <T,>(props: WheelPickerFieldProps<T>) => {
     <PickerField
       {...field}
       onClear={v.clear}
+      {...v.form(formText)}
       displayValue={field.displayValue ?? getItemLabel(props.items, v.value ?? undefined, props.isEqual)}
     >
       {(state) => (

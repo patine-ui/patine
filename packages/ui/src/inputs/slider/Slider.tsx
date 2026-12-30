@@ -1,6 +1,7 @@
 import { useFocusVisible } from '@/core/a11y/hooks/useFocusVisible';
 import { DragArea, DragRoot } from '@/core/animation/drag';
 import { cs } from '@/core/core.styles';
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { GRAB_HAND } from '@/core/utils/cursor.utils';
@@ -75,6 +76,7 @@ export const Slider = (props: SliderProps) => {
         </DragRoot>
         {maximumIcon}
       </View>
+      <FormValue name={props.name} disabled={disabled} {...slider.form} />
     </ThemeScope>
   );
 };

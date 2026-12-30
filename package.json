@@ -16,7 +16,7 @@
     "lint": "node packages/ui/scripts/sync-exports.js --check && node packages/ui/scripts/babel-names.js --check && biome check .",
     "format": "node scripts/expand-returned-objects.js && biome check --write .",
     "typecheck": "tsc -p packages/ui/tsconfig.json && tsc -p packages/icons/tsconfig.json && pnpm --filter @patine-ui/example typecheck && node scripts/check-worklets.js packages/ui/tsconfig.json apps/example/tsconfig.json",
-    "test": "jest",
+    "test": "jest && jest --config jest.html.config.js",
     "build": "pnpm --filter patine-ui build",
     "sync:exports": "pnpm --filter patine-ui sync:exports",
     "build:llms": "curl -fsSL https://patine.dev/llms-full.txt -o packages/ui/llms-full.txt"

@@ -1,6 +1,7 @@
 import { FeelView } from '@/core/animation/feel';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { useShake } from '@/core/animation/hooks/useShake';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { Input } from '@/core/primitives/Input';
 import { View } from '@/core/primitives/View';
@@ -29,6 +30,8 @@ export const InputOTP = (props: InputOTPProps) => {
     styles: slots,
     theme: themeProp,
     testID,
+    name,
+    required,
   } = props;
   const words = useLabels();
   const accessibilityLabel = accessibilityLabelProp ?? words.otp;
@@ -63,6 +66,8 @@ export const InputOTP = (props: InputOTPProps) => {
           theme={theme}
           value={otp.code}
           onChangeText={otp.changeText}
+          form={name ? { name, required, disabled, onReset: otp.reset } : undefined}
+          {...(IS_WEB && required ? { 'aria-required': true } : null)}
           onFocus={otp.onFocus}
           onBlur={otp.onBlur}
           keyboardType={inputMode === OTP_INPUT_MODE.numeric ? 'number-pad' : 'default'}

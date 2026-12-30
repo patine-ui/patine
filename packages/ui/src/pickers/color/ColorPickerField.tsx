@@ -20,6 +20,7 @@ export const ColorPickerField = (props: ColorPickerFieldProps) => {
       <PickerField
         {...field}
         onClear={v.clear}
+        {...v.form((color) => normalizeHex(color))}
         displayValue={field.displayValue ?? hex ?? ''}
         icon={hex ? <View style={[styles.fieldSwatch, themed(theme).border, fillOf(hex)]} /> : null}
       >

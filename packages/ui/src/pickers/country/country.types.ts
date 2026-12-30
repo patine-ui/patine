@@ -1,6 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { Locale, SlotStyles, ThemableProps, Theme } from '@/core';
+import type { FormNameProps } from '@/core/core.types';
 import type { BuiltInSelectProps } from '@/inputs/select/select.types';
 import type { FieldStatusProps } from '@/overlays/sheet';
 import type { CountryCode } from './data';
@@ -70,7 +71,7 @@ export interface PhoneDetails {
 
 export type PhoneFieldSlot = 'label' | 'field' | 'input' | 'countryButton' | 'dialCode' | 'chevron' | 'helperText';
 
-export interface PhoneFieldProps extends ThemableProps, FieldStatusProps, Omit<CountryListOptions, 'showDialCode'> {
+export interface PhoneFieldProps extends ThemableProps, FieldStatusProps, FormNameProps, Omit<CountryListOptions, 'showDialCode'> {
   /** The number in E.164, e.g. '+33612345678'; '' when empty */
   value?: string;
   /** The value at first, when it keeps its own state */

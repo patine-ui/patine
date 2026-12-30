@@ -25,6 +25,8 @@ module.exports = {
     '<rootDir>/packages/cli/src',
     '<rootDir>/apps/example/src',
   ],
+  // They have a setup of their own: jest.html.config.js.
+  testPathIgnorePatterns: ['/node_modules/', '\\.html\\.test\\.tsx$'],
   // The website imports the library by its package name; Docusaurus aliases it to the source, so Jest does too.
   // React resolves from the root too: the example app pins its own copy, and hooks there must share the renderer's.
   moduleNameMapper: {

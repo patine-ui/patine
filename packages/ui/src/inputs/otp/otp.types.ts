@@ -4,7 +4,7 @@ import type { StyleProp, TextInput, ViewStyle } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
-import type { ValueOf } from '@/core/core.types';
+import type { FormProps, ValueOf } from '@/core/core.types';
 import type { FieldStatusProps } from '@/overlays/sheet/sheet.types';
 import type { OTP_INPUT_MODE } from './otp.constants';
 
@@ -14,7 +14,7 @@ export type OtpInputMode = ValueOf<typeof OTP_INPUT_MODE>;
 export type InputOTPSlot = 'container' | 'cell' | 'focusedCell' | 'filledCell' | 'cellText' | 'caret' | 'helperText';
 
 /** `error` and `helperText` work as on the fields; there's no label to mark `required`. */
-export interface InputOTPProps extends ThemableProps, Omit<FieldStatusProps, 'required'> {
+export interface InputOTPProps extends ThemableProps, Omit<FieldStatusProps, 'required'>, FormProps {
   /** How many characters the code has. Default: 6 */
   length?: number;
   /** The value, when you control it */
@@ -70,6 +70,8 @@ export interface InputOTPState {
   length: number;
   cells: OtpCellState[];
   changeText: (text: string) => void;
+  /** With its form: back to `defaultValue` */
+  reset: (() => void) | undefined;
   onFocus: () => void;
   onBlur: () => void;
   inputRef: React.RefObject<React.ComponentRef<typeof TextInput> | null>;

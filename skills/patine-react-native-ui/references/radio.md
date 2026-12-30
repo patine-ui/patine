@@ -15,6 +15,7 @@ options?: RadioGroupOption[]
 error?: FieldError
 helperText?: string
 required?: boolean
+name?: string
 ```
 
 **RadioGroupItem**

@@ -23,7 +23,7 @@ export const useInputOTP = ({
   ref,
 }: InputOTPProps): InputOTPState => {
   const { giveFeedback } = useFeedback();
-  const [raw, setCode, resetCode] = useControllableState(value, defaultValue, onValueChange);
+  const [raw, setCode, resetCode, reset] = useControllableState(value, defaultValue, onValueChange);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   useImperativeHandle(ref, () => ({
     focus: () => inputRef.current?.focus(),
@@ -50,6 +50,7 @@ export const useInputOTP = ({
     length,
     cells,
     changeText,
+    reset,
     onFocus: focus.onFocus,
     onBlur: focus.onBlur,
     inputRef,

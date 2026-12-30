@@ -1,4 +1,4 @@
-import { getImageAlt, sourceKey, toImageStatus } from './image.utils';
+import { getWebImage, sourceKey, toImageStatus } from './image.utils';
 
 let mockWeb = false;
 jest.mock('@/core/core.constants', () => ({
@@ -30,15 +30,16 @@ describe('toImageStatus', () => {
   });
 });
 
-describe('getImageAlt', () => {
+describe('getWebImage', () => {
   afterEach(() => {
     mockWeb = false;
   });
 
-  it("gives React Native Web's <img> its alt text, and adds nothing on native or without alt", () => {
-    expect(getImageAlt('A red door')).toEqual({});
+  it("gives React Native Web's <img> its alt text and a source from the first draw, and adds nothing on native", () => {
+    const source = { uri: 'https://a.png' };
+    expect(getWebImage(source, 'A red door')).toEqual({});
     mockWeb = true;
-    expect(getImageAlt('A red door')).toEqual({ 'aria-label': 'A red door' });
-    expect(getImageAlt(undefined)).toEqual({});
+    expect(getWebImage(source, 'A red door')).toEqual({ defaultSource: source, 'aria-label': 'A red door' });
+    expect(getWebImage(source, undefined)).toEqual({ defaultSource: source });
   });
 });

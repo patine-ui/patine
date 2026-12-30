@@ -5,7 +5,7 @@ import { DURATION } from '@/core/animation/animation.constants';
 import { useHoverTransition } from '@/core/animation/hooks/useHoverTransition';
 import { useReducedMotion } from '@/core/animation/hooks/useReducedMotion';
 import { SpinRing } from '@/core/components/SpinRing';
-import { COLOR_CHANGES } from '@/core/core.constants';
+import { COLOR_CHANGES, IS_WEB } from '@/core/core.constants';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { ContentColor } from '@/core/theme/ContentColor';
@@ -25,6 +25,10 @@ import {
   isReliefVariant,
 } from './button.utils';
 import { ButtonStatusContent } from './components/ButtonStatusContent';
+import { useButtonType } from './hooks/useButtonType';
+
+/** The browser does the rest; without a handler, a Touchable takes itself for one that can't be pressed. */
+const nothing = () => undefined;
 
 /**
  * A button in shadcn/ui's variants and sizes, with hover, press feedback, a keyboard focus ring,
@@ -40,6 +44,8 @@ export const Button = ({
   disabled,
   startIcon,
   endIcon,
+  type = 'button',
+  ref,
   onPress,
   onLongPress,
   feedback,
@@ -67,6 +73,8 @@ export const Button = ({
       {text}
     </Text>
   );
+  const forms = IS_WEB && type !== 'button';
+  const formRef = useButtonType(type, ref);
   const label = isTextContent(children) ? renderLabel(children) : children;
   const working = status && loading ? BUTTON_STATUS.pending : status;
   // One it mounts with is old news: neither drawn nor announced.
@@ -92,6 +100,7 @@ export const Button = ({
   return (
     <ThemeScope theme={themeProp}>
       <Touchable
+        ref={IS_WEB && !rest.href ? formRef : ref}
         pressFeel
         feedbackColor={contentColor}
         role="button"
@@ -102,7 +111,7 @@ export const Button = ({
         {...rest}
         ripple={tinted && !held}
         feedback={held ? false : feedback}
-        onPress={held ? (e) => e?.preventDefault?.() : onPress}
+        onPress={held ? (e) => e?.preventDefault?.() : (onPress ?? (forms ? nothing : undefined))}
         onLongPress={held ? undefined : onLongPress}
         style={[
           styles.button,

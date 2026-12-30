@@ -5,6 +5,7 @@ import { ACCORDION_LOOK } from './accordion.constants';
 
 export const styles = StyleSheet.create({
   trigger: { flexDirection: 'row', alignItems: 'center' },
+  shut: { display: 'none' },
 });
 
 export const themed = createStyles((t) => ({

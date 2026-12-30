@@ -1,8 +1,10 @@
 import { useRovingGroup } from '@/core/a11y/hooks/useRovingFocus';
 import { DragArea, DragRoot } from '@/core/animation/drag';
 import { FeelView } from '@/core/animation/feel';
+import { IS_WEB } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useMarker } from '@/core/hooks/useMarker';
+import { FormValue } from '@/core/primitives/FormValue';
 import { Scroll } from '@/core/primitives/Scroll';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useDirection, useTheme } from '@/core/theme/ThemeProvider';
@@ -37,6 +39,8 @@ export const ChoiceList = <T,>({
   styles: slots,
   theme: themeProp,
   testID,
+  name,
+  required,
 }: ChoiceListAnyProps<T>) => {
   const theme = useTheme(themeProp);
   const sheet = themed(theme);
@@ -73,6 +77,7 @@ export const ChoiceList = <T,>({
       onScroll={list.onScroll}
       scrollEventThrottle={16}
       role={selection.multiple ? 'group' : 'radiogroup'}
+      {...(IS_WEB && required && !selection.multiple ? { 'aria-required': true } : null)}
       aria-label={accessibilityLabel}
       style={[
         styles.list,
@@ -117,7 +122,14 @@ export const ChoiceList = <T,>({
       </DragRoot>
     </Scroll>
   );
-  if (!showArrows) return <ThemeScope theme={themeProp}>{scroller}</ThemeScope>;
+  const form = <FormValue name={name} required={required} {...selection.form} />;
+  if (!showArrows)
+    return (
+      <ThemeScope theme={themeProp}>
+        {scroller}
+        {form}
+      </ThemeScope>
+    );
   // Beside the list, both arrows show while it overflows, so it doesn't change width as it scrolls. Overlaid, only where items hide.
   const overflows = list.hidden.left || list.hidden.right;
   const [left, right] = SCROLL_ARROW_SIDES.map((side) =>
@@ -151,6 +163,7 @@ export const ChoiceList = <T,>({
           {rtl ? left : right}
         </View>
       )}
+      {form}
     </ThemeScope>
   );
 };

@@ -34,11 +34,12 @@ export const SearchField = ({
   theme: themeProp,
   onFocus,
   onBlur,
+  name,
   ...rest
 }: SearchFieldProps) => {
   const theme = useTheme(themeProp);
   const sheet = themed(theme);
-  const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
+  const [value, setValue, , reset] = useControllableState(valueProp, defaultValue, onValueChange);
   const focus = useFocus();
   const words = useLabels();
   const labels = { ...words.searchField, ...labelsProp };
@@ -54,6 +55,7 @@ export const SearchField = ({
           autoFocus={autoFocus}
           containerStyle={styles.searchInput}
           style={[styles.searchInputPad, slots?.input]}
+          form={name ? { name, disabled, onReset: reset } : undefined}
           inputProps={{
             returnKeyType: 'search',
             enterKeyHint: 'search',

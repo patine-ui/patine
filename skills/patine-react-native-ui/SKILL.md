@@ -82,7 +82,7 @@ A button that acts has a `startIcon` that says what it does. Words alone suit `g
 <Dialog trigger={<Button>Edit</Button>} title="Edit profile" actions={[{ label: 'Save', onPress: save }]}>{form}</Dialog>
 ```
 
-**State.** `value` + `onValueChange`; `checked` + `onCheckedChange` for a checkbox or switch; `open` + `onOpenChange` for anything that opens. Or leave them out and pass `defaultValue`, `defaultChecked`, `defaultOpen`. In a form use the `…Field` components (`DatePickerField`, `TimePickerField`): they open and close themselves, and take `label` and `error`.
+**State.** `value` + `onValueChange`; `checked` + `onCheckedChange` for a checkbox or switch; `open` + `onOpenChange` for anything that opens. Or leave them out and pass `defaultValue`, `defaultChecked`, `defaultOpen`. In a form use the `…Field` components (`DatePickerField`, `TimePickerField`): they open and close themselves, and take `label` and `error`. In an HTML form on the web, `name` on any input sends its value, `required` stops the form without it, and a `Button` with `type="submit"` or `"reset"` does the rest.
 
 ```tsx
 const [stay, setStay] = useState<DateRange | null>(null); // the type is exported by 'patine-ui'

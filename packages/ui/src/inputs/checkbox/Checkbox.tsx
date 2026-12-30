@@ -27,7 +27,9 @@ export const Checkbox = ({
   ...rest
 }: CheckboxProps) => {
   const theme = useTheme(themeProp);
-  const [checked, setChecked] = useControllableState<CheckedState>(checkedProp, defaultChecked, (next) => onCheckedChange?.(next === true));
+  const [checked, setChecked, , reset] = useControllableState<CheckedState>(checkedProp, defaultChecked, (next) =>
+    onCheckedChange?.(next === true)
+  );
   const on = checked !== false;
   const feel = usePressFeel(theme, !!rest.disabled);
   const lifted = useLiftStyle(feel, BOX_FEEL);
@@ -45,6 +47,7 @@ export const Checkbox = ({
         feedback={nextChecked(checked) ? 'on' : 'off'}
         controlAtEnd={controlPosition === CONTROL_POSITION.end}
         onPress={() => setChecked(nextChecked(checked))}
+        onReset={reset}
         control={
           <FeelView aria-hidden style={[styles.box, sheet.box, slots?.box, lifted]}>
             <FeelView style={[styles.layer, styles.warm, sheet.warm, warmed]} />

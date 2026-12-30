@@ -15,6 +15,7 @@ action?: React.ReactNode
 
 **AlertDescription**
 ```ts
+role?: Role | 'paragraph'
 variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'
@@ -33,6 +34,7 @@ wrap?: 'balance' | 'pretty'
 
 **AlertTitle**
 ```ts
+role?: Role | 'paragraph'
 variant?: 'lead' | 'caption' | 'overline' | 'quote' | 'code'
 size?: 'sm' | 'lg' | 'md' | 'xs' | 'xl' | '2xl' | '3xl' | 'display' | 'hero'
 weight?: 'regular' | 'medium' | 'semibold' | 'bold'

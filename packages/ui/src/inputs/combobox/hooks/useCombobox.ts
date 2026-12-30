@@ -6,6 +6,7 @@ import { optionElement, showOption } from '@/core/a11y/listbox.utils';
 import { IS_WEB } from '@/core/core.constants';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { formText, submitOnEnter } from '@/core/utils/form.utils';
 import type { ComboboxProps } from '@/inputs/combobox/combobox.types';
 import { matchOptions, stepRow } from '@/inputs/combobox/combobox.utils';
 import type { SelectOption } from '@/inputs/select/select.types';
@@ -31,11 +32,13 @@ export const useCombobox = <T>({
   onBlur,
   onKeyPress,
   onSubmitEditing,
+  name,
+  returnKeyType,
 }: ComboboxProps<T>) => {
   const { giveFeedback } = useFeedback();
   const listId = useId();
   const picked = useRef<SelectOption<T> | null>(null);
-  const [current, setCurrent] = useControllableState<T | null>(value, defaultValue, (next) =>
+  const [current, setCurrent, , reset] = useControllableState<T | null>(value, defaultValue, (next) =>
     onValueChange?.(next, next === null ? null : picked.current)
   );
   // null: showing the choice, not typing.
@@ -79,6 +82,16 @@ export const useCombobox = <T>({
     active,
     isSelected,
     pick,
+    form: {
+      value: () => formText(current),
+      onReset:
+        reset &&
+        (() => {
+          picked.current = options.find((option) => defaultValue !== null && isEqual(option.value, defaultValue)) ?? null;
+          reset();
+          close();
+        }),
+    },
     input: {
       value: typed ?? known.current?.label ?? '',
       onValueChange: (text: string) => {
@@ -102,7 +115,9 @@ export const useCombobox = <T>({
         if (option && !option.disabled) {
           pick(option);
           giveFeedback('select');
-        } else onSubmitEditing?.(e);
+          return;
+        }
+        submitOnEnter(e, onSubmitEditing, name, returnKeyType);
       },
       onKeyPress: (e: EventOf<'onKeyPress'>) => {
         onKeyPress?.(e);

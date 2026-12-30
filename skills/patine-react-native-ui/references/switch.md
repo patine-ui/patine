@@ -11,4 +11,7 @@ label?: React.ReactNode
 description?: React.ReactNode
 loading?: boolean
 controlPosition?: 'start' | 'end'
+value?: string
+required?: boolean
+name?: string
 ```

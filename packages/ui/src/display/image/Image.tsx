@@ -1,6 +1,7 @@
 import { FeelView } from '@/core/animation/feel';
 import { useArriveStyle } from '@/core/animation/hooks/useArriveStyle';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
+import { IS_WEB } from '@/core/core.constants';
 import { AnimatedImage, View } from '@/core/primitives/View';
 import { useTheme } from '@/core/theme/ThemeProvider';
 import { toImageSource } from '@/display/avatar/avatar.utils';
@@ -10,7 +11,7 @@ import { useImageStatus } from './hooks/useImageStatus';
 import { ARRIVE_SCALE } from './image.constants';
 import { styles, themed } from './image.styles';
 import type { ImageProps } from './image.types';
-import { getFrameBox, getImageAlt } from './image.utils';
+import { getFrameBox, getWebImage } from './image.utils';
 
 /**
  * A picture in a frame that holds its size while it loads: a breathing placeholder first, the picture fading in and settling into the frame when it arrives, and a
@@ -56,12 +57,12 @@ export const Image = ({
       {...rest}
     >
       {source && status !== 'error' ? (
-        <FeelView style={[styles.fill, arrive]}>
+        // The frame says what the picture is. The web's <img> inside has the same alt, for search engines, and would say it again.
+        <FeelView aria-hidden={IS_WEB || undefined} style={[styles.fill, arrive]}>
           <AnimatedImage
             source={source}
             resizeMode={fit}
-            // React Native Web gives its hidden <img> this as `alt`, for search engines and image context menus.
-            {...getImageAlt(alt)}
+            {...getWebImage(source, alt)}
             onLoad={handleLoad}
             onError={handleError}
             style={styles.picture}

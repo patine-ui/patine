@@ -18,8 +18,9 @@ disabled?: boolean
 error?: FieldError
 endIcon?: React.ReactNode
 label?: React.ReactNode
-helperText?: string
+name?: string
 required?: boolean
+helperText?: string
 readOnly?: boolean
 ```
 

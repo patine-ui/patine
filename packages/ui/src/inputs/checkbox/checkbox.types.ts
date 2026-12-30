@@ -1,10 +1,10 @@
 import type React from 'react';
 import type { PressableProps, StyleProp, ViewProps, ViewStyle } from 'react-native';
 
-import type { CheckedState, ControlPosition, SlotStyles, ThemableProps } from '@/core/core.types';
+import type { CheckedState, ControlPosition, FormNameProps, FormTickProps, SlotStyles, ThemableProps } from '@/core/core.types';
 import type { Theme } from '@/core/theme/theme.types';
 
-export interface CheckboxProps extends Omit<PressableProps, 'children' | 'style' | 'onPress' | 'role'>, ThemableProps {
+export interface CheckboxProps extends Omit<PressableProps, 'children' | 'style' | 'onPress' | 'role'>, ThemableProps, FormTickProps {
   /** Controlled state. `'mixed'` draws a dash, for a parent whose children are partly checked */
   checked?: CheckedState;
   /** Initial state when uncontrolled. Default: false */
@@ -40,7 +40,9 @@ export interface CheckboxGroupOption {
   disabled?: boolean;
 }
 
-export interface CheckboxGroupProps extends Omit<ViewProps, 'children'>, ThemableProps {
+export interface CheckboxGroupProps extends Omit<ViewProps, 'children'>, ThemableProps, FormNameProps {
+  /** With a `name`, a form on the web isn't sent until one is checked. Default: false */
+  required?: boolean;
   /** The choices */
   options: ReadonlyArray<CheckboxGroupOption>;
   /** The checked values, controlled */

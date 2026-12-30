@@ -70,6 +70,7 @@ presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
 error?: FieldError
 helperText?: string
 required?: boolean
+name?: string
 open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void

@@ -1,5 +1,6 @@
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { formText } from '@/core/utils/form.utils';
 import type { ChoiceItem, ChoiceSelectionOptions } from '@/inputs/segmented/segmented.types';
 import { findItemIndex, toggleChoice } from '@/inputs/segmented/segmented.utils';
 
@@ -27,7 +28,23 @@ export const useChoiceSelection = <T>({
   };
   const isSelected = (item: ChoiceItem<T>, index: number) =>
     multiple ? values.some((v) => isEqual(v, item.value)) : index === selectedIndex;
+  const reset = () => {
+    const first = defaultValue ?? (multiple ? [] : null);
+    if (formText(first) === formText(selected)) return;
+    setSelected(first);
+    const was = multiple ? (first as T[]) : [];
+    // The item the app hears of is the chosen one; of several, the first that changed.
+    const item = multiple
+      ? items.find((one) => was.some((v) => isEqual(v, one.value)) !== values.some((v) => isEqual(v, one.value)))
+      : items[findItemIndex(items, first as T | null, isEqual)];
+    if (item) onValueChange?.(first as never, item);
+  };
   return {
+    form: {
+      // One that is disabled isn't sent, as a browser's own.
+      value: () => items.filter((item, index) => isSelected(item, index) && !item.disabled).map((item) => formText(item.value) ?? ''),
+      onReset: value === undefined ? reset : undefined,
+    },
     multiple,
     selectedIndex,
     isSelected,

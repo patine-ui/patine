@@ -21,6 +21,7 @@ formatValue?: (value: number) => string
 minimumIcon?: React.ReactNode
 maximumIcon?: React.ReactNode
 'aria-label'?: string
+name?: string
 thumbLabels?: [string, string]
 ```
 

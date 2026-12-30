@@ -1,3 +1,4 @@
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useLabels, useTheme } from '@/core/theme/ThemeProvider';
 import { FieldFrame } from './components/FieldFrame';
@@ -15,6 +16,9 @@ export const PickerField = ({
   disabled = false,
   clearable = false,
   onClear,
+  name,
+  formValue = null,
+  onReset,
   renderTrigger,
   renderChevron,
   open,
@@ -62,6 +66,7 @@ export const PickerField = ({
               />
             )}
           </View>
+          <FormValue name={name} value={formValue} required={required} disabled={disabled} onReset={onReset} />
         </FieldFrame>
         <FieldSheetContext.Provider value={field.sheet}>
           {children({ open: field.open, onOpenChange: field.hide })}

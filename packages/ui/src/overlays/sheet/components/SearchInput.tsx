@@ -4,6 +4,7 @@ import { styles as shared, themed } from '@/core/components/components.styles';
 import { SearchIcon } from '@/core/components/SearchIcon';
 import type { SearchInputProps } from '@/core/core.types';
 import { Input } from '@/core/primitives/Input';
+import type { InputFormProps } from '@/core/primitives/primitives.types';
 import { View } from '@/core/primitives/View';
 import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { styles } from '@/overlays/sheet/sheet.styles';
@@ -20,7 +21,8 @@ export const SearchInput = ({
   containerStyle,
   inputProps,
   children,
-}: SearchInputProps) => {
+  form,
+}: SearchInputProps & InputFormProps) => {
   const { focused, onFocus, onBlur } = useFocus();
   const feel = useFieldFeel(theme, focused, inputProps?.editable !== false);
   const sheet = themed(theme);
@@ -40,6 +42,7 @@ export const SearchInput = ({
         aria-label={placeholder}
         {...SEARCH_FIELD_ARROWS}
         {...inputProps}
+        form={form}
         onFocus={(e) => {
           onFocus();
           inputProps?.onFocus?.(e);

@@ -19,9 +19,10 @@ error?: FieldError
 startIcon?: React.ReactNode
 endIcon?: React.ReactNode
 label?: React.ReactNode
+name?: string
 labels?: Partial<TextFieldLabels>
-helperText?: string
 required?: boolean
+helperText?: string
 showCount?: boolean
 readOnly?: boolean
 prefix?: string
@@ -42,6 +43,7 @@ labels?: Partial<StepLabels>
 min?: number
 max?: number
 step?: number
+name?: string
 ```
 
 Import these types from `patine-ui`, not from this path: FieldError.

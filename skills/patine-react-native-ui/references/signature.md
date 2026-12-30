@@ -16,6 +16,8 @@ showClear?: boolean
 showUndo?: boolean
 disabled?: boolean
 labels?: Partial<SignatureLabels>
+required?: boolean
+name?: string
 ```
 
 Functions

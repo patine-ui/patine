@@ -17,6 +17,8 @@ disabled?: boolean
 'aria-label'?: string
 error?: FieldError
 helperText?: string
+required?: boolean
+name?: string
 ```
 
 Import these types from `patine-ui`, not from this path: FieldError.

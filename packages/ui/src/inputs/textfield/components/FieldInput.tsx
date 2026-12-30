@@ -29,6 +29,7 @@ export const FieldInput = (props: FieldInputProps) => {
     error,
     helperText,
     required,
+    name,
     disabled = false,
     readOnly = false,
     startIcon,
@@ -71,6 +72,7 @@ export const FieldInput = (props: FieldInputProps) => {
   const invalid = !!error;
   const feel = useFieldFeel(theme, field.focused, editable);
   const textLabel = typeof label === 'string' ? label : undefined;
+  const inputId = rest.id ?? rest.nativeID ?? `${field.labelId}-input`;
   const quiet = !invalid && !slots?.label;
 
   return (
@@ -82,7 +84,14 @@ export const FieldInput = (props: FieldInputProps) => {
             {textLabel === undefined ? (
               label
             ) : (
-              <FieldLabel label={textLabel} invalid={invalid} required={required} theme={theme} style={[quiet && tf.label, slots?.label]} />
+              <FieldLabel
+                label={textLabel}
+                htmlFor={inputId}
+                invalid={invalid}
+                required={required}
+                theme={theme}
+                style={[quiet && tf.label, slots?.label]}
+              />
             )}
           </FeelView>
         ) : null}
@@ -145,6 +154,8 @@ export const FieldInput = (props: FieldInputProps) => {
               : null)}
             {...(IS_WEB && getFieldMessage(error, helperText) ? { 'aria-describedby': getMessageId(field.labelId, error) } : null)}
             {...rest}
+            form={name ? { name, required, disabled, onReset: field.reset } : undefined}
+            {...(IS_WEB ? { id: inputId } : null)}
             {...(IS_WEB && textDir ? { dir: textDir } : null)}
             style={[
               styles.input,

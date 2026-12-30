@@ -2,6 +2,7 @@ import type React from 'react';
 import type { StyleProp, TextInput, TextInputProps, TextStyle, ViewStyle } from 'react-native';
 
 import type { SlotStyles, ThemableProps, Theme } from '@/core';
+import type { FormNameProps } from '@/core/core.types';
 import type { SearchFieldLabels, TextFieldLabels } from '@/core/theme/labels.types';
 import type { FieldStatusProps } from '@/overlays/sheet/sheet.types';
 
@@ -16,7 +17,8 @@ export interface TextFieldBaseProps
       'style' | 'value' | 'defaultValue' | 'onChangeText' | 'editable' | 'multiline' | 'numberOfLines' | 'secureTextEntry'
     >,
     ThemableProps,
-    FieldStatusProps {
+    FieldStatusProps,
+    FormNameProps {
   /**
    * Above the field. Screen readers read it as the field's name. A node
    * (a label with an info tooltip or a tag) is drawn as is; its words name the field, or set `aria-label`
@@ -85,7 +87,8 @@ export interface FieldButtonProps {
 
 export interface SearchFieldProps
   extends Omit<TextInputProps, 'style' | 'value' | 'defaultValue' | 'onChangeText' | 'editable' | 'onSubmitEditing'>,
-    ThemableProps {
+    ThemableProps,
+    FormNameProps {
   /** The value, when you control it */
   value?: string;
   /** Initial text when uncontrolled. Default: '' */

@@ -99,6 +99,31 @@ describe('Accordion', () => {
     expect(screen.getByText('Two years.')).toBeOnTheScreen();
   });
 
+  it('points a trigger at its content only while it is there', async () => {
+    await render(<FAQ type="single" collapsible defaultValue="shipping" />);
+    expect(trigger('Shipping').props['aria-controls']).toBeTruthy();
+    expect(trigger('Warranty').props['aria-controls']).toBeUndefined();
+  });
+
+  it('with forceMount keeps closed content mounted and hidden, before it opens and after it shuts', async () => {
+    const hidden = { includeHiddenElements: true };
+    await render(<FAQ type="single" collapsible forceMount />);
+    const content = screen.getByText('Two years.', hidden);
+    expect(screen.queryByText('Two years.')).toBeNull();
+    expect(content).not.toBeVisible();
+    expect(trigger('Warranty').props['aria-controls']).toBeTruthy();
+
+    await fireEvent.press(trigger('Warranty'));
+    await finishAnimations();
+    expect(screen.getByText('Two years.')).toBeVisible();
+
+    await fireEvent.press(trigger('Warranty'));
+    await finishAnimations();
+    expect(screen.queryByText('Two years.')).toBeNull();
+    expect(screen.getByText('Two years.', hidden)).toBe(content);
+    expect(content).not.toBeVisible();
+  });
+
   it('keeps the open item open unless collapsible', async () => {
     const onValueChange = jest.fn();
     const { rerender } = await render(<FAQ type="single" defaultValue="shipping" onValueChange={onValueChange} />);

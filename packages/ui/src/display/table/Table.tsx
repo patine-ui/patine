@@ -1,8 +1,9 @@
-import { Fragment } from 'react';
+import { Fragment, useId } from 'react';
 
 import { FeelView } from '@/core/animation/feel';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
+import { IS_WEB } from '@/core/core.constants';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { Scroll } from '@/core/primitives/Scroll';
 import { Text } from '@/core/primitives/Text';
@@ -52,6 +53,7 @@ export const Table = <T,>({
   ...rest
 }: TableProps<T>) => {
   const words = useLabels();
+  const captionId = useId();
   const emptyText = emptyTextProp ?? words.table.empty;
   const theme = useTheme(themeProp);
   const [sort, setSort] = useControllableState<TableSort | null>(sortProp, defaultSort, onSortChange);
@@ -143,7 +145,12 @@ export const Table = <T,>({
   );
 
   const table = (
-    <View role="table" aria-busy={loading} style={[getTableWidth(minWidth), sheet.box, slots?.table]}>
+    <View
+      role="table"
+      aria-labelledby={IS_WEB && caption ? captionId : undefined}
+      aria-busy={loading}
+      style={[getTableWidth(minWidth), sheet.box, slots?.table]}
+    >
       {maxHeight ? (
         <Scroll stickyHeaderIndices={STICKY_HEADER} nestedScrollEnabled style={getMaxHeight(maxHeight)}>
           {header}
@@ -162,9 +169,13 @@ export const Table = <T,>({
     <ThemeScope theme={themeProp}>
       <View style={[sheet.root, style]} {...rest}>
         {typeof caption === 'string' ? (
-          <Heading level={3} weight="medium" style={slots?.caption}>
+          <Heading id={IS_WEB ? captionId : undefined} level={3} weight="medium" style={slots?.caption}>
             {caption}
           </Heading>
+        ) : IS_WEB && caption ? (
+          <View id={captionId} style={styles.contents}>
+            {caption}
+          </View>
         ) : (
           caption
         )}

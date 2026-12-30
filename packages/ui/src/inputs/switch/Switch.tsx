@@ -33,7 +33,7 @@ export const Switch = ({
   ...rest
 }: SwitchProps) => {
   const theme = useTheme(themeProp);
-  const [checked, setChecked] = useControllableState(checkedProp, defaultChecked, onCheckedChange);
+  const [checked, setChecked, , reset] = useControllableState(checkedProp, defaultChecked, onCheckedChange);
   const progress = useSpringTo(checked ? 1 : 0, theme.motion.springs.snap);
   const travel = getThumbTravel(SWITCH_LOOK);
   // Transforms don't flip with the layout, so in right to left the thumb slides the other way.
@@ -67,6 +67,7 @@ export const Switch = ({
         aria-busy={loading}
         feedback={checked ? 'off' : 'on'}
         onPress={loading ? undefined : () => setChecked(!checked)}
+        onReset={reset}
         control={
           <DragRoot style={styles.root}>
             <DragArea gesture={drag.gesture} touchAction="pan-y">

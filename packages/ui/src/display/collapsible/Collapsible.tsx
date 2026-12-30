@@ -75,7 +75,7 @@ export const CollapsibleTrigger = ({
     return cloneElement(children, {
       id: ctx.triggerId,
       'aria-expanded': ctx.open,
-      'aria-controls': ctx.contentId,
+      'aria-controls': ctx.open ? ctx.contentId : undefined,
       disabled: ctx.disabled || children.props.disabled,
       onPress: (...args: never[]) => {
         children.props.onPress?.(...args);
@@ -89,7 +89,7 @@ export const CollapsibleTrigger = ({
       theme={theme}
       role="button"
       id={ctx.triggerId}
-      aria-controls={ctx.contentId}
+      aria-controls={ctx.open ? ctx.contentId : undefined}
       aria-expanded={ctx.open}
       disabled={ctx.disabled}
       onPress={ctx.toggle}

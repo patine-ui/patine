@@ -3,6 +3,8 @@ import type { HostInstance, LayoutChangeEvent, PointerEvent, StyleProp, ViewProp
 
 import type { SlotStyles, ThemableProps } from '@/core';
 import type { DragGesture } from '@/core/animation/animation.types';
+import type { FormProps } from '@/core/core.types';
+import type { FormValueProps } from '@/core/primitives/primitives.types';
 
 /** What a custom icon is drawn with. Each star draws it twice: empty, then filled and cut to the rating. */
 export interface RatingIconInfo {
@@ -14,7 +16,7 @@ export interface RatingIconInfo {
 
 export type RatingSlot = 'container' | 'item' | 'icon';
 
-export interface RatingProps extends ThemableProps {
+export interface RatingProps extends ThemableProps, FormProps {
   /** The value, when you control it */
   value?: number;
   /** Default: 0, no stars */
@@ -78,6 +80,8 @@ export interface RatingState {
   a11y: ViewProps;
   node: React.RefObject<HostInstance | null>;
   gesture: DragGesture;
+  /** What a form gets: no stars is no answer */
+  form: Pick<FormValueProps, 'value' | 'onReset'>;
   hoverHandlers?: {
     onPointerMove: (e: PointerEvent) => void;
     onPointerLeave: () => void;

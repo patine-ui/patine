@@ -404,6 +404,26 @@ export interface Rect {
   bottom: number;
 }
 
+export interface FormNameProps {
+  /**
+   * The web: a form around it sends the value under this name, checks it when `required`, and resets it to its default; a value you
+   * control is yours to reset. The text is plain and the same in every language: a date as 2026-01-05, a time as 09:30, a range as
+   * start/end, and an entry for each of several choices. On iOS and Android it does nothing
+   */
+  name?: string;
+}
+
+/** What a form on the web needs from a control that has no label of its own to mark. */
+export interface FormProps extends FormNameProps {
+  /** Tells screen readers on the web that it has to be filled in, and with a `name` the form isn't sent until it is. Default: false */
+  required?: boolean;
+}
+
+export interface FormTickProps extends FormProps {
+  /** What the form sends under `name` while it's checked. Default: 'on', as a browser's own */
+  value?: string;
+}
+
 /** A checkbox, switch or radio's checked state. `'mixed'` is a checkbox that's partly checked. */
 export type CheckedState = boolean | 'mixed';
 
@@ -412,7 +432,12 @@ export interface PressFeelOptions extends Pick<LiftOptions, 'rise' | 'lift' | 'g
   always?: boolean;
 }
 
-export interface ChoiceRowProps extends Omit<PressableProps, 'children' | 'style' | 'role'>, Pick<TouchableProps, 'feedback'> {
+export interface ChoiceRowProps
+  extends Omit<PressableProps, 'children' | 'style' | 'role'>,
+    Pick<TouchableProps, 'feedback'>,
+    FormTickProps {
+  /** The form is being reset. Left out when the app holds the state: then it's the app's to reset */
+  onReset?: () => void;
   theme: Theme;
   ref?: React.Ref<HostInstance>;
   role: 'checkbox' | 'switch' | 'radio';

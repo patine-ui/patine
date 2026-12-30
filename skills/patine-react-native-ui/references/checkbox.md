@@ -10,11 +10,15 @@ onCheckedChange?: (checked: boolean) => void
 label?: React.ReactNode
 description?: React.ReactNode
 controlPosition?: 'start' | 'end'
+value?: string
+required?: boolean
+name?: string
 ```
 
 **CheckboxGroup**
 ```ts
 options: ReadonlyArray<CheckboxGroupOption>
+required?: boolean
 value?: readonly string[]
 defaultValue?: readonly string[]
 onValueChange?: (value: string[]) => void
@@ -22,6 +26,7 @@ selectAllLabel?: React.ReactNode
 disabled?: boolean
 orientation?: 'horizontal' | 'vertical'
 controlPosition?: 'start' | 'end'
+name?: string
 ```
 
 Types

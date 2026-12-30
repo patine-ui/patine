@@ -10,6 +10,13 @@ export type AccordionType = ValueOf<typeof ACCORDION_TYPE>;
 interface AccordionBaseProps extends ViewProps, ThemableProps {
   /** Disables every item */
   disabled?: boolean;
+  /**
+   * Keeps closed sections mounted, hidden from sight, from screen readers and from the Tab key, so their state survives. Without it a
+   * closed section's content isn't in a server's HTML, where search engines and the browser's find would read it. It costs: every
+   * section is drawn, and its effects run, before any is opened, so a long list or a heavy section starts slower and sends more HTML.
+   * Default: false
+   */
+  forceMount?: boolean;
   /** Shorthand: the sections, so you don't compose AccordionItem, AccordionTrigger and AccordionContent */
   items?: AccordionListItem[];
   /** The parts: AccordionItems. Leave out when you give `items` */
@@ -83,6 +90,8 @@ export interface AccordionContextValue {
   toggle: (value: string) => void;
   theme: Theme;
   disabled: boolean;
+  /** Closed sections stay mounted */
+  forceMount: boolean;
   baseId: string;
   /** Arrow-key focus between the triggers */
   roving: RovingGroup;

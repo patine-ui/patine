@@ -98,5 +98,12 @@ export const getSegmentStyle = (s: { left: number; top: number; width: number; h
   transform: [{ rotate: `${s.angle}deg` }],
 });
 
+/** What a form sends: the signature as an SVG document, as wide as what's drawn, or nothing before it's signed. */
+export const signatureForForm = (strokes: readonly SignatureStroke[], options: Omit<SvgOptions, 'width'>) => {
+  if (isSignatureEmpty(strokes)) return null;
+  const right = Math.max(...strokes.flatMap((stroke) => stroke.map((point) => point.x)));
+  return signatureToSvg(strokes, { ...options, width: Math.ceil(right + (options.strokeWidth ?? 0)) });
+};
+
 /** The drawing's height, from the prop. */
 export const getPadHeight = (height: number) => ({ height });

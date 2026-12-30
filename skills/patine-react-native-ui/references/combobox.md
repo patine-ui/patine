@@ -17,10 +17,11 @@ error?: FieldError
 startIcon?: React.ReactNode
 endIcon?: React.ReactNode
 label?: React.ReactNode
+name?: string
 labels?: Partial<TextFieldLabels>
+required?: boolean
 clearable?: boolean
 helperText?: string
-required?: boolean
 readOnly?: boolean
 prefix?: string
 suffix?: string

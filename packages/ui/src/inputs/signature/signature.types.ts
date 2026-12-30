@@ -1,6 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ThemableProps } from '@/core/core.types';
+import type { FormProps, ThemableProps } from '@/core/core.types';
 import type { SignatureLabels } from '@/core/theme/labels.types';
 import type { Theme } from '@/core/theme/theme.types';
 
@@ -12,7 +12,7 @@ export interface SignaturePoint {
 /** One pen-down-to-pen-up line, in points from the drawing's top left. */
 export type SignatureStroke = readonly SignaturePoint[];
 
-export interface SignaturePadProps extends ThemableProps {
+export interface SignaturePadProps extends ThemableProps, FormProps {
   /** The strokes drawn. Pair with `onValueChange` to control it; `[]` clears it */
   value?: readonly SignatureStroke[];
   /** The value at first, when it keeps its own state */

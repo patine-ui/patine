@@ -46,6 +46,7 @@ export const Text = ({
   tracking,
   transform,
   wrap,
+  role,
   theme: themeProp,
   style,
   maxFontSizeMultiplier = MAX_FONT_SCALE,
@@ -76,6 +77,7 @@ export const Text = ({
     }),
     [s, w, f, c, l, t, under, strike]
   );
+  const said = role ?? (IS_WEB && variant ? WEB_ROLE[variant] : undefined);
   const extras = extrasOf(theme, dir, look, {
     variant,
     italic: italic ?? set?.italic,
@@ -91,7 +93,8 @@ export const Text = ({
       <RNText
         maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={[startAlign[dir], textStyle(theme, s, w, f), colorStyles(theme)[c], extras, style]}
-        {...(IS_WEB && variant && WEB_ROLE[variant] ? { role: WEB_ROLE[variant] as Role } : undefined)}
+        // iOS and Android log an error for a role they don't know. React Native Web draws a `<p>`.
+        {...(said && (IS_WEB || said !== 'paragraph') ? { role: said as Role } : undefined)}
         {...(wrap ? NATIVE_WRAP[wrap] : undefined)}
         {...rest}
         {...(IS_WEB && rest.onPress ? { onKeyDown: pressWithKeys } : undefined)}

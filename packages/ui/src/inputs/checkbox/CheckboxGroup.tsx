@@ -1,4 +1,5 @@
 import { useControllableState } from '@/core/hooks/useControllableState';
+import { FormValue } from '@/core/primitives/FormValue';
 import { View } from '@/core/primitives/View';
 import { ThemeScope, useTheme } from '@/core/theme/ThemeProvider';
 import { Checkbox } from './Checkbox';
@@ -16,6 +17,8 @@ export const CheckboxGroup = ({
   defaultValue = [],
   onValueChange,
   selectAllLabel,
+  name,
+  required,
   disabled = false,
   orientation = 'vertical',
   controlPosition,
@@ -25,7 +28,7 @@ export const CheckboxGroup = ({
 }: CheckboxGroupProps) => {
   const theme = useTheme(themeProp);
   const sheet = themed(theme);
-  const [checked, setChecked] = useControllableState<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
+  const [checked, setChecked, , reset] = useControllableState<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
   const horizontal = orientation === 'horizontal';
   return (
     <ThemeScope theme={themeProp}>
@@ -54,6 +57,13 @@ export const CheckboxGroup = ({
             />
           ))}
         </View>
+        <FormValue
+          name={name}
+          value={() => options.filter((option) => !option.disabled && checked.includes(option.value)).map((option) => option.value)}
+          required={required}
+          disabled={disabled}
+          onReset={reset}
+        />
       </View>
     </ThemeScope>
   );

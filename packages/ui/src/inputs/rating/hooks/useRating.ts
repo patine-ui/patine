@@ -10,6 +10,7 @@ import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useControllableState } from '@/core/hooks/useControllableState';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
 import type { Theme } from '@/core/theme/theme.types';
+import { formText } from '@/core/utils/form.utils';
 import { toLayoutScale } from '@/core/utils/touch.utils';
 import { toFraction } from '@/core/utils/track.utils';
 import { DEFAULT_RATING_MAX, DEFAULT_RATING_SIZE, DEFAULT_RATING_STEP, RATING_SLOP } from '@/inputs/rating/rating.constants';
@@ -44,7 +45,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
     step,
   };
   const interactive = !readOnly && !disabled;
-  const [value, commit] = useControllableState(props.value, props.defaultValue ?? 0, props.onValueChange);
+  const [value, commit, , reset] = useControllableState(props.value, props.defaultValue ?? 0, props.onValueChange);
   const [drag, setDrag] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   // The drag reads this between renders, so a fast one never commits a stale value.
@@ -148,6 +149,7 @@ export const useRating = (props: RatingProps, theme: Theme): RatingState => {
           onMax: () => set(max),
         }),
     node,
+    form: { value: () => (value > 0 ? formText(value) : null), onReset: reset },
     gesture,
     // offsetX is on the row, as the stars let the pointer through.
     hoverHandlers: interactive

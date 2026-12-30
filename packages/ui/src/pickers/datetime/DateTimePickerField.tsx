@@ -1,3 +1,5 @@
+import { toDateKey } from '@/core/utils/date.utils';
+import { formTime } from '@/core/utils/form.utils';
 import { PickerField } from '@/overlays/sheet';
 import { useFieldValue } from '@/overlays/sheet/hooks/useFieldValue';
 import { splitFieldProps } from '@/overlays/sheet/sheet.utils';
@@ -10,7 +12,12 @@ export const DateTimePickerField = (props: DateTimePickerFieldProps) => {
   const { field, sheet } = splitFieldProps(props);
   const v = useFieldValue(props);
   return (
-    <PickerField {...field} onClear={v.clear} displayValue={field.displayValue ?? (v.value ? formatDateTimeValue(v.value, props) : '')}>
+    <PickerField
+      {...field}
+      onClear={v.clear}
+      {...v.form((at) => `${toDateKey(at)}T${formTime(at, props.showSeconds)}`)}
+      displayValue={field.displayValue ?? (v.value ? formatDateTimeValue(v.value, props) : '')}
+    >
       {(state) => (
         <DateTimePickerSheet
           title={field.label}

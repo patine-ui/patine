@@ -40,6 +40,8 @@ returnFocusRef?: RefObject<HostInstance | null>
 **PickerField**
 ```ts
 onClear?: () => void
+formValue?: FormEntry | (() => FormEntry)
+onReset?: () => void
 icon?: React.ReactNode
 label?: string
 placeholder?: string
@@ -52,6 +54,7 @@ presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
 error?: FieldError
 helperText?: string
 required?: boolean
+name?: string
 open?: boolean
 defaultOpen?: boolean
 onOpenChange?: (open: boolean) => void
@@ -74,7 +77,7 @@ sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger'
 Functions
 ```ts
 useDraft: <V>(value: V, visible: boolean, { resetKey, commit }?: DraftOptions<V>) => [V, (v: V) => void]
-useFieldValue: <V>({ value, defaultValue, onValueChange }: FieldValueProps<V>) => { value: V | null; confirm: (next: V) => void; clear: () => void; }
+useFieldValue: <V>({ value, defaultValue, onValueChange }: FieldValueProps<V>) => { value: V | null; confirm: (next: V) => void; clear: () => void; form: (write: (value: NonNullable<V>) => FormEntry) => { formValue: () => FormEntry; onReset: (() => void) | undefined; }; }
 useSheetScroll: () => Pick<ScrollViewProps, "onScroll" | "bounces" | "nestedScrollEnabled" | "scrollEnabled" | "scrollEventThrottle">
 getSnapTarget: (shown: number, vy: number, heights: readonly number[], canClose: boolean, current?: number) => number | null
 ```
@@ -82,6 +85,7 @@ getSnapTarget: (shown: number, vy: number, heights: readonly number[], canClose:
 Types
 ```ts
 type SnapPoint = number | 'content';
+type FormEntry = string | readonly string[] | null;
 interface PickerFieldTriggerInfo { open: () => void; displayValue: string; disabled: boolean; error?: FieldError }
 type FieldError = string | boolean;
 interface ChevronInfo { open: boolean; theme: Theme }

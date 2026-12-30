@@ -21,6 +21,13 @@ export interface TabsProps extends ViewProps, ThemableProps {
   variant?: TabsVariant;
   /** Shorthand: the tabs and their panels, so you don't compose TabsList, TabsTrigger and TabsContent. The first enabled one opens first */
   items?: TabsItem[];
+  /**
+   * Keeps every panel mounted while another tab is active, hidden from sight, from screen readers and from the Tab key, so its state
+   * survives. Without it only the active panel is in a server's HTML, where search engines and the browser's find would read the rest.
+   * It costs: every panel is drawn, and its effects run, before its tab is opened, so heavy panels start slower and send more HTML.
+   * Default: false
+   */
+  forceMount?: boolean;
   /** The parts: a TabsList of TabsTriggers and a TabsContent for each. Leave out when you give `items` */
   children?: React.ReactNode;
 }
@@ -69,7 +76,7 @@ export interface TabsTriggerProps extends Omit<PressableProps, 'children' | 'sty
 export interface TabsContentProps extends ViewProps {
   /** The TabsTrigger whose panel this is */
   value: string;
-  /** Keep it mounted, hidden, while another tab is active, so its state survives. Default: false */
+  /** Keep it mounted, hidden, while another tab is active, so its state survives and a server's HTML has it. Default: the Tabs' `forceMount` */
   forceMount?: boolean;
   children: React.ReactNode;
 }
@@ -102,6 +109,12 @@ export interface TabsContextValue {
   theme: Theme;
   variant: TabsVariant;
   vertical: boolean;
+  /** Every panel stays mounted */
+  forceMount: boolean;
+  /** Panels that stay mounted by a `forceMount` of their own */
+  kept: readonly string[];
+  /** Adds one to `kept`, and returns what takes it out */
+  keep: (value: string) => () => void;
   /** Prefix of the tab and panel ids that link them for screen readers */
   baseId: string;
   indicator: Marker;

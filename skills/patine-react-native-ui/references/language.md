@@ -13,16 +13,17 @@ sheet?: Partial<Omit<SheetChromeProps, 'open' | 'onOpenChange' | 'theme' | 'pres
 multiple?: false | true
 open?: boolean
 onOpenChange?: (open: boolean) => void
+name?: string
 defaultValue?: T | null | T[]
 onValueChange?: (value: NoInferValue<T> | Empty, option: SelectOption<T> | Empty) => void | (value: NoInferValue<T>[], options: SelectOption<T>[]) => void
 placeholder?: string
 defaultOpen?: boolean
 emptyText?: string
+required?: boolean
 clearable?: boolean
 renderTrigger?: (info: SelectTriggerInfo<T>) => React.ReactNode
 renderChevron?: (info: SelectChevronInfo) => React.ReactNode
 helperText?: string
-required?: boolean
 searchable?: boolean
 searchPlaceholder?: string
 filterOption?: (option: SelectOption<T>, query: string) => boolean

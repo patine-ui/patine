@@ -27,6 +27,7 @@ export const Tabs = ({
   theme: themeProp,
   style,
   items,
+  forceMount = false,
   children,
   ...rest
 }: TabsProps) => {
@@ -39,6 +40,7 @@ export const Tabs = ({
     theme,
     variant: variant ?? TABS_LOOK.variant,
     vertical,
+    forceMount,
   });
   return (
     <ThemeScope theme={themeProp}>

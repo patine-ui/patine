@@ -50,7 +50,7 @@ export const useSlider = (props: SliderProps) => {
   const onMarks = !!props.snapToMarks && markValues.length > 0;
   const snap = (value: number) => (onMarks ? nearestMark(value, markValues) : snapValue(value, min, max, step));
 
-  const [committed, commit] = useControllableState<number[]>(
+  const [committed, commit, , reset] = useControllableState<number[]>(
     props.value === undefined ? undefined : toThumbValues(props.value, min, max),
     () => toThumbValues(props.defaultValue ?? (range ? [min, max] : min), min, max),
     (next) => (props.onValueChange as ((value: number | SliderRange) => void) | undefined)?.(report(next))
@@ -133,6 +133,7 @@ export const useSlider = (props: SliderProps) => {
   }));
 
   return {
+    form: { value: () => committed.map(String).join('/'), onReset: reset },
     geometry: {
       look,
       span: touch.span,

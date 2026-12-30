@@ -36,4 +36,21 @@ describe('useControllableState', () => {
     expect(result.current[0]).toBe('lazy');
     expect(init).toHaveBeenCalledTimes(1);
   });
+
+  it("resets to today's default, and says so only when that is a change", async () => {
+    const onValueChange = jest.fn();
+    const { result, rerender } = await renderHook(({ first }: { first: string }) => useControllableState(undefined, first, onValueChange), {
+      initialProps: { first: 'a' },
+    });
+    await rerender({ first: 'b' });
+    await act(() => result.current[3]?.());
+    expect(result.current[0]).toBe('b');
+    await act(() => result.current[3]?.());
+    expect(onValueChange.mock.calls).toEqual([['b']]);
+  });
+
+  it('has no reset when controlled', async () => {
+    const { result } = await renderHook(() => useControllableState('a', 'b'));
+    expect(result.current[3]).toBeUndefined();
+  });
 });
