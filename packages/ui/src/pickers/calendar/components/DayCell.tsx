@@ -10,6 +10,7 @@ import { withFeel } from '@/core/animation/feel.utils';
 import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { IS_WEB } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
 import { Text } from '@/core/primitives/Text';
@@ -66,7 +67,7 @@ export const DayCell = memo(
           cell.onFocus?.();
         }}
         onBlur={focus.onBlur}
-        style={[styles.cell, getCellHeight(height), focus.focusVisible && focusRing(c.primary), slots?.day]}
+        style={[styles.cell, getCellHeight(height), focus.focusVisible ? focusRing(c.primary) : cs.noOutline, slots?.day]}
         // A day that can't be picked is still read with the arrow keys, so it can be the Tab stop.
         tabIndex={cell.focusable === false ? -1 : 0}
         role={GRID_ROLE.cell}
