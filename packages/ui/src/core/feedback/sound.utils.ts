@@ -15,15 +15,18 @@ const addVoice = (out: Float32Array, voice: SoundVoice) => {
   const start = Math.round(((voice.at ?? 0) / 1000) * SAMPLE_RATE);
   const length = Math.round((voice.decay / 1000) * SAMPLE_RATE);
   const attack = Math.max(1, ((voice.attack ?? 2) / 1000) * SAMPLE_RATE);
-  const to = voice.to ?? voice.from;
+  // Pitch and loudness change by the same part at every sample, so each comes from the one before: a power for every one of a few
+  // hundred thousand samples is a tenth of a second on a phone.
+  const glide = ((voice.to ?? voice.from) / voice.from) ** (1 / length);
+  const fade = Math.exp(-TAIL / length);
+  let pitch = voice.from;
+  let loud = 1;
   let phase = 0;
   let low = 0;
   // The same hiss every time, so a sound is the same sound: a small linear congruential generator.
   let random = 12345;
   for (let i = 0; i < length; i++) {
-    const t = i / length;
-    const pitch = voice.from * (to / voice.from) ** t;
-    const envelope = Math.min(1, i / attack) * Math.exp(-TAIL * t);
+    const envelope = i < attack ? (i / attack) * loud : loud;
     let sample: number;
     if (voice.wave === 'noise') {
       random = (random * 1664525 + 1013904223) % 4294967296;
@@ -35,6 +38,8 @@ const addVoice = (out: Float32Array, voice: SoundVoice) => {
       sample = WAVES[voice.wave](phase);
     }
     out[start + i] = (out[start + i] ?? 0) + sample * envelope * voice.gain;
+    pitch *= glide;
+    loud *= fade;
   }
 };
 
