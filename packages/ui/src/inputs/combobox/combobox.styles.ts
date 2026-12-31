@@ -5,7 +5,7 @@ import { DROPDOWN_MAX_HEIGHT } from '@/overlays/sheet/sheet.constants';
 
 export const styles = StyleSheet.create({
   scroll: { maxHeight: DROPDOWN_MAX_HEIGHT },
-  panel: { overflow: 'hidden', borderWidth: 1 },
+  panel: { flexShrink: 1, overflow: 'hidden', borderWidth: 1 },
   empty: { textAlign: 'center' },
 });
 
