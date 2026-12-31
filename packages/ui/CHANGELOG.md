@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/patine-ui/patine/compare/v1.4.1...v1.4.2) (2026-12-31)
+
+
+### 🐛 Bug Fixes
+
+* **input:** a field that selects its text on focus keeps the first letter typed ([#75](https://github.com/patine-ui/patine/issues/75)) ([d27416b](https://github.com/patine-ui/patine/commit/d27416b186f8fa84005d291b9af416edf23a7469))
+
 ## [1.4.1](https://github.com/patine-ui/patine/compare/v1.4.0...v1.4.1) (2026-12-31)
 
 
