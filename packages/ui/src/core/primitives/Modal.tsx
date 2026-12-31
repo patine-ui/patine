@@ -5,6 +5,7 @@ import { useModalFocus } from '@/core/a11y/hooks/useModalFocus';
 import { IS_WEB } from '@/core/core.constants';
 import { useDirection, WebDirection } from '@/core/theme/ThemeProvider';
 import { styles } from '@/core/theme/theme.styles';
+import { ModalTouchContext, useModalTouch } from './keptTaps';
 import { View } from './View';
 
 /**
@@ -14,6 +15,7 @@ import { View } from './View';
 export const Modal = ({ children, onShow, ...rest }: ModalProps) => {
   const focus = useModalFocus();
   const dir = useDirection();
+  const { touch, handlers } = useModalTouch();
   // React Native Web's portal adds its <div> to <body> while rendering and takes it away in an effect's cleanup, with
   // nothing to add it back. React's StrictMode runs that cleanup once on mount, in development, so the content would
   // draw into a <div> outside the page: nothing shows, and nothing inside gets an onLayout, until something re-renders
@@ -33,7 +35,11 @@ export const Modal = ({ children, onShow, ...rest }: ModalProps) => {
           <WebDirection dir={dir}>{children}</WebDirection>
         </View>
       ) : (
-        children
+        <ModalTouchContext.Provider value={touch}>
+          <View {...handlers} style={styles.contents}>
+            {children}
+          </View>
+        </ModalTouchContext.Provider>
       )}
     </RNModal>
   );

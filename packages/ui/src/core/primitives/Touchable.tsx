@@ -1,4 +1,4 @@
-import type { PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
+import type { GestureResponderEvent, PressableStateCallbackType, StyleProp, ViewStyle } from 'react-native';
 import { Pressable, StyleSheet } from 'react-native';
 
 import { hitSlopFor, focusRing as ringStyle } from '@/core/a11y/a11y.utils';
@@ -18,6 +18,7 @@ import { usePlatform, useTheme } from '@/core/theme/ThemeProvider';
 import { getAnchorProps, openHref } from '@/core/utils/href.utils';
 import { touchSize } from '@/core/utils/touch.utils';
 import { FeelPressable } from './FeelPressable';
+import { useKeptTap } from './keptTaps';
 import { styles as primStyles } from './primitives.styles';
 import { ScalePressable } from './ScalePressable';
 import { useSpokenHint } from './SpokenHint';
@@ -61,6 +62,7 @@ export const Touchable = ({
   onFocus,
   onBlur,
   onKeyDown,
+  onTouchEnd,
   ...rest
 }: TouchableProps) => {
   const { giveFeedback, playHaptic, playSound } = useFeedback();
@@ -102,6 +104,26 @@ export const Touchable = ({
     </>
   );
 
+  const press =
+    onPress || href
+      ? (e: GestureResponderEvent) => {
+          rememberPress(e?.currentTarget);
+          const given = feedbackCount();
+          const felt = hapticCount();
+          onPress?.(e);
+          openHref(e, href);
+          // What it did may have an answer of its own (a switch turning on, a row picked): one press, one sound.
+          // Where that was a sound alone (`playSound`), the press is still felt, and after a haptic alone still heard.
+          const silent = feedbackCount() === given;
+          const unfelt = hapticCount() === felt;
+          if (!feedback) return;
+          if (silent && unfelt) giveFeedback(feedback);
+          else if (unfelt) playHaptic(EVENTS[feedback].haptic);
+          else if (silent) playSound(EVENTS[feedback].sound, { volume: EVENTS[feedback].volume });
+        }
+      : undefined;
+  const keepTap = useKeptTap(disabled ? undefined : press);
+
   return (
     <Host
       ref={IS_WEB ? hostRef : ref}
@@ -125,24 +147,14 @@ export const Touchable = ({
             }
           : onKeyDown
       }
-      onPress={
-        onPress || href
+      onPress={press}
+      onTouchEnd={
+        keepTap
           ? (e) => {
-              rememberPress(e?.currentTarget);
-              const given = feedbackCount();
-              const felt = hapticCount();
-              onPress?.(e);
-              openHref(e, href);
-              // What it did may have an answer of its own (a switch turning on, a row picked): one press, one sound.
-              // Where that was a sound alone (`playSound`), the press is still felt, and after a haptic alone still heard.
-              const silent = feedbackCount() === given;
-              const unfelt = hapticCount() === felt;
-              if (!feedback) return;
-              if (silent && unfelt) giveFeedback(feedback);
-              else if (unfelt) playHaptic(EVENTS[feedback].haptic);
-              else if (silent) playSound(EVENTS[feedback].sound, { volume: EVENTS[feedback].volume });
+              keepTap(e);
+              onTouchEnd?.(e);
             }
-          : undefined
+          : onTouchEnd
       }
       onPressIn={(e) => {
         focus.onPressIn();
