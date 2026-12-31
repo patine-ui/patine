@@ -9,7 +9,7 @@ import type {
 } from 'react-native';
 
 import { focusedElement, swallowKeyUp } from '@/core/a11y/keyboard.utils';
-import { IS_ANDROID, IS_WEB } from '@/core/core.constants';
+import { IS_WEB } from '@/core/core.constants';
 import type { WebElement } from '@/core/core.types';
 import type { InputProps } from '@/core/primitives/primitives.types';
 import { submitOnEnter } from '@/core/utils/form.utils';
@@ -40,8 +40,6 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
   const [writing, setWriting] = useState<End | null>(null);
   /** On a phone, where the caret is after the change that comes next */
   const nativeCaret = useRef<number>(undefined);
-  /** A press in a line that already had the caret, which is one to place it */
-  const places = useRef(false);
   const touching = useRef(false);
   const pressed = useRef(false);
   const inField = place === TYPED_PLACE.field;
@@ -104,11 +102,7 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
       if (typed.change(at, text, nativeCaret.current) && focused) end.current?.focus();
       if (inField && !focused && !open) setFills((count) => count + 1);
     },
-    onPressIn: () => {
-      places.current = writing === at;
-    },
     onFocus: () => {
-      places.current = false;
       setFocused(true);
       setWriting(at);
       if (!IS_WEB) return;
@@ -120,9 +114,6 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
     },
     onSelectionChange: (e: TextInputSelectionChangeEvent) => {
       const { selection, text } = e.nativeEvent as typeof e.nativeEvent & { text?: string };
-      // Android puts the caret where the press that entered the line was: the date is selected whole there, and `selection` does it again.
-      const enters = IS_ANDROID && !typed.edited[at] && !places.current && selection.start === selection.end;
-      if (enters) return;
       if (IS_WEB) typed.moveCaret(at, selection.start);
       else typed.select(at, selection, text);
     },
