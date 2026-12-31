@@ -1,4 +1,4 @@
-import { Keyboard } from 'react-native';
+import { Keyboard, StyleSheet } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
@@ -42,6 +42,29 @@ describe('A date typed in the sheet', () => {
     expect(onValueChange).not.toHaveBeenCalled();
     await press('Done');
     expect(onValueChange.mock.calls).toEqual([[new Date(2027, 1, 15)]]);
+  });
+
+  it('starts another date with the first digit, though iOS has dropped the selection', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
+    await openSheet();
+    await fireEvent(input('Due'), 'focus', { nativeEvent: {} });
+    await type('Due', '02152027', '01/08/2027');
+    expect(input('Due').props.value).toBe('02/15/2027');
+  });
+
+  it('shows every week, however high an app makes them, and clips only while it folds', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} styles={{ week: { marginVertical: 4 } }} />);
+    await openSheet();
+    const clips = () => {
+      let node: ReturnType<typeof screen.getByLabelText> | null = screen.getByLabelText(/January 20, 2027/);
+      const found: object[] = [];
+      for (; node; node = node.parent) {
+        const style = StyleSheet.flatten(node.props.style) ?? {};
+        if (typeof node.type === 'string' && style.height !== undefined && style.overflow === 'hidden') found.push(style);
+      }
+      return found;
+    };
+    expect(clips().filter((style) => (style as { height: unknown }).height === 6 * 44)).toEqual([]);
   });
 
   it('dims Done and says why while the text is no date to pick', async () => {

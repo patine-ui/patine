@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
+
 import { FeelView } from '@/core/animation/feel';
 import { styles } from '@/pickers/calendar/calendar.styles';
 import type { WeekFoldProps } from '@/pickers/calendar/calendar.types';
@@ -9,7 +12,9 @@ const nothing = () => undefined;
 /** A month that folds to the week of `day` and back, that week staying in place. `children` gets the one row to draw once folded. */
 export const WeekFold = ({ folded, month, day, today, firstDayOfWeek, fixedWeeks, rowHeight, spring, children }: WeekFoldProps) => {
   const weekStart = getWeekStart(getCollapseDate(month, day, today), firstDayOfWeek);
-  const { showsMonth, row, clipStyle, gridStyle } = useCalendarExpansion({
+  // As drawn: an app's own styles can make a week higher than its days.
+  const [weekHeight, setWeekHeight] = useState(rowHeight);
+  const { showsMonth, still, grid, row, clipStyle, gridStyle } = useCalendarExpansion({
     expanded: !folded,
     setExpanded: nothing,
     weekStart,
@@ -18,14 +23,19 @@ export const WeekFold = ({ folded, month, day, today, firstDayOfWeek, fixedWeeks
     fixedWeeks,
     selected: day,
     today,
-    rowHeight,
+    rowHeight: weekHeight,
     spring,
     showWeek: nothing,
     showMonth: nothing,
   });
+  const measure = (e: LayoutChangeEvent) => {
+    if (showsMonth) setWeekHeight(e.nativeEvent.layout.height / grid.length);
+  };
   return (
-    <FeelView style={[styles.expandClip, clipStyle]}>
-      <FeelView style={gridStyle}>{children(showsMonth ? null : row)}</FeelView>
+    <FeelView style={[!(showsMonth && still) && styles.expandClip, clipStyle]}>
+      <FeelView style={gridStyle} onLayout={measure}>
+        {children(showsMonth ? null : row)}
+      </FeelView>
     </FeelView>
   );
 };

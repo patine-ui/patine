@@ -50,6 +50,7 @@ export const useCalendarExpansion = ({
 }: UseCalendarExpansionParams): CalendarExpansion => {
   const progress = useSharedValue(expanded ? 1 : 0);
   const [showsMonth, setShowsMonth] = useState(expanded);
+  const [still, setStill] = useState(true);
   const dragFrom = useRef(0);
   const grid = useMemo(
     () => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek, fixedWeeks),
@@ -62,15 +63,18 @@ export const useCalendarExpansion = ({
     showMonth(getExpandMonth(weekStart, selected));
     setShowsMonth(true);
   };
-  const animateTo = (open: boolean, velocity?: number) =>
+  const animateTo = (open: boolean, velocity?: number) => {
+    setStill(false);
     springTo(progress, open ? 1 : 0, spring, {
       velocity,
       // Past its place it would show a gap.
       clamp: true,
       onEnd: () => {
+        setStill(true);
         if (!open) setShowsMonth(false);
       },
     });
+  };
 
   const mountedOnce = useRef(false);
   // Before paint, so the month opens from the week shown and folds into the week of the day picked in it.
@@ -92,6 +96,7 @@ export const useCalendarExpansion = ({
     vertical: true,
     onStart: () => {
       click.hold();
+      setStill(false);
       dragFrom.current = holdAt(progress);
       if (!expanded) openMonth();
     },
@@ -112,6 +117,7 @@ export const useCalendarExpansion = ({
 
   return {
     showsMonth,
+    still,
     grid,
     row,
     root,

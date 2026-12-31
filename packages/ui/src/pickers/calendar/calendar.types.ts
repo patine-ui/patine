@@ -206,6 +206,8 @@ export interface CalendarExpansion {
   root: React.RefObject<HostRef | null>;
   /** Dragging down or up opens or folds the month, which follows the finger */
   panHandlers: GestureResponderHandlers;
+  /** Neither opening, folding nor dragged */
+  still: boolean;
   /** Clips the grid to one row folded and all of them open */
   clipStyle: ViewStyle;
   /** Shifts the month up so the week it opens from or folds into stays in place; none while folded */
