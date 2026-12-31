@@ -155,6 +155,54 @@ describe('A date typed in the sheet', () => {
     expect(said).toEqual(shown);
   });
 
+  /** A phone's report of a change, then of its caret. */
+  const report = async (text: string, caret: number) => {
+    const selection = { start: caret, end: caret };
+    await fireEvent(input('Due'), 'change', { nativeEvent: { text, selection } });
+    await fireEvent.changeText(input('Due'), text);
+    await fireEvent(input('Due'), 'selectionChange', { nativeEvent: { text, selection } });
+  };
+  const line = () => {
+    const { value, selection } = input('Due').props;
+    return [value, selection?.start, selection?.end];
+  };
+
+  it('goes on from the last digit, wherever the phone left its caret', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
+    await openSheet();
+    expect(input('Due').props.selection).toBeUndefined();
+    await fireEvent(input('Due'), 'focus', { nativeEvent: {} });
+    await fireEvent(input('Due'), 'selectionChange', { nativeEvent: { text: 'Jan 8, 2027', selection: { start: 0, end: 11 } } });
+    expect(line()).toEqual(['01/08/2027', 0, 10]);
+    await report('101/08/2027', 1);
+    expect(line()).toEqual(['1', 1, 1]);
+    await report('51', 1);
+    expect(line()).toEqual(['15/', 3, 3]);
+  });
+
+  it('keeps up with keys that come before our text is drawn', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
+    await openSheet();
+    await fireEvent(input('Due'), 'focus', { nativeEvent: {} });
+    let typed = '';
+    for (const key of '02152027') {
+      typed += key;
+      await report(typed, typed.length);
+    }
+    expect(line()).toEqual(['02/15/2027', 10, 10]);
+  });
+
+  it('types where the user puts the caret', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" />);
+    await openSheet();
+    await fireEvent(input('Due'), 'focus', { nativeEvent: {} });
+    await type('Due', '02152027');
+    await fireEvent(input('Due'), 'selectionChange', { nativeEvent: { text: '02/15/2027', selection: { start: 5, end: 5 } } });
+    await report('02/1/2027', 4);
+    await report('02/18/2027', 5);
+    expect(line()).toEqual(['02/18/2027', 5, 5]);
+  });
+
   it('forgets what was typed when it is cancelled', async () => {
     await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
     await openSheet();

@@ -2,6 +2,7 @@ import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { formatDate, toDateKey } from '@/core/utils/date.utils';
 import type { TypedRules } from './date.types';
 import {
+  followTyping,
   getDatePattern,
   getPatternRest,
   isInPattern,
@@ -197,4 +198,25 @@ describe('readTyped', () => {
       value: { start: new Date(2027, 0, 14), end: null },
     });
   });
+});
+
+describe('followTyping', () => {
+  const after = ({ length }: string) => ({
+    start: length,
+    end: length,
+  });
+  it.each([
+    ['a key at the end', '1', '1', after('1'), '15', 2, '15', 2],
+    ['a key the phone put at 0, after a text we wrote', '1', '101/14/2027', after('1'), '51', 1, '15', 2],
+    ['a key over the whole date', '01/14/2027', undefined, { start: 0, end: 10 }, '1', 1, '1', 1],
+    ['a key at 0 of a date that should have been selected', '01/14/2027', undefined, { start: 0, end: 10 }, '101/14/2027', 1, '1', 1],
+    ['a key before our separator was drawn', '02/', '02', after('02/'), '021', 3, '02/1', 4],
+    ['a key before our text took the place of the old date', '1', '101/14/2027', after('1'), '1501/14/2027', 2, '15', 2],
+    ['a key where the user put the caret', '01/1/2027', '01/1/2027', { start: 4, end: 4 }, '01/14/2027', 5, '01/14/2027', 5],
+    ['a delete', '01/1', '01/1', after('01/1'), '01/', 3, '01/', 3],
+    ['a delete in the middle', '01/14/2027', '01/14/2027', { start: 5, end: 5 }, '01/1/2027', 4, '01/1/2027', 4],
+    ['a paste', '01/', '01', after('01/'), '2027-01-14', 10, '2027-01-14', 10],
+  ])('reads %s', (_, text, native, caret, next, at, typed, stands) =>
+    expect(followTyping(text, native, caret, next, at)).toEqual({ text: typed, caret: stands })
+  );
 });

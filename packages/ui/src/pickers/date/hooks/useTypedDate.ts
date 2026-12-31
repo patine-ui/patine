@@ -2,10 +2,12 @@ import { useRef, useState } from 'react';
 
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels } from '@/core/theme/ThemeProvider';
+import { toLatinDigits } from '@/core/utils/digits.utils';
 import { TYPED_STATE } from '@/pickers/date/date.constants';
-import type { DateDraft, TypedDateOptions, TypedReading } from '@/pickers/date/date.types';
+import type { DateDraft, TypedCaret, TypedDateOptions, TypedReading } from '@/pickers/date/date.types';
 import {
   afterPress,
+  followTyping,
   getEnds,
   getOpenPart,
   getPartAt,
@@ -27,7 +29,19 @@ interface Typing {
   problem?: string;
   /** The part of the date still being changed: `problem` waits until the caret leaves it */
   part?: number;
+  /** On a phone, where each input's caret stands: ours to say, since a text we write leaves the phone's own anywhere */
+  carets?: [TypedCaret?, TypedCaret?];
+  /** On a phone, the text each input last reported and the caret in it: it may not have drawn ours yet */
+  native?: [Reported?, Reported?];
 }
+
+interface Reported {
+  text: string;
+  caret: number;
+}
+
+/** One input's half of a pair, with the other left as it is. */
+const put = <T>(pair: [T?, T?] | undefined, at: 0 | 1, half: T | undefined): [T?, T?] => (at ? [pair?.[0], half] : [half, pair?.[1]]);
 
 export interface Note {
   text: string;
@@ -47,17 +61,24 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
   const { giveTick } = useFeedback();
   const words = useLabels().dateField;
   const { locale, range, minDate, maxDate } = rules;
-  const [typing, setTyping] = useState<Typing>(UNTOUCHED);
+  const [typing, draw] = useState<Typing>(UNTOUCHED);
+  // Two keys can come before React draws the first one.
+  const live = useRef(typing);
+  const setTyping = (next: Typing) => {
+    live.current = next;
+    draw(next);
+  };
   const goToEnd = useRef<(() => void) | null>(null);
   const [note, setNote] = useState<Note | null>(null);
 
-  const draft = typing.draft === undefined ? value : typing.draft;
+  const getDraft = (of: Typing) => (of.draft === undefined ? value : of.draft);
+  const draft = getDraft(typing);
   const shown = getEnds(draft);
-  const getTexts = (texts: Typing['texts']): [string, string] => [
+  const getTexts = (texts: Typing['texts'], shown: ReturnType<typeof getEnds>): [string, string] => [
     texts[0] ?? writeDate(shown[0], locale),
     texts[1] ?? writeDate(shown[1], locale),
   ];
-  const texts = getTexts(typing.texts);
+  const texts = getTexts(typing.texts, shown);
   const touched = typing.texts.some((text) => text !== undefined);
   const picked = shown[0] && (!range || shown[1]);
   const untouched: TypedReading = {
@@ -79,13 +100,31 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     setNote(null);
   };
 
-  /** True once a start is whole, so the caret can go on to the end. */
-  const change = (at: 0 | 1, next: string): boolean => {
+  /** Where the caret is in one input: after what was typed, or over the whole of a date that wasn't touched. */
+  const getCaret = (at: 0 | 1, of = typing): TypedCaret => {
+    const { length } = getTexts(of.texts, getEnds(getDraft(of)))[at];
+    return (
+      of.carets?.[at] ?? {
+        start: of.texts[at] === undefined ? 0 : length,
+        end: length,
+      }
+    );
+  };
+
+  /** True once a start is whole, so the caret can go on to the end. A phone also says where its caret is after the change. */
+  const change = (at: 0 | 1, reported: string, nativeCaret?: number): boolean => {
     setNote(null);
+    const now = live.current;
+    const draft = getDraft(now);
+    const shown = getEnds(draft);
+    const texts = getTexts(now.texts, shown);
+    const followed =
+      nativeCaret === undefined ? null : followTyping(texts[at], now.native?.[at]?.text, getCaret(at, now), reported, nativeCaret);
+    const next = followed?.text ?? reported;
     const pasted = range ? splitRange(next, locale, { minDate, maxDate }) : null;
-    const text = typeDate(texts[at], next, locale, typing.texts[at] === undefined);
-    const nextTexts: Typing['texts'] = pasted ?? (at ? [typing.texts[0], text] : [text, typing.texts[1]]);
-    const written = getTexts(nextTexts);
+    const text = typeDate(texts[at], next, locale, now.texts[at] === undefined);
+    const nextTexts: Typing['texts'] = pasted ?? put(now.texts, at, text);
+    const written = getTexts(nextTexts, shown);
     const day = readDate(written[at], locale, { minDate, maxDate });
     const whole = day.state === 'date' && !day.short;
     const [, end] = shown;
@@ -97,19 +136,42 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     if (good && !isSameTyped(read.value, draft)) giveTick();
     setTyping({
       texts: nextTexts,
-      draft: good ? read.value : typing.draft,
-      follow: good ? (pasted ? (getEnds(read.value)[1] ?? undefined) : day.date) : typing.follow,
+      draft: good ? read.value : now.draft,
+      follow: good ? (pasted ? (getEnds(read.value)[1] ?? undefined) : day.date) : now.follow,
       problem: read.short ? undefined : read.problem,
       part: pasted ? undefined : getOpenPart(texts[at], text, locale),
+      // A text we helped along ends where it was typed; one left as it was keeps the caret where the edit was.
+      carets:
+        followed && !pasted && toLatinDigits(text) === toLatinDigits(next)
+          ? put(now.carets, at, { start: followed.caret, end: followed.caret })
+          : put(now.carets, at, undefined),
+      native: nativeCaret === undefined ? undefined : put(now.native, at, { text: reported, caret: nativeCaret }),
     });
     return range && !pasted && at === 0 && good && next.length > texts[0].length;
   };
 
+  /** One input's text as it is now, drawn or not. */
+  const getLive = (at: 0 | 1) => getTexts(live.current.texts, getEnds(getDraft(live.current)))[at];
+
   /** The part being changed is left, so what is wrong with it can be said. */
-  const settle = () => setTyping((now) => (now.part === undefined ? now : { ...now, part: undefined }));
+  const settle = () => {
+    if (live.current.part !== undefined) setTyping({ ...live.current, part: undefined });
+  };
 
   const moveCaret = (at: 0 | 1, caret: number) => {
-    if (typing.part !== undefined && getPartAt(texts[at], caret) !== typing.part) settle();
+    const { part } = live.current;
+    if (part !== undefined && getPartAt(getLive(at), caret) !== part) settle();
+  };
+
+  /** The user moved a phone's caret. What it says of a text that isn't ours, or of its own last key, is not that. */
+  const select = (at: 0 | 1, caret: TypedCaret, reported?: string) => {
+    const now = live.current;
+    const text = getLive(at);
+    const last = now.native?.[at];
+    const echoes = last && last.text !== text && caret.start === last.caret && caret.end === last.caret;
+    if (caret.end > text.length || (reported === undefined ? echoes : reported !== text)) return;
+    setTyping({ ...now, carets: put(now.carets, at, caret) });
+    moveCaret(at, caret.start);
   };
 
   const confirm = (next: DateDraft) => {
@@ -171,6 +233,9 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     change,
     settle,
     moveCaret,
+    select,
+    /** The caret of an input that is typed in on a phone, to give it with its text */
+    getCaret: (at: 0 | 1) => getCaret(at),
     /** Puts the caret in a range's end; set by the line that is typed in */
     goToEnd,
     commit,

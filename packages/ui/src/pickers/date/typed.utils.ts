@@ -23,7 +23,7 @@ import {
   SHORT_YEAR_AHEAD,
   TYPED_STATE,
 } from './date.constants';
-import type { DateDraft, DatePart, DatePattern, DatePickerSheetProps, TypedDay, TypedReading, TypedRules } from './date.types';
+import type { DateDraft, DatePart, DatePattern, DatePickerSheetProps, TypedCaret, TypedDay, TypedReading, TypedRules } from './date.types';
 
 const FALLBACK_PATTERN: DatePattern = { order: FALLBACK_DATE_ORDER, separators: ['/', '/'] };
 
@@ -156,6 +156,46 @@ export const typeDate = (before: string, after: string, locale?: Locale, untouch
     parts.push('');
   }
   return toLocaleDigits(joinParts(parts, pattern), locale);
+};
+
+/** What was typed between two texts, from where the caret is after it. Null when the text after the caret isn't the first one's. */
+const readEdit = (from: string, next: string, caret: number) => {
+  const tail = next.slice(caret);
+  if (!from.endsWith(tail)) return null;
+  const head = from.slice(0, from.length - tail.length);
+  const typed = next.slice(0, caret);
+  let at = 0;
+  while (at < Math.min(head.length, typed.length) && head[at] === typed[at]) at += 1;
+  return {
+    removed: head.length - at,
+    inserted: typed.slice(at),
+  };
+};
+
+/**
+ * The text after what a phone reports, and where the caret stands in it. The phone may not have drawn our last text yet when the next key
+ * comes, so the edit is read against the text it did have (`native`) when that explains it better. And a rewritten text leaves the
+ * phone's caret anywhere, so a key goes in at ours (`caret`).
+ */
+export const followTyping = (text: string, native: string | undefined, caret: TypedCaret, next: string, at: number) => {
+  const ours = readEdit(text, next, at);
+  const theirs = native === undefined ? null : readEdit(native, next, at);
+  const size = (edit: typeof ours) => (edit ? edit.removed + edit.inserted.length : Number.POSITIVE_INFINITY);
+  const late = size(theirs) > 0 && size(theirs) < size(ours);
+  const edit = late ? theirs : ours;
+  const key = edit && edit.inserted.length === 1 && !edit.removed;
+  const back = late && edit?.removed === 1 && !edit.inserted;
+  if (!key && !back) {
+    return {
+      text: next,
+      caret: at,
+    };
+  }
+  const start = back && caret.start === caret.end ? Math.max(caret.start - 1, 0) : caret.start;
+  return {
+    text: text.slice(0, start) + edit.inserted + text.slice(caret.end),
+    caret: start + edit.inserted.length,
+  };
 };
 
 /** The part of the date a caret stands in, counted from the start. */

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type {
   FocusEvent,
   TextInput,
+  TextInputChangeEvent,
   TextInputKeyPressEvent,
   TextInputSelectionChangeEvent,
   TextInputSubmitEditingEvent,
@@ -35,6 +36,10 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
   const box = useRef<unknown>(null);
   const button = useRef<{ focus: () => void }>(null);
   const [focused, setFocused] = useState(false);
+  /** The input with the caret in it, whose caret is ours to place on a phone */
+  const [writing, setWriting] = useState<End | null>(null);
+  /** On a phone, where the caret is after the change that comes next */
+  const nativeCaret = useRef<number>(undefined);
   const touching = useRef(false);
   const pressed = useRef(false);
   const inField = place === TYPED_PLACE.field;
@@ -87,12 +92,19 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
   const getInput = (at: End) => ({
     ref: inputs[at] as InputProps['ref'],
     tabIndex: IS_WEB && !arrived ? (-1 as const) : undefined,
+    // On a phone our texts and the caret in them go down as one, so the next key always goes on from the last.
+    selection: !IS_WEB && writing === at ? typed.getCaret(at) : undefined,
+    onChange: (e: TextInputChangeEvent) => {
+      const { selection } = e.nativeEvent as { selection?: { end: number } };
+      nativeCaret.current = IS_WEB ? undefined : selection?.end;
+    },
     onChangeText: (text: string) => {
-      if (typed.change(at, text) && focused) end.current?.focus();
+      if (typed.change(at, text, nativeCaret.current) && focused) end.current?.focus();
       if (inField && !focused && !open) setFills((count) => count + 1);
     },
     onFocus: () => {
       setFocused(true);
+      setWriting(at);
       if (!IS_WEB) return;
       const node = inputs[at].current as unknown as HTMLInputLike | null;
       // Text begun in the closed field goes on over it: the caret stands after it.
@@ -100,9 +112,14 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
       if (typed.edited[at]) node?.setSelectionRange?.(length, length);
       else node?.select?.();
     },
-    onSelectionChange: (e: TextInputSelectionChangeEvent) => typed.moveCaret(at, e.nativeEvent.selection.start),
+    onSelectionChange: (e: TextInputSelectionChangeEvent) => {
+      const { selection, text } = e.nativeEvent as typeof e.nativeEvent & { text?: string };
+      if (IS_WEB) typed.moveCaret(at, selection.start);
+      else typed.select(at, selection, text);
+    },
     onBlur: (e: FocusEvent) => {
       typed.settle();
+      setWriting((now) => (now === at ? null : now));
       const { target, relatedTarget } = e.nativeEvent as unknown as FocusMove;
       const stays = inputs.some(({ current }) => current && (current as unknown) === relatedTarget);
       if (!stays && !isWindowLeft(target)) setFocused(false);

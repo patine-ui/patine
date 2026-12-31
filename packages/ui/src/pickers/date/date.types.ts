@@ -137,6 +137,12 @@ export interface TypedReading {
   short?: boolean;
 }
 
+/** Where the caret stands in a typed text, or what is selected of it */
+export interface TypedCaret {
+  start: number;
+  end: number;
+}
+
 export interface TypedDateOptions extends TypedRules {
   /** The confirmed value */
   value: DateDraft | undefined;
