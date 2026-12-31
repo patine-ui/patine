@@ -52,17 +52,19 @@ export const DatePickerSheet = (props: DatePickerSheetProps) => {
   const { typed } = typing;
   const draft = typed ? (typed.draft ?? getEmptyDraft(mode, display)) : picked;
   const ready = typed ? typed.ready : isDraftReady(mode, draft);
+  // Half a date is no reason to dim Done: pressing it says what is missing.
+  const written = !!typed?.touched && typed.texts.some(Boolean);
 
-  const confirm = () => {
-    if (!ready) return;
-    if (typed?.touched) typed.commit();
-    else confirmDraft(draft);
-    onClose();
-  };
   const enter = () => {
     const done = !!typed?.commit();
     if (done) onClose();
     return done;
+  };
+  const confirm = () => {
+    if (written) return void enter();
+    if (!ready) return;
+    confirmDraft(draft);
+    onClose();
   };
 
   const onCalendarChange = (next: DateDraft) => {
@@ -94,7 +96,7 @@ export const DatePickerSheet = (props: DatePickerSheetProps) => {
         theme: themeProp,
       }}
       onConfirm={confirmsOnSelect ? undefined : confirm}
-      confirmDisabled={!ready}
+      confirmDisabled={!ready && !written}
       overlay={typing.line}
       onPressOutside={
         typed

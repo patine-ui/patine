@@ -67,17 +67,20 @@ describe('A date typed in the sheet', () => {
     expect(clips().filter((style) => (style as { height: unknown }).height === 6 * 44)).toEqual([]);
   });
 
-  it('dims Done and says why while the text is no date to pick', async () => {
+  it('says why, and stays open, when Done comes before there is a date to pick', async () => {
     const onValueChange = jest.fn();
     await render(
       <DatePickerField label="Due" locale="en-US" maxDate={new Date(2027, 2, 31)} defaultValue={JANUARY_8} onValueChange={onValueChange} />
     );
     await openSheet();
     await type('Due', '0414');
-    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    expect(screen.queryByText(/isn’t a date/)).toBeNull();
+    await press('Done');
+    expect(screen.getByText('04/14/ isn’t a date')).toBeTruthy();
     await type('Due', '2027', '04/14/');
     expect(screen.getByText('Choose Mar 31, 2027 or earlier')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await press('Done');
+    expect(screen.getByText('Choose Mar 31, 2027 or earlier')).toBeTruthy();
     await press('Cancel');
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -97,11 +100,26 @@ describe('A date typed in the sheet', () => {
     const onValueChange = jest.fn();
     await render(<DatePickerField mode="range" label="Due" locale="en-US" onValueChange={onValueChange} />);
     await openSheet();
-    await type('Due, Start', '01142027');
     expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled();
+    await type('Due, Start', '01142027');
+    await press('Done');
+    expect(input('Due, End')).toBeTruthy();
+    expect(onValueChange).not.toHaveBeenCalled();
     await type('Due, End', '01222027');
     await press('Done');
     expect(onValueChange.mock.calls).toEqual([[{ start: new Date(2027, 0, 14), end: new Date(2027, 0, 22) }]]);
+  });
+
+  it.each(['the sheet', 'the keyboard'])('confirms a whole date and closes with one Done of %s', async (whose) => {
+    const [onValueChange, onOpenChange] = [jest.fn(), jest.fn()];
+    await render(<DatePickerField label="Due" locale="en-US" onValueChange={onValueChange} onOpenChange={onOpenChange} />);
+    await openSheet();
+    onOpenChange.mockClear();
+    await type('Due', '01142027');
+    if (whose === 'the sheet') await press('Done');
+    else await fireEvent(input('Due'), 'submitEditing', { nativeEvent: { text: '01/14/2027' }, preventDefault: jest.fn() });
+    expect(onValueChange.mock.calls).toEqual([[new Date(2027, 0, 14)]]);
+    expect(onOpenChange.mock.calls).toEqual([[false]]);
   });
 
   it('forgets what was typed when it is cancelled', async () => {

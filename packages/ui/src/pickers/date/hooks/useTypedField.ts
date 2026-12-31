@@ -58,6 +58,12 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
     return () => clearTimeout(timer);
   }, [enter]);
 
+  // The open calendar's own line stands in for the field under it.
+  const { goToEnd } = typed;
+  useEffect(() => {
+    if (range && !(inField && open)) goToEnd.current = () => end.current?.focus();
+  }, [range, inField, open, goToEnd]);
+
   /** The field is left for good: its own buttons are still part of it, and a range half typed waits for them. */
   const onLeave = (e: { nativeEvent: unknown }) => {
     if (!inField || open) return;
@@ -75,10 +81,7 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
   }, [focused, typed.touched]);
 
   const onSubmit = (e: TextInputSubmitEditingEvent) => {
-    if (onEnter()) return;
-    e.preventDefault();
-    // Only the end is missing.
-    if (range && typed.texts[0] && !typed.texts[1]) end.current?.focus();
+    if (!onEnter()) e.preventDefault();
   };
 
   const getInput = (at: End) => ({

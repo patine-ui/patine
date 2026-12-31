@@ -191,6 +191,21 @@ describe('useTypedDate, a range', () => {
     expect(onCommit.mock.calls).toEqual([[value]]);
   });
 
+  it('on commit goes to the end that is missing, and asks for a start that is', async () => {
+    const { now, type, set, run } = await setUp({ range: true });
+    const goToEnd = jest.fn();
+    now().goToEnd.current = goToEnd;
+    await type('01142027');
+    await run('commit');
+    expect(goToEnd).toHaveBeenCalledTimes(1);
+    expect(now().problem).toBeUndefined();
+    await set('');
+    await type('01222027', 1);
+    await run('commit');
+    expect(goToEnd).toHaveBeenCalledTimes(1);
+    expect(now().problem).toBe('A range needs a start and an end');
+  });
+
   it('fills both from one paste', async () => {
     const { now, set } = await setUp({ range: true });
     await set('1/14/2027 - 1/22/2027');

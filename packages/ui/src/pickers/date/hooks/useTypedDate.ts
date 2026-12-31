@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels } from '@/core/theme/ThemeProvider';
@@ -48,6 +48,7 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
   const words = useLabels().dateField;
   const { locale, range, minDate, maxDate } = rules;
   const [typing, setTyping] = useState<Typing>(UNTOUCHED);
+  const goToEnd = useRef<(() => void) | null>(null);
   const [note, setNote] = useState<Note | null>(null);
 
   const draft = typing.draft === undefined ? value : typing.draft;
@@ -127,7 +128,10 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
       else cancel();
       return clearable;
     }
-    setTyping({ ...typing, problem: getWhyNot(), part: undefined });
+    const whyNot = getWhyNot();
+    // Only the end is missing: the caret goes there instead of a word on it.
+    if (range && !whyNot && texts[0]) goToEnd.current?.();
+    else setTyping({ ...typing, problem: whyNot ?? words.half, part: undefined });
     return false;
   };
 
@@ -167,6 +171,8 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     change,
     settle,
     moveCaret,
+    /** Puts the caret in a range's end; set by the line that is typed in */
+    goToEnd,
     commit,
     leave,
     cancel,
