@@ -52,6 +52,7 @@ confirmLabel?: string
 cancelLabel?: string
 showCancel?: boolean
 sheetProps?: Partial<Omit<BottomSheetProps, keyof TriggeredOpenProps | 'trigger' | 'children'>>
+autoComplete?: InputProps['autoComplete']
 renderArrow?: (direction: ArrowDirection, disabled: boolean) => React.ReactNode
 initialMonth?: Date
 onMonthChange?: (month: Date) => void
@@ -74,6 +75,7 @@ dayHeight?: number
 mode?: 'single' | 'range' | 'multiple' | 'ranges'
 wheelProps?: Partial<DateWheelPickerProps>
 confirmOnSelect?: boolean
+typeable?: boolean
 value?: V | null
 defaultValue?: V | null
 onValueChange?: (value: V | null) => void
@@ -136,6 +138,8 @@ value?: Date | null | DateRange | Date[] | DateRange[]
 display?: 'calendar' | 'wheel'
 wheelProps?: Partial<DateWheelPickerProps>
 confirmOnSelect?: boolean
+typeable?: boolean
+autoComplete?: InputProps['autoComplete']
 presets?: DateRangePreset[]
 presetsProps?: RangePresetsListProps
 minRangeDays?: number

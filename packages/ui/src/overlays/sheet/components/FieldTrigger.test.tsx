@@ -41,6 +41,11 @@ describe('FieldTrigger', () => {
     expect(screen.getByText('📏')).toBeTruthy();
   });
 
+  it('lets a press on the placeholder through to the button behind it, by a view around the text', async () => {
+    await renderTrigger();
+    expect(screen.getByText('Pick one').parent).toHaveProp('pointerEvents', 'none');
+  });
+
   it('renders children in place of the value', async () => {
     await renderTrigger({ displayValue: 'Large', children: <Text>chips</Text> });
     expect(screen.getByText('chips')).toBeTruthy();

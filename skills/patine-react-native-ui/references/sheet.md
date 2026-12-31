@@ -43,6 +43,7 @@ onClear?: () => void
 formValue?: FormEntry | (() => FormEntry)
 onReset?: () => void
 icon?: React.ReactNode
+inputId?: string
 label?: string
 placeholder?: string
 displayValue?: string
@@ -65,6 +66,8 @@ onOpenChange?: (open: boolean) => void
 presentation?: 'auto' | 'bottomSheet' | 'modal' | 'dropdown' | 'inline'
 onConfirm?: () => void
 confirmDisabled?: boolean
+overlay?: React.ReactNode
+onPressOutside?: () => void
 open?: boolean
 onOpenChange?: (open: boolean) => void
 title?: React.ReactNode

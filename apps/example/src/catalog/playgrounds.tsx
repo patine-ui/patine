@@ -535,6 +535,7 @@ export const PLAYGROUNDS: Record<PlaygroundKey, PlaygroundConfig> = {
       PRESENTATION,
       { prop: 'display', options: ['calendar', 'wheel'] },
       { prop: 'confirmOnSelect', options: [false, true] },
+      { prop: 'typeable', options: [true, false] },
       CLEARABLE,
     ],
   },
