@@ -23,7 +23,8 @@ const ALLOWED = [
 // Text is 95: ReadMore, the text that opens, sits beside Text and brings the press, its sound and the unrolling. Text and Heading alone read 43.
 // The JavaScript is built without its comments, which the types and the source both carry: 292 kB that shipped three times.
 // Raised for 1.2: PhotoField, PhotoCrop and SignInCentered are 170 kB of source, shipped as source, code and types.
-const MAX_UNPACKED_KB = 6600;
+// Raised for the typed date: it is 130 kB as source, code and types, and left 2 kB of room.
+const MAX_UNPACKED_KB = 6700;
 // The JavaScript one subpath's import reads: a stray import of a big folder shows up here.
 // Raised for 1.2: every component reads the default labels, which hold the new ones' words, and a sheet gives the focus back on Android.
 // Raised for the typed date: reading and writing a date as text in any locale, its line, and the calendar's fold are 40 kB of the date's 434.
@@ -60,8 +61,9 @@ const reachOf = (entry) => {
 const overBudget = (what, size, max) => (size > max ? [`${what} is ${Math.round(size)} kB, over its ${max} kB budget`] : []);
 
 const checkBudgets = () => {
-  // The docs and the skill are written at release and grow with the docs, not the code.
-  const unpacked = pack.files.filter((f) => !/^(llms-full\.txt$|skills\/)/.test(f.path)).reduce((sum, f) => sum + f.size, 0) / 1024;
+  // The docs, the skill and the README are copied in at release, so a pull request never sees them: left out, both weigh the same.
+  const unpacked =
+    pack.files.filter((f) => !/^(llms-full\.txt$|README\.md$|skills\/)/.test(f.path)).reduce((sum, f) => sum + f.size, 0) / 1024;
   return [
     ...overBudget('the unpacked package', unpacked, MAX_UNPACKED_KB),
     ...Object.entries(MAX_REACH_KB).flatMap(([subpath, max]) => overBudget(subpath, reachOf(pkgExports[subpath].default), max)),
