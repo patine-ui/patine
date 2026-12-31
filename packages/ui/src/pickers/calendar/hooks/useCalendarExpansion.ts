@@ -51,6 +51,9 @@ export const useCalendarExpansion = ({
   const progress = useSharedValue(expanded ? 1 : 0);
   const [showsMonth, setShowsMonth] = useState(expanded);
   const [still, setStill] = useState(true);
+  // On a phone, a view whose animated style is taken away keeps the last place it was moved to, so the week gets another one. Not as the
+  // month opens: the finger that opens it is on that view.
+  const [folds, setFolds] = useState(0);
   const dragFrom = useRef(0);
   const grid = useMemo(
     () => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek, fixedWeeks),
@@ -71,7 +74,9 @@ export const useCalendarExpansion = ({
       clamp: true,
       onEnd: () => {
         setStill(true);
-        if (!open) setShowsMonth(false);
+        if (open) return;
+        setShowsMonth(false);
+        if (!IS_WEB) setFolds((count) => count + 1);
       },
     });
   };
@@ -124,5 +129,6 @@ export const useCalendarExpansion = ({
     panHandlers,
     clipStyle: styles.clip,
     gridStyle: showsMonth ? styles.content : undefined,
+    gridKey: folds,
   };
 };

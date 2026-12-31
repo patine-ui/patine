@@ -212,6 +212,8 @@ export interface CalendarExpansion {
   clipStyle: ViewStyle;
   /** Shifts the month up so the week it opens from or folds into stays in place; none while folded */
   gridStyle?: ViewStyle;
+  /** The grid's view is another one each time it has folded */
+  gridKey: number;
 }
 
 export interface WeekFoldProps {

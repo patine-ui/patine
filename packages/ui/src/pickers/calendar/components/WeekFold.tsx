@@ -14,7 +14,7 @@ export const WeekFold = ({ folded, month, day, today, firstDayOfWeek, fixedWeeks
   const weekStart = getWeekStart(getCollapseDate(month, day, today), firstDayOfWeek);
   // As drawn: an app's own styles can make a week higher than its days.
   const [weekHeight, setWeekHeight] = useState(rowHeight);
-  const { showsMonth, still, grid, row, clipStyle, gridStyle } = useCalendarExpansion({
+  const { showsMonth, still, grid, row, clipStyle, gridStyle, gridKey } = useCalendarExpansion({
     expanded: !folded,
     setExpanded: nothing,
     weekStart,
@@ -33,8 +33,7 @@ export const WeekFold = ({ folded, month, day, today, firstDayOfWeek, fixedWeeks
   };
   return (
     <FeelView style={[!(showsMonth && still) && styles.expandClip, clipStyle]}>
-      {/* Another view for the week: on a phone, one whose animated style is taken away keeps the last place it was moved to. */}
-      <FeelView key={showsMonth ? 'month' : 'week'} style={gridStyle} onLayout={measure}>
+      <FeelView key={gridKey} style={gridStyle} onLayout={measure}>
         {children(showsMonth ? null : row)}
       </FeelView>
     </FeelView>
