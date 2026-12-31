@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/patine-ui/patine/compare/v1.3.1...v1.4.0) (2026-12-31)
+
+
+### ✨ Features
+
+* **date:** type a date in its field, or at the head of its sheet ([#71](https://github.com/patine-ui/patine/issues/71)) ([b8f8dc7](https://github.com/patine-ui/patine/commit/b8f8dc7c4a4c951b4734222797cd70753e6252dc))
+
 ## [1.3.1](https://github.com/patine-ui/patine/compare/v1.3.0...v1.3.1) (2026-12-31)
 
 
