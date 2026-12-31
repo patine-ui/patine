@@ -4,7 +4,18 @@ import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useLabels } from '@/core/theme/ThemeProvider';
 import { TYPED_STATE } from '@/pickers/date/date.constants';
 import type { DateDraft, TypedDateOptions, TypedReading } from '@/pickers/date/date.types';
-import { afterPress, getEnds, isSameTyped, readDate, readTyped, splitRange, typeDate, writeDate } from '@/pickers/date/typed.utils';
+import {
+  afterPress,
+  getEnds,
+  getOpenPart,
+  getPartAt,
+  isSameTyped,
+  readDate,
+  readTyped,
+  splitRange,
+  typeDate,
+  writeDate,
+} from '@/pickers/date/typed.utils';
 
 interface Typing {
   /** What each input holds; one that isn't written in yet shows the date itself */
@@ -14,6 +25,8 @@ interface Typing {
   /** The day the calendar turns to: a range's end while the end is typed */
   follow?: Date;
   problem?: string;
+  /** The part of the date still being changed: `problem` waits until the caret leaves it */
+  part?: number;
 }
 
 export interface Note {
@@ -52,7 +65,7 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
   };
   const reading: TypedReading = touched ? readTyped(texts, rules, words) : untouched;
 
-  /** Why the texts aren't a date to confirm. Nothing for a range that only lacks its end */
+  /** Why the texts aren't a date to confirm. Nothing for a range that only lacks one end */
   const getWhyNot = () => {
     const partial = texts.find((text) => text && readDate(text, locale).state === 'partial');
     return reading.problem ?? (partial && words.invalid.replace('{text}', () => partial));
@@ -69,7 +82,7 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
   const change = (at: 0 | 1, next: string): boolean => {
     setNote(null);
     const pasted = range ? splitRange(next, locale, { minDate, maxDate }) : null;
-    const text = typeDate(texts[at], next, locale);
+    const text = typeDate(texts[at], next, locale, typing.texts[at] === undefined);
     const nextTexts: Typing['texts'] = pasted ?? (at ? [typing.texts[0], text] : [text, typing.texts[1]]);
     const written = getTexts(nextTexts);
     const day = readDate(written[at], locale, { minDate, maxDate });
@@ -86,8 +99,16 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
       draft: good ? read.value : typing.draft,
       follow: good ? (pasted ? (getEnds(read.value)[1] ?? undefined) : day.date) : typing.follow,
       problem: read.short ? undefined : read.problem,
+      part: pasted ? undefined : getOpenPart(texts[at], text, locale),
     });
     return range && !pasted && at === 0 && good && next.length > texts[0].length;
+  };
+
+  /** The part being changed is left, so what is wrong with it can be said. */
+  const settle = () => setTyping((now) => (now.part === undefined ? now : { ...now, part: undefined }));
+
+  const moveCaret = (at: 0 | 1, caret: number) => {
+    if (typing.part !== undefined && getPartAt(texts[at], caret) !== typing.part) settle();
   };
 
   const confirm = (next: DateDraft) => {
@@ -106,7 +127,7 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
       else cancel();
       return clearable;
     }
-    setTyping({ ...typing, problem: getWhyNot() });
+    setTyping({ ...typing, problem: getWhyNot(), part: undefined });
     return false;
   };
 
@@ -119,7 +140,7 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     }
     if (reading.state === TYPED_STATE.empty && clearable) return confirm(null);
     cancel();
-    const text = touched && getWhyNot();
+    const text = touched && (getWhyNot() ?? (texts.some(Boolean) ? words.half : undefined));
     if (text) afterPress(() => setNote({ text, wrong: !getEnds(value)[0], value }));
   };
 
@@ -140,10 +161,12 @@ export const useTypedDate = ({ value, clearable = false, onCommit, ...rules }: T
     /** There is something to confirm, so Done isn't dimmed */
     ready: reading.value ? reading.state === TYPED_STATE.value : reading.state === TYPED_STATE.empty && clearable,
     /** What is wrong with the text, while it is typed */
-    problem: typing.problem,
+    problem: typing.part === undefined ? typing.problem : undefined,
     /** What was wrong with it, once it was left */
     note: said,
     change,
+    settle,
+    moveCaret,
     commit,
     leave,
     cancel,

@@ -513,6 +513,8 @@ export interface DateFieldLabels {
   unavailable: string;
   /** Default: 'The end is before the start' */
   order: string;
+  /** A range left with one end. Default: 'A range needs a start and an end' */
+  half: string;
   /** A range too short, too long, or over a disabled day. Default: 'Those dates aren’t available' */
   range: string;
 }

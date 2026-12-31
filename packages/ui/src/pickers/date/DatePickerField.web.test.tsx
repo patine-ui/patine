@@ -38,6 +38,17 @@ describe('A date typed in its field on the web', () => {
     expect(screen.queryByRole('button', { name: 'Due' })).toBeNull();
   });
 
+  it('opens from a press on the field, and only takes the caret from one on its label', async () => {
+    const onOpenChange = jest.fn();
+    await draw(<DatePickerField label="Due" locale="en-US" testID="due" onOpenChange={onOpenChange} />);
+    // A browser turns a press on the label into a click on the input, with no pointer on the field.
+    await fireEvent.press(screen.getByTestId('due'));
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await fireEvent(screen.getByTestId('due'), 'pointerDown', { nativeEvent: { pointerType: 'mouse' } });
+    await fireEvent.press(screen.getByTestId('due'));
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+  });
+
   it('confirms once, as it is left', async () => {
     const onValueChange = jest.fn();
     await draw(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} onValueChange={onValueChange} />);

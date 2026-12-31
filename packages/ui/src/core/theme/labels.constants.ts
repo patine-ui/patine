@@ -252,6 +252,7 @@ export const DEFAULT_LABELS: Labels = {
     after: 'Choose {date} or earlier',
     unavailable: '{date} isn’t available',
     order: 'The end is before the start',
+    half: 'A range needs a start and an end',
     range: 'Those dates aren’t available',
   },
   durationColumns: { hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds' },

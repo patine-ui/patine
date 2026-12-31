@@ -1,5 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { FocusEvent, TextInput, TextInputKeyPressEvent, TextInputSubmitEditingEvent } from 'react-native';
+import type {
+  FocusEvent,
+  TextInput,
+  TextInputKeyPressEvent,
+  TextInputSelectionChangeEvent,
+  TextInputSubmitEditingEvent,
+} from 'react-native';
 
 import { focusedElement, swallowKeyUp } from '@/core/a11y/keyboard.utils';
 import { IS_WEB } from '@/core/core.constants';
@@ -30,6 +36,7 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
   const button = useRef<{ focus: () => void }>(null);
   const [focused, setFocused] = useState(false);
   const touching = useRef(false);
+  const pressed = useRef(false);
   const inField = place === TYPED_PLACE.field;
 
   // Text that comes with no caret in it was filled in by the browser: that is a finished date.
@@ -42,7 +49,7 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
   // Until then the text is no stop: the modal would put the caret in it first, and a phone's browser its keyboard over the days.
   const [arrived, setArrived] = useState(enter !== TYPED_ENTRY.days);
   useEffect(() => {
-    if (enter !== TYPED_ENTRY.days) return;
+    if (!IS_WEB || enter !== TYPED_ENTRY.days) return;
     // The days say which of them Tab stops at just after they are drawn.
     const timer = setTimeout(() => {
       focusDays(start.current);
@@ -90,7 +97,9 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
       if (typed.edited[at]) node?.setSelectionRange?.(length, length);
       else node?.select?.();
     },
+    onSelectionChange: (e: TextInputSelectionChangeEvent) => typed.moveCaret(at, e.nativeEvent.selection.start),
     onBlur: (e: FocusEvent) => {
+      typed.settle();
       const { target, relatedTarget } = e.nativeEvent as unknown as FocusMove;
       const stays = inputs.some(({ current }) => current && (current as unknown) === relatedTarget);
       if (!stays && !isWindowLeft(target)) setFocused(false);
@@ -120,6 +129,7 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
     /** On the web a finger opens the calendar and brings no keyboard, which would cover it; the open line's own tap does */
     press: {
       onPointerDown: (e: { nativeEvent: { pointerType?: string } }) => {
+        pressed.current = true;
         touching.current = e.nativeEvent.pointerType === 'touch';
       },
       onMouseDown: (e: { preventDefault: () => void }) => {
@@ -131,7 +141,10 @@ export const useTypedField = ({ typed, place, range, formName, open, enter, onOp
     button: button as React.RefObject<never>,
     onCalendarPress: () => onOpen?.(TYPED_ENTRY.days),
     onPress: () => {
-      if (!inField) return start.current?.focus();
+      const byLabel = !pressed.current;
+      pressed.current = false;
+      // A press on the label clicks the input too, with no pointer on the field: it only brings the caret, as in any input.
+      if (!inField || byLabel) return start.current?.focus();
       // The button takes it for a finger, so the focus comes back to the field and brings no keyboard.
       if (touching.current) button.current?.focus();
       else start.current?.focus();

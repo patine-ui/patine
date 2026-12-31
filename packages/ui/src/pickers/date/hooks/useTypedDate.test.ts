@@ -54,7 +54,7 @@ describe('useTypedDate, one date', () => {
   it('is not ready, and says nothing, while unfinished', async () => {
     const { now, type } = await setUp({ value: JAN_8 });
     await type('1');
-    expect(now()).toMatchObject({ ready: true, problem: undefined });
+    expect(now()).toMatchObject({ texts: ['1', ''], ready: false, problem: undefined });
     const other = await setUp();
     await other.type('01/1');
     expect(other.now()).toMatchObject({ ready: false, problem: undefined });
@@ -63,10 +63,46 @@ describe('useTypedDate, one date', () => {
   it('says at once that a whole date is no good, and keeps the calendar on the last good one', async () => {
     const { now, set } = await setUp({ value: JAN_8, maxDate: JAN_22 });
     await set('01/14/2027');
-    await set('02/14/2027');
+    await set('02/15/2027');
     expect(now()).toMatchObject({ problem: 'Choose Jan 22, 2027 or earlier', draft: JAN_14, ready: false });
     await set('02/1');
     expect(now().problem).toBeUndefined();
+  });
+
+  it('says nothing of a part while the caret is in it, and all of it once the caret has left', async () => {
+    const { now, set, run } = await setUp({ value: JAN_8 });
+    const moveTo = (caret: number) => act(async () => now().moveCaret(0, caret));
+    await set('01/1/2027');
+    await set('01//2027');
+    await set('01/0/2027');
+    expect(now()).toMatchObject({ problem: undefined, ready: false });
+    await moveTo(4);
+    expect(now().problem).toBeUndefined();
+    await moveTo(9);
+    expect(now().problem).toBe('01/0/2027 isn’t a date');
+    await set('01/05/2027');
+    expect(now()).toMatchObject({ problem: undefined, draft: new Date(2027, 0, 5) });
+    await set('01/0/2027');
+    await run('commit');
+    expect(now().problem).toBe('01/0/2027 isn’t a date');
+    await set('01//2027');
+    await set('01/0/2027');
+    await run('leave');
+    expect(now().note?.text).toBe('01/0/2027 isn’t a date');
+  });
+
+  it('waits for the second digit of a day that comes last', async () => {
+    const { now, type } = await setUp({ locale: 'ja-JP' });
+    await type('2027010');
+    expect(now()).toMatchObject({ texts: ['2027/01/0', ''], problem: undefined });
+    await type('0');
+    expect(now().problem).toBe('2027/01/00 isn’t a date');
+  });
+
+  it('starts another date with a digit after the one there was', async () => {
+    const { now, type } = await setUp({ value: JAN_8 });
+    await type('01142027');
+    expect(now()).toMatchObject({ texts: ['01/14/2027', ''], draft: JAN_14 });
   });
 
   it('on commit says what is wrong and confirms nothing', async () => {
@@ -167,9 +203,22 @@ describe('useTypedDate, a range', () => {
     expect(now()).toMatchObject({ texts: ['02/01/2027', ''], problem: undefined, ready: false });
   });
 
+  it('left with one end, gives the last range back and says so', async () => {
+    const { onCommit, now, set, run } = await setUp({ range: true, value });
+    await set('02/01/2027');
+    await run('leave');
+    const text = 'A range needs a start and an end';
+    expect(now()).toMatchObject({ texts: ['01/14/2027', '01/22/2027'], note: { text, wrong: false } });
+    expect(onCommit).not.toHaveBeenCalled();
+    const empty = await setUp({ range: true });
+    await empty.type('01142027');
+    await empty.run('leave');
+    expect(empty.now()).toMatchObject({ texts: ['', ''], note: { text, wrong: true } });
+  });
+
   it('says that an end is before its start, and keeps the range it had', async () => {
     const { onCommit, now, set, run } = await setUp({ range: true, value });
-    await set('01/12/2027', 1);
+    await set('12/12/2026', 1);
     expect(now()).toMatchObject({ problem: 'The end is before the start', draft: value });
     await run('leave');
     expect(now()).toMatchObject({ texts: ['01/14/2027', '01/22/2027'], note: { text: 'The end is before the start' } });
