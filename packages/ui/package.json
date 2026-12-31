@@ -1,6 +1,6 @@
 {
   "name": "patine-ui",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "React Native UI components for iOS, Android and web. Built on Reanimated and Gesture Handler, no Skia or Tailwind: runs in Expo Go. shadcn-style API.",
   "license": "MIT",
   "author": "Patine UI <support@patine.dev>",
