@@ -129,6 +129,10 @@ export interface PickerSheetProps extends Omit<SheetChromeProps, 'presentation'>
   onConfirm?: () => void;
   /** Dims Done and blocks it, e.g. until a choice is valid. Default: false */
   confirmDisabled?: boolean;
+  /** In a field's dropdown: drawn exactly over the field while open, to go on typing in it */
+  overlay?: React.ReactNode;
+  /** In a dropdown: a press outside it, where that isn't the same as Cancel. Default: closes it */
+  onPressOutside?: () => void;
   children: React.ReactNode;
 }
 
@@ -374,6 +378,8 @@ export interface DropdownProps extends ThemableProps {
   /** The field the dropdown opens from; nothing renders until it's measured. */
   anchor: AnchorRect | null;
   onClose: () => void;
+  /** A press outside it, or its way out for a keyboard, where that isn't the same as Escape. Default: `onClose` */
+  onPressOutside?: () => void;
   /** Makes it a dialog by this name. Leave it out for a menu or a list, which say what they are themselves */
   'aria-label'?: string;
   children: React.ReactNode;
@@ -473,6 +479,8 @@ export interface PickerFieldProps extends PickerFieldBaseProps {
   onReset?: () => void;
   /** Shown before the value, such as a color swatch or a flag */
   icon?: React.ReactNode;
+  /** With a `renderTrigger` that is typed in, the `id` of its input: the label names it, and `getMessageId` of it is the message's */
+  inputId?: string;
   /** Render the sheet the field opens: spread the state on it */
   children: (sheet: FieldSheetState) => React.ReactNode;
 }
@@ -543,6 +551,8 @@ export interface FieldTriggerProps extends Omit<FieldStatusProps, 'helperText'> 
 
 export interface FieldFrameProps extends FieldStatusProps {
   label?: string;
+  /** The `id` of the text input inside, which the label names and the message describes */
+  inputId?: string;
   /** The message centered under the box, for content centered in its row */
   centered?: boolean;
   theme: Theme;

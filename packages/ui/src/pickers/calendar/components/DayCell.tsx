@@ -10,8 +10,10 @@ import { withFeel } from '@/core/animation/feel.utils';
 import { useLiftStyle } from '@/core/animation/hooks/useLiftStyle';
 import { usePressFeel } from '@/core/animation/hooks/usePressFeel';
 import { IS_WEB } from '@/core/core.constants';
+import { cs } from '@/core/core.styles';
 import { useFeedback } from '@/core/feedback/FeedbackScope';
 import { useTouchFeedback } from '@/core/hooks/useTouchFeedback';
+import { useKeptTap } from '@/core/primitives/keptTaps';
 import { Text } from '@/core/primitives/Text';
 import { TouchFeedback } from '@/core/primitives/TouchFeedback';
 import { Pressable, View } from '@/core/primitives/View';
@@ -45,6 +47,8 @@ export const DayCell = memo(
       giveFeedback(state.selected && !multiple ? 'stay' : 'select');
       onSelect(day);
     };
+    const press = state.disabled ? undefined : () => select(state.date);
+    const keepTap = useKeptTap(press);
     if (hidden) return <View style={[styles.cell, getCellHeight(height)]} />;
     const { date, selected, disabled, outside, today, marking } = state;
     const c = theme.colors;
@@ -59,14 +63,15 @@ export const DayCell = memo(
         {...withFeel(feel, touch.handlers)}
         // Said this way too: React Native Web's Pressable writes `aria-disabled` from it, over the one given.
         disabled={disabled}
-        onPress={disabled ? undefined : () => select(date)}
+        onPress={press}
+        onTouchEnd={keepTap}
         onKeyDown={IS_WEB ? pressWithKeys : undefined}
         onFocus={() => {
           focus.onFocus();
           cell.onFocus?.();
         }}
         onBlur={focus.onBlur}
-        style={[styles.cell, getCellHeight(height), focus.focusVisible && focusRing(c.primary), slots?.day]}
+        style={[styles.cell, getCellHeight(height), focus.focusVisible ? focusRing(c.primary) : cs.noOutline, slots?.day]}
         // A day that can't be picked is still read with the arrow keys, so it can be the Tab stop.
         tabIndex={cell.focusable === false ? -1 : 0}
         role={GRID_ROLE.cell}

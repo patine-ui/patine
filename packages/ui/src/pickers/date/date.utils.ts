@@ -20,11 +20,19 @@ import type { DateColumnSpec, DateDraft, DatePart, DateSheetMode, MonthFormat } 
 
 const isDatePart = (type: string): type is DatePart => Object.values<string>(DATE_PART).includes(type);
 
+/** The parts a locale writes a date in. Android calls the year of an Arabic or a Persian date `yearName`. */
+export const getDateParts = (locale: Locale | undefined, options: Intl.DateTimeFormatOptions) =>
+  dateFormat(locale, options)
+    .formatToParts(ORDER_PROBE_DATE)
+    .map(({ type, value }: { type: string; value: string }) => ({
+      type: type === 'yearName' ? DATE_PART.year : type,
+      value,
+    }));
+
 /** Day/month/year order as the locale writes dates, e.g. M/D/Y for en-US and D/M/Y for en-GB. */
 export const getLocaleDateOrder = (locale?: string): DatePart[] => {
   try {
-    const order = dateFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' })
-      .formatToParts(ORDER_PROBE_DATE)
+    const order = getDateParts(locale, { day: 'numeric', month: 'long', year: 'numeric' })
       .map((part) => part.type)
       .filter(isDatePart);
     if (order.length === 3) return order;

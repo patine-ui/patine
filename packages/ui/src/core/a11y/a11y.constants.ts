@@ -65,7 +65,7 @@ export const ARROW_DIRECTION: Record<string, ValueOf<typeof DIRECTION>> = {
 };
 
 /** What arrow-key focus moves to: what Tab stops at, text fields included. */
-export const FOCUS_TARGETS = '[tabindex="0"], input:not([disabled]), textarea:not([disabled])';
+export const FOCUS_TARGETS = '[tabindex="0"], :is(input, textarea):not([disabled], [tabindex="-1"])';
 
 /** What focus lands on when a list opens: the current choice, when it has one. */
 export const SELECTED_TARGET = '[aria-selected="true"][tabindex="0"]';

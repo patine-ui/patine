@@ -32,7 +32,7 @@ export const getCompare = (locale?: Locale) =>
   );
 
 /** A locale that asks for a calendar of its own, such as `fa-IR-u-ca-persian`. */
-const asksCalendar = (locale: string) => {
+export const asksCalendar = (locale: string) => {
   const tag = locale.toLowerCase();
   const extension = tag.indexOf('-u-');
   return extension >= 0 && tag.includes('-ca-', extension + 2);

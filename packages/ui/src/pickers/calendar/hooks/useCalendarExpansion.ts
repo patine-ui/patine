@@ -19,6 +19,8 @@ interface UseCalendarExpansionParams {
   weekStart: Date;
   month: Date;
   firstDayOfWeek: number;
+  /** Six rows in every month. Default: true */
+  fixedWeeks?: boolean;
   selected: Date | null;
   today: Date;
   rowHeight: number;
@@ -38,6 +40,7 @@ export const useCalendarExpansion = ({
   weekStart,
   month,
   firstDayOfWeek,
+  fixedWeeks = true,
   selected,
   today,
   rowHeight,
@@ -47,8 +50,15 @@ export const useCalendarExpansion = ({
 }: UseCalendarExpansionParams): CalendarExpansion => {
   const progress = useSharedValue(expanded ? 1 : 0);
   const [showsMonth, setShowsMonth] = useState(expanded);
+  const [still, setStill] = useState(true);
+  // On a phone, a view whose animated style is taken away keeps the last place it was moved to, so the week gets another one. Not as the
+  // month opens: the finger that opens it is on that view.
+  const [folds, setFolds] = useState(0);
   const dragFrom = useRef(0);
-  const grid = useMemo(() => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek), [firstDayOfWeek, month]);
+  const grid = useMemo(
+    () => buildMonthGrid(month.getFullYear(), month.getMonth(), firstDayOfWeek, fixedWeeks),
+    [firstDayOfWeek, fixedWeeks, month]
+  );
   const row = getWeekRow(grid, weekStart);
   const travel = (grid.length - 1) * rowHeight;
 
@@ -56,15 +66,20 @@ export const useCalendarExpansion = ({
     showMonth(getExpandMonth(weekStart, selected));
     setShowsMonth(true);
   };
-  const animateTo = (open: boolean, velocity?: number) =>
+  const animateTo = (open: boolean, velocity?: number) => {
+    setStill(false);
     springTo(progress, open ? 1 : 0, spring, {
       velocity,
       // Past its place it would show a gap.
       clamp: true,
       onEnd: () => {
-        if (!open) setShowsMonth(false);
+        setStill(true);
+        if (open) return;
+        setShowsMonth(false);
+        if (!IS_WEB) setFolds((count) => count + 1);
       },
     });
+  };
 
   const mountedOnce = useRef(false);
   // Before paint, so the month opens from the week shown and folds into the week of the day picked in it.
@@ -86,6 +101,7 @@ export const useCalendarExpansion = ({
     vertical: true,
     onStart: () => {
       click.hold();
+      setStill(false);
       dragFrom.current = holdAt(progress);
       if (!expanded) openMonth();
     },
@@ -106,10 +122,13 @@ export const useCalendarExpansion = ({
 
   return {
     showsMonth,
+    still,
     grid,
+    row,
     root,
     panHandlers,
     clipStyle: styles.clip,
     gridStyle: showsMonth ? styles.content : undefined,
+    gridKey: folds,
   };
 };

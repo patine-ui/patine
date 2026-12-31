@@ -17,6 +17,7 @@ export const Dropdown = ({
   visible,
   anchor,
   onClose,
+  onPressOutside = onClose,
   'aria-label': accessibilityLabel,
   children,
   overlay,
@@ -43,10 +44,11 @@ export const Dropdown = ({
   });
   if (!mounted || !field || !frame) return null;
 
-  const dismiss = () => {
+  const dropping = (close: () => void) => () => {
     giveFeedback('drop');
-    onClose();
+    close();
   };
+  const dismiss = dropping(onPressOutside);
   return (
     <ThemeScope theme={themeProp}>
       <Modal
@@ -55,7 +57,7 @@ export const Dropdown = ({
         animationType="none"
         statusBarTranslucent
         navigationBarTranslucent
-        onRequestClose={dismiss}
+        onRequestClose={dropping(onClose)}
         testID={testID}
       >
         {/* One view around the field and the list, so arrow keys go between them */}

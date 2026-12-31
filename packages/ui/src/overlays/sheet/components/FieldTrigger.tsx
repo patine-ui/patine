@@ -71,9 +71,12 @@ export const FieldTrigger = ({
               </Text>
             </View>
           ) : (
-            <Text color="textSecondary" pointerEvents="none" style={[startAlign[dir], slots?.placeholder]} numberOfLines={1}>
-              {placeholder}
-            </Text>
+            // Android's text takes a press whatever its own `pointerEvents` says.
+            <View pointerEvents="none">
+              <Text color="textSecondary" style={[startAlign[dir], slots?.placeholder]} numberOfLines={1}>
+                {placeholder}
+              </Text>
+            </View>
           ))}
       </View>
       <ClearButton

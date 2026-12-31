@@ -26,6 +26,8 @@ export const PickerSheet = ({
   showCancel = true,
   presentation: presentationProp,
   sheetProps,
+  overlay,
+  onPressOutside,
   theme: themeProp,
   children,
 }: PickerSheetProps) => {
@@ -62,6 +64,8 @@ export const PickerSheet = ({
       <Dropdown
         visible={visible}
         onClose={onClose}
+        onPressOutside={onPressOutside}
+        overlay={overlay}
         anchor={field?.anchor ?? null}
         minWidth={PICKER_DROPDOWN_MIN_WIDTH}
         maxHeight={fit.height}
