@@ -147,7 +147,7 @@ describe('A date typed in the sheet', () => {
       // The input only holds the digits; the one line that is drawn has a direction of its own.
       expect(StyleSheet.flatten(style)).toMatchObject({ color: 'transparent', writingDirection: line });
       expect(keyboardType).toBe('ascii-capable-number-pad');
-      const drawn = screen.getAllByText(value, { includeHiddenElements: true }).pop();
+      const drawn = screen.getAllByText(line === 'rtl' ? value : `\u202d${value}\u202c`, { includeHiddenElements: true }).pop();
       expect(StyleSheet.flatten(drawn?.props.style)?.color).not.toBe('transparent');
       expect(StyleSheet.flatten(drawn?.parent?.props.style)).toMatchObject({ writingDirection: line });
       expect(StyleSheet.flatten(drawn?.parent?.parent?.props.style)).toMatchObject({ direction: line });

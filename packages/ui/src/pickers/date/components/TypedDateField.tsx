@@ -16,7 +16,7 @@ import { FieldEdge } from '@/overlays/sheet/components/FieldEdge';
 import { useFieldFeel } from '@/overlays/sheet/hooks/useFieldFeel';
 import { fieldStyles, styles as sheetStyles } from '@/overlays/sheet/sheet.styles';
 import { popupProps } from '@/overlays/sheet/sheet.utils';
-import { LEAST_SEEN, TYPED_PLACE, UNSEEN_TEXT, VALUE_RANGE_SEPARATOR } from '@/pickers/date/date.constants';
+import { LEAST_SEEN, TYPED_PLACE, VALUE_RANGE_SEPARATOR } from '@/pickers/date/date.constants';
 import { styles, themed } from '@/pickers/date/date.styles';
 import type { TypedDateFieldProps } from '@/pickers/date/date.types';
 import { useTypedField } from '@/pickers/date/hooks/useTypedField';
@@ -120,7 +120,7 @@ export const TypedDateField = (props: TypedDateFieldProps) => {
           {drawLine(0, range ? `${label}, ${labels.time.start}` : label)}
           {range ? (
             <>
-              <Text color="textSecondary" aria-hidden style={[styles.dash, !writing && UNSEEN_TEXT]}>
+              <Text color="textSecondary" aria-hidden style={[styles.dash, !writing && themed(theme).unseen]}>
                 {VALUE_RANGE_SEPARATOR.trim()}
               </Text>
               {drawLine(1, `${label}, ${labels.time.end}`)}

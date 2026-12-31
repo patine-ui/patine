@@ -71,8 +71,5 @@ export const TYPED_ENTRY = {
  */
 export const TYPED_KEYBOARD: KeyboardTypeOptions = Platform.OS === PLATFORM.ios ? 'ascii-capable-number-pad' : 'number-pad';
 
-/** Text that keeps its room and is drawn by what is over or under it. */
-export const UNSEEN_TEXT = { color: 'transparent' } as const;
-
 /** The input under the date in words. Never 0: iOS sends such a view no touches, and screen readers leave it out. */
 export const LEAST_SEEN = 0.02;

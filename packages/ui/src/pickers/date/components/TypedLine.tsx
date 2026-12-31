@@ -5,10 +5,18 @@ import { useSpokenHint } from '@/core/primitives/SpokenHint';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
-import { TYPED_KEYBOARD, UNSEEN_TEXT } from '@/pickers/date/date.constants';
-import { styles } from '@/pickers/date/date.styles';
+import { TYPED_KEYBOARD } from '@/pickers/date/date.constants';
+import { styles, themed } from '@/pickers/date/date.styles';
 import type { TypedInputProps } from '@/pickers/date/date.types';
-import { drawPatternRest, getDatePattern, getPatternRest, isInPattern, isPatternRtl, writeDate } from '@/pickers/date/typed.utils';
+import {
+  drawDigits,
+  drawPatternRest,
+  getDatePattern,
+  getPatternRest,
+  isInPattern,
+  isPatternRtl,
+  writeDate,
+} from '@/pickers/date/typed.utils';
 
 /** Digits all of one width, as wide as any date. */
 const WIDEST = new Date(2000, 9, 20);
@@ -43,6 +51,7 @@ export const TypedLine = ({
   // A phone's input orders and aligns what is typed by the keyboard's language too, so there the digits are drawn over it in one line
   // with the pattern, and the input only holds them and the caret.
   const drawn = !IS_WEB && words === undefined && isInPattern(text, letters, locale);
+  const { unseen } = themed(theme);
   const line = rtl ? styles.rtlText : styles.ltrText;
 
   return (
@@ -64,7 +73,7 @@ export const TypedLine = ({
           numberOfLines={1}
           style={[styles.rest, hugs && (rtl ? styles.restOverRtl : styles.restOver), line, styles.digits]}
         >
-          <Text style={drawn ? style : UNSEEN_TEXT}>{text}</Text>
+          <Text style={drawn ? style : unseen}>{drawn ? drawDigits(text, pattern) : text}</Text>
           <Text color="textSecondary">{drawPatternRest(rest, pattern)}</Text>
         </Text>
       ) : null}
@@ -91,7 +100,7 @@ export const TypedLine = ({
         style={[
           hugs ? styles.hugInput : styles.input,
           style,
-          words === undefined ? [rtl ? styles.rtlInput : styles.ltr, styles.digits, drawn && UNSEEN_TEXT] : [startAlign[dir], UNSEEN_TEXT],
+          words === undefined ? [rtl ? styles.rtlInput : styles.ltr, styles.digits, drawn && unseen] : [startAlign[dir], unseen],
         ]}
       />
       {hint?.node}

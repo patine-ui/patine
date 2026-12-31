@@ -103,6 +103,9 @@ export const isInPattern = (...of: Parameters<typeof readPattern>) => readPatter
 /** Holds letters apart that would join into one stroke, as three Arabic ones do. */
 const APART = '\u200c';
 
+/** The digits typed as they are drawn before that rest: their last separator stays with them in a right-to-left page. */
+export const drawDigits = (text: string, pattern: DatePattern) => (isPatternRtl(pattern) ? text : `\u202d${text}\u202c`);
+
 /**
  * The pattern's rest as it is drawn: in the order the digits have, whichever script its letters are of. Arabic letters after a date that
  * reads left to right are held to that, and Latin ones after Arabic digits start a run of their own.

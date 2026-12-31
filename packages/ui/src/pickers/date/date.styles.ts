@@ -1,7 +1,9 @@
 import { Platform, StyleSheet } from 'react-native';
 
 import { MIN_TOUCH_TARGET } from '@/core/a11y/a11y.constants';
+import { IS_ANDROID } from '@/core/core.constants';
 import { createStyles } from '@/core/theme/theme.utils';
+import { fade } from '@/core/utils/color.utils';
 
 /** Past the text to the field's edges, so a press anywhere in the box finds the line. */
 const REACH = 11;
@@ -50,6 +52,8 @@ export const styles = StyleSheet.create({
 });
 
 export const themed = createStyles((t) => ({
+  /** Text that keeps its room and is drawn by what is over or under it. Android reads `transparent` as no color and draws it in black. */
+  unseen: { color: IS_ANDROID ? fade(t.colors.text, 1 / 255) : 'transparent' },
   round: { borderRadius: t.radius.full },
   calendarButton: { borderRadius: t.radius.md },
   /** At the head of a panel, in line with the calendar's own title. */
