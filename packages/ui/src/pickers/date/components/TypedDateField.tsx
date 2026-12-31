@@ -2,7 +2,7 @@ import { KEEP_FOCUS } from '@/core/a11y/listbox.utils';
 import { FeelView } from '@/core/animation/feel';
 import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
-import { IS_ANDROID, IS_WEB } from '@/core/core.constants';
+import { IS_WEB } from '@/core/core.constants';
 import { cs, startAlign } from '@/core/core.styles';
 import { useKeptTap } from '@/core/primitives/keptTaps';
 import { Text } from '@/core/primitives/Text';
@@ -78,8 +78,7 @@ export const TypedDateField = (props: TypedDateFieldProps) => {
       describedBy={describedBy}
       autoComplete={at === 0 ? getAutoComplete(autoComplete) : 'off'}
       autoFocus={at === 0 && enter === 'caret'}
-      // Android would select the text at its first layout after the focus, which can come once a digit is typed: `selection` does it there.
-      selectTextOnFocus={!IS_WEB && !IS_ANDROID && !typed.edited[at]}
+      selectTextOnFocus={!IS_WEB && !typed.edited[at]}
       popup={IS_WEB && place !== TYPED_PLACE.sheet ? { ...popupProps('dialog'), 'aria-expanded': open } : undefined}
       theme={theme}
       style={slots?.triggerText}

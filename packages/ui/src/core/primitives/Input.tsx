@@ -4,6 +4,7 @@ import { MAX_FONT_SCALE } from '@/core/a11y/a11y.constants';
 import { IS_WEB, PLATFORM, SELECTION_OPACITY } from '@/core/core.constants';
 import { cs } from '@/core/core.styles';
 import { useLastLetter } from '@/core/hooks/useLastLetter';
+import { useSelectOnFocus } from '@/core/hooks/useSelectOnFocus';
 import { useDirection, useTheme } from '@/core/theme/ThemeProvider';
 import { textStyle } from '@/core/theme/theme.utils';
 import { fade, readColor } from '@/core/utils/color.utils';
@@ -40,6 +41,7 @@ export const Input = ({
   const theme = useTheme(themeProp);
   const rtl = useDirection() === 'rtl';
   const handlers = useLastLetter(rest);
+  const selecting = useSelectOnFocus({ ...rest, ...handlers });
   const { primary } = theme.colors;
   // Android fills the selection with the color as it is given, over the letters' ground. iOS thins it by itself, and draws the caret in it.
   const ground = selectionColor ?? primary;
@@ -61,6 +63,7 @@ export const Input = ({
       {...(stays ? STAYS : null)}
       {...rest}
       {...handlers}
+      {...selecting}
       style={[textStyle(theme, size), !rest.multiline && styles.oneLine, rtl && styles.inputRtl, cs.noOutline, style]}
     />
   );

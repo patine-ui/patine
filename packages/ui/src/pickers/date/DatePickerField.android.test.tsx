@@ -27,14 +27,11 @@ describe('A date typed on Android', () => {
       await select(text.length);
     };
 
-    // The phone's own way selects at the next layout, which can come after the first digit.
-    expect(input()?.props.selectTextOnFocus).toBe(false);
+    expect(input()?.props.selectTextOnFocus).toBe(true);
     await send('focus', {});
+    // Left on, it would select again at the next layout, which can come after the first digit.
+    expect(input()?.props.selectTextOnFocus).toBe(false);
     expect(line()).toEqual(['01/14/2027', 0, 10]);
-    // The press that entered the line lands on a digit; a second one there places the caret.
-    await select(5);
-    expect(line()).toEqual(['01/14/2027', 0, 10]);
-    await send('pressIn', {});
     await select(5);
     expect(line()).toEqual(['01/14/2027', 5, 5]);
     await select(0, 10);
