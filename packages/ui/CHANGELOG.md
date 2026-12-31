@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/patine-ui/patine/compare/v1.3.0...v1.3.1) (2026-12-31)
+
+
+### 🐛 Bug Fixes
+
+* **combobox:** an open list stays above the keyboard and scrolls inside it ([#68](https://github.com/patine-ui/patine/issues/68)) ([9a3ce89](https://github.com/patine-ui/patine/commit/9a3ce890f1b1cfe4ef277bd99b8a9ab85e4e5c19))
+
 ## [1.3.0](https://github.com/patine-ui/patine/compare/v1.2.2...v1.3.0) (2026-12-30)
 
 
