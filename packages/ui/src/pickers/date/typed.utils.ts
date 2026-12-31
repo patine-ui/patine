@@ -18,6 +18,7 @@ import {
   FIRST_TYPED_YEAR,
   LARGEST_FIRST_DIGIT,
   ORDER_PROBE_DATE,
+  OWN_YEARS,
   PART_DIGITS,
   SHORT_YEAR_AHEAD,
   TYPED_STATE,
@@ -108,12 +109,18 @@ export const drawPatternRest = (rest: string, pattern: DatePattern) => {
 /**
  * The text after a keystroke. Only a character added at the end is helped along: the separator comes by itself after a whole part, and a
  * digit that can't start one gets its zero. An edit in the middle, a deletion or a paste stays as it was made, so the caret never jumps.
+ * A digit added to a whole date starts another when the text is `untouched`: iOS drops the selection as the words turn into digits.
  */
-export const typeDate = (before: string, after: string, locale?: Locale): string => {
+export const typeDate = (before: string, after: string, locale?: Locale, untouched = false): string => {
   const pattern = getDatePattern(locale);
   const next = toLatinDigits(after);
   const last = toLatinDigits(before);
   if (LETTERS.test(next)) return after;
+  if (untouched && next.length === last.length + 1 && readDate(last, locale).state === 'date') {
+    const at = [...last].findIndex((char, i) => char !== next[i]);
+    const key = next.charAt(at < 0 ? last.length : at);
+    if (/\d/.test(key)) return typeDate('', key, locale);
+  }
   // One digit in place of a whole selected date starts a new one.
   const replaced = next.length === 1 && !last.startsWith(next) && last.length !== 2;
   const was = replaced ? '' : last;
@@ -144,6 +151,27 @@ export const typeDate = (before: string, after: string, locale?: Locale): string
   }
   return toLocaleDigits(joinParts(parts, pattern), locale);
 };
+
+/** The part of the date a caret stands in, counted from the start. */
+export const getPartAt = (text: string, caret: number) => toLatinDigits(text).slice(0, caret).match(/\D+/g)?.length ?? 0;
+
+/** The part an edit leaves unfinished: the caret is still in it, with more of the date after it or digits to come. */
+export const getOpenPart = (before: string, after: string, locale?: Locale): number | undefined => {
+  const [was, now] = [toLatinDigits(before), toLatinDigits(after)];
+  const shortest = Math.min(was.length, now.length);
+  let start = 0;
+  while (start < shortest && was[start] === now[start]) start += 1;
+  let tail = 0;
+  while (tail < shortest - start && was[was.length - 1 - tail] === now[now.length - 1 - tail]) tail += 1;
+  if (/\D/.test(was.slice(start, was.length - tail) + now.slice(start, now.length - tail))) return undefined;
+  const part = getPartAt(now, start);
+  const parts = now.split(/\D+/);
+  const size = PART_DIGITS[getDatePattern(locale).order[part] ?? DATE_PART.year];
+  return part < parts.length - 1 || (parts[part] ?? '').length < size ? part : undefined;
+};
+
+const getLanguage = (locale?: Locale) =>
+  (locale ?? dateFormat(locale, {}).resolvedOptions().locale).toLowerCase().split(/[-_]/, 1)[0] ?? '';
 
 /** Every form of the months' names the locale has, longest first: `January` and `Jan`, and the one some languages use beside a day. */
 const getMonthWords = (locale?: Locale) => {
@@ -182,12 +210,38 @@ type Parts = Record<DatePart, string>;
 /** Not a day, a month and a year. */
 const NO_PARTS: Parts = { day: '', month: '', year: '' };
 
+/** The text without the weekdays' names that stand in it as words, so Spanish `mar, 5 oct` isn't March. */
+const dropWeekdays = (text: string, locale?: Locale) => {
+  const names = (['long', 'short'] as const)
+    .flatMap((weekday) =>
+      Array.from({ length: 7 }, (_, i) =>
+        dateFormat(locale, { weekday })
+          .format(new Date(2021, 7, 1 + i))
+          .toLowerCase()
+          .replace(/\.$/, '')
+      )
+    )
+    .sort((a, b) => b.length - a.length);
+  const isEdge = (char = ' ') => /[\s.,()\u060c]/.test(char);
+  return names.reduce((left, name) => {
+    const at = left.indexOf(name);
+    return at >= 0 && isEdge(left[at - 1]) && isEdge(left[at + name.length]) ? left.replace(name, ' ') : left;
+  }, text);
+};
+
 const readNamedParts = (text: string, locale?: Locale): Parts | null => {
   const lower = text.toLowerCase();
-  const named = getMonthWords(locale).find(({ word }) => lower.includes(word));
+  const months = getMonthWords(locale);
+  const findMonth = (within: string) => months.find(({ word }) => within.includes(word));
+  // `mar` alone is March: a weekday is only dropped where a month is left.
+  const dropped = dropWeekdays(lower, locale);
+  const kept = findMonth(dropped) ? dropped : lower;
+  const named = findMonth(kept);
   if (!named) return null;
-  const [first = '', second = '', ...more] = lower.replace(named.word, ' ').match(/\d+/g) ?? [];
-  if (!second || more.length) return NO_PARTS;
+  const left = kept.replace(named.word, ' ');
+  const other = findMonth(left);
+  const [first = '', second = '', ...more] = left.match(/\d+/g) ?? [];
+  if (!second || more.length || (other && other.month !== named.month)) return NO_PARTS;
   const [year, day] = first.length === PART_DIGITS.year ? [first, second] : [second, first];
   return {
     day,
@@ -233,8 +287,10 @@ export const readDate = (text: string, locale?: Locale, options: ReadOptions = {
   const year = short ? getFullYear(Number(parts.year), options) : Number(parts.year);
   const [month, day] = [Number(parts.month) - 1, Number(parts.day)];
   const date = new Date(year, month, day);
+  const [ownFrom, ownTo] = OWN_YEARS[getLanguage(locale)] ?? [0, 0];
+  const isOwn = year >= ownFrom && year <= ownTo;
   // JavaScript turns Feb 30 into March 2.
-  if (year < FIRST_TYPED_YEAR || date.getMonth() !== month || date.getDate() !== day) return { state: 'invalid' };
+  if (isOwn || year < FIRST_TYPED_YEAR || date.getMonth() !== month || date.getDate() !== day) return { state: 'invalid' };
   return {
     state: 'date',
     date,

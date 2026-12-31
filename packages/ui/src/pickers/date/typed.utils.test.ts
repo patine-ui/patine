@@ -45,6 +45,14 @@ describe('typeDate', () => {
     expect(type('Jan 8', 'en-US')).toBe('Jan 8');
   });
 
+  it('starts another date when a digit is added to one that is untouched', () => {
+    expect(typeDate('01/14/2027', '01/14/20273', 'en-US', true)).toBe('03/');
+    expect(typeDate('01/14/2027', '101/14/2027', 'en-US', true)).toBe('1');
+    expect(typeDate('٠٨\u200f/٠١\u200f/٢٠٢٧', '٠٨\u200f/٠١\u200f/٢٠٢٧1', 'ar-EG', true)).toBe('١');
+    expect(typeDate('01/14/2027', '01/14/20273', 'en-US')).toBe('01/14/2027');
+    expect(typeDate('01/14/2027', '01/14/202', 'en-US', true)).toBe('01/14/202');
+  });
+
   it('starts over when a digit takes the place of a selected date', () => {
     expect(typeDate('01/08/2027', '8', 'en-US')).toBe('08/');
   });
@@ -71,6 +79,37 @@ describe('readDate', () => {
     ['Jan 8, 2027 – Jan 9, 2027', 'partial'],
     ['8 Foo 2027', 'partial'],
   ])('"%s" is %s', (text, day) => expect(read(text, 'en-US')).toBe(day));
+
+  it.each([
+    ['mar, 5 oct 2027', 'es-ES', '2027-10-05'],
+    ['martes, 5 de octubre de 2027', 'es-ES', '2027-10-05'],
+    ['mar 5 oct 2027', 'es-ES', '2027-10-05'],
+    ['5 mar 2027', 'es-ES', '2027-03-05'],
+    ['mar, 2 mar 2027', 'es-ES', '2027-03-02'],
+    ['mar. 5 oct. 2027', 'fr-FR', '2027-10-05'],
+    ['mar 5 ott 2027', 'it-IT', '2027-10-05'],
+    ['mar, 5 oct 2027', 'en-US', 'partial'],
+    ['5 ene oct 2027', 'es-ES', 'partial'],
+  ])('"%s" in %s is %s: a weekday is no month', (text, locale, day) => expect(read(text, locale)).toBe(day));
+
+  it.each(LOCALES)('reads a date with its weekday in %s', (locale) => {
+    for (const month of [0, 2, 4, 9, 10]) {
+      const day = new Date(2027, month, 5);
+      for (const width of ['long', 'short'] as const) {
+        const text = formatDate(day, locale, { weekday: width, day: 'numeric', month: width, year: 'numeric' });
+        expect(`${text}: ${read(text, locale)}`).toBe(`${text}: ${toDateKey(day)}`);
+      }
+    }
+  });
+
+  it('is no date in the years of a Persian or a Thai calendar, and only there', () => {
+    expect(read('1405/10/11', 'fa-IR')).toBe('invalid');
+    expect(read('۱۴۰۵/۱۰/۱۱', 'fa')).toBe('invalid');
+    expect(read('08/01/2570', 'th-TH')).toBe('invalid');
+    expect(read('08/01/1405', 'en-GB')).toBe('1405-01-08');
+    expect(read('08/01/1405', 'th-TH')).toBe('1405-01-08');
+    expect(read('01/08/2570', 'en-US')).toBe('2570-01-08');
+  });
 
   it('puts a year of two digits in the century that fits', () => {
     expect(read('01/08/27', 'en-US')).toBe('2027-01-08');

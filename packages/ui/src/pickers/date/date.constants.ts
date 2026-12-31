@@ -44,6 +44,9 @@ export const SHORT_YEAR_AHEAD = 20;
 /** A date before it was most likely not finished, and calendars before it differ. */
 export const FIRST_TYPED_YEAR = 1000;
 
+/** This century's years as the locale's own calendar counts them, by language: 1405 in Persian and 2570 in Thai are 2026 and 2027. */
+export const OWN_YEARS: Record<string, readonly [number, number]> = { fa: [1300, 1499], th: [2400, 2699] };
+
 /** Where a date is typed: in the field itself, in its stand-in over it while the calendar is open, or at the head of a sheet. */
 export const TYPED_PLACE = { field: 'field', over: 'over', sheet: 'sheet' } as const;
 
