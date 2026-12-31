@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/patine-ui/patine/compare/v1.4.0...v1.4.1) (2026-12-31)
+
+
+### 🐛 Bug Fixes
+
+* **date:** typed dates reach npm, which 1.4.0 never did ([#73](https://github.com/patine-ui/patine/issues/73)) ([b1a67b8](https://github.com/patine-ui/patine/commit/b1a67b897a483caf01ae8b5dc65bf90fe3223770))
+
 ## [1.4.0](https://github.com/patine-ui/patine/compare/v1.3.1...v1.4.0) (2026-12-31)
 
 
