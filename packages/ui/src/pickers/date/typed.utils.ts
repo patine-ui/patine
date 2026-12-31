@@ -12,12 +12,12 @@ import type { FieldPresentation } from '@/overlays/sheet/sheet.types';
 import { CALENDAR_MODE } from '@/pickers/calendar/calendar.constants';
 import type { RangeRules } from '@/pickers/calendar/calendar.types';
 import { isDayDisabled, nextRange } from '@/pickers/calendar/calendar.utils';
+import { getDateParts } from '@/pickers/date/date.utils';
 import {
   DATE_PART,
   FALLBACK_DATE_ORDER,
   FIRST_TYPED_YEAR,
   LARGEST_FIRST_DIGIT,
-  ORDER_PROBE_DATE,
   OWN_YEARS,
   PART_DIGITS,
   SHORT_YEAR_AHEAD,
@@ -44,7 +44,7 @@ const isPart = (type: string): type is DatePart => type in PART_DIGITS;
  */
 export const getDatePattern = (locale?: Locale): DatePattern => {
   try {
-    const parts = dateFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(ORDER_PROBE_DATE);
+    const parts = getDateParts(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
     const [first = 0, second = 0, third = 0] = parts.flatMap(({ type }, i) => (isPart(type) ? [i] : []));
     const between = (from: number, to: number) =>
       parts

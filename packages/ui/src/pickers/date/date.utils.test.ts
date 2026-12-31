@@ -8,6 +8,7 @@ import {
   getSheetDisplay,
   isDraftReady,
 } from './date.utils';
+import { getDatePattern } from './typed.utils';
 
 const day = (d: number, m: number, y = 2026) => new Date(y, m, d);
 
@@ -18,6 +19,24 @@ describe('getLocaleDateOrder', () => {
   });
   it('falls back for unknown locales', () => {
     expect(getLocaleDateOrder('not a locale')).toEqual(['month', 'day', 'year']);
+  });
+});
+
+describe("a year that Android calls 'yearName'", () => {
+  const { formatToParts } = Intl.DateTimeFormat.prototype;
+  beforeEach(() => {
+    jest.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockImplementation(function (this: Intl.DateTimeFormat, date) {
+      return formatToParts
+        .call(this, date)
+        .map((part) => (part.type === 'year' ? { ...part, type: 'yearName' as Intl.DateTimeFormatPartTypes } : part));
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('is still the year, in the wheel and in a typed date', () => {
+    expect(getLocaleDateOrder('ar-EG')).toEqual(['day', 'month', 'year']);
+    expect(getDatePattern('ar-EG')).toEqual({ order: ['day', 'month', 'year'], separators: ['\u200f/', '\u200f/'] });
+    expect(getDatePattern('fa-IR').order).toEqual(['year', 'month', 'day']);
   });
 });
 
