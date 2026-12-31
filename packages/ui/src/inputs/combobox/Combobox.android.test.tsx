@@ -12,21 +12,21 @@ jest.mock('@/core/core.constants', () => ({
 }));
 
 describe('a list under a field, on Android', () => {
-  const listeners = new Set<() => void>();
+  const listeners = new Set<(event: unknown) => void>();
   const scrollToField = jest.spyOn(scroll, 'scrollToField').mockImplementation(() => {});
   const field = {};
   beforeEach(() => {
     listeners.clear();
     scrollToField.mockClear();
     jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue(field as never);
-    jest.spyOn(Keyboard, 'addListener').mockImplementation(((_: string, listener: () => void) => {
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((_: string, listener: (event: unknown) => void) => {
       listeners.add(listener);
       return { remove: () => listeners.delete(listener) };
     }) as unknown as typeof Keyboard.addListener);
   });
   const keyboardShows = () =>
     act(() => {
-      for (const listener of listeners) listener();
+      for (const listener of listeners) listener({ endCoordinates: { screenY: 500 } });
     });
 
   it.each([

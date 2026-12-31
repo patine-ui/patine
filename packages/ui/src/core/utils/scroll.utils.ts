@@ -25,13 +25,35 @@ const FIELD_ROOM = { above: 32, below: 56 } as const;
 /** The box a TextField draws around its input. */
 const FIELD_FRAME = 12;
 
+const scrollerOf = (field: FieldNode) => {
+  let scroller = field.parentElement;
+  while (scroller && !scroller.scrollTo) scroller = scroller.parentElement;
+  return scroller;
+};
+
+/** Two rows of a list: what it keeps when there is hardly any room. */
+const PANEL_LEAST = 112;
+
+/**
+ * The most a list open under `field` can be and still be seen whole above the keyboard, once `scrollToField` has brought the two
+ * into view: what's between the field, at the top of what scrolls it, and the lower of that view's end and the keyboard's top.
+ * With nothing that scrolls, what's under the list as it stands.
+ */
+export const panelRoom = (field: FieldNode, panel: FieldNode, keyboardTop: number) => {
+  const box = scrollerOf(field)?.getBoundingClientRect?.();
+  const at = field.getBoundingClientRect?.();
+  const top = panel.getBoundingClientRect?.().top;
+  if (!at || top === undefined) return;
+  const room = box ? Math.min(box.bottom, keyboardTop) - box.top - FIELD_ROOM.above - (top - at.top) : keyboardTop - top;
+  return Math.max(PANEL_LEAST, Math.floor(room - FIELD_FRAME));
+};
+
 /**
  * Scrolls whatever holds `field` until it's in view, its top first when it's taller than the view. Nothing when it's in view
  * already. With `panel`, a list open under the field, the two are brought in together.
  */
 export const scrollToField = (field: FieldNode, animated: boolean, panel?: FieldNode | null) => {
-  let scroller = field.parentElement;
-  while (scroller && !scroller.scrollTo) scroller = scroller.parentElement;
+  const scroller = scrollerOf(field);
   const box = scroller?.getBoundingClientRect?.();
   const at = field.getBoundingClientRect?.();
   if (!box || !at) return;

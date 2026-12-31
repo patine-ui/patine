@@ -20,6 +20,7 @@ export const styles = StyleSheet.create({
 
 export const themed = createStyles((t) => ({
   suggestions: {
+    flexShrink: 1,
     backgroundColor: t.colors.background,
     borderWidth: 1,
     borderColor: t.colors.border,
