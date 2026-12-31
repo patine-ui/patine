@@ -33,7 +33,8 @@ export const WeekFold = ({ folded, month, day, today, firstDayOfWeek, fixedWeeks
   };
   return (
     <FeelView style={[!(showsMonth && still) && styles.expandClip, clipStyle]}>
-      <FeelView style={gridStyle} onLayout={measure}>
+      {/* Another view for the week: on a phone, one whose animated style is taken away keeps the last place it was moved to. */}
+      <FeelView key={showsMonth ? 'month' : 'week'} style={gridStyle} onLayout={measure}>
         {children(showsMonth ? null : row)}
       </FeelView>
     </FeelView>
