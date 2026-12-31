@@ -1,3 +1,6 @@
+import { type KeyboardTypeOptions, Platform } from 'react-native';
+
+import { PLATFORM } from '@/core/core.constants';
 import type { DatePart } from './date.types';
 
 export const DATE_PART = {
@@ -61,6 +64,12 @@ export const TYPED_ENTRY = {
   /** The chosen day, for the keyboard, the calendar's button and a finger, which would bring up a phone's keyboard over the calendar */
   days: 'days',
 } as const;
+
+/**
+ * Digits alone. On iOS the pad of Latin digits, whatever language is typed in: with a Hebrew or an Arabic keyboard iOS lays the first digit
+ * of an empty field out from the right, and the next one moves it to the other side.
+ */
+export const TYPED_KEYBOARD: KeyboardTypeOptions = Platform.OS === PLATFORM.ios ? 'ascii-capable-number-pad' : 'number-pad';
 
 /** Text that keeps its room and is drawn by what is over or under it. */
 export const UNSEEN_TEXT = { color: 'transparent' } as const;

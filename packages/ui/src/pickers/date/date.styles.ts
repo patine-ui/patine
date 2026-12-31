@@ -13,6 +13,9 @@ export const styles = StyleSheet.create({
   still: { minHeight: 24 },
   /** One date: as wide as the field. */
   line: { flex: 1, justifyContent: 'center' },
+  /** The line's own direction, whatever the app's is: 'left' in it is the left edge on every platform. */
+  isLtr: Platform.select({ web: {}, default: { direction: 'ltr' } }),
+  isRtl: Platform.select({ web: {}, default: { direction: 'rtl' } }),
   /** As wide as a whole date, whatever is typed of it. */
   hug: { justifyContent: 'center', flexShrink: 1 },
   dash: { alignSelf: 'center', paddingHorizontal: 8 },
@@ -21,18 +24,24 @@ export const styles = StyleSheet.create({
   sizer: { opacity: 0 },
   /** Its own height is the line's, which is over it. */
   width: { height: 0 },
-  rest: { position: 'absolute', left: 0, right: 0 },
+  rest: { position: 'absolute', ...Platform.select({ web: { left: 0, right: 0 }, default: { start: 0, end: 0 } }) },
   /** Digits followed by letters can be a little wider than a date of either. */
-  restOver: { right: -12, maxWidth: 'none' },
-  restOverRtl: { left: -12, maxWidth: 'none' },
+  restOver: { maxWidth: 'none', ...Platform.select({ web: { right: -12 }, default: { end: -12 } }) },
+  restOverRtl: { maxWidth: 'none', ...Platform.select({ web: { left: -12 }, default: { end: -12 } }) },
   input: { alignSelf: 'stretch', flexGrow: 1, padding: 0, margin: 0 },
   /** The caret stands after the last digit, just past the date's own width. */
-  hugInput: { position: 'absolute', top: 0, bottom: 0, left: 0, right: -2, padding: 0, margin: 0 },
+  hugInput: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    padding: 0,
+    margin: 0,
+    ...Platform.select({ web: { left: 0, right: -2 }, default: { start: 0, end: -2 } }),
+  },
   ltr: { textAlign: 'left', writingDirection: 'ltr' },
   /** An iOS input's 'right' is the right edge in every layout; Text's is swapped, so there it is left out. */
   rtlInput: { textAlign: 'right', writingDirection: 'rtl' },
   rtlText: { writingDirection: 'rtl', ...Platform.select({ web: { textAlign: 'right' }, default: {} }) },
-  /** Text's 'left' is the start of the line on native, which is the right edge right to left. */
   ltrText: { writingDirection: 'ltr', textAlign: 'left' },
   typing: Platform.select({ web: { cursor: 'text' as 'auto' }, default: {} }),
   /** Over the chevron, a touch target wide, and as tall as the field. */

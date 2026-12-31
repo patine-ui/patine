@@ -5,11 +5,10 @@ import { useSpokenHint } from '@/core/primitives/SpokenHint';
 import { Text } from '@/core/primitives/Text';
 import { View } from '@/core/primitives/View';
 import { useDirection, useLabels } from '@/core/theme/ThemeProvider';
-import { UNSEEN_TEXT } from '@/pickers/date/date.constants';
+import { TYPED_KEYBOARD, UNSEEN_TEXT } from '@/pickers/date/date.constants';
 import { styles } from '@/pickers/date/date.styles';
 import type { TypedInputProps } from '@/pickers/date/date.types';
-import { drawPatternRest, getDatePattern, getPatternRest, isPatternRtl, writeDate } from '@/pickers/date/typed.utils';
-import { NUMERIC_KEYBOARD_TYPE } from '@/pickers/wheel/wheel.constants';
+import { drawPatternRest, getDatePattern, getPatternRest, isInPattern, isPatternRtl, writeDate } from '@/pickers/date/typed.utils';
 
 /** Digits all of one width, as wide as any date. */
 const WIDEST = new Date(2000, 9, 20);
@@ -41,10 +40,13 @@ export const TypedLine = ({
   const own = dir === 'rtl' && !rtl;
   const hugs = hugsProp || own;
   const rest = words === undefined ? getPatternRest(text, letters, locale) : '';
+  // A phone's input orders and aligns what is typed by the keyboard's language too, so there the digits are drawn over it in one line
+  // with the pattern, and the input only holds them and the caret.
+  const drawn = !IS_WEB && words === undefined && isInPattern(text, letters, locale);
   const line = rtl ? styles.rtlText : styles.ltrText;
 
   return (
-    <View style={[hugs ? styles.hug : styles.line]}>
+    <View style={[hugs ? styles.hug : styles.line, rtl ? styles.isRtl : styles.isLtr]}>
       {hugs ? (
         <View aria-hidden style={styles.sizer}>
           {[writeDate(WIDEST, locale), ...(rest ? [drawPatternRest(getPatternRest('', letters, locale), pattern)] : [])].map((widest) => (
@@ -54,7 +56,7 @@ export const TypedLine = ({
           ))}
         </View>
       ) : null}
-      {rest ? (
+      {rest || drawn ? (
         <Text
           theme={theme}
           aria-hidden
@@ -62,14 +64,14 @@ export const TypedLine = ({
           numberOfLines={1}
           style={[styles.rest, hugs && (rtl ? styles.restOverRtl : styles.restOver), line, styles.digits]}
         >
-          <Text style={UNSEEN_TEXT}>{text}</Text>
+          <Text style={drawn ? style : UNSEEN_TEXT}>{text}</Text>
           <Text color="textSecondary">{drawPatternRest(rest, pattern)}</Text>
         </Text>
       ) : null}
       <Input
         theme={theme}
         value={words ?? text}
-        keyboardType={IS_WEB ? undefined : NUMERIC_KEYBOARD_TYPE}
+        keyboardType={IS_WEB ? undefined : TYPED_KEYBOARD}
         inputMode={IS_WEB ? 'numeric' : undefined}
         editable={!disabled}
         autoCorrect={false}
@@ -89,7 +91,7 @@ export const TypedLine = ({
         style={[
           hugs ? styles.hugInput : styles.input,
           style,
-          words === undefined ? [rtl ? styles.rtlInput : styles.ltr, styles.digits] : [startAlign[dir], UNSEEN_TEXT],
+          words === undefined ? [rtl ? styles.rtlInput : styles.ltr, styles.digits, drawn && UNSEEN_TEXT] : [startAlign[dir], UNSEEN_TEXT],
         ]}
       />
       {hint?.node}

@@ -2,6 +2,7 @@ import { Keyboard, StyleSheet } from 'react-native';
 
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
+import { PatineProvider } from '@/core/theme/ThemeProvider';
 import { DatePickerField } from './DatePickerField';
 
 const JANUARY_8 = new Date(2027, 0, 8);
@@ -120,6 +121,38 @@ describe('A date typed in the sheet', () => {
     else await fireEvent(input('Due'), 'submitEditing', { nativeEvent: { text: '01/14/2027' }, preventDefault: jest.fn() });
     expect(onValueChange.mock.calls).toEqual([[new Date(2027, 0, 14)]]);
     expect(onOpenChange.mock.calls).toEqual([[false]]);
+  });
+
+  it.each([
+    ['en-US', 'ltr', 'ltr', ['0', '01/', '01/1']],
+    ['en-US', 'rtl', 'ltr', ['0', '01/', '01/1']],
+    ['he-IL', 'rtl', 'ltr', ['0', '01.', '01.1']],
+    ['he-IL', 'ltr', 'ltr', ['0', '01.', '01.1']],
+    ['fa-IR', 'rtl', 'ltr', ['۰', '۰۱', '۰۱۱']],
+    ['ar-EG', 'rtl', 'rtl', ['٠']],
+    ['ar-EG', 'ltr', 'rtl', ['٠']],
+  ] as const)('keeps one order from the first digit on, %s in a page that runs %s', async (locale, dir, line, shown) => {
+    await render(
+      <PatineProvider dir={dir}>
+        <DatePickerField label="Due" locale={locale} />
+      </PatineProvider>
+    );
+    await openSheet();
+    await fireEvent(input('Due'), 'focus', { nativeEvent: {} });
+    const said: string[] = [];
+    for (const key of ['0', '1', '1'].slice(0, shown.length)) {
+      await fireEvent.changeText(input('Due'), input('Due').props.value + key);
+      const { value, style, keyboardType } = input('Due').props;
+      said.push(value);
+      // The input only holds the digits; the one line that is drawn has a direction of its own.
+      expect(StyleSheet.flatten(style)).toMatchObject({ color: 'transparent', writingDirection: line });
+      expect(keyboardType).toBe('ascii-capable-number-pad');
+      const drawn = screen.getAllByText(value, { includeHiddenElements: true }).pop();
+      expect(StyleSheet.flatten(drawn?.props.style)?.color).not.toBe('transparent');
+      expect(StyleSheet.flatten(drawn?.parent?.props.style)).toMatchObject({ writingDirection: line });
+      expect(StyleSheet.flatten(drawn?.parent?.parent?.props.style)).toMatchObject({ direction: line });
+    }
+    expect(said).toEqual(shown);
   });
 
   it('forgets what was typed when it is cancelled', async () => {

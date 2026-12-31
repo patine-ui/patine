@@ -83,16 +83,22 @@ export const writeDate = (date: Date | null | undefined, locale?: Locale) => {
   );
 };
 
-/** What is still to be typed, in the pattern's letters: after `01/0` it is `D/YYYY`. Nothing once a text has a form of its own. */
-export const getPatternRest = (text: string, letters: Record<DatePart, string>, locale?: Locale) => {
+/** The pattern's letters after the text, or null for a text with a form of its own: longer, or with a month's name. */
+const readPattern = (text: string, letters: Record<DatePart, string>, locale?: Locale) => {
   const { order, separators } = getDatePattern(locale);
   // One for each character typed: a letter in some scripts is more than one.
   const places = order.flatMap((part, i) => [...Array<string>(PART_DIGITS[part]).fill(letters[part]), ...(separators[i] ?? '')]);
   const typed = [...toLatinDigits(text)];
   const between = separators.join('');
   const fits = typed.every((char, i) => (/\d/.test(char) ? !between.includes(places[i] ?? between) : char === places[i]));
-  return fits && !LETTERS.test(typed.join('')) ? places.slice(typed.length).join('') : '';
+  return fits && !LETTERS.test(typed.join('')) ? places.slice(typed.length).join('') : null;
 };
+
+/** What is still to be typed, in the pattern's letters: after `01/0` it is `D/YYYY`. Nothing once a text has a form of its own. */
+export const getPatternRest = (...of: Parameters<typeof readPattern>) => readPattern(...of) ?? '';
+
+/** Whether a text stands in the pattern's own places, half typed or whole. */
+export const isInPattern = (...of: Parameters<typeof readPattern>) => readPattern(...of) !== null;
 
 /** Holds letters apart that would join into one stroke, as three Arabic ones do. */
 const APART = '\u200c';

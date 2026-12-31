@@ -1,7 +1,17 @@
 import { DEFAULT_LABELS } from '@/core/theme/labels.constants';
 import { formatDate, toDateKey } from '@/core/utils/date.utils';
 import type { TypedRules } from './date.types';
-import { getDatePattern, getPatternRest, isPatternRtl, readDate, readTyped, splitRange, typeDate, writeDate } from './typed.utils';
+import {
+  getDatePattern,
+  getPatternRest,
+  isInPattern,
+  isPatternRtl,
+  readDate,
+  readTyped,
+  splitRange,
+  typeDate,
+  writeDate,
+} from './typed.utils';
 
 const NOW = new Date(2026, 11, 30);
 const DAY = new Date(2027, 0, 8);
@@ -153,6 +163,7 @@ describe('getPatternRest', () => {
   it('is nothing after a text in another form', () => {
     expect(getPatternRest('1/', pattern, 'en-US')).toBe('');
     expect(getPatternRest('Jan', pattern, 'en-US')).toBe('');
+    expect(['0', '01/08/2027', '1/', 'Jan'].map((text) => isInPattern(text, pattern, 'en-US'))).toEqual([true, true, false, false]);
   });
   it('knows which way the digits run', () => {
     expect(isPatternRtl(getDatePattern('ar-EG'))).toBe(true);
