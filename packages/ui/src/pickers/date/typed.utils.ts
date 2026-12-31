@@ -170,8 +170,11 @@ export const getOpenPart = (before: string, after: string, locale?: Locale): num
   return part < parts.length - 1 || (parts[part] ?? '').length < size ? part : undefined;
 };
 
-const getLanguage = (locale?: Locale) =>
-  (locale ?? dateFormat(locale, {}).resolvedOptions().locale).toLowerCase().split(/[-_]/, 1)[0] ?? '';
+/** Whether a year is one of the locale's own calendar, not of ours. */
+const isOwnYear = (year: number, locale?: Locale) => {
+  const tag = (locale ?? dateFormat(locale, {}).resolvedOptions().locale).toLowerCase().replace(/_/g, '-');
+  return OWN_YEARS.some((own) => own.locale.test(tag) && year >= own.from && year <= own.to);
+};
 
 /** Every form of the months' names the locale has, longest first: `January` and `Jan`, and the one some languages use beside a day. */
 const getMonthWords = (locale?: Locale) => {
@@ -287,10 +290,9 @@ export const readDate = (text: string, locale?: Locale, options: ReadOptions = {
   const year = short ? getFullYear(Number(parts.year), options) : Number(parts.year);
   const [month, day] = [Number(parts.month) - 1, Number(parts.day)];
   const date = new Date(year, month, day);
-  const [ownFrom, ownTo] = OWN_YEARS[getLanguage(locale)] ?? [0, 0];
-  const isOwn = year >= ownFrom && year <= ownTo;
   // JavaScript turns Feb 30 into March 2.
-  if (isOwn || year < FIRST_TYPED_YEAR || date.getMonth() !== month || date.getDate() !== day) return { state: 'invalid' };
+  if (isOwnYear(year, locale) || year < FIRST_TYPED_YEAR || date.getMonth() !== month || date.getDate() !== day)
+    return { state: 'invalid' };
   return {
     state: 'date',
     date,

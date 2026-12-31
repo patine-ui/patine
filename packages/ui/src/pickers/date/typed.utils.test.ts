@@ -102,10 +102,14 @@ describe('readDate', () => {
     }
   });
 
-  it('is no date in the years of a Persian or a Thai calendar, and only there', () => {
+  it('is no date in the years of a Persian, a Thai or a Saudi calendar, and only there', () => {
     expect(read('1405/10/11', 'fa-IR')).toBe('invalid');
     expect(read('۱۴۰۵/۱۰/۱۱', 'fa')).toBe('invalid');
     expect(read('08/01/2570', 'th-TH')).toBe('invalid');
+    for (const locale of ['ar-SA', 'ar-Arab-SA', 'ar_SA', 'ar-SA-u-nu-latn']) expect(read('22/07/1448', locale)).toBe('invalid');
+    expect(read('٢٢/٠٧/١٥٠٠', 'ar-SA')).toBe('invalid');
+    expect(read('22/07/2026', 'ar-SA')).toBe('2026-07-22');
+    expect(read('22/07/1448', 'ar-EG')).toBe('1448-07-22');
     expect(read('08/01/1405', 'en-GB')).toBe('1405-01-08');
     expect(read('08/01/1405', 'th-TH')).toBe('1405-01-08');
     expect(read('01/08/2570', 'en-US')).toBe('2570-01-08');
