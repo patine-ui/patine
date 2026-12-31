@@ -27,4 +27,9 @@ describe('Input on Android', () => {
     await fireEvent(input(), 'focus', { nativeEvent: {} });
     expect(input().props.selectTextOnFocus).toBeUndefined();
   });
+
+  it('selects by itself for `autoFocus` too, so nothing is set for it', async () => {
+    await render(<Input aria-label="Name" autoFocus selectTextOnFocus value="4567" />);
+    expect(input().props.selection).toBeUndefined();
+  });
 });

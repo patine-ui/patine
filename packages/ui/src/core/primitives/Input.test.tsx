@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { Input } from './Input';
 
@@ -73,5 +73,35 @@ describe('Input', () => {
       field.onSubmitEditing({});
     });
     expect(onSubmitEditing).toHaveBeenCalledTimes(1);
+  });
+
+  describe('that selects its text as it takes the focus by itself', () => {
+    it('comes with the text selected, and lets go of it once it has the focus', async () => {
+      const onFocus = jest.fn();
+      const drawn = (value: string) => <Input aria-label="Note" autoFocus selectTextOnFocus value={value} onFocus={onFocus} />;
+      const view = await render(drawn('4567'));
+      expect(props().selection).toEqual({ start: 0, end: 4 });
+      await fireEvent(screen.getByLabelText('Note'), 'focus', { nativeEvent: {} });
+      expect(props().selection).toBeUndefined();
+      expect(onFocus).toHaveBeenCalledTimes(1);
+      await view.rerender(drawn('1'));
+      await fireEvent(screen.getByLabelText('Note'), 'blur', { nativeEvent: {} });
+      expect(props().selection).toBeUndefined();
+    });
+
+    it("leaves the field's own selection, an empty field and one that was not asked", async () => {
+      const own = { start: 2, end: 2 };
+      const view = await render(<Input aria-label="Note" autoFocus selectTextOnFocus value="4567" selection={own} />);
+      expect(props().selection).toEqual(own);
+      await view.unmount();
+      await render(
+        <>
+          <Input aria-label="Empty" autoFocus selectTextOnFocus />
+          <Input aria-label="Pressed" selectTextOnFocus value="4567" />
+          <Input aria-label="Plain" autoFocus value="4567" />
+        </>
+      );
+      for (const name of ['Empty', 'Pressed', 'Plain']) expect(screen.getByLabelText(name).props.selection).toBeUndefined();
+    });
   });
 });
