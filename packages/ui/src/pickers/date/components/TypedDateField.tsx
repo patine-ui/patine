@@ -4,6 +4,7 @@ import { useGlowStyle } from '@/core/animation/hooks/useGlowStyle';
 import { useSpringTo } from '@/core/animation/hooks/useSpringTo';
 import { IS_WEB } from '@/core/core.constants';
 import { cs, startAlign } from '@/core/core.styles';
+import { useKeptTap } from '@/core/primitives/keptTaps';
 import { Text } from '@/core/primitives/Text';
 import { Touchable } from '@/core/primitives/Touchable';
 import { Pressable, View } from '@/core/primitives/View';
@@ -44,6 +45,7 @@ export const TypedDateField = (props: TypedDateFieldProps) => {
   const dir = useDirection();
   const labels = useLabels();
   const field = useTypedField(props);
+  const keepTap = useKeptTap(disabled ? undefined : field.onPress);
   const box = fieldStyles(theme);
   const invalid = !!error;
   const inField = place === TYPED_PLACE.field;
@@ -92,6 +94,7 @@ export const TypedDateField = (props: TypedDateFieldProps) => {
       testID={testID}
       disabled={disabled}
       onPress={field.onPress}
+      onTouchEnd={keepTap}
       onHoverIn={feel.onHoverIn}
       onHoverOut={feel.onHoverOut}
       onPressIn={feel.onPressIn}

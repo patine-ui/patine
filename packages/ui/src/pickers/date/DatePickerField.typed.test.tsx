@@ -203,6 +203,18 @@ describe('A date typed in the sheet', () => {
     expect(line()).toEqual(['02/18/2027', 5, 5]);
   });
 
+  it('keeps the caret for a tap beside the digits, which a ScrollView behind the sheet has taken', async () => {
+    await render(<DatePickerField label="Due" locale="en-US" />);
+    await openSheet();
+    const touch = { nativeEvent: { touches: [{}], pageX: 20, pageY: 20 } };
+    const focus = (jest.requireActual('@react-native/jest-preset/jest/MockNativeMethods') as { default: { focus: jest.Mock } }).default
+      .focus;
+    focus.mockClear();
+    await fireEvent(input('Due'), 'touchStart', touch);
+    await fireEvent(input('Due'), 'touchEnd', touch);
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
   it('forgets what was typed when it is cancelled', async () => {
     await render(<DatePickerField label="Due" locale="en-US" defaultValue={JANUARY_8} />);
     await openSheet();
